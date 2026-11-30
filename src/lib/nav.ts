@@ -19,6 +19,9 @@ export function mainNav(prototypeBase: string): NavGroup[] {
       label: "จัดการยานพาหนะขนาดใหญ่",
       icon: "local_shipping",
       children: [
+        /* 20 พ.ย. 2569: ชื่อ/ลำดับเมนูงานซ่อมตาม UAT (รายการแจ้งซ่อม · สร้างใบแจ้งซ่อม) */
+        { id: "repair-list", label: "รายการแจ้งซ่อม", href: `${prototypeBase}/prototypes/repair/#/` },
+        { id: "repair-new", label: "สร้างใบแจ้งซ่อม", href: `${prototypeBase}/prototypes/repair/#/new` },
         { id: "overhaul", label: "Overhaul", href: `${prototypeBase}/prototypes/overhaul/#/` },
         /* เจ้าของงาน 16 พ.ย. 2569: เมนูใหม่ใต้ Overhaul สำหรับหน่วยงานเจ้าของยานพาหนะ — รายการรายคันที่รอตอบรับนัดหมาย (S16) */
         { id: "overhaul-reply", label: "ตอบรับนัดหมาย", href: `${prototypeBase}/prototypes/overhaul/#/agency` },
@@ -31,7 +34,6 @@ export function mainNav(prototypeBase: string): NavGroup[] {
         /* เจ้าของงาน 25 พ.ย. 2569: เมนู คลังสำรอง (CRUD แบบอู่ · ข้อมูลแบบ Smart Inventory) */
         { id: "overhaul-reserve", label: "คลังสำรอง", href: `${prototypeBase}/prototypes/overhaul/#/reserve` },
         { id: "h2", label: "บำรุงรักษาตามวาระ" },
-        { id: "h3", label: "แจ้งซ่อม" },
         { id: "h4", label: "ยืม-คืน" },
         { id: "h5", label: "โอนย้าย" },
         { id: "h6", label: "จำหน่าย" },
