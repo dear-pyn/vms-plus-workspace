@@ -21,8 +21,10 @@ import { usePrototypeFill } from "../../prototype/MockTools";
 export const approversOf = (staff: Staff[]) => staff.filter((s) => s.unit === "กบค.");
 
 export function StepSendApproval({
-  job, po, garage, vehicle, staff, onBack, onSend, viewOnly,
+  job, po, garage, vehicle, staff, onBack, onSend, viewOnly, onEditClose,
 }: {
+  /** ทาง A (27 พ.ย. 2569): ถูกส่งกลับแก้ไข → ไปแก้ขั้นปิดงาน */
+  onEditClose?: () => void;
   job: VehicleJob;
   po: PurchaseOrder;
   garage?: Garage;
@@ -70,6 +72,9 @@ export function StepSendApproval({
           <dl className="rounded-lg bg-gray-50 p-6">
             <Row cols={3} items={[["ส่งกลับแก้ไขโดย", returned.by], ["วันที่ส่งกลับ", returned.at], ["เหตุผล", returned.reason]]} />
           </dl>
+          {onEditClose && !viewOnly && (
+            <div><Button variant="secondary" iconLeft="edit" onClick={onEditClose}>แก้ไขขั้นปิดงาน</Button></div>
+          )}
         </section>
       )}
       {/* เจ้าของงาน 17 พ.ย. 2569: ไม่ใส่ Alert info "รออนุมัติปิดงาน" — สถานะดูจาก Badge หัวหน้า · ผู้อนุมัติดู/แก้ได้จากปุ่ม "แก้ไขผู้อนุมัติ" */}
@@ -96,6 +101,7 @@ export function StepSendApproval({
         cancelLabel="ปิด"
         confirmLabel={waiting ? "บันทึก" : "ส่งอนุมัติ"}
         confirmLoading={busy}
+        confirmDisabled={!approverId} /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */
         onClose={() => !busy && setOpen(false)}
         onConfirm={() => void submit()}
       >

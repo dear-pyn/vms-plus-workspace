@@ -17,6 +17,55 @@ import {
   type VehicleJob,
 } from "./types";
 
+/** กล่อง "รายละเอียด Purchase Order" — ใช้ร่วม: หน้ารายละเอียด PO · สรุปปิดงาน (ขั้น 7 / หน้าผู้อนุมัติ · เจ้าของงาน 30 พ.ย. 2569) */
+export function POInfo({ plan, po, garage }: { plan: Pick<Plan, "name">; po: PurchaseOrder; garage?: Garage }) {
+  return (
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg bg-gray-50 p-6 md:grid-cols-2 xl:grid-cols-4">
+      <Item label="ชื่อแผน">{plan.name}</Item>
+      <Item label="ชื่อ Purchase Order">{po.name}</Item>
+      <Item label="ศูนย์บริการ/อู่">{garage?.name}</Item>
+      <Item label="เบอร์โทรอู่">{garage?.phone}</Item>
+      <Item label="ที่อยู่">{garage?.address}</Item>
+      <Item label="วันเริ่มสัญญา">{po.contractStart}</Item>
+      <Item label="วันสิ้นสุดสัญญา">{po.contractEnd}</Item>
+    </dl>
+  );
+}
+
+/** เอกสาร Purchase Order — ใช้ร่วมเหมือน POInfo */
+export function PODocs({ po }: { po: PurchaseOrder }) {
+  /* เจ้าของงาน 16 พ.ย. 2569: การ์ดไฟล์กว้างเต็ม 100% (กลุ่มเรียงซ้อนแทน 2 คอลัมน์) */
+  return (
+    <div className="flex flex-col gap-6">
+      {(
+        [
+          ["order", "ใบสั่งจ้าง"],
+          ["other", "เอกสารอื่น ๆ"],
+        ] as const
+      )
+        .filter(
+          ([k]) => k === "order" || po.docs[k].length > 0,
+        ) /* E.9 แสดงเฉพาะกลุ่มที่มีไฟล์ (ใบสั่งจ้างบังคับเสมอ) */
+        .map(([k, label]) => (
+          <div key={k} className="flex flex-col gap-3">
+            <span className="text-sm font-semibold text-gray-700">
+              {label}
+            </span>
+            {po.docs[k].length ? (
+              <ul className="flex flex-col gap-2">
+                {po.docs[k].map((f) => (
+                  <FileRow key={f.name} file={f} />
+                ))}
+              </ul>
+            ) : (
+              <span className="text-sm text-gray-600">ไม่มีไฟล์</span>
+            )}
+          </div>
+        ))}
+    </div>
+  );
+}
+
 export function PODetail({
   plan,
   po,
@@ -80,47 +129,12 @@ export function PODetail({
         <SectionLabel
           /* Section label (หน้าดูรายละเอียด) */ title="รายละเอียด Purchase Order"
         />
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg bg-gray-50 p-6 md:grid-cols-2 xl:grid-cols-4">
-          <Item label="ชื่อแผน">{plan.name}</Item>
-          <Item label="ชื่อ Purchase Order">{po.name}</Item>
-          <Item label="ศูนย์บริการ/อู่">{garage?.name}</Item>
-          <Item label="เบอร์โทรอู่">{garage?.phone}</Item>
-          <Item label="ที่อยู่">{garage?.address}</Item>
-          <Item label="วันเริ่มสัญญา">{po.contractStart}</Item>
-          <Item label="วันสิ้นสุดสัญญา">{po.contractEnd}</Item>
-        </dl>
+        <POInfo plan={plan} po={po} garage={garage} />
       </section>
 
       <section className="flex flex-col gap-5">
         <SectionLabel /* Section label (หน้าดูรายละเอียด) */ title="เอกสาร" />
-        {/* เจ้าของงาน 16 พ.ย. 2569: การ์ดไฟล์กว้างเต็ม 100% (กลุ่มเรียงซ้อนแทน 2 คอลัมน์) */}
-        <div className="flex flex-col gap-6">
-          {(
-            [
-              ["order", "ใบสั่งจ้าง"],
-              ["other", "เอกสารอื่น ๆ"],
-            ] as const
-          )
-            .filter(
-              ([k]) => k === "order" || po.docs[k].length > 0,
-            ) /* E.9 แสดงเฉพาะกลุ่มที่มีไฟล์ (ใบสั่งจ้างบังคับเสมอ) */
-            .map(([k, label]) => (
-              <div key={k} className="flex flex-col gap-3">
-                <span className="text-sm font-semibold text-gray-700">
-                  {label}
-                </span>
-                {po.docs[k].length ? (
-                  <ul className="flex flex-col gap-2">
-                    {po.docs[k].map((f) => (
-                      <FileRow key={f.name} file={f} />
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="text-sm text-gray-600">ไม่มีไฟล์</span>
-                )}
-              </div>
-            ))}
-        </div>
+        <PODocs po={po} />
       </section>
 
       <section className="flex flex-col gap-5">

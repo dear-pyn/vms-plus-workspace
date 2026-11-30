@@ -17,6 +17,9 @@ import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { Tabs } from "@ui/Tabs";
 import { TextField } from "@ui/TextField";
 import { currency } from "@rules/currency.mjs";
+import { InstalledMachines, type InstalledMachine } from "./InstalledMachines";
+import { MachineWork } from "../job/MachineWork";
+import type { MachineWorkEntry } from "../po/types";
 import type { VehicleInfo } from "./types";
 
 export type VehicleTab = "info" | "trips" | "fuel" | "maintenance" | "repair";
@@ -66,8 +69,17 @@ export function VehicleDetailPage({
   onTab,
   repairs,
   onNotInScope,
+  machines,
+  onSaveMachine,
+  machineWork,
+  onMachineWork,
 }: {
   vehicle: VehicleInfo;
+  machines: InstalledMachine[];
+  onSaveMachine: (row: InstalledMachine) => void;
+  /** เจ้าของงาน 25 พ.ย. 2569: รายการซ่อมบำรุงเครื่องจักรอยู่ส่วนบำรุงรักษาของยานพาหนะ แยกจากขั้นปิดงาน Overhaul */
+  machineWork: MachineWorkEntry[];
+  onMachineWork: (entries: MachineWorkEntry[]) => void;
   /** breadcrumb ตามหน้าที่มา (T2) */
   crumbs: Crumb[];
   tab: VehicleTab;
@@ -165,6 +177,9 @@ export function VehicleDetailPage({
         </div>
       )}
 
+      {(tab === "info" || tab === "maintenance") && <InstalledMachines key={vehicle.plate} rows={machines} vehicleKey={vehicle.plate} onSave={onSaveMachine} />}
+      {tab === "maintenance" && <MachineWork key={`work-${vehicle.plate}`} entries={machineWork} onChange={onMachineWork} />}
+
       {tab === "repair" && (
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
@@ -222,7 +237,7 @@ export function VehicleDetailPage({
         </div>
       )}
 
-      {tab !== "info" && tab !== "repair" && <EmptyState kind="data-empty" title="ยังไม่อยู่ในต้นแบบรอบนี้" description="แท็บนี้เป็นหน้าเดิมของระบบ VMS Plus" />}
+      {tab !== "info" && tab !== "repair" && tab !== "maintenance" && <EmptyState kind="data-empty" title="ยังไม่อยู่ในต้นแบบรอบนี้" description="แท็บนี้เป็นหน้าเดิมของระบบ VMS Plus" />}
     </div>
   );
 }

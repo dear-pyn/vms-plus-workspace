@@ -5,10 +5,10 @@
  *    ลบทันทีตามคำสั่ง submit ล่าสุด 17 พ.ย. 2569 · Secondary lg "ย้อนกลับ" · Primary lg "ซ่อมสำเร็จ"
  *  FigJam Section 13 (refinement 12 พ.ย. 2569): เพิ่มช่อง percent · ฟอร์มไม่มีวันที่/เวลา (ระบบใส่ตอนเพิ่ม) · แก้ไข = พรีฟิลค่าเดิม บันทึกแล้วไม่อัปเดตวันเวลา ·
  *    แก้ได้ตลอดจนกว่าจะกดซ่อมสำเร็จ
- *  เจ้าของงาน 16 พ.ย. 2569: ไม่มีกรอบการ์ดรอบ "รายละเอียดการติดตาม" · ไม่มีข้อความช่วยข้างปุ่ม · ซ่อมสำเร็จได้เมื่อมีรายการใดรายการหนึ่งถึง 100% (D-J1 เดิม) */
+ *  เจ้าของงาน 16 พ.ย. 2569: ไม่มีกรอบการ์ดรอบ "รายละเอียดการติดตาม" · ไม่มีข้อความช่วยข้างปุ่ม · ซ่อมสำเร็จได้เมื่อความคืบหน้าล่าสุดเป็น 100% (เจ้าของงาน 25 พ.ย. 2569 · เดิม D-J1 รายการใดก็ได้) */
 import { usePrototypeFill } from "../../prototype/MockTools";
 import { useState } from "react";
-import { sortProgress } from "./progress-sort.mjs";
+import { latestProgress, sortProgress } from "./progress-sort.mjs";
 import { Icon } from "@ui/Icon";
 import { Button } from "@ui/Button";
 import { EmptyState } from "@ui/EmptyState";
@@ -23,8 +23,9 @@ import type { ProgressEntry } from "../po/types";
 
 export type ProgressDraft = Pick<ProgressEntry, "percent" | "detail" | "note">;
 
-/** ซ่อมสำเร็จได้เมื่อมีรายการใดรายการหนึ่งถึง 100% (D-J1: จอ J.3 มี 1 รายการ 40% ปุ่มยังปิด · L.2 มีรายการ 100% ปุ่มเปิด · เจ้าของงานยืนยัน 16 พ.ย. 2569) */
-export const canFinish = (log: ProgressEntry[]) => log.some((e) => e.percent >= 100);
+/** ซ่อมสำเร็จได้เมื่อความคืบหน้า "ล่าสุด" (วันที่ใหม่สุด) เป็น 100% เท่านั้น — เจ้าของงาน 25 พ.ย. 2569
+ *  (เดิม D-J1 16 พ.ย. 2569: มีรายการใดถึง 100% ก็กดได้ → ถ้ารายการล่าสุดลดลงต่ำกว่า 100% ต้องกดไม่ได้) */
+export const canFinish = (log: ProgressEntry[]) => ((latestProgress(log) as ProgressEntry | null)?.percent ?? 0) >= 100;
 
 export function StepProgress({
   log, readOnly, onBack, onSave, onDelete, onFinish,
@@ -193,6 +194,7 @@ export function StepProgress({
         onClose={() => setForm(null)}
         confirmLabel="บันทึก"
         confirmLoading={busy === "save"}
+        confirmDisabled={!form?.percent.trim() || !form?.detail.trim()} /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */
         onConfirm={save}
       >
         {form && (

@@ -1,9 +1,9 @@
-/** ตรรกะขั้น 2 ตรวจรับรถ (ไม่ผูก UI)
- *  ภาพ UAT 16 พ.ย. 2569: รายการเอกสารรับรถ + ลงนามการรับมอบรถ → "บันทึกและถัดไป" (แทนการส่งขอยืนยัน 2 ฝ่ายของ FigJam Section 12)
+/** ตรรกะขั้น 2 ตรวจรับยานพาหนะ (ไม่ผูก UI)
+ *  ภาพ UAT 16 พ.ย. 2569: รายการเอกสารรับยานพาหนะ + ลงนามการรับมอบยานพาหนะ → "บันทึกและถัดไป" (แทนการส่งขอยืนยัน 2 ฝ่ายของ FigJam Section 12)
  *  17 พ.ย. 2569: "ส่งอนุมัติ" ทีละผู้ลงนาม → แจ้งเตือนให้เซ็นรับทราบจากหน้า route approve (signIntake) */
-import type { CheckItem, Intake } from "../po/types";
+import type { CheckItem, Intake, VehicleJob } from "../po/types";
 
-/** รายการเอกสารรับรถ 13 ข้อ — ยกจากภาพ UAT 16 พ.ย. 2569 (แทนชุด 7 ข้อของจอ I.1) · ข้อที่มี brand/count = แบตเตอรี่ */
+/** รายการเอกสารรับยานพาหนะ 13 ข้อ — ยกจากภาพ UAT 16 พ.ย. 2569 (แทนชุด 7 ข้อของจอ I.1) · ข้อที่มี brand/count = แบตเตอรี่ */
 export const INTAKE_CHECKS = [
   "แผ่นป้ายทะเบียนหน้า-หลัง",
   "ป้ายทะเบียนติดกระจก และ พรบ.",
@@ -36,13 +36,13 @@ function parseBE(t: string): Date | null {
   return d.getDate() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 ? d : null;
 }
 
-/** v2 (feedback ลูกค้า 20 พ.ย. 2569 "หน้านี้มีลงวันที่ก็จะดี" · "ผมใส่เองตอนวันที่ไปตรวจรับรถ"): วันที่ตรวจรับรถ บังคับ · ห้ามเป็นวันในอนาคต
- *  ตรวจรับรถบันทึกย้อนหลังได้ (ลูกค้ายืนยัน 20 พ.ย. 2569) จึงไม่จำกัดวันในอดีต */
+/** v2 (feedback ลูกค้า 20 พ.ย. 2569 "หน้านี้มีลงวันที่ก็จะดี" · "ผมใส่เองตอนวันที่ไปตรวจรับยานพาหนะ"): วันที่ตรวจรับยานพาหนะ บังคับ · ห้ามเป็นวันในอนาคต
+ *  ตรวจรับยานพาหนะบันทึกย้อนหลังได้ (ลูกค้ายืนยัน 20 พ.ย. 2569) จึงไม่จำกัดวันในอดีต */
 export function checkIntakeDate(date: string, today = new Date()): string {
-  if (!date.trim()) return "กรุณาเลือกวันที่ตรวจรับรถ";
+  if (!date.trim()) return "กรุณาเลือกวันที่ตรวจรับยานพาหนะ";
   const d = parseBE(date);
   if (!d) return "กรุณาระบุวันที่ให้ถูกต้อง (วว/ดด/ปปปป)";
-  return d > new Date(today.toDateString()) ? "วันที่ตรวจรับรถต้องไม่หลังวันนี้" : "";
+  return d > new Date(today.toDateString()) ? "วันที่ตรวจรับยานพาหนะต้องไม่หลังวันนี้" : "";
 }
 
 export function validateIntakeForSign(draft: { date: string; mileage: string; hours: string; checks: CheckItem[]; delivererId: string; receiverId: string }): Record<string, string> {
@@ -60,8 +60,8 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
     if (!battery.count?.trim()) errors.batteryCount = "กรุณาระบุจำนวนแบตเตอรี่";
     else if (!/^\d+$/.test(battery.count) || !Number.isSafeInteger(Number(battery.count)) || Number(battery.count)<1) errors.batteryCount = "กรุณาระบุจำนวนแบตเตอรี่ตั้งแต่ 1 ลูก";
   }
-  if (!draft.delivererId) errors.delivererId = "กรุณาเลือกผู้ส่งมอบรถ";
-  if (!draft.receiverId) errors.receiverId = "กรุณาเลือกผู้รับมอบรถ (กบค.)";
+  if (!draft.delivererId) errors.delivererId = "กรุณาเลือกผู้ส่งมอบยานพาหนะ";
+  if (!draft.receiverId) errors.receiverId = "กรุณาเลือกผู้รับมอบยานพาหนะ (กบค.)";
   return errors;
 }
 
@@ -74,6 +74,24 @@ export function signIntake(prev: Intake, staffId: string, at: string, staffName:
   return {
     ...prev,
     approvals: prev.approvals.map((a) => (a.staffId === staffId && a.sentAt && !a.result ? { ...a, result: "approved" as const, at } : a)),
-    log: [...prev.log, { at, who: staffName, action: "เซ็นลงนามการรับมอบรถ" }],
+    log: [...prev.log, { at, who: staffName, action: "เซ็นลงนามการรับมอบยานพาหนะ" }],
+  };
+}
+
+/** เซ็นลงนามครบทั้งสองฝ่าย (หน่วยงาน + กบค.) */
+export const bothSigned = (i?: Intake) => !!i && (["หน่วยงาน", "กบค."] as const).every((side) => i.approvals.some((a) => a.side === side && a.result === "approved"));
+
+/** เจ้าของงาน 25 พ.ย. 2569 "ถ้าเซ็นลงนามแล้ว กลับเข้ามาจะไปที่ step 3 ให้เลย":
+ *  ขั้น 2 (V4.1) เซ็นครบสองฝ่าย = บันทึกขั้นตรวจรับยานพาหนะให้อัตโนมัติ → V5 ติดตามงานซ่อม (ข้อมูลขั้น 2 บันทึกไว้แล้วตอนส่งให้เซ็น) · ยังไม่ครบ = null */
+export function advanceSignedIntake(job: VehicleJob, at: string): VehicleJob | null {
+  if (job.code !== "V4.1" || !job.intake || !bothSigned(job.intake)) return null;
+  const date = job.intake.date || job.direct1?.date || job.appt1?.reply?.date || at.slice(0, 10);
+  return {
+    ...job,
+    code: "V5",
+    intake: { ...job.intake, confirmedAt: job.intake.confirmedAt ?? at, log: [...job.intake.log, { at, who: "ระบบ", action: "เซ็นครบทั้งสองฝ่าย บันทึกการรับยานพาหนะ" }] },
+    progress: 0,
+    progressLog: job.progressLog ?? [],
+    detail: ["อยู่อู่ 0 วัน", `รับรถ ${date}`],
   };
 }

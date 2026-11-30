@@ -50,9 +50,11 @@ function Panel({ title, subtitle, actions, children, className = "" }: { title: 
 /** การ์ดตัวเลข = ไลบรารี (Component) VMS Plus › ✅ Dashboard (2259-8626) › `Metric item`:
  *  กรอบขาว ขอบ gray-300 r12 · pad 16/20 · gap 20 · แถวบน `Featured icon` md 48 วงกลม + ป้าย 16/600 ดำ (gap 12) · ตัวเลข 32/600 ดำ
  *  สีพื้นไอคอนตามไลบรารี: brand · gray · success · error (ไม่มีโทน warning — งานค้างใช้ gray) · บรรทัดรอง/หน่วย = ส่วนเพิ่มจากต้นแบบ Downloads */
-function Metric({ label, value, unit, sub, icon, tone = "gray" }: { label: string; value: string; unit?: string; sub: string; icon: string; tone?: FeaturedTone }) {
+const METRIC_BG: Partial<Record<FeaturedTone, string>> = { brand: "bg-brand-50", gray: "bg-gray-50", success: "bg-success-50", error: "bg-error-50" };
+
+function Metric({ label, value, unit, sub, icon, tone = "gray", background = METRIC_BG[tone] ?? "bg-gray-50" }: { label: string; value: string; unit?: string; sub: string; icon: string; tone?: FeaturedTone; background?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-5 rounded-lg border border-gray-300 bg-white px-4 py-5">
+    <div className={`flex min-w-0 flex-col gap-5 rounded-lg border border-gray-300 px-4 py-5 ${background}`}>
       <div className="flex items-center gap-3">
         <FeaturedIcon name={icon} tone={tone} />
         <span className="min-w-0 text-md font-semibold tracking-[-0.2px] text-black">{label}</span>
@@ -95,7 +97,7 @@ export function OverhaulDashboard({ tab, onTab, onManage, onVehicle, jobs }: { t
       />
       <Tabs value={tab} onChange={(v) => onTab(v as Tab)} items={[{ id: "plans", label: "ระดับแผน" }, { id: "vehicles", label: "ระดับยานพาหนะ" }]} />
       {tab === "plans" ? <PlanLevel vehicles={vehicles} /> : <VehicleLevel vehicles={vehicles} onVehicle={onVehicle} />}
-      <p className="text-center text-xs text-gray-500">ราคาซื้อใหม่ใช้ราคากลาง · ข้อมูลจำลองสำหรับต้นแบบ</p>
+      <p className="text-center text-xs text-gray-500">ราคาซื้อใหม่ใช้ราคากลางยานพาหนะใหม่ · ข้อมูลจำลองสำหรับต้นแบบ</p>
     </div>
   );
 }
@@ -134,11 +136,12 @@ function PlanLevel({ vehicles }: { vehicles: DashVehicle[] }) {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <Metric label="ความคืบหน้ารวม" value={`${s.pct}%`} sub={`เฉลี่ยจากยานพาหนะ ${n(s.total)} คัน`} icon="monitoring" tone="brand" />
-            <Metric label="ยานพาหนะในแผน" value={n(s.total)} unit="คัน" sub={`${selPlans.length} แผนที่เลือก`} icon="local_shipping" />
+            <Metric label="ยานพาหนะในแผน" value={n(s.total)} unit="คัน" sub={`${selPlans.length} แผนที่เลือก`} icon="local_shipping" background="bg-info-50" />
             <Metric label="เสร็จแล้ว" value={n(s.done)} unit="คัน" sub={`${pctOf(s.done, s.total)}% ของยานพาหนะในแผน`} icon="task_alt" tone="success" />
             <Metric label="ยังไม่เสร็จ" value={n(s.pending)} unit="คัน" sub="ค้างอยู่ในแผน" icon="pending_actions" tone="gray" />
-            <Metric label="ค่าใช้จ่ายจริง" value={currency(s.actual)} unit="บาท" sub={`${pctOf(s.actual, budget)}% ของวงเงินงบประมาณ`} icon="payments" />
-            <Metric label="ถูกกว่าซื้อใหม่" value={currency(s.nw - s.oh)} unit="บาท" sub={`Overhaul = ${s.ratio}% ของราคาซื้อใหม่`} icon="savings" tone="success" />
+            <Metric label="ค่าใช้จ่ายจริง" value={currency(s.actual)} unit="บาท" sub={`${pctOf(s.actual, budget)}% ของวงเงินงบประมาณ`} icon="payments" background="bg-warning-50" />
+            {/* เจ้าของงาน 27 พ.ย. 2569: การ์ด 6 ช่องสีไม่ซ้ำกัน อิงสี status badge (Pill) — เดิมซ้ำ success กับ "เสร็จแล้ว" → purple-50 */}
+            <Metric label="ถูกกว่าซื้อใหม่" value={currency(s.nw - s.oh)} unit="บาท" sub={`Overhaul = ${s.ratio}% ของราคาซื้อใหม่`} icon="savings" background="bg-purple-50" />
           </div>
 
           <section aria-label="ตัวเลขงบประมาณ" className="flex flex-col gap-3">
@@ -207,7 +210,7 @@ function PlanLevel({ vehicles }: { vehicles: DashVehicle[] }) {
                 <span className="text-sm text-gray-600">ส่วนต่างเมื่อ Overhaul แทนซื้อใหม่</span>
               </div>
               <div className="flex flex-col gap-4">
-                {[["ซื้อใหม่ทดแทน (ราคากลาง)", s.nw, 100], [`Overhaul (${s.ratio}% ของราคาใหม่)`, s.oh, s.ratio]].map(([label, value, w]) => (
+                {[["ซื้อใหม่ทดแทน (ราคากลางยานพาหนะใหม่)", s.nw, 100], [`Overhaul (${s.ratio}% ของราคาใหม่)`, s.oh, s.ratio]].map(([label, value, w]) => (
                   <div key={label as string} className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-gray-700">{label}</span><strong className="tabular-nums">{currency(value as number)}</strong></div>
                     <ProgressBar value={w as number} label={label as string} />
@@ -321,11 +324,11 @@ function VehicleLevel({ vehicles, onVehicle }: { vehicles: DashVehicle[]; onVehi
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <Metric label="ยานพาหนะทั้งหมด" value={n(s.total)} unit="คัน" sub={`${selPlans.length} แผน`} icon="local_shipping" />
+            <Metric label="ยานพาหนะทั้งหมด" value={n(s.total)} unit="คัน" sub={`${selPlans.length} แผน`} icon="local_shipping" background="bg-info-50" />
             <Metric label="ความคืบหน้าเฉลี่ย" value={`${s.pct}%`} sub={`เฉลี่ยจากยานพาหนะ ${n(s.total)} คัน`} icon="monitoring" tone="brand" />
             <Metric label="เสร็จแล้ว" value={n(s.done)} unit="คัน" sub={`${pctOf(s.done, s.total)}% ของยานพาหนะ`} icon="task_alt" tone="success" />
             <Metric label="ยังไม่เสร็จ" value={n(s.pending)} unit="คัน" sub="ค้างอยู่ในแผน" icon="pending_actions" tone="gray" />
-            <Metric label="ค่าใช้จ่ายจริงรวม" value={currency(s.actual)} unit="บาท" sub={`จากยานพาหนะที่ปิดงานแล้ว ${n(s.done)} คัน`} icon="payments" />
+            <Metric label="ค่าใช้จ่ายจริงรวม" value={currency(s.actual)} unit="บาท" sub={`จากยานพาหนะที่ปิดงานแล้ว ${n(s.done)} คัน`} icon="payments" background="bg-warning-50" />
             <Metric label="ควรพิจารณาซื้อใหม่" value={n(s.rebuy)} unit="คัน" sub={`Overhaul เกิน ${WORTH_LIMIT}% ของราคาใหม่`} icon="warning" tone="error" />
           </div>
 

@@ -21,3 +21,7 @@ export function sortProgress(log, key = 'at', direction = -1) {
       return diff || b.index - a.index;
     }).map(({ entry }) => entry);
 }
+/** ความคืบหน้าล่าสุด = วันที่ใหม่สุด (เท่ากัน = เพิ่มทีหลัง) · ไม่มีรายการ = null */
+export function latestProgress(log) {
+  return sortProgress(log, 'at', -1)[0] ?? null;
+}

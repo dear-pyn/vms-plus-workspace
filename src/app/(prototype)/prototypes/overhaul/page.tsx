@@ -35,9 +35,12 @@ import { seedFleet } from "@overhaul/mock/fleet";
 import { seedPlans } from "@overhaul/mock/plans";
 import { seedGarages } from "@overhaul/mock/garages";
 import { seedStaff } from "@overhaul/mock/staff";
+import { PrototypeStockProvider } from "@overhaul/prototype/PrototypeStock";
+import { ReservePages, type ReserveRoute } from "@overhaul/prototype/ReservePages";
+import type { InstalledMachine } from "@overhaul/features/vehicle/InstalledMachines";
 import { JobPage } from "@overhaul/features/job/JobPage";
 import { IntakeApproval } from "@overhaul/features/job/IntakeApproval";
-import { signIntake } from "@overhaul/features/job/intake";
+import { advanceSignedIntake, signIntake } from "@overhaul/features/job/intake";
 import type { PendingClose } from "@overhaul/features/po/types";
 import { AgencyList, AgencyReply, awaitingReply, type AgencyAnswer, type AgencyItem } from "@overhaul/features/job/AgencyPages";
 import { ApprovalList, ApprovalReview, awaitingApproval, type ApprovalDecision } from "@overhaul/features/job/ApprovalPages";
@@ -48,7 +51,7 @@ import { seedPOs } from "@overhaul/mock/pos";
 import { DASH_PLANS } from "@overhaul/mock/dashboard";
 import { POForm, type POSaveResult } from "@overhaul/features/po/POForm";
 import { PODetail } from "@overhaul/features/po/PODetail";
-import type { PODraft, PurchaseOrder, Requisition, VehicleJob } from "@overhaul/features/po/types";
+import type { MachineWorkEntry, PODraft, PurchaseOrder, Requisition, VehicleJob } from "@overhaul/features/po/types";
 import { seedVehicles } from "@overhaul/mock/vehicles";
 import { mainNav } from "@/lib/nav";
 import { protoKey } from "@/lib/protoNs";
@@ -79,7 +82,8 @@ type Route =
   | { view: "garages" }
   | { view: "garageNew" }
   | { view: "garage"; id: string }
-  | { view: "garageEdit"; id: string };
+  | { view: "garageEdit"; id: string }
+  | ReserveRoute;
 
 function parse(hash: string): Route {
   const h = hash.replace(/^#/, "");
@@ -106,6 +110,10 @@ function parse(hash: string): Route {
   if (h === "/garages/new") return { view: "garageNew" };
   const gm = h.match(/^\/garage\/([^/]+)(\/edit)?$/);
   if (gm) return gm[2] ? { view: "garageEdit", id: decodeURIComponent(gm[1]) } : { view: "garage", id: decodeURIComponent(gm[1]) };
+  /* 25 พ.ย. 2569 เมนู คลังสำรอง (CRUD แบบอู่ · ข้อมูลแบบ Smart Inventory) */
+  if (h === "/reserve") return { view: "reserve" };
+  const rv = h.match(/^\/reserve\/([^/]+)$/);
+  if (rv) return { view: "reserveItem", id: decodeURIComponent(rv[1]) };
   if (h === "/cases" || h === "/overview") return { view: "cases" }; // Overview (เดิม สารบัญเคส · เครื่องมือต้นแบบ 17 พ.ย. 2569)
   const ag = h.match(/^\/agency\/job\/([^/]+)\/([^/]+)$/);
   if (ag) return { view: "agencyJob", po: decodeURIComponent(ag[1]), plate: decodeURIComponent(ag[2]) };
@@ -141,6 +149,8 @@ function href(r: Route): string {
     case "garageNew": return "/garages/new";
     case "garage": return `/garage/${encodeURIComponent(r.id)}`;
     case "garageEdit": return `/garage/${encodeURIComponent(r.id)}/edit`;
+    case "reserve": return "/reserve";
+    case "reserveItem": return `/reserve/${encodeURIComponent(r.id)}`;
     case "agencyJob": return `/agency/job/${r.po}/${encodeURIComponent(r.plate)}`;
   }
 }
@@ -208,7 +218,13 @@ export default function OverhaulPrototype() {
   const liveGarages = (keep?: string) => garages.filter((g) => !g.deleted || g.id === keep);
   const [staff] = useState(seedStaff);
   const [fleet] = useState(seedFleet);
+  const [machines, setMachines] = useState<InstalledMachine[]>([]);
+  const saveMachine = (row: InstalledMachine) => setMachines((previous) =>
+    previous.some((x) => x.id === row.id) ? previous.map((x) => x.id === row.id ? row : x) : [...previous, row]
+  );
+  const [machineWork, setMachineWork] = useState<Record<string, MachineWorkEntry[]>>({});
   const [route, setRoute] = useState<Route>({ view: "list" });
+  /* เจ้าของงาน 27 พ.ย. 2569 "ทำ 2 option มาให้เลือก": A = เบิกอะไหล่ที่หน้าแผน (เลือกยานพาหนะในแผน) + ขั้น 3 · B = ขั้น 3 อย่างเดียว · จำในเครื่อง */
   const [toast, setToast] = useState<{ msg: string; tone: ToastTone; description?: string } | null>(null);
   const confirmEdit = useRef<((ok: boolean) => void) | null>(null);
   const [askEdit, setAskEdit] = useState(false);
@@ -385,8 +401,8 @@ export default function OverhaulPrototype() {
       : { accepted: false, reason: a.convenient ? `${a.reason} (สะดวกช่วง ${a.convenient})` : a.reason, at: today() };
     const next: VehicleJob =
       kind === 1
-        ? { ...j, code: a.accepted ? "V4.1" : "V3", appt1: { ...appt, reply }, detail: a.accepted ? [`นัดเข้าอู่ ${a.date}`, "รอตรวจรับรถ"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }
-        : { ...j, code: a.accepted ? "V10" : "V9", appt5: { ...appt, reply }, detail: a.accepted ? [`นัดรับรถ ${a.date}`, "รอปิดงาน"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] };
+        ? { ...j, code: a.accepted ? "V4.1" : "V3", appt1: { ...appt, reply }, detail: a.accepted ? [`นัดเข้าอู่ ${a.date}`, "รอตรวจรับยานพาหนะ"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }
+        : { ...j, code: a.accepted ? "V10" : "V9", appt5: { ...appt, reply }, detail: a.accepted ? [`นัดรับยานพาหนะ ${a.date}`, "รอปิดงาน"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] };
     setJobs((js) => js.map((x) => (x.poId === j.poId && x.plate === j.plate ? { ...x, code: next.code, appt1: next.appt1, appt5: next.appt5, detail: next.detail } : x)));
     go({ view: "agency" });
     const unit = item.vehicle?.affiliation ?? "";
@@ -435,7 +451,7 @@ export default function OverhaulPrototype() {
       ...(from.startsWith("plan:") ? [{ label: `แผน ${from.slice(5)}`, onClick: () => go({ view: "detail", id: from.slice(5) }) }] : from === "vehicles" ? [{ label: "ยานพาหนะที่ Overhaul", onClick: () => go({ view: "vehicles" }) }] : []),
       { label: route.plate },
     ];
-    body = <VehicleDetailPage vehicle={vInfo} crumbs={crumbs} tab={route.tab} onTab={(t) => go({ view: "vehicle", plate: route.plate, tab: t, from: route.from })} repairs={repairsOf(route.plate)} onNotInScope={notInScope} />;
+    body = <VehicleDetailPage vehicle={vInfo} machines={machines.filter((x) => x.vehicleKey === vInfo.plate)} onSaveMachine={saveMachine} machineWork={machineWork[vInfo.plate] ?? []} onMachineWork={(entries) => setMachineWork((m) => ({ ...m, [vInfo.plate]: entries }))} crumbs={crumbs} tab={route.tab} onTab={(t) => go({ view: "vehicle", plate: route.plate, tab: t, from: route.from })} repairs={repairsOf(route.plate)} onNotInScope={notInScope} />;
   } else if (route.view === "vehicles") {
     body = home("vehicles", <VehicleList plans={plans} pos={pos} jobs={jobs} onReport={report} onOpenVehicle={openVehicle("vehicles")} />);
   } else if (route.view === "new") {
@@ -458,6 +474,7 @@ export default function OverhaulPrototype() {
     );
   } else if (route.view === "detail" && plan) {
     body = (
+      <>
       <PlanDetail
         plan={plan}
         onBack={() => go({ view: "list" })}
@@ -470,7 +487,6 @@ export default function OverhaulPrototype() {
           setPlans((ps) => ps.map((x) => (x.id === plan.id ? { ...x, vehicles: x.vehicles.map((v) => (v.plate === plate ? { ...v, ...pr } : v)) } : x)));
           notify(before && !missingPrice(before) ? "แก้ไขราคารายคันสำเร็จ" : "ระบุราคาสำเร็จ"); // ข้อความเดียวกับฟอร์มแผน (B.12)
         }}
-        onSaveRequisitions={saveRequisitions(plan.id)}
         pos={planPOs(plan.id)}
         jobs={jobs}
         garages={garages}
@@ -479,6 +495,7 @@ export default function OverhaulPrototype() {
         onEditPO={(po) => go({ view: "poEdit", id: plan.id, po, from: "plan" })}
         onDeletePO={(po) => deletePO(po)}
       />
+      </>
     );
   } else if (route.view === "poNew" && plan) {
     body = (
@@ -557,7 +574,7 @@ export default function OverhaulPrototype() {
       />
     );
   } else if (route.view === "approve" && jobs.some((j) => j.poId === route.po && j.plate === route.plate)) {
-    // เจ้าของงาน 17 พ.ย. 2569: ผู้ส่งมอบรถ/ผู้รับมอบรถ กดแจ้งเตือน → หน้าเซ็นลงนามการรับมอบรถ (ปุ่มเดียว "เซ็นลงนาม")
+    // เจ้าของงาน 17 พ.ย. 2569: ผู้ส่งมอบยานพาหนะ/ผู้รับมอบยานพาหนะ กดแจ้งเตือน → หน้าเซ็นลงนามการรับมอบยานพาหนะ (ปุ่มเดียว "เซ็นลงนาม")
     const po = pos.find((x) => x.id === route.po)!;
     const jp = plans.find((x) => x.id === po.planId)!;
     const job = jobs.find((j) => j.poId === route.po && j.plate === route.plate)!;
@@ -578,8 +595,10 @@ export default function OverhaulPrototype() {
           if (!job.intake || !me) return false;
           setJobs((js) => js.map((j) => {
             if (j.poId !== job.poId || j.plate !== job.plate || !j.intake) return j;
-            const intake = signIntake(j.intake, me.id, nowStamp(), me.name);
-            return intake === j.intake ? j : { ...j, intake };
+            const at = nowStamp();
+            const intake = signIntake(j.intake, me.id, at, me.name);
+            if (intake === j.intake) return j;
+            return advanceSignedIntake({ ...j, intake }, at) ?? { ...j, intake }; // เซ็นครบสองฝ่าย → ขั้น 3 (25 พ.ย. 2569)
           }));
           say(T.intakeConfirmed()); // New toast "บันทึกข้อมูลสำเร็จ"
           return true;
@@ -633,6 +652,8 @@ export default function OverhaulPrototype() {
         onNotify={notify}
       />
     );
+  } else if (route.view === "reserve" || route.view === "reserveItem") {
+    body = <ReservePages route={route} go={go} notify={notify} />;
   } else if (route.view === "garages") {
     body = <GarageList garages={garages} onOpen={(id) => go({ view: "garage", id })} onEdit={(id) => go({ view: "garageEdit", id })} onDelete={setAskDeleteGarage} onCreate={() => go({ view: "garageNew" })} />;
   } else if (route.view === "garageNew") {
@@ -709,14 +730,14 @@ export default function OverhaulPrototype() {
   const notiAll: Array<NotificationItem & { go: Route; timestamp?: number }> = jobs.flatMap((j) => {
     const out: Array<NotificationItem & { go: Route; timestamp?: number }> = [];
     const w = j.close?.warranty;
-    /* v2 (EC-53): รอบ 30 วัน → หน่วยงานเจ้าของรถ + กบค. (ตรวจความสมบูรณ์) · รอบ 15 วัน → กบค. (เตรียมคืนเงินค้ำประกัน · ผู้รับยัง pending) ·
+    /* v2 (EC-53): รอบ 30 วัน → หน่วยงานเจ้าของยานพาหนะ + กบค. (ตรวจความสมบูรณ์) · รอบ 15 วัน → กบค. (เตรียมคืนเงินค้ำประกัน · ผู้รับยัง pending) ·
        ปิดงานตอนเหลือ ≤ 15 วัน = รอบเดียวรวมสองเรื่อง ส่งทั้งสองฝ่าย */
     const endDate = j.code === "V11" && w?.on ? parseThaiDate(warrantyEnd(w.start, w.days)) : null;
     const alert = endDate ? warrantyAlert(endDate, new Date(), parseThaiDate(j.close?.approval?.at?.slice(0, 10) ?? "")) : null;
     if (alert && w)
-      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${alert.round === 30 || alert.combined ? "หน่วยงานเจ้าของรถ และ กบค." : "กบค."}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), go: { view: "job", po: j.poId, plate: j.plate } }); // ไม่มีหน้าสรุปรายคัน (16 พ.ย. 2569) → หน้างานรายคัน
+      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${alert.round === 30 || alert.combined ? "หน่วยงานเจ้าของยานพาหนะ และ กบค." : "กบค."}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), go: { view: "job", po: j.poId, plate: j.plate } }); // ไม่มีหน้าสรุปรายคัน (16 พ.ย. 2569) → หน้างานรายคัน
     const unit = plans.flatMap((p) => p.vehicles).find((v) => v.plate === j.plate)?.affiliation ?? "";
-    /* เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 "ไม่มีการนัดหมาย" ต้องแจ้งเตือนหน่วยงานว่าส่งมอบรถคืนแล้ว (แทนแจ้งเตือนนัดรับรถ) */
+    /* เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 "ไม่มีการนัดหมาย" ต้องแจ้งเตือนหน่วยงานว่าส่งมอบยานพาหนะคืนแล้ว (แทนแจ้งเตือนนัดรับยานพาหนะ) */
     if (j.direct5) {
       const d5 = j.direct5;
       const rcv = staff.find((s) => s.id === d5.coordinatorId)?.name;
@@ -737,7 +758,7 @@ export default function OverhaulPrototype() {
       if (a.reply?.accepted) ev(`n15-${n}`, a.reply.at, "กบค.", N.apptAccepted(unit, k), "success", jobGo); // แถว 15 → ตาม role กบค.
     });
     const delivererName = staff.find((s) => s.id === j.intake?.delivererId)?.name;
-    /* ขั้น 2 เซ็นลงนามการรับมอบรถ (เจ้าของงาน 17 พ.ย. 2569 · ไม่อยู่ในชีต): คำขอ → ผู้ลงนามแต่ละคน · เซ็นแล้ว → กบค. */
+    /* ขั้น 2 เซ็นลงนามการรับมอบยานพาหนะ (เจ้าของงาน 17 พ.ย. 2569 · ไม่อยู่ในชีต): คำขอ → ผู้ลงนามแต่ละคน · เซ็นแล้ว → กบค. */
     j.intake?.approvals.forEach((a) => {
       const nm = staff.find((s) => s.id === a.staffId)?.name ?? a.side;
       if (!a.result) ev(`sg-${a.staffId}-${a.requestId ?? a.sentAt}`, a.sentAt, a.side === "หน่วยงาน" ? `${nm} (หน่วยงาน ${unit})` : nm, N.signRequest(k), "warning", { view: "approve", po: j.poId, plate: j.plate, staff: a.staffId }, a.requestedAt);
@@ -755,7 +776,7 @@ export default function OverhaulPrototype() {
   return (
     <AppShell
       nav={mainNav(process.env.NEXT_PUBLIC_BASE_PATH || "")}
-      activeId={route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
+      activeId={route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "reserve" || route.view === "reserveItem" ? "overhaul-reserve" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
       notifications={
         <NotificationBell
           items={noti}
@@ -771,7 +792,7 @@ export default function OverhaulPrototype() {
     >
       {/* D-R1 เดิม: แถบ "ต้นแบบ: มุมมอง" — เอาออก 16 พ.ย. 2569 · มุมหน่วยงานเข้าจากเมนู "ตอบรับนัดหมาย" ใต้ Overhaul แทน */}
       {/* 19 พ.ย. 2569: รอข้อมูลจริงก่อน ไม่วาดข้อมูลตั้งต้นแล้วสลับ (หน้าอนุมัติปิดงานแว้บ) */}
-      {loaded ? body : (
+      {loaded ? <PrototypeStockProvider>{body}</PrototypeStockProvider> : (
         <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>
       )}
       <MockTools />

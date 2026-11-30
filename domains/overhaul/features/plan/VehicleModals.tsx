@@ -2,8 +2,8 @@
 /** Modal ของยานพาหนะในแผน — Scene B (refinement sprint 09)
  *  PriceModal = B.13 (ยังไม่กรอก) · B.10 (แก้ไข) · B.11 (validation) → B.12 (บันทึกสำเร็จ)
  *    ⚠ หัวข้อในจอเขียน "แก้ไขข้อมูลผู้ใช้ยานพาหนะ" (ก๊อปจากจออื่น) → ใช้ "ระบุราคารายคัน" (บันทึกใน review.md)
- *    ช่อง: ราคากลาง (บาท) · ราคาประเมิน Overhaul (บาท) · หมายเหตุ (ถ้ามี) · validation "กรุณาระบุจำนวนเงินตั้งแต่ 0.00 ขึ้นไป" (B.11)
- *    EC-22 ประเมิน Overhaul มากกว่าราคากลาง → เตือน ไม่บล็อก · EC-23 รับจุลภาค/ช่องว่าง ปัด 2 ตำแหน่ง (MONEY-001)
+ *    ช่อง: ราคากลางยานพาหนะใหม่ (บาท) · ราคาประเมิน Overhaul (บาท) · หมายเหตุ (ถ้ามี) · validation "กรุณาระบุจำนวนเงินตั้งแต่ 0.00 ขึ้นไป" (B.11)
+ *    EC-22 ประเมิน Overhaul มากกว่าราคากลางยานพาหนะใหม่ → เตือน ไม่บล็อก · EC-23 รับจุลภาค/ช่องว่าง ปัด 2 ตำแหน่ง (MONEY-001)
  *  VehicleInfoModal = B.9 ดูรายละเอียดรถจากแผน: ข้อมูลยานพาหนะ + ราคาในแผน (อ่านอย่างเดียว) */
 import { usePrototypeFill } from "../../prototype/MockTools";
 import { useState, type ReactNode } from "react";
@@ -48,7 +48,7 @@ export function MoneyField({ label, value, onChange, error, placeholder, onBlurC
 }
 
 /** T14 (เจ้าของงาน 14 พ.ย. 2569): title "ระบุราคา" · subtitle = ทะเบียน · ยี่ห้อ รุ่น (senior-ux-writing: บอกว่ากำลังระบุให้คันไหน) · ไม่มีช่องหมายเหตุ
- *  ช่องบังคับทั้งสอง (ราคาไม่บังคับตอนบันทึกแผน แต่เปิด modal แล้วต้องกรอกครบ — T13) */
+ *  ช่องบังคับทั้งสอง (เจ้าของงาน 25 พ.ย. 2569: ต้องกรอกทั้งคู่ก่อนบันทึกแผน) */
 export function PriceModal({ vehicle, onClose, onSave }: { vehicle: PlanVehicle | null; onClose: () => void; onSave: (p: { referencePrice: number; overhaulEstimate: number }) => void }) {
   const [ref, setRef] = useState("");
   const [est, setEst] = useState("");
@@ -89,9 +89,9 @@ export function PriceModal({ vehicle, onClose, onSave }: { vehicle: PlanVehicle 
       }}
     >
       <div className="flex flex-col gap-4">
-        <MoneyField label="ราคากลาง (บาท)" placeholder="ระบุราคากลาง" value={ref} onChange={setRef} error={err.ref} />
+        <MoneyField label="ราคากลางยานพาหนะใหม่ (บาท)" placeholder="ระบุราคากลางยานพาหนะใหม่" value={ref} onChange={setRef} error={err.ref} />
         <MoneyField label="ราคาประเมิน Overhaul (บาท)" placeholder="ระบุราคาประเมิน Overhaul" value={est} onChange={setEst} error={err.est} />
-        {/* เจ้าของงาน 19 พ.ย. 2569: เอาข้อความเตือน "ราคาประเมิน Overhaul สูงกว่าราคากลาง" ออก */}
+        {/* เจ้าของงาน 19 พ.ย. 2569: เอาข้อความเตือน "ราคาประเมิน Overhaul สูงกว่าราคากลางยานพาหนะใหม่" ออก */}
       </div>
     </Modal>
   );
@@ -124,7 +124,7 @@ export function VehicleInfoModal({ vehicle, onClose }: { vehicle: PlanVehicle | 
           <section>
             <h3 className="mb-1 text-md font-semibold text-black">ราคาในแผน</h3>
             <dl>
-              <Row label="ราคากลาง (บาท)">{vehicle.referencePrice === null ? "ยังไม่ระบุ" : `${currency(vehicle.referencePrice)} บาท`}</Row>
+              <Row label="ราคากลางยานพาหนะใหม่ (บาท)">{vehicle.referencePrice === null ? "ยังไม่ระบุ" : `${currency(vehicle.referencePrice)} บาท`}</Row>
               <Row label="ราคาประเมิน Overhaul (บาท)">{vehicle.overhaulEstimate === null ? "ยังไม่ระบุ" : `${currency(vehicle.overhaulEstimate)} บาท`}</Row>
               <Row label="หมายเหตุ">{vehicle.note || "-"}</Row>
             </dl>

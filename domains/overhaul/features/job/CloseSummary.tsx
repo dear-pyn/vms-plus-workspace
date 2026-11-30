@@ -120,6 +120,12 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job:
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       {/* เจ้าของงาน 17 พ.ย. 2569: ขั้น 7 แบ่ง 2 คอลัมน์เท่ากัน (ซ้าย ข้อมูลงาน · ขวา ยานพาหนะ) — เดิม 3:2 */}
       <div className="flex min-w-0 flex-col gap-8">
+        {c?.workPerformed?.trim() && (
+          <section className="flex flex-col gap-4">
+            <SectionHeader title="รายละเอียดงานที่ดำเนินการ" />
+            <p className="whitespace-pre-wrap">{c.workPerformed}</p>
+          </section>
+        )}
         <section className="flex flex-col gap-4">
           <SectionHeader title="ข้อมูลผู้ซ่อม" />
           <Box cols={2} items={[["ศูนย์บริการ/อู่", garage?.name], ["เบอร์โทร ศูนย์บริการ/อู่", garage?.phone], ["ที่อยู่", garage?.address]]} />
@@ -141,6 +147,7 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job:
               ...(w?.on
                 ? ([["วันเริ่มรับประกัน", w.start], ["วันหมดอายุประกัน", warrantyEnd(w.start, w.days)], ["จำนวนวันที่รับประกัน", w.days ? String(w.days) : ""]] as Array<[string, ReactNode]>)
                 : ([["การรับประกันงานซ่อม", "ไม่มี"]] as Array<[string, ReactNode]>)),
+              ...(w?.note ? [["หมายเหตุ", <span className="whitespace-pre-wrap">{w.note}</span>] as [string, ReactNode]] : []),
               ...(warrantyExtra ?? []),
             ]}
           />
@@ -153,8 +160,8 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job:
             items={[
               ["วันเริ่มสัญญา", po.contractStart],
               ["วันสิ้นสุดสัญญา", po.contractEnd],
-              ["วันที่รับรถเข้าอู่", job.intake?.date],
-              ["วันที่ส่งมอบรถคืน", c?.returnedAt],
+              ["วันที่รับยานพาหนะเข้าอู่", job.intake?.date],
+              ["วันที่ส่งมอบยานพาหนะคืน", c?.returnedAt],
             ]}
           />
         </section>
@@ -201,7 +208,7 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job:
       <div className="flex min-w-0 flex-col gap-8">
         <section className="flex flex-col gap-4">
           <SectionHeader title="ยานพาหนะ" />
-          {/* ภาพหน้าปิดงาน 16 พ.ย. 2569: การ์ดยานพาหนะแบบมีรูป (เลขไมล์ล่าสุด = เลขไมล์ปัจจุบันที่กรอกตอนตรวจรับรถ ขั้น 2) */}
+          {/* ภาพหน้าปิดงาน 16 พ.ย. 2569: การ์ดยานพาหนะแบบมีรูป (เลขไมล์ล่าสุด = เลขไมล์ปัจจุบันที่กรอกตอนตรวจรับยานพาหนะ ขั้น 2) */}
           <VehicleCard plate={job.plate} vehicle={vehicle} lastMileage={job.intake?.mileageKm} />
         </section>
         <section className="flex flex-col gap-4">

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { truncateProgress } from '../packages/rules/progress.mjs';
-import { sortProgress } from '../domains/overhaul/features/job/progress-sort.mjs';
+import { latestProgress, sortProgress } from '../domains/overhaul/features/job/progress-sort.mjs';
 test('progress display truncates, never promotes unfinished work to 100%', () => {
   for (const [value, expected] of [[99.98,99.9],[99.999,99.9],[100,100],[0,0],[12.39,12.3],[50.05,50]]) assert.equal(truncateProgress(value),expected);
 });
@@ -33,4 +33,14 @@ test('v2 warranty alerts: 30-day then 15-day round; closing with ≤15 days left
   assert.equal(alertsStartImmediately(end, at(11, 1)), true);
   assert.equal(alertsStartImmediately(end, at(10, 1)), false);
   assert.equal(alertsStartImmediately(end, new Date(2027, 0, 2)), false);
+});
+
+test('ซ่อมสำเร็จ uses the latest progress entry (newest date), not any entry that once hit 100%', () => {
+  const e = (id, at, percent) => ({ id, at, percent, detail: id });
+  assert.equal(latestProgress([]), null);
+  assert.equal(latestProgress([e('a', '10/11/2569 09:00', 100), e('b', '12/11/2569 09:00', 80)]).id, 'b');
+  // newer date wins even when added earlier
+  assert.equal(latestProgress([e('late', '20/11/2569 09:00', 100), e('back', '18/11/2569 09:00', 60)]).id, 'late');
+  // same timestamp → the one added last
+  assert.equal(latestProgress([e('x', '20/11/2569 09:00', 90), e('y', '20/11/2569 09:00', 100)]).id, 'y');
 });

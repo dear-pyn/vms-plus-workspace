@@ -1,11 +1,11 @@
 "use client";
-/** ขั้น 1 การนำรถเข้าอู่ (S7 · จอ OH2 / H.1–H.7) และขั้น 5 นัดรับรถ (S13 · N.1–N.5) — ฟอร์มเดียวกัน ต่างแค่คำ
+/** ขั้น 1 การนำยานพาหนะเข้าอู่ (S7 · จอ OH2 / H.1–H.7) และขั้น 5 นัดรับยานพาหนะ (S13 · N.1–N.5) — ฟอร์มเดียวกัน ต่างแค่คำ
  *  component: Section header · Text input (วันที่) · Input dropdown พิมพ์ค้น (ผู้ประสานงาน — Dropdown list item มีข้อความรอง "ตำแหน่ง · เบอร์") ·
  *    Text input State=Readonly (เบอร์ผู้ประสานงาน · ข้อมูลอู่จาก Purchase Order) · Alert Info/Warning/Success · Content item row ·
  *    Secondary button lg "ย้อนกลับ" · Primary button lg "ยืนยัน" (16 พ.ย. 2569: ตัดปุ่ม "ข้ามขั้นตอน" · เดิม "ยืนยันนัดหมาย")
  *  FigJam Section 11/15: ขั้น 1 ข้ามได้ (ยานพาหนะอยู่อู่แล้ว) · ขั้น 5 เพิ่มหมายเหตุ · ข้อความ toast จาก 16-overhaul-toast-notification.md ข้อ 13–16
- *  เจ้าของงานสั่ง 16 พ.ย. 2569: ขั้น 1 (ยังไม่ส่งนัด) มี Radio text card ให้เลือก "นัดหมาย" / "นำรถเข้า" ใต้ "รายละเอียดการนัดหมาย" แทนปุ่ม "ข้ามขั้นตอน"
- *    นัดหมาย (ค่าตั้งต้น) = ฟอร์มนัดเดิม · นำรถเข้า = ซ่อนช่องนัด · ปุ่มหลัก "ยืนยัน" → ไปขั้นตรวจรับรถทันที (ไม่มี Modal ยืนยัน) (onSkip เดิม) */
+ *  เจ้าของงานสั่ง 16 พ.ย. 2569: ขั้น 1 (ยังไม่ส่งนัด) มี Radio text card ให้เลือก "นัดหมาย" / "นำยานพาหนะเข้า" ใต้ "รายละเอียดการนัดหมาย" แทนปุ่ม "ข้ามขั้นตอน"
+ *    นัดหมาย (ค่าตั้งต้น) = ฟอร์มนัดเดิม · นำยานพาหนะเข้า = ซ่อนช่องนัด · ปุ่มหลัก "ยืนยัน" → ไปขั้นตรวจรับยานพาหนะทันที (ไม่มี Modal ยืนยัน) (onSkip เดิม) */
 import { usePrototypeFill } from "../../prototype/MockTools";
 import { mockDate } from "../../prototype/fixtures";
 import { useMemo, useState, type ReactNode } from "react";
@@ -18,11 +18,11 @@ import { SectionHeader, ContentItem } from "@ui/PageHeader";
 import { TextField } from "@ui/TextField";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
 import type { Appointment, DirectIntake, Garage, Staff } from "../po/types";
-import { GIVER_INFO, RECEIVER_INFO } from "../shared/messages";
+import { RECEIVER_INFO } from "../shared/messages";
 
 const WORD = {
-  1: { section: "นัดหมายนำรถเข้าอู่", from: "นำรถเข้าตั้งแต่วันที่", range: "ช่วงเวลาที่นำรถเข้า" /* 18 พ.ย. 2569: ให้ตรงป้ายในฟอร์ม (L.range) */, garage: "ชื่ออู่" },
-  5: { section: "นัดหมายรับรถ", from: "นัดรับรถตั้งแต่วันที่", range: "ช่วงเวลาที่นัดรับรถ", garage: "ชื่ออู่ (ค่าตั้งต้นจาก Purchase Order)" },
+  1: { section: "นัดหมายนำยานพาหนะเข้าอู่", from: "นำยานพาหนะเข้าตั้งแต่วันที่", range: "ช่วงเวลาที่นำยานพาหนะเข้า" /* 18 พ.ย. 2569: ให้ตรงป้ายในฟอร์ม (L.range) */, garage: "ชื่ออู่" },
+  5: { section: "นัดหมายรับรถ", from: "นัดรับยานพาหนะตั้งแต่วันที่", range: "ช่วงเวลาที่นัดรับยานพาหนะ", garage: "ชื่ออู่ (ค่าตั้งต้นจาก Purchase Order)" },
 } as const;
 
 const ROW_COLS = { 2: "grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2", 3: "grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-3", 4: "grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-4" } as const;
@@ -54,32 +54,35 @@ export function StepAppointment({
   past?: boolean;
   onBack: () => void;
   onSubmit: (a: Appointment) => Promise<boolean>;
-  /** ขั้น 1 เลือก "นำรถเข้า" — ส่งวันที่ · เลขไมล์ปัจจุบัน · ผู้ประสานงาน (กบค.) */
+  /** ขั้น 1 เลือก "นำยานพาหนะเข้า" — ส่งวันที่ · เลขไมล์ปัจจุบัน · ผู้ประสานงาน (กบค.) */
   onSkip: (d: DirectIntake) => void;
   /** ต้นแบบเท่านั้น: จำลองหน่วยงานตอบกลับ (ฝั่งหน่วยงานคือ scene R / S16) */
   onSimulateReply?: (accepted: boolean) => void;
 }) {
   const w = WORD[kind];
+  const defaultCoordinatorId = kind === 1 ? staff.find((s) => s.mainDepartmentAdmin)?.id ?? "" : "";
   /* เจ้าของงาน 16 พ.ย. 2569 (ภาพ UAT): ยังไม่ส่ง / ถูกปฏิเสธ = ฟอร์มกรอกได้ ค่าตั้งต้นจากนัดเดิม ·
      ส่งนัดแล้วรอตอบรับ = หน้ารอตอบกลับ (กด "แก้ไขนัดหมาย" แล้วเป็นฟอร์ม) · ตอบรับแล้ว / ย้อนดู / มุมมองดูอย่างเดียว = อ่านอย่างเดียว */
   const waiting = !!appt && !appt.reply && !rejected;
   const [editMode, setEditMode] = useState(false);
   const editing = !past && !readOnly && !appt?.reply?.accepted && (!waiting || editMode);
-  const init = useMemo(() => ({ from: appt?.from ?? "", to: appt?.to ?? "", coordinatorId: appt?.coordinatorId ?? "", note: appt?.note ?? "" }), [appt]);
+  const init = useMemo(() => ({ from: appt?.from ?? "", to: appt?.to ?? "", coordinatorId: appt?.coordinatorId ?? defaultCoordinatorId, note: appt?.note ?? "" }), [appt, defaultCoordinatorId]);
   const [f, setF] = useState(init);
   const [err, setErr] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   /** ยังไม่ส่งนัด: เลือกได้ว่าจะนัดหมาย หรือไม่มีการนัดหมาย — ขั้น 1 และขั้น 5 (เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 เหมือนขั้น 1 · ไม่ใช่การข้ามขั้น แต่เป็นอีกวิธี — แทน D-N1) */
-  const canDirect = !appt;
-  /* ภาพเจ้าของงาน 16 พ.ย. 2569: เปิดหน้ามายังไม่เลือก — ปุ่ม "ยืนยัน" ปิดจนกว่าจะเลือก */
-  const [mode, setMode] = useState<"" | "appt" | "direct">(canDirect ? "" : "appt");
+  /* เจ้าของงาน 25 พ.ย. 2569 "กดแก้ไขนัดหมายแล้วต้องแก้ไขได้หมด ยกเว้นเค้าตอบรับแล้ว": เปลี่ยนเป็นไม่มีการนัดหมายได้จนกว่าหน่วยงานตอบรับ */
+  const canDirect = !appt?.reply?.accepted;
+  /* ภาพเจ้าของงาน 16 พ.ย. 2569: เปิดหน้ามายังไม่เลือก — ปุ่ม "ยืนยัน" ปิดจนกว่าจะเลือก · ส่งนัดแล้ว = "นัดหมาย" เลือกไว้ */
+  const [mode, setMode] = useState<"" | "appt" | "direct">(appt ? "appt" : "");
   const direct = canDirect && mode === "direct";
   const [dx, setDx] = useState({ date: "" });
   /** เปลี่ยนรูปแบบ = ล้างค่าเก่าทั้งหมด (วันที่ · ผู้ประสานงาน · error) — เจ้าของงาน 16 พ.ย. 2569 */
   const pickMode = (m: "appt" | "direct") => {
     if (m === mode) return;
     setMode(m);
-    setF({ from: "", to: "", coordinatorId: "", note: "" });
+    /* กลับมา "นัดหมาย" ระหว่างแก้ไขนัดเดิม = คืนค่านัดที่ส่งไว้ */
+    setF(m === "appt" && appt ? init : { from: "", to: "", coordinatorId: defaultCoordinatorId, note: "" });
     setDx({ date: "" });
     setErr({});
   };
@@ -94,7 +97,7 @@ export function StepAppointment({
       setF({ from: mockDate(), to: mockDate(), coordinatorId: preset === "missing" ? "" : coordinatorId, note: preset === "error" ? "error — ทดสอบบันทึกไม่สำเร็จ" : "ข้อมูลนัดหมายจำลอง" });
     }
   }, editing && !saving);
-  const dayWord = kind === 1 ? "วันที่นำรถเข้า" : "วันที่ส่งมอบรถคืน";
+  const dayWord = kind === 1 ? "วันที่นำยานพาหนะเข้า" : "วันที่ส่งมอบยานพาหนะคืน";
   function checkDirect(x = dx): string {
     if (!x.date) return `กรุณาเลือก${dayWord}`;
     const d = parseThaiDate(x.date);
@@ -102,7 +105,7 @@ export function StepAppointment({
     return d > new Date() ? `${dayWord}ต้องไม่หลังวันนี้` : "";
   }
   function submitDirect() {
-    /* "ไม่มีการนัดหมาย" (ภาพ 16 พ.ย. 2569): วันที่นำรถเข้า 1 วัน + ผู้ประสานงาน · ไม่มีช่องเลขไมล์ · ไม่มี Modal ยืนยัน → ไปขั้นตรวจรับรถทันที */
+    /* "ไม่มีการนัดหมาย" (ภาพ 16 พ.ย. 2569): วันที่นำยานพาหนะเข้า 1 วัน + ผู้ประสานงาน · ไม่มีช่องเลขไมล์ · ไม่มี Modal ยืนยัน → ไปขั้นตรวจรับยานพาหนะทันที */
     const e = { range: checkDirect(), coord: check("coord") };
     setErr((x) => ({ ...x, ...e }));
     if (!Object.values(e).some(Boolean)) onSkip({ date: dx.date, coordinatorId: f.coordinatorId });
@@ -127,7 +130,7 @@ export function StepAppointment({
       const s = parseThaiDate(x.from);
       return s && d < s ? "วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม" : "";
     }
-    if (k === "coord") return x.coordinatorId ? "" : kind === 1 ? "กรุณาเลือกผู้ส่งมอบรถ" : "กรุณาเลือกผู้รับมอบรถ";
+    if (k === "coord") return x.coordinatorId ? "" : kind === 1 ? "กรุณาเลือกผู้ส่งมอบยานพาหนะ" : "กรุณาเลือกผู้รับมอบยานพาหนะ";
     return "";
   }
   async function submit() {
@@ -151,9 +154,9 @@ export function StepAppointment({
       </dl>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <TextField label={w.range} readOnly value={`${appt.from} - ${appt.to}`} />
-        {/* เจ้าของงาน 17 พ.ย. 2569: ขั้น 1 = ผู้ส่งมอบรถ (หน่วยงาน) · ขั้น 5 = ผู้รับมอบรถ (หน่วยงาน) — เดิม ผู้ประสานงาน (กบค.) */}
-        <TextField label={kind === 1 ? "ผู้ส่งมอบรถ" : "ผู้รับมอบรถ"} info={kind === 1 ? GIVER_INFO : RECEIVER_INFO} readOnly value={coord?.name ?? ""} />
-        <TextField label={kind === 1 ? "เบอร์โทรศัพท์ผู้ส่งมอบรถ" : "เบอร์โทรศัพท์ผู้รับมอบรถ"} readOnly value={coord?.phone ?? ""} />
+        {/* เจ้าของงาน 17 พ.ย. 2569: ขั้น 1 = ผู้ส่งมอบยานพาหนะ (หน่วยงาน) · ขั้น 5 = ผู้รับมอบยานพาหนะ (หน่วยงาน) — เดิม ผู้ประสานงาน (กบค.) */}
+        <TextField label={kind === 1 ? "ผู้ส่งมอบยานพาหนะ" : "ผู้รับมอบยานพาหนะ"} info={kind === 1 ? undefined /* เจ้าของงาน 27 พ.ย. 2569: ผู้ส่งมอบไม่ต้องมี helper */ : RECEIVER_INFO} readOnly value={coord?.name ?? ""} />
+        <TextField label={kind === 1 ? "เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ" : "เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ"} readOnly value={coord?.phone ?? ""} />
         {/* คำตอบของหน่วยงาน — แทน Alert เดิม (ตัด 18 พ.ย. 2569) · Text input Readonly แบบเดียวกับช่องข้างบน */}
         {appt.reply?.accepted && appt.reply.date && <TextField label="วันที่หน่วยงานเลือก" readOnly value={appt.reply.date} />}
         {appt.reply && !appt.reply.accepted && <TextField label="เหตุผลที่หน่วยงานปฏิเสธ" readOnly value={appt.reply.reason || "—"} className="md:col-span-2" />}
@@ -214,26 +217,28 @@ export function StepAppointment({
   }
 
   /* ขั้น 1 ตามภาพเจ้าของงาน 16 พ.ย. 2569 (3 สถานะ: ยังไม่เลือก · นัดหมาย · ไม่มีการนัดหมาย):
-     Section header "รูปแบบการนำรถเข้าอู่" + Radio text card 2 ใบ · Section header "รายละเอียดการนำรถเข้า" + กล่องเทาข้อมูลอู่ ·
-     แถว 3 ช่อง: ช่วงเวลาที่นำรถเข้า (นัดหมาย = ช่วงวัน · ไม่มีการนัดหมาย = วันเดียว) · ผู้ประสานงาน (Input dropdown) · เบอร์โทรศัพท์ผู้รับมอบรถ (ระบบเติมให้)
-     ขั้น 5 / แก้นัดที่ส่งแล้ว ใช้ "รายละเอียดการนัดหมาย" · ผู้รับมอบรถ (หน่วยงาน) (เจ้าของงาน 17 พ.ย. 2569 เดิม ผู้ประสานงาน (กบค.)) */
+     Section header "รูปแบบการนำยานพาหนะเข้าอู่" + Radio text card 2 ใบ · Section header "รายละเอียดการนำยานพาหนะเข้า" + กล่องเทาข้อมูลอู่ ·
+     แถว 3 ช่อง: ช่วงเวลาที่นำยานพาหนะเข้า (นัดหมาย = ช่วงวัน · ไม่มีการนัดหมาย = วันเดียว) · ผู้ประสานงาน (Input dropdown) · เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ (ระบบเติมให้)
+     ขั้น 5 / แก้นัดที่ส่งแล้ว ใช้ "รายละเอียดการนัดหมาย" · ผู้รับมอบยานพาหนะ (หน่วยงาน) (เจ้าของงาน 17 พ.ย. 2569 เดิม ผู้ประสานงาน (กบค.)) */
   const L = kind === 1
-    ? { mode: "รูปแบบการนำรถเข้าอู่", apptDesc: "หน่วยงานนัดหมายกับเจ้าของรถก่อนนำรถเข้า", directDesc: "กรณีที่รถถึงอู่ก่อนมีการนัดหมาย", detail: "รายละเอียดการนำรถเข้า", range: "ช่วงเวลาที่นำรถเข้า", day: "วันที่นำรถเข้า", dayPh: "เลือกวันที่นำรถเข้า", coord: "ผู้ประสานงาน", phone: "เบอร์โทรศัพท์ผู้รับมอบรถ" }
-    : { mode: "รูปแบบการรับรถคืน", apptDesc: "นัดหน่วยงานมารับรถที่อู่", directDesc: "หน่วยงานรับรถคืนแล้ว หรือส่งคืนโดยไม่ต้องนัด", detail: "รายละเอียดการรับรถคืน", range: "ช่วงเวลาที่นัดรับรถ", day: "วันที่ส่งมอบรถคืน", dayPh: "เลือกวันที่ส่งมอบรถคืน", coord: "ผู้รับมอบรถ", phone: "เบอร์โทรศัพท์ผู้รับมอบรถ" };
-  /* เจ้าของงาน 17 พ.ย. 2569: ขั้น 1 (ทั้งนัดหมายและไม่มีการนัดหมาย) — "ผู้ประสานงาน" เปลี่ยนเป็น "ผู้ส่งมอบรถ" = คนของหน่วยงานที่นำรถมาส่ง
-     (เลือกจากพนักงานหน่วยงาน ไม่ใช่ กบค.) · ขั้น 5 "ผู้ประสานงาน" เปลี่ยนเป็น "ผู้รับมอบรถ (หน่วยงาน)" = คนของหน่วยงานที่มารับรถคืน (เลือกจากพนักงานหน่วยงาน) ·
-     เก็บใน coordinatorId เหมือนเดิม (ความหมาย = ผู้ส่งมอบรถ เมื่อเป็นขั้น 1 · ผู้รับมอบรถ เมื่อเป็นขั้น 5) */
+    ? { mode: "รูปแบบการนำยานพาหนะเข้าอู่", apptDesc: "หน่วยงานนัดหมายกับเจ้าของยานพาหนะก่อนนำยานพาหนะเข้า", directDesc: "กรณีที่ยานพาหนะถึงอู่ก่อนมีการนัดหมาย", detail: "รายละเอียดการนำยานพาหนะเข้า", range: "ช่วงเวลาที่นำยานพาหนะเข้า", day: "วันที่นำยานพาหนะเข้า", dayPh: "เลือกวันที่นำยานพาหนะเข้า", coord: "ผู้ประสานงาน", phone: "เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ" }
+    : { mode: "รูปแบบการรับยานพาหนะคืน", apptDesc: "นัดหน่วยงานมารับยานพาหนะที่อู่", directDesc: "หน่วยงานรับยานพาหนะคืนแล้ว หรือส่งคืนโดยไม่ต้องนัด", detail: "รายละเอียดการรับยานพาหนะคืน", range: "ช่วงเวลาที่นัดรับยานพาหนะ", day: "วันที่ส่งมอบยานพาหนะคืน", dayPh: "เลือกวันที่ส่งมอบยานพาหนะคืน", coord: "ผู้รับมอบยานพาหนะ", phone: "เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ" };
+  /* เจ้าของงาน 17 พ.ย. 2569: ขั้น 1 (ทั้งนัดหมายและไม่มีการนัดหมาย) — "ผู้ประสานงาน" เปลี่ยนเป็น "ผู้ส่งมอบยานพาหนะ" = คนของหน่วยงานที่นำรถมาส่ง
+     (เลือกจากพนักงานหน่วยงาน ไม่ใช่ กบค.) · ขั้น 5 "ผู้ประสานงาน" เปลี่ยนเป็น "ผู้รับมอบยานพาหนะ (หน่วยงาน)" = คนของหน่วยงานที่มารับยานพาหนะคืน (เลือกจากพนักงานหน่วยงาน) ·
+     เก็บใน coordinatorId เหมือนเดิม (ความหมาย = ผู้ส่งมอบยานพาหนะ เมื่อเป็นขั้น 1 · ผู้รับมอบยานพาหนะ เมื่อเป็นขั้น 5) */
   const giver = kind === 1;
-  const P = giver ? { label: "ผู้ส่งมอบรถ", info: GIVER_INFO, unit: "หน่วยงาน", empty: "ไม่พบรายชื่อ", phone: "เบอร์โทรศัพท์ผู้ส่งมอบรถ", hint: "แสดงเมื่อเลือกผู้ส่งมอบรถ" } : { label: L.coord, info: RECEIVER_INFO, unit: "หน่วยงาน", empty: "ไม่พบรายชื่อ", phone: L.phone, hint: "แสดงเมื่อเลือกผู้รับมอบรถ" };
+  const P = giver ? { label: "ผู้ส่งมอบยานพาหนะ", info: undefined /* 27 พ.ย. 2569 ไม่มี helper */, unit: "หน่วยงาน", empty: "ไม่พบรายชื่อ", phone: "เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ", hint: "แสดงเมื่อเลือกผู้ส่งมอบยานพาหนะ" } : { label: L.coord, info: RECEIVER_INFO, unit: "หน่วยงาน", empty: "ไม่พบรายชื่อ", phone: L.phone, hint: "แสดงเมื่อเลือกผู้รับมอบยานพาหนะ" };
   return (
     <>
-      {canDirect && (
+      {/* เจ้าของงาน 25 พ.ย. 2569: แก้ไขนัดหมาย (ส่งนัดแล้ว / ถูกปฏิเสธ) ต้องเห็น radio ด้วย — "นัดหมาย" เลือกไว้ · เปลี่ยนเป็น "ไม่มีการนัดหมาย" ได้ (นัดเดิมถูกยกเลิกเมื่อบันทึก) */}
+      {/* เจ้าของงาน 26 พ.ย. 2569: radio มีเฉพาะตอนนัด (ยังไม่ส่ง) และตอนแก้ไขนัดหมาย · ตอบรับแล้ว/ย้อนดู = ไม่มี */}
+      {editing && (
         <section className="flex flex-col gap-6">
           <SectionHeader title={L.mode} />
           {/* Radio text card (ไฟล์ Component · สูง 81 p16 r8) — ความกว้างตามภาพเจ้าของงาน 16 พ.ย. 2569: การ์ดละ 370px เว้น 20px (วัดเทียบเนื้อหา 1296) · จอแคบเรียงลงเต็มกว้าง */}
           <div role="radiogroup" aria-label={L.mode} className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(2,minmax(0,370px))]">
             <RadioCard name="intake-mode" checked={mode === "appt"} onChange={() => pickMode("appt")} title="นัดหมาย" description={L.apptDesc} />
-            <RadioCard name="intake-mode" checked={mode === "direct"} onChange={() => pickMode("direct")} title="ไม่มีการนัดหมาย" description={L.directDesc} />
+            <RadioCard name="intake-mode" checked={mode === "direct"} onChange={() => pickMode("direct")} title="ไม่มีการนัดหมาย" description={L.directDesc} disabled={!canDirect} />
           </div>
         </section>
       )}
@@ -248,7 +253,7 @@ export function StepAppointment({
           {direct ? (
             <DateField
               label={L.day}
-              placeholder={L.dayPh} /* เจ้าของงาน 17 พ.ย. 2569: ไม่มีการนัดหมาย ขั้น 1 "เลือกวันที่นำรถเข้า" · ขั้น 5 "เลือกวันที่ส่งมอบรถคืน" */
+              placeholder={L.dayPh} /* เจ้าของงาน 17 พ.ย. 2569: ไม่มีการนัดหมาย ขั้น 1 "เลือกวันที่นำยานพาหนะเข้า" · ขั้น 5 "เลือกวันที่ส่งมอบยานพาหนะคืน" */
               max={new Date()} /* เกิดขึ้นแล้ว — ห้ามเป็นวันในอนาคต */
               value={dx.date}
               onChange={(v) => { setDx((x) => ({ ...x, date: v })); setErr((e) => ({ ...e, range: "" })); }}
@@ -288,8 +293,9 @@ export function StepAppointment({
         <Button variant="secondary" size="lg" onClick={() => (editMode ? setEditMode(false) : requestLeave())}>
           ย้อนกลับ
         </Button>
-        {/* ปุ่มเดียว "ยืนยัน" — นัดหมาย = ส่งนัด · ไม่มีการนัดหมาย = ไปขั้นตรวจรับรถทันที · ยังไม่เลือกรูปแบบ = ปิด */}
-        <Button size="lg" disabled={!mode} onClick={direct ? submitDirect : submit} loading={saving}>
+        {/* ปุ่มเดียว "ยืนยัน" — นัดหมาย = ส่งนัด · ไม่มีการนัดหมาย = ไปขั้นตรวจรับยานพาหนะทันที · ยังไม่เลือกรูปแบบ = ปิด */}
+        {/* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */}
+        <Button size="lg" disabled={!mode || !f.coordinatorId || (direct ? !dx.date : !f.from || !f.to)} onClick={direct ? submitDirect : submit} loading={saving}>
           ยืนยัน
         </Button>
       </div>

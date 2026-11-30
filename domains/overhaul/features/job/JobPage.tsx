@@ -2,7 +2,7 @@
 /** หน้างานรายคัน — จอ OH2 / H–P (S7–S15) : Page header (breadcrumb 4 ชั้น + Badge outline สถานะ) · ข้อมูลยานพาหนะ · Progress steps · เนื้อหาขั้น
  *  ขั้นที่ผ่านแล้วกดดูย้อนหลังได้ (S17 "ดูย้อนหลัง") · ขั้นยังไม่ถึงกดไม่ได้
  *  ขั้น: 1/5 StepAppointment · 2 StepIntake · 3 StepProgress · 4 StepInspection · 6 StepClose · 7 StepSendApproval · viewOnly = มุมหน่วยงานเจ้าของ (S17) */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { OutlineBadge } from "@ui/Badge";
 import { PageHeader, SectionHeader } from "@ui/PageHeader";
 import { EmptyState } from "@ui/EmptyState";
@@ -12,15 +12,17 @@ import type { PlanVehicle } from "../vehicle/types";
 import { JOB_STATUS, JOB_STEPS, type Appointment, type Garage, type JobCode, type PurchaseOrder, type Staff, type VehicleJob } from "../po/types";
 import { Row, StepAppointment } from "./StepAppointment";
 import { StepIntake, type IntakeDraft } from "./StepIntake";
-import { StepProgress, type ProgressDraft } from "./StepProgress";
+import { StepProgress, canFinish, type ProgressDraft } from "./StepProgress";
+import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
-import { canRequisition, requisitionsOf, withCancelledLine, withCancelledPart, withNewRequisition, withPartQty, withdrawnParts } from "./requisition";
-import type { Requisition, RequisitionLine } from "../po/types";
+import { SentBackAttachments } from "./SentBackAttachments";
+import { canRequisition, closeParts, requisitionsOf, withNewRequisition } from "./requisition";
+import type { Requisition, RequisitionApprovers, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
-import type { Inspection } from "../po/types";
+import type { Inspection, ProgressEntry } from "../po/types";
 import { StepClose, type CloseDraft } from "./StepClose";
 import { StepSendApproval } from "./StepSendApproval";
-import { emptyChecks, intakeLocked, validateIntakeForSign } from "./intake";
+import { emptyChecks, intakeLocked, validateIntakeForSign, advanceSignedIntake } from "./intake";
 import { todayThai } from "../shared/time";
 import { nowStamp } from "../shared/time";
 import { T, jobKey, type ToastMsg } from "../shared/messages";
@@ -68,6 +70,12 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   const view = selection.code === job.code ? Math.min(selection.step, current) : Math.min(current, 7);
   const setViewing = (step: number) => setSelection({ code: job.code, step });
   const key = jobKey(po.id, job.plate);
+  /* เจ้าของงาน 25 พ.ย. 2569: เปิดงานที่เซ็นลงนามครบสองฝ่ายแล้วแต่ยังค้างขั้น 2 (ข้อมูลเดิม) → บันทึกการรับยานพาหนะให้และไปขั้น 3 */
+  useEffect(() => {
+    if (viewOnly) return;
+    const next = advanceSignedIntake(job, nowStamp());
+    if (next) onUpdate(next);
+  }, [job, viewOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (code: JobCode, patch: Partial<VehicleJob>, toast?: ToastMsg) => {
     onUpdate({ ...job, ...patch, code }, toast);
     setSelection({ code, step: JOB_STATUS[code].step });
@@ -81,7 +89,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     }
     const range = `${a.from} – ${a.to}`;
     if (kind === 1) set("V2", { appt1: a, detail: [`นัดเข้าอู่ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent()); // ชีต OH-Toast แถว 13
-    else set("V8", { appt5: a, detail: [`นัดรับรถ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent());
+    else set("V8", { appt5: a, detail: [`นัดรับยานพาหนะ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent());
     return true;
   }
   function reply(kind: 1 | 5, accepted: boolean) {
@@ -91,15 +99,15 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     const r = accepted ? { accepted, date: a.from, at: today } : { accepted, reason: "ยานพาหนะติดภารกิจซ่อมบำรุงสายส่ง ขอเลื่อนนัด", at: today };
     const unit = vehicle?.affiliation ?? "";
     // ต้นแบบ: ตอบรับแล้วถือว่าถึงวันนัด → ขั้นถัดไปทันที (V4 → V4.1 · V10)
-    if (kind === 1) set(accepted ? "V4.1" : "V3", { appt1: { ...a, reply: r }, detail: accepted ? [`นัดเข้าอู่ ${a.from}`, "รอตรวจรับรถ"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }, accepted ? T.apptAccepted() : T.apptRejected(unit, key));
-    else set(accepted ? "V10" : "V9", { appt5: { ...a, reply: r }, detail: accepted ? [`นัดรับรถ ${a.from}`, "รอปิดงาน"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }, accepted ? T.apptAccepted() : T.apptRejected(unit, key));
+    if (kind === 1) set(accepted ? "V4.1" : "V3", { appt1: { ...a, reply: r }, detail: accepted ? [`นัดเข้าอู่ ${a.from}`, "รอตรวจรับยานพาหนะ"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }, accepted ? T.apptAccepted() : T.apptRejected(unit, key));
+    else set(accepted ? "V10" : "V9", { appt5: { ...a, reply: r }, detail: accepted ? [`นัดรับยานพาหนะ ${a.from}`, "รอปิดงาน"] : ["หน่วยงานปฏิเสธนัด", "รอแก้นัดหมาย"] }, accepted ? T.apptAccepted() : T.apptRejected(unit, key));
   }
 
   /** จำลองบันทึกไม่สำเร็จ (toast แถว 26): ข้อความที่กรอกมีคำว่า "error" */
   const fail = (...texts: string[]) => texts.some((t) => /error/i.test(t));
 
   /** ขั้น 2 (คำสั่งล่าสุด 17 พ.ย. 2569): เซ็นรับทราบครบสองฝ่ายแล้ว "บันทึกและถัดไป" → ติดตามงานซ่อม
-   *  วันที่/เลขไมล์รับรถ ระบบใส่ให้จากขั้น 1 (นำรถเข้า · วันที่หน่วยงานเลือก) หรือวันที่บันทึก */
+   *  วันที่/เลขไมล์รับรถ ระบบใส่ให้จากขั้น 1 (นำยานพาหนะเข้า · วันที่หน่วยงานเลือก) หรือวันที่บันทึก */
   async function saveIntake(d: IntakeDraft): Promise<boolean> {
     await wait(600);
     if (fail(...d.checks.map((c) => c.note))) {
@@ -111,13 +119,13 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     const at = nowStamp();
     const intake = { date, mileageKm: d.mileage ? Number(d.mileage.replace(/,/g, "")) : (job.direct1?.mileageKm ?? null), engineHours: d.hours ? Number(d.hours.replace(/,/g, "")) : null, checks: d.checks, delivererId: d.delivererId, receiverId: d.receiverId, photos: d.photos,
       approvals: job.intake?.approvals ?? [], // ส่งอนุมัติ/เซ็นแล้วทีละคนก่อนบันทึก (sendSign)
-      log: [...(job.intake?.log ?? []), { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "บันทึกรายการเอกสารรับรถ" }], confirmedAt: at };
+      log: [...(job.intake?.log ?? []), { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "บันทึกรายการเอกสารรับยานพาหนะ" }], confirmedAt: at };
     const signedIntake = { ...job.intake!, confirmedAt: at, log: intake.log };
     set("V5", { intake: signedIntake, progress: 0, progressLog: job.progressLog ?? [], detail: ["อยู่อู่ 0 วัน", `รับรถ ${date}`] }, T.intakeConfirmed()); // ชีต OH-Toast แถว 17
     return true;
   }
 
-  /** ขั้น 2 ลงนามการรับมอบรถ — กระดานเจ้าของงาน 17 พ.ย. 2569: เลือกผู้ลงนาม → "ส่งอนุมัติ" (แจ้งเตือนให้คนนั้นเซ็นรับทราบจากหน้าเซ็นลงนาม)
+  /** ขั้น 2 ลงนามการรับมอบยานพาหนะ — กระดานเจ้าของงาน 17 พ.ย. 2569: เลือกผู้ลงนาม → "ส่งอนุมัติ" (แจ้งเตือนให้คนนั้นเซ็นรับทราบจากหน้าเซ็นลงนาม)
    *  ยังไม่เซ็น → "แก้ไข" เปลี่ยนคนแล้วส่งใหม่ได้ · เก็บลง job.intake ทันที (งานยังอยู่ขั้น 2 · ยังไม่มี confirmedAt) */
   async function sendSign(side: "หน่วยงาน" | "กบค.", staffId: string, draft: IntakeDraft): Promise<boolean> {
     if (Object.keys(validateIntakeForSign(draft)).length) return false;
@@ -131,13 +139,13 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       ...(!intakeLocked(base) ? { date: draft.date, mileageKm: draft.mileage ? Number(draft.mileage.replace(/,/g,"")) : null, engineHours: draft.hours ? Number(draft.hours.replace(/,/g,"")) : null, checks: draft.checks, photos: draft.photos, delivererId: draft.delivererId, receiverId: draft.receiverId } : {}),
       ...(side === "หน่วยงาน" ? { delivererId: staffId } : { receiverId: staffId }),
       approvals: [...base.approvals.filter((a) => a.side !== side), { side, staffId, sentAt: at, requestId: crypto.randomUUID(), requestedAt: Date.now() }],
-      log: [...base.log, { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: `ส่งให้ ${who} เซ็นลงนามการรับมอบรถ` }],
+      log: [...base.log, { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: `ส่งให้ ${who} เซ็นลงนามการรับมอบยานพาหนะ` }],
     };
     onUpdate({ ...job, intake }, T.apptSent() /* New toast "บันทึกข้อมูลสำเร็จ" */);
     return true;
   }
 
-  // ขั้น 3 — toast แถว 18–21 · ความคืบหน้าล่าสุด (รายการท้ายสุด) = ความคืบหน้าของงาน
+  // ขั้น 3 — toast แถว 18–21 · ความคืบหน้าล่าสุด (วันที่ใหม่สุด · latestProgress) = ความคืบหน้าของงาน
   async function saveProgress(d: ProgressDraft, id?: string): Promise<boolean> {
     await wait(500);
     if (fail(d.detail, d.note)) {
@@ -146,73 +154,58 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     }
     const log = job.progressLog ?? [];
     const next = id ? log.map((e) => (e.id === id ? { ...e, ...d } : e)) : [...log, { id: `pg-${Date.now()}`, at: nowStamp(), ...d }];
-    const last = next[next.length - 1];
+    const last = latestProgress(next) as ProgressEntry | null;
     set("V5", { progressLog: next, progress: last?.percent ?? 0 }, id ? T.progressEdited() : T.progressAdded() /* แถว 19 · 18 */);
     return true;
   }
   async function deleteProgress(id: string): Promise<boolean> {
     await wait(400);
     const next = (job.progressLog ?? []).filter((e) => e.id !== id);
-    set("V5", { progressLog: next, progress: next[next.length - 1]?.percent ?? 0 }, T.progressDeleted() /* แถว 20 */);
+    set("V5", { progressLog: next, progress: (latestProgress(next) as ProgressEntry | null)?.percent ?? 0 }, T.progressDeleted() /* แถว 20 */);
     return true;
   }
   async function finishRepair(): Promise<boolean> {
     await wait(500);
+    if (!canFinish(job.progressLog ?? [])) return false; // server ตรวจซ้ำ: ความคืบหน้าล่าสุดต้องเป็น 100%
     set("V6", { progress: 100, detail: [`ซ่อมเสร็จ ${nowStamp().slice(0, 10)}`, "รอตรวจรับงาน"] }, T.repairDone() /* แถว 21 */);
     return true;
   }
 
   async function confirmInspection(d: Omit<Inspection, "confirmedAt">): Promise<boolean> {
     await wait(600);
+    if (!d.safety.length) return false; // server ตรวจซ้ำ: เอกสาร Safety Inspection บังคับ (25 พ.ย. 2569)
     if (fail(...[...d.safety, ...d.other, ...d.photos].map((f) => f.name))) {
       { const t = T.stepSaveFail(); onNotify(t.msg, "error", t.description); } // ชีต OH-Toast แถว 26
       return false;
     }
-    set("V7", { inspection: { ...d, confirmedAt: nowStamp() }, detail: ["ตรวจรับงานแล้ว", "รอนัดรับรถ"] }, T.inspectionConfirmed()); // ชีต OH-Toast แถว 22
+    set("V7", { inspection: { ...d, confirmedAt: nowStamp() }, detail: ["ตรวจรับงานแล้ว", "รอนัดรับยานพาหนะ"] }, T.inspectionConfirmed()); // ชีต OH-Toast แถว 22
     return true;
   }
 
   /* v2 EC-56: ใบเบิกอะไหล่เก็บที่ยานพาหนะในแผน (เบิกได้ก่อนมี Purchase Order ที่หน้ารายละเอียดแผน) · หน้านี้ = ขั้น 3 เบิกเพิ่มระหว่างซ่อม · กดซ่อมสำเร็จแล้วล็อก */
   const reqs = requisitionsOf(vehicle?.requisitions, job.code);
   const reqEditable = !viewOnly && !!onRequisitions && canRequisition(job.code);
-  async function addRequisition(_plate: string, lines: RequisitionLine[]): Promise<boolean> {
+  async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers): Promise<boolean> {
     await wait(500);
-    const { next } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", `rq-${Date.now()}`);
+    if (!reqEditable || !lines.length) return false;
+    const { next } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers);
     onRequisitions?.(job.plate, next, { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ รอเบิกจากคลัง` });
     return true;
   }
-  async function cancelRequisition(_plate: string, reqId: string, partId: string, reason: string): Promise<boolean> {
-    await wait(400);
-    const next = canRequisition(job.code) ? withCancelledLine(reqs, reqId, partId, reason, nowStamp()) : null;
-    if (!next) return false;
-    onRequisitions?.(job.plate, next, { msg: "ยกเลิกรายการเบิกสำเร็จ" });
-    return true;
-  }
-  /* ขั้น 3 ตารางแบบขั้น 6 (เจ้าของงาน 24 พ.ย. 2569 "ปรับจำนวนต่อได้"): แก้จำนวนในแถว = ปรับส่วนที่รอเบิกจากคลัง ทันทีไม่มี toast (กด −/+ ถี่) */
-  function setPartQty(_plate: string, partId: string, price: number, qty: number): boolean {
-    const next = reqEditable ? withPartQty(reqs, partId, price, qty, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", `rq-${Date.now()}`) : null;
-    if (!next || next === reqs) return false;
-    onRequisitions?.(job.plate, next);
-    return true;
-  }
-  async function cancelPart(_plate: string, partId: string, price: number, reason: string): Promise<boolean> {
-    await wait(400);
-    const next = reqEditable ? withCancelledPart(reqs, partId, price, reason, nowStamp()) : null;
-    if (!next) return false;
-    onRequisitions?.(job.plate, next, { msg: "ยกเลิกรายการเบิกสำเร็จ" });
-    return true;
-  }
+  /* เจ้าของงาน 26 พ.ย. 2569 "ยกเลิกการเบิก ยังไม่ต้อง": ไม่มีเมนูยกเลิกรายการเบิกทั้งขั้น 3 และขั้น 6 (ตรรกะ withCancelledLine/lineOfGuid ยังอยู่ใน requisition.ts) */
   /* แสดงที่ขั้น 3 (ขั้นปัจจุบัน หรือดูย้อนหลังหลังซ่อมสำเร็จ) · มุมหน่วยงานไม่แสดง */
   const showReqs = !viewOnly && view === 3 && current >= 3;
 
   // ขั้น 6–7 (S14 · S15 · S20)
   const closeDefaults: CloseDraft = {
     returnedAt: job.direct5?.date ?? job.appt5?.reply?.date ?? "",
-    /* 18 พ.ย. 2569: ผู้รับมอบรถ = คนที่ กบค. เลือกไว้ในขั้น 5 (ไม่มีนัด หรือ มีนัด) · หน่วยงานไม่กรอกชื่อตอนตอบรับนัดแล้ว · reply.deliverer เหลือไว้อ่านข้อมูลเก่า */
+    /* 18 พ.ย. 2569: ผู้รับมอบยานพาหนะ = คนที่ กบค. เลือกไว้ในขั้น 5 (ไม่มีนัด หรือ มีนัด) · หน่วยงานไม่กรอกชื่อตอนตอบรับนัดแล้ว · reply.deliverer เหลือไว้อ่านข้อมูลเก่า */
     receiver: staff.find((s) => s.id === (job.direct5?.coordinatorId ?? job.appt5?.coordinatorId))?.name ?? job.appt5?.reply?.deliverer ?? "",
     /* บอร์ด 0.2: อะไหล่ที่เบิกจากคลังอยู่ในตารางตามหมวด · v2 EC-56: ตั้งต้นจากยอดเบิกรวมของใบเบิกรายคัน (เดิม seedSmiParts ชุดเดียวทุกคัน) */
-    body: withdrawnParts(reqs, "body"),
-    tools: withdrawnParts(reqs, "tools"),
+    /* 25 พ.ย. 2569: ตามข้อมูลที่ Smart Inventory ส่งกลับ (ไม่มีหมวด/ราคา) → ทุกรายการที่เบิกเข้า "รอระบุหมวด" ก่อน */
+    body: [],
+    tools: [],
+    unassigned: closeParts(reqs),
     stock: [],
     labor: null,
     other: null,
@@ -224,8 +217,14 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       { const t = T.stepSaveFail(); onNotify(t.msg, "error", t.description); } // ชีต OH-Toast แถว 26
       return false;
     }
-    const close = { ...d, stock: d.stock.map((x) => ({ ...x, sent: x.withdrawn > x.used })), closedAt: nowStamp() };
-    set("V10.2", { close, progress: 100, detail: [`ส่งมอบรถ ${d.returnedAt}`, "รอส่งอนุมัติปิดงาน"] }, T.closed()); // ชีต OH-Toast แถว 23
+    /* ทาง A (เจ้าของงาน 27 พ.ย. 2569): ถูกส่งกลับแก้ไข → แก้ขั้น 6 แล้วบันทึก คงเหตุผลที่ส่งกลับไว้จนกว่าจะส่งอนุมัติใหม่ */
+    const back = job.code === "V10.2" ? job.close?.returned : undefined;
+    const close = { ...d, stock: d.stock.map((x) => ({ ...x, sent: x.withdrawn > x.used })), closedAt: nowStamp(), ...(back ? { returned: back, approval: job.close?.approval } : {}) };
+    if (back) {
+      set("V10.2", { close, progress: 100, detail: ["แก้ไขตามที่ส่งกลับแล้ว", "รอส่งอนุมัติใหม่"] }, { msg: "บันทึกการแก้ไขสำเร็จ", description: "ส่งอนุมัติใหม่ได้ที่ขั้นยืนยันการส่งอนุมัติ" });
+      return true;
+    }
+    set("V10.2", { close, progress: 100, detail: [`ส่งมอบยานพาหนะ ${d.returnedAt}`, "รอส่งอนุมัติปิดงาน"] }, T.closed()); // ชีต OH-Toast แถว 23
     return true;
   }
   /** ขั้น 7 — เจ้าของงาน 17 พ.ย. 2569 (แทนมติ Refinement 9/11/2026 ที่ปิดงานทันที): ส่งอนุมัติต้องเลือกผู้อนุมัติ (ตามจอ UAT "ส่งอนุมัติเพื่อปิดงาน Overhaul")
@@ -242,18 +241,18 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   function renderStep(): ReactNode {
     const ro = viewOnly || view < current;
     const none = (title: string, text: string) => <EmptyState kind="data-empty" title={title} description={text} />;
-    if (viewOnly && view === 1 && !job.appt1 && !job.skipped1) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนำรถเข้าอู่ทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้"); // S.4
-    if (viewOnly && view === 5 && !job.appt5) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนัดรับรถทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้");
+    if (viewOnly && view === 1 && !job.appt1 && !job.skipped1) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนำยานพาหนะเข้าอู่ทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้"); // S.4
+    if (viewOnly && view === 5 && !job.appt5) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนัดรับยานพาหนะทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้");
     if (viewOnly && view === 6 && !job.close) return none("ยังไม่ปิดงาน", "รายการอะไหล่และการรับประกันจะแสดงเมื่อ กบค. ปิดงาน");
     if (view === 1) {
       if (job.skipped1)
         return (
           <section className="flex flex-col gap-4">
-            <SectionHeader title="นัดหมายนำรถเข้าอู่" />
+            <SectionHeader title="นัดหมายนำยานพาหนะเข้าอู่" />
             {job.direct1 ? (
-              /* นำรถเข้า (16 พ.ย. 2569): แสดงข้อมูลที่บันทึกตอนเลือก "นำรถเข้า" */
+              /* นำยานพาหนะเข้า (16 พ.ย. 2569): แสดงข้อมูลที่บันทึกตอนเลือก "นำยานพาหนะเข้า" */
               <dl className="rounded-lg bg-gray-50 p-6">
-                <Row cols={3} items={[["วันที่นำรถเข้า", job.direct1.date], ["ผู้ส่งมอบรถ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.name], ["เบอร์โทรศัพท์ผู้ส่งมอบรถ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.phone]]} />
+                <Row cols={3} items={[["วันที่นำยานพาหนะเข้า", job.direct1.date], ["ผู้ส่งมอบยานพาหนะ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.name], ["เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.phone]]} />
               </dl>
             ) : (
               <p className="text-md text-gray-600">ข้ามขั้นตอนนัดหมาย (ยานพาหนะอยู่ที่อู่แล้ว)</p>
@@ -272,7 +271,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           past={view < current}
           onBack={onGoPO}
           onSubmit={(a) => sendAppt(1, a)}
-          onSkip={(d) => set("V4.1", { skipped1: true, direct1: d, detail: [`นำรถเข้า ${d.date}`, "รอตรวจรับรถ"] }, { msg: "ข้ามขั้นตอนนัดหมายแล้ว", tone: "info" })}
+          onSkip={(d) => set("V4.1", { skipped1: true, direct1: d, appt1: undefined /* เปลี่ยนจากนัดหมายที่ส่งไว้ = ยกเลิกนัดเดิม (25 พ.ย. 2569) */, detail: [`นำยานพาหนะเข้า ${d.date}`, "รอตรวจรับยานพาหนะ"] }, { msg: "ข้ามขั้นตอนนัดหมายแล้ว", tone: "info" })}
           onSimulateReply={(ok) => reply(1, ok)}
         />
       );
@@ -282,8 +281,8 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
         <StepIntake
           key={`i-${job.code}`}
           intake={job.intake}
-          /* 18 พ.ย. 2569: หน่วยงานไม่กรอกชื่อคนตอนตอบรับนัดแล้ว → ตั้งต้นผู้ส่งมอบรถจากขั้น 1 ทั้งกรณีไม่มีนัดและมีนัด · เปลี่ยนเป็นคนที่มาส่งจริงได้จนกว่าจะเซ็น */
-          defaultDeliverer={job.direct1?.coordinatorId ?? job.appt1?.coordinatorId}
+          /* 18 พ.ย. 2569: หน่วยงานไม่กรอกชื่อคนตอนตอบรับนัดแล้ว → ตั้งต้นผู้ส่งมอบยานพาหนะจากขั้น 1 ทั้งกรณีไม่มีนัดและมีนัด · เปลี่ยนเป็นคนที่มาส่งจริงได้จนกว่าจะเซ็น */
+          defaultDeliverer={job.direct1?.coordinatorId ?? job.appt1?.coordinatorId ?? staff.find((s) => s.mainDepartmentAdmin)?.id}
           defaultDate={job.direct1?.date ?? job.appt1?.reply?.date}
           staff={staff}
           readOnly={ro}
@@ -305,10 +304,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
         return (
           /* ขั้น 5 "ไม่มีการนัดหมาย" (16 พ.ย. 2569): ข้อมูลที่บันทึกไว้ */
           <section className="flex flex-col gap-6">
-            <SectionHeader title="รายละเอียดการรับรถคืน" />
+            <SectionHeader title="รายละเอียดการรับยานพาหนะคืน" />
             <dl className="flex flex-col gap-5 rounded-lg bg-gray-50 p-6">
-              <Row cols={3} items={[["รูปแบบการรับรถคืน", "ไม่มีการนัดหมาย"], ["วันที่ส่งมอบรถคืน", job.direct5.date], ["ผู้รับมอบรถ", who(job.direct5.coordinatorId)?.name]]} />
-              <Row cols={3} items={[["เบอร์โทรศัพท์ผู้รับมอบรถ", who(job.direct5.coordinatorId)?.phone]]} />
+              <Row cols={3} items={[["รูปแบบการรับยานพาหนะคืน", "ไม่มีการนัดหมาย"], ["วันที่ส่งมอบยานพาหนะคืน", job.direct5.date], ["ผู้รับมอบยานพาหนะ", who(job.direct5.coordinatorId)?.name]]} />
+              <Row cols={3} items={[["เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ", who(job.direct5.coordinatorId)?.phone]]} />
             </dl>
           </section>
         );
@@ -325,13 +324,20 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           past={view < current}
           onBack={onGoPO}
           onSubmit={(a) => sendAppt(5, a)}
-          onSkip={(d) => set("V10.1" /* ไม่มีนัด = ไม่ใช่ "หน่วยงานตอบรับรถแล้ว" (V10) */, { skipped5: true, direct5: d, detail: [`ส่งมอบรถคืน ${d.date}`, "รอปิดงาน"] }, { msg: "บันทึกการส่งมอบรถคืนสำเร็จ" }) /* แจ้งเตือนหน่วยงานสร้างจาก direct5 ที่ page.tsx */}
+          onSkip={(d) => set("V10.1" /* ไม่มีนัด = ไม่ใช่ "หน่วยงานตอบรับนัดรับยานพาหนะแล้ว" (V10) */, { skipped5: true, direct5: d, appt5: undefined, detail: [`ส่งมอบยานพาหนะคืน ${d.date}`, "รอปิดงาน"] }, { msg: "บันทึกการส่งมอบยานพาหนะคืนสำเร็จ" }) /* แจ้งเตือนหน่วยงานสร้างจาก direct5 ที่ page.tsx */}
           onSimulateReply={(ok) => reply(5, ok)}
         />
       );
     }
     if (view === 6) {
-      return <StepClose key={`c-${job.code}`} close={job.close} defaults={closeDefaults} readOnly={ro} onBack={onGoPO} onClose={closeJob} onNotify={onNotify} />;
+      {
+        /* ทาง A: ส่งกลับแก้ไข (V10.2 + returned) → ขั้น 6 แก้ได้อีกครั้ง */
+        const sentBack = job.code === "V10.2" && !!job.close?.returned && !viewOnly;
+        return <StepClose key={`c-${job.code}-${sentBack ? "edit" : "v"}`} close={job.close} defaults={closeDefaults} readOnly={ro && !sentBack} returned={sentBack ? job.close?.returned : undefined}
+          attachments={sentBack ? <SentBackAttachments inspection={job.inspection} onSave={async (inspection) => { await wait(400); onUpdate({ ...job, inspection }, { msg: "บันทึกรูปภาพและเอกสารสำเร็จ" }); return true; }}
+            intakePhotos={job.intake?.photos} onSaveIntakePhotos={async (photos) => { await wait(400); if (!job.intake) return false; onUpdate({ ...job, intake: { ...job.intake, photos } }, { msg: "บันทึกรูปภาพสำเร็จ" }); return true; }} /> : undefined}
+          onBack={onGoPO} onClose={closeJob} onNotify={onNotify} />;
+      }
     }
     if (view === 7) {
       return (
@@ -342,6 +348,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           vehicle={vehicle}
           onBack={onGoPO}
           onSend={sendApproval}
+          onEditClose={() => setViewing(6)}
           staff={staff}
           viewOnly={viewOnly}
         />
@@ -382,14 +389,8 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       {/* มุมหน่วยงานรอตอบรับ: ข้อมูลนัดของขั้นปัจจุบันอยู่ในส่วน "ตอบรับนัดหมาย" ด้านบนแล้ว — ไม่แสดงซ้ำ (ขั้นอื่นยังกดดูย้อนหลังได้) */}
       {showReqs && (
         <PartsRequisition
-          title="เบิกอะไหล่เพิ่มระหว่างซ่อม"
-          addInHeader
-          vehicles={[{ plate: job.plate, sub: po.id, model: vehicle ? `${vehicle.make} ${vehicle.model}` : undefined, type: vehicle?.type, editable: reqEditable, reqs }]}
+          vehicle={{ plate: job.plate, sub: po.id, model: vehicle ? `${vehicle.make} ${vehicle.model}` : undefined, type: vehicle?.type, editable: reqEditable, reqs }}
           onAdd={addRequisition}
-          onCancel={cancelRequisition}
-          onQty={setPartQty}
-          onCancelPart={cancelPart}
-          emptyText={reqEditable ? "เบิกเพิ่มระหว่างซ่อมได้จนกว่าจะกดซ่อมสำเร็จ · รายการที่เบิกก่อนทำ Purchase Order ดูได้ที่หน้ารายละเอียดแผน" : undefined}
         />
       )}
       {belowSteps && view === current ? belowSteps : renderStep()}

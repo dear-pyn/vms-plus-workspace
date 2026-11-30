@@ -16,7 +16,7 @@ import { useIsMobile } from "./useMediaQuery";
 import { cx } from "./cx";
 
 export type ModalSize = "md" | "lg" | "xl";
-export type FeaturedTone = "brand" | "gray" | "error" | "success";
+export type FeaturedTone = "brand" | "gray" | "error" | "success" | "warning";
 
 const SIZE: Record<ModalSize, string> = { md: "max-w-[500px]", lg: "max-w-[800px]", xl: "max-w-[1140px]" };
 const FICON: Record<FeaturedTone, string> = {
@@ -24,6 +24,8 @@ const FICON: Record<FeaturedTone, string> = {
   gray: "bg-gray-100 text-gray-500",
   error: "bg-error-50 text-error-500",
   success: "bg-success-50 text-success-600",
+  /* Figma `Featured icon` Color=Warning (2861-54686): พื้น utility/warning/50 #FFFAEB · ไอคอน #F79009 (= token warning-600 ในโปรเจกต์) — เพิ่ม 30 พ.ย. 2569 สำหรับ modal เตือน */
+  warning: "bg-warning-50 text-warning-600",
 };
 
 /** Figma: `Featured icon` (Size=md 48 | sm 36) · components.css .ficon .ficon.sm .gray .err .ok */
@@ -276,6 +278,8 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   icon?: string;
+  /** สี Featured icon (ค่าตั้งต้น brand) · เตือนที่ยังไปต่อได้ = warning */
+  iconTone?: FeaturedTone;
   loading?: boolean;
   mode?: ModalProps["mode"];
   /** แจ้งอย่างเดียว ปุ่มเดียว (เช่น บันทึกไม่ได้เพราะยานพาหนะถูกนำออกจากแผน — FigJam Section 10) */
@@ -284,7 +288,7 @@ export interface ConfirmDialogProps {
 }
 
 /** ทางลัดของ Modal variant="centered" — ยืนยัน / ยืนยันลบ / ยืนยันการออก */
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, danger, confirmLabel = "ยืนยัน", cancelLabel = "ยกเลิก", icon = "info", loading, mode, hideCancel, footerAlign }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, danger, confirmLabel = "ยืนยัน", cancelLabel = "ยกเลิก", icon = "info", iconTone, loading, mode, hideCancel, footerAlign }: ConfirmDialogProps) {
   return (
     <Modal
       open={open}
@@ -293,6 +297,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, da
       title={title}
       description={description}
       icon={icon}
+      iconTone={iconTone}
       confirmLabel={confirmLabel}
       cancelLabel={cancelLabel}
       onConfirm={onConfirm}

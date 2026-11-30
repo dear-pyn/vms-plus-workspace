@@ -1,6 +1,7 @@
 "use client";
 /** ขั้น 4 ตรวจสภาพ (S12 · จอ OH2 / M.1–M.2)
- *  component: Section header "เอกสารแนบ" · File upload Type=Default (เอกสาร Safety Inspection (ถ้ามี) · เอกสารอื่น ๆ (ถ้ามี)) ·
+ *  component: Section header "เอกสารแนบ" · File upload Type=Default (เอกสาร Safety Inspection · เอกสารอื่น ๆ (ถ้ามี)) ·
+ *  เจ้าของงาน 25 พ.ย. 2569: เอกสาร Safety Inspection บังคับแนบอย่างน้อย 1 ไฟล์ (เดิมต้นแบบใส่ "(ถ้ามี)" เอง · Figma M.1–M.2 ไม่มี "(ถ้ามี)")
  *    File upload Type=Gallery (รูปสภาพรถ — FigJam) · Secondary lg "ย้อนกลับ" · Primary lg "ยืนยันการตรวจสภาพ"
  *  FigJam Section 14 (refinement 12 พ.ย. 2569): เพิ่ม upload "เอกสารอื่น ๆ" และ "รูปสภาพรถ" รูปภาพเหมือนขั้น 2 (ไม่จำกัดจำนวน 10 MB/ไฟล์ "จำนวน n ไฟล์") */
 import { usePrototypeFill } from "../../prototype/MockTools";
@@ -77,7 +78,7 @@ export function StepInspection({ inspection, readOnly, onBack, onConfirm }: { in
       </section>
       <section className="flex flex-col gap-6">
         <SectionHeader title="เอกสารแนบ" />
-        <Uploader label="เอกสาร Safety Inspection" optional files={d.safety} error={err.safety || undefined} onAdd={(l) => add("safety", l)} onRemove={(n) => remove("safety", n)} />
+        <Uploader label="เอกสาร Safety Inspection" files={d.safety} error={err.safety || undefined} onAdd={(l) => add("safety", l)} onRemove={(n) => remove("safety", n)} />
         <Uploader label="เอกสารอื่น ๆ" optional files={d.other} error={err.other || undefined} onAdd={(l) => add("other", l)} onRemove={(n) => remove("other", n)} />
       </section>
       <div className="flex items-center justify-between gap-3">
@@ -87,8 +88,10 @@ export function StepInspection({ inspection, readOnly, onBack, onConfirm }: { in
         <Button
           size="lg"
           loading={busy}
-          disabled={uploading}
+          /* เจ้าของงาน 25 พ.ย. 2569 "ยืนยันก็ต้องห้ามกดได้": ยังไม่แนบเอกสาร Safety Inspection = ปุ่มยืนยันกดไม่ได้ */
+          disabled={uploading || !d.safety.length}
           onClick={async () => {
+            if (!d.safety.length) return;
             setBusy(true);
             await runSave(() => onConfirm(d), () => false);
             setBusy(false);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canRequisition, requisitionsOf, withdrawnParts, requisitionValue, nextRequisitionNo, activeRequisitions, withNewRequisition, withCancelledRequisition, withCancelledLine, lineStatus, activeLines } from '../domains/overhaul/features/job/requisition.ts';
+import { canRequisition, requisitionsOf, withdrawnParts, requisitionValue, nextRequisitionNo, activeRequisitions, withNewRequisition, withCancelledRequisition, withCancelledLine, lineStatus, activeLines, requisitionRows, closeParts, notIssued, lineOfGuid } from '../domains/overhaul/features/job/requisition.ts';
 
 const line = (partId, qty, cat = 'body', price = 100) => ({ partId, name: partId, unit: 'ชิ้น', price, qty, cat });
 const req = (no, lines, status = 'pending') => ({ id: `r${no}`, no, at: '23/11/2569 10:00', by: 'กบค.', lines, status });
@@ -75,4 +75,71 @@ test('step 3 table: qty edits change only the pending part, never below what was
   assert.deepEqual(partQty(cut, 'a', 100), { issued: 2, total: 2, pending: 0 });
   assert.equal(withCancelledPart(cut, 'a', 100, 'x', 'now'), null);
   assert.equal(withCancelledPart(reqs, 'a', 100, ' ', 'now'), null);
+});
+
+test('shortage allocation stays separate from stock and follows pending quantity reductions', async () => {
+  const { withPartQty } = await import('../domains/overhaul/features/job/requisition.ts');
+  const reqs = [req(1, [{ ...line('a', 7), shortage: { qty: 2, method: 'self' } }])];
+  assert.equal(withdrawnParts(reqs, 'body', true)[0].qty, 5);
+  const reduced = withPartQty(reqs, 'a', 100, 6, 'now', 'กบค.', 'x');
+  assert.deepEqual(reduced[0].lines[0].shortage, { qty: 1, method: 'self' });
+  assert.equal(withdrawnParts(reduced, 'body', true)[0].qty, 5);
+  assert.equal(withPartQty(reqs, 'a', 100, 8, 'now', 'กบค.', 'x'), null);
+});
+
+test('reducing an allocated request removes shortage first and keeps the saved warehouse split consistent', async () => {
+  const { withPartQty } = await import('../domains/overhaul/features/job/requisition.ts');
+  const requests = [req(1, [{ ...line('a', 7), stockAllocation: { main: 3, spare: 2 }, shortage: { qty: 2, method: 'self' } }])];
+  const reduced = withPartQty(requests, 'a', 100, 4, 'now', 'กบค.', 'x');
+  assert.deepEqual(reduced[0].lines[0].stockAllocation, { main: 3, spare: 1 });
+  assert.equal(reduced[0].lines[0].shortage, undefined);
+  assert.equal(withPartQty(reduced, 'a', 100, 5, 'now', 'กบค.', 'x'), null);
+});
+
+test('warehouse rows cancel independently and closing combines only a shared canonical part', () => {
+  const main = { ...line('main:a', 3), canonicalPartId: 'a', stockSource: { warehouse: 'main', itemId: 'a' }, stockAllocation: { main: 3, spare: 0 } };
+  const spare = { ...line('spare:b', 2), canonicalPartId: 'a', stockSource: { warehouse: 'spare', itemId: 'b' }, stockAllocation: { main: 0, spare: 2 } };
+  const requests = [req(1, [main, spare])];
+  assert.equal(withdrawnParts(requests, 'body').length, 2);
+  assert.deepEqual(withdrawnParts(requests, 'body', true).map((part) => part.qty), [5]);
+  const cancelled = withCancelledLine(requests, 'r1', 'main:a', 'ผิดคลัง', 'now');
+  assert.deepEqual(activeLines(cancelled).map((part) => part.partId), ['spare:b']);
+});
+
+test('a reservation linked to Smart Inventory cannot be cancelled locally', () => {
+  const linked = { ...req(1, [line('a', 2)]), docNo: '6900000001' };
+  assert.equal(withCancelledLine([linked], linked.id, 'a', 'แก้ไขจำนวน', 'now'), null);
+  const synced = req(2, [{ ...line('a', 2), smartInventory: { guid: 'mock-line', status: 'APPROVED', stockQty: 2, buyQty: 0 } }]);
+  assert.equal(withCancelledLine([synced], synced.id, 'a', 'แก้ไขจำนวน', 'now'), null);
+});
+
+test('step 3 parts table sorts by วันที่ทำรายการ (newest first by default, undated rows last)', () => {
+  const at = (no, when, ...ids) => ({ ...req(no, ids.map((id) => line(id, 1))), at: when });
+  const reqs = [at(1, '', 'old'), at(2, '02/11/2569 09:00', 'nov2'), at(3, '25/11/2569 08:00', 'nov25'), at(4, '10/10/2569 16:30', 'oct10')];
+  assert.deepEqual(requisitionRows(reqs).map((r) => r.line.partId), ['nov25', 'nov2', 'oct10', 'old']);
+  assert.deepEqual(requisitionRows(reqs, 1).map((r) => r.line.partId), ['oct10', 'nov2', 'nov25', 'old']);
+});
+
+test('step 6 rows follow the Smart Inventory return: one row per line (Guid), no category, no price, MatCount = MatSt + MatBu', () => {
+  const l = (partId, qty, extra = {}) => ({ partId, name: partId, code: partId === 'seal' ? '' : 'C-' + partId, unit: 'ชิ้น', price: 500, qty, cat: 'body', ...extra });
+  const reqs = [
+    { ...req(1, [l('oil', 30, { shortage: { qty: 5, method: 'smart-inventory' } }), l('seal', 1, { stockSource: { warehouse: 'spare', itemId: 'rs-1' } })], 'issued') },
+    { ...req(2, [l('bat', 3, { shortage: { qty: 1, method: 'self' } })]) },
+  ];
+  const rows = closeParts(reqs);
+  const oil = rows.find((r) => r.name === 'oil');
+  assert.deepEqual([oil.qty, oil.price, oil.source, oil.si.matSt, oil.si.matBu, oil.si.matCount, oil.si.status], [30, 0, 'smart', 25, 5, 30, 'COMPLETED']);
+  assert.equal(rows.find((r) => r.name === 'seal').si.matNo, null);
+  assert.equal(rows.find((r) => r.name === 'seal').source, 'spare');
+  assert.deepEqual(rows.filter((r) => r.name === 'bat').map((r) => [r.source, r.qty]), [['smart', 2], ['self', 1]]);
+  assert.deepEqual(notIssued(rows).map((r) => r.name), ['bat']);
+});
+
+test('cancel picks the cancellable line when a requisition has the same part twice, and step 6 guid maps back to it', () => {
+  const r = { ...req(1, [{ ...line('a', 1), cancelled: { reason: 'x', at: 't' } }, line('a', 2)]) };
+  const next = withCancelledLine([r], 'r1', 'a', 'เบิกผิด', 'now');
+  assert.ok(next);
+  assert.deepEqual(next[0].lines.map((l) => !!l.cancelled), [true, true]);
+  assert.deepEqual(lineOfGuid([r], 'r1:a'), { reqId: 'r1', partId: 'a' });
+  assert.equal(lineOfGuid([{ ...r, status: 'issued' }], 'r1:a'), null);
 });

@@ -128,6 +128,7 @@ export function ApprovalReview({ item, staff, me, onBack, onDecide, onNotify }: 
         confirmLabel="ส่งกลับแก้ไข"
         confirmVariant="danger"
         confirmLoading={busy}
+        confirmDisabled={!reason.trim()} /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */
         onClose={() => !busy && setAsk(false)}
         onConfirm={() => {
           if (!reason.trim()) return setErr("กรุณาระบุเหตุผลที่ส่งกลับแก้ไข");

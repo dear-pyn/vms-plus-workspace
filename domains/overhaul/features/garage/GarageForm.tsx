@@ -140,7 +140,8 @@ export function GarageForm({ garage, all, onCancel, onGoList, onSave, onNotify }
 
       <div className="flex items-center justify-between gap-3">
         <Button variant="secondary" size="lg" onClick={() => requestLeave()}>ยกเลิก</Button>
-        <Button size="lg" onClick={submit} loading={saving}>บันทึก</Button>
+        {/* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */}
+        <Button size="lg" onClick={submit} loading={saving} disabled={!d.name.trim() || !d.vehicleTypes.length || !d.phone.trim() || !d.addr.houseNo.trim() || !d.addr.subdistrict.trim() || !d.addr.district.trim() || !d.addr.province.trim() || !d.addr.zip.trim()}>บันทึก</Button>
       </div>
       {dialog}
     </div>

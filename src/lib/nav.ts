@@ -28,6 +28,8 @@ export function mainNav(prototypeBase: string): NavGroup[] {
         { id: "overhaul-dashboard", label: "Dashboard Overhaul", href: `${prototypeBase}/prototypes/overhaul/#/dashboard` },
         /* เจ้าของงาน 19 พ.ย. 2569: เมนู อู่/ศูนย์บริการ (รายการ · เพิ่ม · รายละเอียด · แก้ไข · ลบ) ใต้ จัดการยานพาหนะขนาดใหญ่ */
         { id: "overhaul-garage", label: "อู่/ศูนย์บริการ", href: `${prototypeBase}/prototypes/overhaul/#/garages` },
+        /* เจ้าของงาน 25 พ.ย. 2569: เมนู คลังสำรอง (CRUD แบบอู่ · ข้อมูลแบบ Smart Inventory) */
+        { id: "overhaul-reserve", label: "คลังสำรอง", href: `${prototypeBase}/prototypes/overhaul/#/reserve` },
         { id: "h2", label: "บำรุงรักษาตามวาระ" },
         { id: "h3", label: "แจ้งซ่อม" },
         { id: "h4", label: "ยืม-คืน" },

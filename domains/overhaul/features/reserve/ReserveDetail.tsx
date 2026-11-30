@@ -1,0 +1,56 @@
+"use client";
+/** รายละเอียดอะไหล่ในคลังสำรอง (แบบเดียวกับหน้ารายละเอียดอู่/ศูนย์บริการ · เจ้าของงาน 25 พ.ย. 2569)
+ *  ข้อมูลพัสดุ (กล่อง gray-50) + ประวัติการเคลื่อนไหว (เพิ่ม · ปรับยอด) · ลบได้เมื่อคงเหลือ 0 (EC-67) */
+import { currency } from "@rules/currency.mjs";
+import { Button } from "@ui/Button";
+import { ContentItem as Item, PageHeader, SectionLabel } from "@ui/PageHeader";
+import { DataTable, Td, Th } from "@ui/Table";
+import { MOVE_LABEL, type ReserveItem } from "./types";
+
+const BOX = "grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg bg-gray-50 p-6 md:grid-cols-2 xl:grid-cols-4";
+
+export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: ReserveItem; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
+  const moves = [...item.moves].reverse();
+  return (
+    <div className="flex flex-col gap-8 p-8 max-md:px-4">
+      <PageHeader
+        crumbs={[{ label: "คลังสำรอง", onClick: onBack }, { label: item.matNo ?? item.matDetail }]}
+        title={item.matDetail}
+        actions={
+          <>
+            <Button variant="secondaryDanger" iconLeft="delete" disabled={item.qty > 0} title={item.qty > 0 ? "ลบได้เมื่อคงเหลือเป็น 0" : undefined} onClick={onDelete}>ลบอะไหล่</Button>
+            <Button variant="secondary" iconLeft="stylus" onClick={onEdit}>แก้ไข</Button>
+          </>
+        }
+      />
+      <section className="flex flex-col gap-5">
+        <SectionLabel title="ข้อมูลอะไหล่" />
+        <dl className={BOX}>
+          <Item label="ชื่ออะไหล่">{item.matDetail}</Item>
+          <Item label="รหัสอะไหล่">{item.matNo ?? "—"}</Item>
+          <Item label="คงเหลือ">{`${item.qty.toLocaleString()} ${item.unit}`}</Item>
+          <Item label="ราคาต่อหน่วย (บาท)">{currency(item.price)}</Item>
+          <Item label="อัปเดตล่าสุด">{item.updatedAt}</Item>
+          <Item label="หมายเหตุ">{item.note ? <span className="whitespace-pre-wrap">{item.note}</span> : "—"}</Item>
+        </dl>
+      </section>
+      <section className="flex flex-col gap-5">
+        <SectionLabel title="ประวัติการเคลื่อนไหว" />
+        <DataTable label="ประวัติการเคลื่อนไหว" cols={[180, 240, 140, 140, 220]}>
+          <thead><tr><Th>วันที่</Th><Th>รายการ</Th><Th>จำนวน</Th><Th>คงเหลือ</Th><Th>ผู้ทำรายการ</Th></tr></thead>
+          <tbody>
+            {moves.map((m, i) => (
+              <tr key={i}>
+                <Td className="tabular-nums">{m.at}</Td>
+                <Td className="whitespace-normal">{MOVE_LABEL[m.kind]}{m.note ? <span className="block text-sm text-gray-600">{m.note}</span> : null}</Td>
+                <Td className="tabular-nums">{m.qty > 0 ? "+" : ""}{m.qty.toLocaleString()} {item.unit}</Td>
+                <Td className="tabular-nums">{m.balance.toLocaleString()} {item.unit}</Td>
+                <Td>{m.by}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      </section>
+    </div>
+  );
+}

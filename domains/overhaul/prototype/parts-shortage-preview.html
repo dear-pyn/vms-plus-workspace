@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดหาอะไหล่ · ต้นแบบ</title>
+<style>
+:root{--brand:#a80689;--tint:#fff5fd;--line:#eaecf0;--text:#161b26;--muted:#475467;--warn:#93370d;--warn-bg:#fffaeb}
+*{box-sizing:border-box}body{margin:0;background:#f9fafb;color:var(--text);font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}header div,main{max-width:1180px;margin:auto;padding:16px 24px}header div{display:flex;align-items:center;gap:14px}.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--brand);color:white;font-weight:800}
+main{padding-top:28px}h1,h2,h3,p{margin:0}h1{font-size:29px}h2{font-size:20px}h3{font-size:16px}small,.muted{color:var(--muted)}.toolbar,.row,.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.toolbar{margin-bottom:20px}.mode{display:flex;gap:4px;padding:4px;border:1px solid var(--line);background:white;border-radius:10px}.mode button{border:0}.mode [aria-pressed=true]{background:var(--tint);color:var(--brand);font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);gap:16px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}.panel>h2{border-left:4px solid var(--brand);padding-left:10px;margin-bottom:12px}
+input,button{font:inherit}input[type=search]{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:10px 12px;margin-bottom:12px}button{cursor:pointer;border:1px solid #d0d5dd;background:white;color:var(--text);border-radius:8px;padding:7px 12px;font-weight:600}button:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}button:disabled{cursor:default;opacity:.5}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.list{display:grid;gap:10px}.card{padding:13px;border:1px solid var(--line);border-radius:10px}.stock{margin-top:4px}.short{padding:10px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;margin-top:10px}.short fieldset{margin:0;padding:0;border:0}.short legend{font-weight:700}.radio-options{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}.radio-options label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text)}.radio-options input{accent-color:var(--brand);width:17px;height:17px;margin:0}.short .change{font-weight:500;border:0;background:transparent;text-decoration:underline;padding:3px}.count{display:flex;align-items:center;gap:8px}.count button{padding:3px 10px}.count output{min-width:2ch;text-align:center}.remove{border:0;color:var(--muted);padding:4px}.separate,.summary{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}.summary dl{display:grid;grid-template-columns:1fr 2fr;gap:7px;margin:8px 0}.summary dt{font-weight:600}.summary dd{margin:0}.footer{margin-top:15px}.primary,.primary:hover:not(:disabled){background:var(--brand);color:white;border-color:var(--brand)}.notice{margin-top:10px;color:var(--warn);min-height:1.5em}
+dialog{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:22px}dialog::backdrop{background:#10182880}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:14px}main{padding:14px}}
+</style>
+<header><div><span class="logo">V</span><strong>VMS+ / จัดการงานซ่อม</strong></div></header>
+<main>
+  <div class="toolbar">
+    <div><p class="muted">ต้นแบบ · ข้อมูลจำลอง</p><h1>จัดหาอะไหล่</h1></div>
+    <div class="mode" aria-label="เปรียบเทียบรูปแบบ">
+      <button id="inline" data-mode="inline" aria-pressed="true">เลือกใต้รายการ</button>
+      <button id="grouped" data-mode="grouped" aria-pressed="false">รวมยอดขาดท้ายหน้า</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      <h2>คลังอะไหล่</h2>
+      <input type="search" id="search" aria-label="ค้นหาชื่อหรือรหัสอะไหล่" placeholder="ค้นหาชื่อหรือรหัสอะไหล่">
+      <div class="list" id="catalog"></div>
+    </section>
+    <section class="panel">
+      <h2>อะไหล่ที่ต้องการใช้งาน</h2>
+      <div class="list" id="selected"></div>
+      <div id="shortages"></div>
+      <div class="summary"><h3>สรุปการจัดหา</h3><div id="summary"></div></div>
+      <div class="footer"><button data-action="reset">เริ่มใหม่</button><button id="review" class="primary" data-action="review">ตรวจสอบรายการ</button></div>
+      <p id="notice" class="notice" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="confirmation"><h2>ตรวจสอบก่อนยืนยัน</h2><div class="summary" id="review-list"></div>
+  <div class="footer"><form method="dialog"><button>กลับไปแก้ไข</button></form><button class="primary" data-action="confirm">ยืนยันในต้นแบบ</button></div>
+</dialog>
+<script>
+const parts = [
+  { id: "filter", name: "ไส้กรองอากาศ", detail: "รุ่น FT-0330", code: "AF-0330", main: 3, reserve: 2, unit: "ชิ้น" },
+  { id: "oil", name: "น้ำมันไฮดรอลิก", detail: "ISO VG 46", code: "", main: 8, reserve: 4, unit: "ลิตร" },
+  { id: "seal", name: "ชุดซีลกระบอกไฮดรอลิก", detail: "ขนาด 110 มม.", code: "", main: 0, reserve: 0, unit: "ชุด" },
+  { id: "ring", name: "แหวนรองยาง", detail: "ขนาด 16 มม.", code: "RB-016", main: 0, reserve: 6, unit: "ชิ้น" },
+];
+const methods = { own: "ซื้อเอง", smart: "ให้ Smart Inventory จัดซื้อ" };
+let selected = new Map();
+let mode = "inline";
+const ui = (id) => document.getElementById(id);
+const split = (part, qty) => ({ stock: Math.min(qty, part.main + part.reserve), short: Math.max(0, qty - part.main - part.reserve) });
+const description = (part) => [part.detail, part.code && `รหัส ${part.code}`].filter(Boolean).join(" · ");
+
+function renderCatalog() {
+  const query = ui("search").value.trim().toLowerCase();
+  const results = parts.filter((part) => [part.name, part.detail, part.code].some((value) => value.toLowerCase().includes(query)));
+  ui("catalog").innerHTML = results.length ? results.map((part) => `
+    <article class="card row"><div><h3>${part.name}</h3><small>${description(part)}</small>
+    <p class="stock muted">${part.main + part.reserve ? `คลังหลัก ${part.main} · คลังสำรอง ${part.reserve} ${part.unit}` : "ของหมดทั้งสองคลัง"}</p></div>
+    <button data-action="add" data-id="${part.id}" aria-label="เพิ่ม ${part.name}" ${selected.has(part.id) ? "disabled" : ""}>${selected.has(part.id) ? "เลือกแล้ว" : "+ เพิ่ม"}</button></article>`).join("") : '<p class="muted">ไม่พบอะไหล่ ลองค้นด้วยชื่อหรือรหัสอื่น</p>';
+}
+function choice(part, state, missing, showName) {
+  return `<div class="short">${showName ? `<h3>${part.name}</h3>` : ""}
+    <fieldset>
+      <legend>จัดหาส่วนที่ขาด ${missing} ${part.unit}</legend>
+      <div class="radio-options">${Object.entries(methods).map(([key, label]) => `
+        <label><input type="radio" name="method-${part.id}" data-id="${part.id}" value="${key}" ${state.method === key ? "checked" : ""}> ${label}</label>`).join("")}</div>
+    </fieldset></div>`;
+}
+function summary(entries) {
+  const groups = [
+    ["เบิกจากคลัง", ({ stock }) => stock],
+    ["ซื้อเอง", ({ short, state }) => state.method === "own" ? short : 0],
+    ["ให้ Smart Inventory จัดซื้อ", ({ short, state }) => state.method === "smart" ? short : 0],
+    ["ยังไม่เลือกวิธีจัดหา", ({ short, state }) => !state.method ? short : 0],
+  ];
+  return `<dl>${groups.map(([label, amount], index) => {
+    const values = entries.filter(amount).map((entry) => `${entry.part.name} ${amount(entry)} ${entry.part.unit}`);
+    return index < 3 || values.length ? `<dt>${label}</dt><dd>${values.join("<br>") || "—"}</dd>` : "";
+  }).join("")}</dl>`;
+}
+function entries() {
+  return parts.filter((part) => selected.has(part.id)).map((part) => {
+    const state = selected.get(part.id);
+    return { part, state, ...split(part, state.qty) };
+  });
+}
+function render() {
+  const rows = entries();
+  renderCatalog();
+  ui("inline").setAttribute("aria-pressed", mode === "inline");
+  ui("grouped").setAttribute("aria-pressed", mode === "grouped");
+  ui("selected").innerHTML = rows.length ? rows.map(({ part, state, stock, short }) => `
+    <article class="card"><div class="row"><div><h3>${part.name}</h3><small>${description(part)}</small></div>
+      <div class="count" aria-label="จำนวนที่ต้องการ"><button data-action="minus" data-id="${part.id}" aria-label="ลดจำนวน ${part.name}" ${state.qty === 1 ? "disabled" : ""}>−</button>
+      <output aria-label="จำนวนที่ต้องการ">${state.qty}</output><button data-action="plus" data-id="${part.id}" aria-label="เพิ่มจำนวน ${part.name}">+</button>
+      <span>${part.unit}</span><button class="remove" data-action="remove" data-id="${part.id}" aria-label="ลบ ${part.name}">ลบ</button></div></div>
+      <p class="stock">เบิกจากคลังได้ <strong>${stock} ${part.unit}</strong>${short ? ` · ขาด <strong>${short} ${part.unit}</strong>` : ""}</p>
+      ${mode === "inline" && short ? choice(part, state, short, false) : ""}</article>`).join("") : '<p class="muted">เลือกอะไหล่จากคลังเพื่อเริ่มจัดรายการ</p>';
+  const missing = rows.filter(({ short }) => short);
+  ui("shortages").innerHTML = mode === "grouped" && missing.length ? `<section class="separate"><h3>จัดหาส่วนที่ขาด</h3>${missing.map(({ part, state, short }) => choice(part, state, short, true)).join("")}</section>` : "";
+  ui("summary").innerHTML = summary(rows);
+  ui("review").disabled = !rows.length;
+}
+function reset() {
+  selected = new Map([["filter", { qty: 7, method: "" }], ["oil", { qty: 2, method: "" }]]);
+  ui("search").value = "";
+  render();
+}
+ui("search").addEventListener("input", renderCatalog);
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.dataset.mode) {
+    mode = button.dataset.mode;
+    render();
+    return;
+  }
+  const { action, id } = button.dataset;
+  if (!action) return;
+  ui("notice").textContent = "";
+  if (action === "reset") return reset();
+  if (action === "review") {
+    const unresolved = entries().filter(({ short, state }) => short && !state.method);
+    if (unresolved.length) {
+      ui("notice").textContent = `กรุณาเลือกวิธีจัดหาส่วนที่ขาดสำหรับ ${unresolved.map(({ part }) => part.name).join(", ")}`;
+      document.querySelector(`input[name="method-${unresolved[0].part.id}"]`).focus();
+      return;
+    }
+    ui("review-list").innerHTML = summary(entries());
+    ui("confirmation").showModal();
+    return;
+  }
+  if (action === "confirm") {
+    ui("confirmation").close();
+    ui("notice").textContent = "ยืนยันรายการจำลองแล้ว";
+    return;
+  }
+  const part = parts.find((item) => item.id === id);
+  if (!part) return;
+  const state = selected.get(id);
+  if (action === "add") selected.set(id, { qty: 1, method: "" });
+  if (action === "remove") selected.delete(id);
+  if (action === "plus" || action === "minus") {
+    state.qty += action === "plus" ? 1 : -1;
+    if (!split(part, state.qty).short) state.method = "";
+  }
+  render();
+  const nextAction = action === "remove" ? "add" : action === "add" ? "plus" : action;
+  const next = document.querySelector(`[data-action="${nextAction}"][data-id="${id}"]:not(:disabled)`);
+  (next ?? document.querySelector(`[data-action="plus"][data-id="${id}"]`))?.focus();
+});
+document.addEventListener("change", (event) => {
+  const radio = event.target;
+  if (!radio.matches('.radio-options input[type="radio"]')) return;
+  selected.get(radio.dataset.id).method = radio.value;
+  ui("notice").textContent = "";
+  ui("summary").innerHTML = summary(entries());
+});
+reset();
+</script>
+</html>

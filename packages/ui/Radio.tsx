@@ -5,9 +5,9 @@
  *  ใช้ในตาราง "รายการเอกสารรับรถ" (ขั้น 2 ตรวจรับรถ — ภาพ UAT 16 พ.ย. 2569) · การ์ดมีคำอธิบายใช้ <RadioCard> */
 import { cx } from "./cx";
 
-export function Radio({ name, checked, onChange, disabled, label }: { name: string; checked: boolean; onChange: () => void; disabled?: boolean; label?: string }) {
+export function Radio({ name, checked, onChange, disabled, label, showLabel }: { name: string; checked: boolean; onChange: () => void; disabled?: boolean; label?: string; showLabel?: boolean }) {
   return (
-    <label className={cx("relative inline-flex align-middle", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
+    <label className={cx("relative inline-flex items-center gap-2 align-middle", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
       <input type="radio" name={name} aria-label={label} checked={checked} disabled={disabled} onChange={onChange} className="peer sr-only" />
       <span
         aria-hidden
@@ -19,6 +19,7 @@ export function Radio({ name, checked, onChange, disabled, label }: { name: stri
       >
         {checked && <span className={cx("size-2 rounded-full", disabled ? "bg-gray-300" : "bg-white")} />}
       </span>
+      {showLabel && <span className="text-sm text-gray-900">{label}</span>}
     </label>
   );
 }

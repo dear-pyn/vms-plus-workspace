@@ -7,6 +7,7 @@
 - Before reading or writing FLO (product MTD), follow docs/FLO-AGENT-INSTRUCTIONS.md (card IDs, titles, status block, sections, gates); full templates in docs/FLO-TEMPLATES.md.
 - A JO is a delivery scope; a domain is a business area; a case is a reviewable revision. Do not guess JO assignments.
 - Use packages/ui and shared tokens. Verify component + UI reference against the latest supplied Figma dump before claiming design fidelity.
+- Design UI components for reuse across screens. Check packages/ui and the current design library for an existing component before creating or changing one. If the proposed UI differs even slightly, flag the difference as soon as you find it and name the exact component or variant to update. If the existing component already supports the design, identify the screen or call site to update instead. Check affected callers before changing shared behavior.
 - All money display uses packages/rules/currency.mjs. Do not duplicate a formatter in a feature or generated plugin.
 - Every case must have explicit status, revision, source evidence and ruleVersion. Never label a template/reference as customer-approved.
 - New drafts are safe to edit. Preserve prior reviewed revisions and their links when revising a customer case.

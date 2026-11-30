@@ -3,7 +3,7 @@
  *  component (ไฟล์ Component): Page header · Section header · Text input · Input dropdown (พิมพ์ค้น) + Dropdown list item ·
  *    Empty state/Data empty · Alert (Color=Error) · Table (Alternating fills) · Pagination · File upload · Secondary/Primary button lg
  *  มติ FigJam Section 10 (refinement 12 พ.ย. 2569): เพิ่มวันเริ่ม/สิ้นสุดสัญญา · คำ "PO" → "Purchase Order" (รหัสคงเดิม) ·
- *    ยานพาหนะมาจากที่เลือกไว้ตอนสร้างแผนเท่านั้น (ราคากลาง/ประเมิน Overhaul ได้มาจากแผน) · ตาราง + แบ่งหน้า 10 แถว ·
+ *    ยานพาหนะมาจากที่เลือกไว้ตอนสร้างแผนเท่านั้น (ราคากลางยานพาหนะใหม่/ประเมิน Overhaul ได้มาจากแผน) · ตาราง + แบ่งหน้า 10 แถว ·
  *    ไม่มีคอลัมน์ความคืบหน้า · ปุ่มท้ายแถว = ลบออกจาก Purchase Order อย่างเดียว (ตาม F.2 ไอคอน delete) ·
  *    บันทึกไม่ได้เมื่อยานพาหนะถูกนำออกจากแผน → modal แจ้ง */
 import { GENERAL_ERROR, T } from "../shared/messages";
@@ -101,7 +101,7 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
     else if (r !== true) {
       // EC-31 เจ้าของงานสั่ง 16 พ.ย. 2569: error toast (ข้อความตรงตัว) + นำคันที่ไม่อยู่ในแผนออกจากตารางทันที (แทน modal ของ FigJam Section 10)
       setD((x) => ({ ...x, plates: x.plates.filter((pl) => !r.removed.includes(pl)) }));
-      onNotify(`บันทึกข้อมูลไม่สำเร็จ รถบางคันไม่อยู่ในแผน ${plan.id}`, "error");
+      onNotify(`บันทึกข้อมูลไม่สำเร็จ ยานพาหนะบางคันไม่อยู่ในแผน ${plan.id}`, "error");
     }
   }
 
@@ -182,7 +182,7 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
                   <Th>ทะเบียน</Th>
                   <Th>ข้อมูลยานพาหนะ</Th>
                   <Th>ราคาที่ได้มา (บาท)</Th>
-                  <Th>ราคากลาง</Th>
+                  <Th>ราคากลางยานพาหนะใหม่</Th>
                   <Th>ประเมิน Overhaul (บาท)</Th>
                   <Th>อายุการใช้งาน</Th>
                   <Th className="w-14">
@@ -249,7 +249,8 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
         <Button variant="secondary" size="lg" onClick={() => requestLeave()}>
           {isNew ? "ย้อนกลับ" : "ยกเลิก"}
         </Button>
-        <Button size="lg" onClick={submit} loading={saving}>
+        {/* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */}
+        <Button size="lg" onClick={submit} loading={saving} disabled={!d.name.trim() || !d.garageId || !d.plates.length || !d.docs.order.length}>
           บันทึก
         </Button>
       </div>

@@ -12,6 +12,8 @@ export interface CatalogPart {
   cat: PartCat;
   /** ยอดคงเหลือจำลอง (คลังหลัก · คลังสำรอง) — แบบกล่องเลือกอะไหล่ของงานซ่อม · ระบบจริงรอ Smart Inventory API (EC-59) */
   stock: { main: number; spare: number };
+  /** อะไหล่ที่มีเฉพาะในคลังสำรอง (เพิ่มเอง ไม่มีใน Smart Inventory) */
+  reserveOnly?: boolean;
 }
 
 export const PART_CATALOG: CatalogPart[] = [

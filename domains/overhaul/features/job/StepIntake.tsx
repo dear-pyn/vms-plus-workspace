@@ -1,13 +1,13 @@
 "use client";
-/** ขั้น 2 ตรวจรับรถ — ตามภาพ UAT ที่เจ้าของงานส่ง 16 พ.ย. 2569 (แทนจอ OH2 / I.1–I.7 และการส่งขอยืนยัน 2 ฝ่ายของ FigJam Section 12)
- *  ลำดับ: Section header "รายการเอกสารรับรถ" · Table Alternating fills
+/** ขั้น 2 ตรวจรับยานพาหนะ — ตามภาพ UAT ที่เจ้าของงานส่ง 16 พ.ย. 2569 (แทนจอ OH2 / I.1–I.7 และการส่งขอยืนยัน 2 ฝ่ายของ FigJam Section 12)
+ *  ลำดับ: Section header "รายการเอกสารรับยานพาหนะ" · Table Alternating fills
  *    (รายการ · มี/ไม่มี = Radio button · ชำรุด/ผิดรุ่น = Checkbox (เลือกได้เมื่อ "มี") · หมายเหตุ = Text input · ข้อแบตเตอรี่มีช่องยี่ห้อ + จำนวน ลูก)
- *  → Section header "ลงนามการรับมอบรถ" · Input dropdown พิมพ์ค้น 2 ช่อง (ผู้ส่งมอบรถ · ผู้รับมอบรถ (กบค.))
+ *  → Section header "ลงนามการรับมอบยานพาหนะ" · Input dropdown พิมพ์ค้น 2 ช่อง (ผู้ส่งมอบยานพาหนะ · ผู้รับมอบยานพาหนะ (กบค.))
  *  → File upload Type=Gallery "รูปสภาพยานพาหนะ (ก่อน Overhaul)" (ตาม I.1 + FigJam Section 12)
  *  → Secondary button lg "ย้อนกลับ" · Primary button lg "บันทึกและถัดไป" (disable จนตอบ มี/ไม่มี ครบทุกข้อ + เลือกผู้ลงนามครบ)
  *  ย้อนดู (ขั้นที่ผ่านแล้ว) = ตารางปิดแก้ไข · ผู้ลงนามเป็น Text input Readonly (ภาพ UAT ชุดแรก)
  *  เจ้าของงานสั่ง 16 พ.ย. 2569: เลขไมล์ย้ายมาจากขั้น 1 ("ไม่มีการนัดหมาย") → ขั้น 2 ช่อง "เลขไมล์ปัจจุบัน (กม.)" บังคับกรอก
- *    วางใต้ Section header "ข้อมูลการรับรถเข้าอู่" ตามโครงจอ OH2 / I.1 (Text input "เลขไมล์ ณ วันรับรถ (กม.)") · ใส่จุลภาคหลักพันอัตโนมัติ · เต็มจำนวนไม่เกิน 7 หลัก
+ *    วางใต้ Section header "ข้อมูลการรับยานพาหนะเข้าอู่" ตามโครงจอ OH2 / I.1 (Text input "เลขไมล์ ณ วันรับรถ (กม.)") · ใส่จุลภาคหลักพันอัตโนมัติ · เต็มจำนวนไม่เกิน 7 หลัก
  *  component: Radio button · Checkbox · Text input · Input dropdown (Combobox) · Table — ไฟล์ Component VMS Plus */
 import { usePrototypeFill } from "../../prototype/MockTools";
 import { mockDate } from "../../prototype/fixtures";
@@ -28,7 +28,7 @@ import { BATTERY, checkIntakeDate, emptyChecks, intakeComplete, intakeLocked, va
 import { GIVER_INFO } from "../shared/messages";
 
 export interface IntakeDraft {
-  /** วันที่ตรวจรับรถ วว/ดด/ปปปป (พ.ศ.) — v2 feedback ลูกค้า 20 พ.ย. 2569 */
+  /** วันที่ตรวจรับยานพาหนะ วว/ดด/ปปปป (พ.ศ.) — v2 feedback ลูกค้า 20 พ.ย. 2569 */
   date: string;
   /** เลขไมล์ปัจจุบัน (กม.) — ข้อความที่มีจุลภาค ("182,400") */
   mileage: string;
@@ -44,9 +44,9 @@ export function StepIntake({
   intake, staff, readOnly, onBack, onSave, onSendSign, defaultDeliverer, defaultDate,
 }: {
   intake?: Intake;
-  /** v2: ตั้งต้นวันที่ตรวจรับรถจากขั้น 1 (วันที่หน่วยงานตอบรับนัด / วันที่นำรถเข้า) · แก้ได้จนกว่าจะส่งเซ็น */
+  /** v2: ตั้งต้นวันที่ตรวจรับยานพาหนะจากขั้น 1 (วันที่หน่วยงานตอบรับนัด / วันที่นำยานพาหนะเข้า) · แก้ได้จนกว่าจะส่งเซ็น */
   defaultDate?: string;
-  /** ขั้น 1 "ไม่มีการนัดหมาย" เลือกผู้ส่งมอบรถไว้แล้ว → ตั้งต้นช่องผู้ส่งมอบรถ (หน่วยงาน) (17 พ.ย. 2569) */
+  /** ขั้น 1 "ไม่มีการนัดหมาย" เลือกผู้ส่งมอบยานพาหนะไว้แล้ว → ตั้งต้นช่องผู้ส่งมอบยานพาหนะ (หน่วยงาน) (17 พ.ย. 2569) */
   defaultDeliverer?: string;
   staff: Staff[];
   readOnly?: boolean;
@@ -121,7 +121,7 @@ export function StepIntake({
   return (
     <div ref={formRef} className="contents">
       <section className="flex flex-col gap-4">
-        <SectionHeader title="ข้อมูลการรับรถเข้าอู่" />
+        <SectionHeader title="ข้อมูลการรับยานพาหนะเข้าอู่" />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <TextField
             label="เลขไมล์ปัจจุบัน (กม.)"
@@ -155,16 +155,16 @@ export function StepIntake({
         </div>
       </section>
 
-      {/* รูปก่อน Overhaul = ส่วนที่ 2 ต่อจากข้อมูลการรับรถเข้าอู่ (เจ้าของงาน 17 พ.ย. 2569 · เดิม OH2 I.1 วางหลังส่วนรับมอบ) · File upload Type=Gallery ตาม FigJam Section 12 */}
+      {/* รูปก่อน Overhaul = ส่วนที่ 2 ต่อจากข้อมูลการรับยานพาหนะเข้าอู่ (เจ้าของงาน 17 พ.ย. 2569 · เดิม OH2 I.1 วางหลังส่วนรับมอบ) · File upload Type=Gallery ตาม FigJam Section 12 */}
       <section className="flex flex-col gap-4">
         <SectionHeader title="รูปสภาพยานพาหนะก่อน Overhaul" />
         <PhotoUploader label="รูปสภาพยานพาหนะก่อน Overhaul" optional photos={shown.photos} readOnly={locked} disabled={busy} onBusyChange={setUploading} onChange={(photos) => setF((prev) => ({ ...prev, photos }))} />
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionHeader title="รายการเอกสารรับรถ" />
+        <SectionHeader title="รายการเอกสารรับยานพาหนะ" />
         {fieldError("checks") && <p tabIndex={-1} data-intake-error className="text-sm text-error-600">{fieldError("checks")}</p>}
-        <DataTable label="รายการเอกสารรับรถ" striped>
+        <DataTable label="รายการเอกสารรับยานพาหนะ" striped>
           <thead>
             <tr>
               <Th>รายการ</Th>
@@ -215,13 +215,13 @@ export function StepIntake({
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionHeader title="ลงนามการรับมอบรถ" />
-        {/* v2 feedback ลูกค้า 20 พ.ย. 2569 (ชี้ที่ส่วนลงนาม "ตรงนี้คับ"): วันที่ตรวจรับรถ ลูกค้ากรอกเองตอนไปตรวจรับรถ ·
+        <SectionHeader title="ลงนามการรับมอบยานพาหนะ" />
+        {/* v2 feedback ลูกค้า 20 พ.ย. 2569 (ชี้ที่ส่วนลงนาม "ตรงนี้คับ"): วันที่ตรวจรับยานพาหนะ ลูกค้ากรอกเองตอนไปตรวจรับยานพาหนะ ·
             ตั้งต้นจากวันในขั้น 1 · บันทึกย้อนหลังได้ · ห้ามวันในอนาคต · ล็อกพร้อมข้อมูลทั้งขั้นเมื่อส่งเซ็น */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <DateField
-            label="วันที่ตรวจรับรถ"
-            placeholder="เลือกวันที่ตรวจรับรถ"
+            label="วันที่ตรวจรับยานพาหนะ"
+            placeholder="เลือกวันที่ตรวจรับยานพาหนะ"
             max={new Date()}
             readOnly={locked}
             value={shown.date}
@@ -236,8 +236,8 @@ export function StepIntake({
             ③ ส่งแล้ว = ช่องปิด · ปุ่ม "แก้ไข" เปิด (ยังไม่เซ็น → กลับไป ②) · เซ็นแล้ว (Confirm) = ช่องปิด + Pill "เซ็นลงนามแล้ว" ไม่มีแก้ไข
             component: Input dropdown (Combobox · disabled) · Secondary button md · `Pill outline` Success/Warning — ไฟล์ Component VMS Plus · ภาพ UAT handover sign */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Signer label="ผู้ส่งมอบรถ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading} />
-          <Signer label="ผู้รับมอบรถ (กบค.)" error={fieldError("receiverId")} side="กบค." unit="กบค." value={shown.receiverId} onChange={(v) => setF((x) => ({ ...x, receiverId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading} />
+          <Signer label="ผู้ส่งมอบยานพาหนะ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
+          <Signer label="ผู้รับมอบยานพาหนะ (กบค.)" error={fieldError("receiverId")} side="กบค." unit="กบค." value={shown.receiverId} onChange={(v) => setF((x) => ({ ...x, receiverId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
         </div>
       </section>
 
@@ -258,9 +258,9 @@ export function StepIntake({
 }
 
 /** ผู้ลงนาม 1 คน — สถานะ ①②③ ตามกระดานเจ้าของงาน 17 พ.ย. 2569 */
-function Signer({ label, info, side, unit, value, onChange, intake, staff, locked, allowSend, onSend, error, blocked, planned }: {
+function Signer({ label, info, side, unit, value, onChange, intake, staff, locked, allowSend, onSend, error, blocked }: {
   label: string;
-  /** ผู้ส่งมอบรถที่ระบุไว้ในขั้น 1 — ใช้บอกใน helper ว่าช่องตั้งต้นมาจากไหน และบอกชื่อเดิมเมื่อเปลี่ยนเป็นคนที่มาส่งจริง (18 พ.ย. 2569) */
+  /** ผู้ส่งมอบยานพาหนะที่ระบุไว้ในขั้น 1 — ใช้บอกใน helper ว่าช่องตั้งต้นมาจากไหน และบอกชื่อเดิมเมื่อเปลี่ยนเป็นคนที่มาส่งจริง (18 พ.ย. 2569) */
   planned?: string;
   info?: { title: string; text: string };
   side: "หน่วยงาน" | "กบค.";
@@ -282,9 +282,7 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
   const [busy, setBusy] = useState(false);
   const open = !locked && !signed && (!sent || editing);
   const canSend = !signed && allowSend && (open || !sent);
-  const plannedName = planned ? staff.find((s) => s.id === planned)?.name : undefined;
-  /* helper ของ Combobox (component กลาง) แสดงเฉพาะตอนยังแก้ได้: ยังเป็นคนเดิม = บอกว่าเปลี่ยนได้ · เปลี่ยนแล้ว = บอกชื่อที่ระบุไว้ในขั้น 1 */
-  const helper = !open || !plannedName ? undefined : value === planned ? "ตามที่ระบุไว้ในขั้นที่ 1 เปลี่ยนได้ถ้าผู้ที่มาส่งจริงเป็นคนอื่น" : value ? `ขั้นที่ 1 ระบุไว้: ${plannedName}` : undefined;
+  /* เจ้าของงาน 25 พ.ย. 2569: ไม่ใส่ข้อความช่วยใต้ช่อง ("ตามที่ระบุไว้ในขั้นที่ 1 …" / "ขั้นที่ 1 ระบุไว้: …") */
   async function send() {
     if (busy || blocked || !value) return;
     setBusy(true);
@@ -298,7 +296,6 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
         label={label}
         info={info}
         error={error}
-        helper={helper}
         placeholder="ค้นหาชื่อ-นามสกุล, รหัสพนักงาน"
         emptyText="ไม่พบรายชื่อ"
         disabled={!open || busy || blocked}

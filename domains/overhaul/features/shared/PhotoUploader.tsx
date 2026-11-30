@@ -1,7 +1,7 @@
 "use client";
 /** อัปโหลดรูปภาพ — ไลบรารี `File upload` Type=Gallery (`_File upload base` + `_Image queue row` / `_Image upload item base` State=Completed|Error)
  *  FigJam Section 12/14 (refinement 12 พ.ย. 2569): "Upload รูปภาพ Format ใช้แบบที่เคยทำในงานซ่อม ไม่มี Limit จำนวนรูป limit 10 mb/file
- *  แสดงข้อความนับ file "จำนวน" + n + "ไฟล์"" — ใช้ทั้งขั้น 2 (ตรวจรับรถ) และขั้น 4 (ตรวจสภาพ)
+ *  แสดงข้อความนับ file "จำนวน" + n + "ไฟล์"" — ใช้ทั้งขั้น 2 (ตรวจรับยานพาหนะ) และขั้น 4 (ตรวจสภาพ)
  *  งานซ่อม (ระบบเดิม) รับ PNG, JPG, GIF หรือ WebP · ต้นแบบไม่จำลองแถบความคืบหน้าระหว่างอัปโหลด (State=In progress) */
 import { cachePhoto, readPhoto } from "../../prototype/photo-cache";
 import { useEffect, useRef, useState } from "react";

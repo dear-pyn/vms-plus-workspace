@@ -40,8 +40,8 @@ export function CasesPage({ jobs, mockPlanIds, onAddMock, onClearMock }: { jobs:
     { group: "มุมหน่วยงานเจ้าของยานพาหนะ", title: "รายการรอตอบรับนัดหมาย (เมนูตอบรับนัดหมาย)", href: "#/agency" },
     { group: "มุมผู้อนุมัติปิดงาน", title: "รายการรออนุมัติปิดงาน (เมนูอนุมัติปิดงาน)", href: "#/approval" },
     { group: "มุมผู้อนุมัติปิดงาน", title: "อนุมัติ / ส่งกลับแก้ไข", href: waitAp ? `#/approval/job/${CASE_PO}/${enc(waitAp.plate)}` : "", note: waitAp ? waitAp.plate : `ไม่มีงานรออนุมัติ — ${again}` },
-    { group: "มุมหน่วยงานเจ้าของยานพาหนะ", title: "ตอบรับ/ปฏิเสธ นัดนำรถเข้าอู่", href: wait1 ? `#/agency/job/${CASE_PO}/${enc(wait1.plate)}` : "", note: wait1 ? wait1.plate : `ไม่มีงานรอตอบรับ — ${again}` },
-    { group: "มุมหน่วยงานเจ้าของยานพาหนะ", title: "ตอบรับ/ปฏิเสธ นัดรับรถ", href: wait5 ? `#/agency/job/${CASE_PO}/${enc(wait5.plate)}` : "", note: wait5 ? wait5.plate : `ไม่มีงานรอตอบรับ — ${again}` },
+    { group: "มุมหน่วยงานเจ้าของยานพาหนะ", title: "ตอบรับ/ปฏิเสธ นัดนำยานพาหนะเข้าอู่", href: wait1 ? `#/agency/job/${CASE_PO}/${enc(wait1.plate)}` : "", note: wait1 ? wait1.plate : `ไม่มีงานรอตอบรับ — ${again}` },
+    { group: "มุมหน่วยงานเจ้าของยานพาหนะ", title: "ตอบรับ/ปฏิเสธ นัดรับยานพาหนะ", href: wait5 ? `#/agency/job/${CASE_PO}/${enc(wait5.plate)}` : "", note: wait5 ? wait5.plate : `ไม่มีงานรอตอบรับ — ${again}` },
     { group: "แผน / Purchase Order", title: "Dashboard ระดับแผน (CI VMS Plus)", href: "#/dashboard" },
     { group: "แผน / Purchase Order", title: "Dashboard ระดับยานพาหนะ (CI VMS Plus)", href: "#/dashboard/vehicles" },
     { group: "แผน / Purchase Order", title: "รายการแผน Overhaul", href: "#/" },
@@ -65,11 +65,12 @@ export function CasesPage({ jobs, mockPlanIds, onAddMock, onClearMock }: { jobs:
       <PageHeader
         crumbs={[{ label: "Overview (ต้นแบบ)" }]}
         title="Overview"
-        subtitle={latestMock
+        subtitle={`Overhaul v2 · อัปเดต 26 พ.ย. 2569 · ${latestMock
           ? `เครื่องมือของต้นแบบ · กำลังใช้ชุดเคสทดสอบ ${CASE_PLAN} ที่เก็บเฉพาะเครื่องนี้ กดอะไรในชุดนี้ไม่ขึ้นข้อมูลกลาง`
-          : "เครื่องมือของต้นแบบ · ตอนนี้ชี้ชุดเคสในข้อมูลกลาง (ทุกคนเห็น) กด สร้างเคสทดสอบชุดใหม่ เพื่อทดสอบเฉพาะเครื่องนี้"}
+          : "เครื่องมือของต้นแบบ · ตอนนี้ชี้ชุดเคสในข้อมูลกลาง (ทุกคนเห็น) กด สร้างเคสทดสอบชุดใหม่ เพื่อทดสอบเฉพาะเครื่องนี้"}`}
         actions={
           <>
+            <Button variant="secondary" iconLeft="inventory_2" onClick={() => { window.location.hash = "#/reserve"; }}>คลังสำรอง</Button>
             {mockPlanIds.length > 0 && (
               <Button variant="tertiaryDanger" iconLeft="delete" onClick={onClearMock}>
                 ล้างเคสทดสอบ ({mockPlanIds.length} ชุด)

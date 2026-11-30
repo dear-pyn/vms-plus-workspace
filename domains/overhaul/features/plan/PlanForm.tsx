@@ -103,12 +103,16 @@ export function PlanForm({ plan, fleet, ownCostCenter, costCenters, onCancel, on
     if (!x.docs.budget.length) e.budgetDoc = "กรุณาแนบเอกสารอนุมัติงบ";
     // เจ้าของงานเคาะ 16 พ.ย. 2569 "แผนต้องมีรถตลอด" (EC-46) — บันทึกไม่ได้ถ้ายังไม่มียานพาหนะ (ปุ่มบันทึก disable ตามกติกาเดิม)
     if (!x.vehicles.length) e.vehicles = "กรุณาเพิ่มยานพาหนะอย่างน้อย 1 คัน";
+    else if (x.vehicles.some((v) => v.referencePrice == null || v.overhaulEstimate == null)) {
+      e.vehicles = "กรุณาระบุราคากลางยานพาหนะใหม่และราคาประเมิน Overhaul ให้ครบทุกคัน";
+    }
     return e;
   };
   /** B.2 "กรณีไม่ได้เลือก (Out of focus)": ออกจากช่องแล้วยังว่าง → แสดงข้อความของช่องนั้น */
   const blurCheck = (k: string, x: PlanDraft = d) => setErrors((e) => ({ ...e, [k]: rules(x)[k] }));
   /** มติ FigJam: ปุ่มบันทึก disable เมื่อยังกรอกข้อมูลบังคับไม่ครบ */
-  const incomplete = Object.keys(rules(d)).length > 0;
+  const currentErrors = rules(d);
+  const incomplete = Object.keys(currentErrors).length > 0;
   function validate() {
     const e = rules(d);
     setErrors(e);
@@ -189,7 +193,7 @@ export function PlanForm({ plan, fleet, ownCostCenter, costCenters, onCancel, on
       <section className="flex flex-col gap-4">
         <SectionHeader title="เลือกยานพาหนะที่จะเข้า Overhaul" badge={<OutlineBadge>{d.vehicles.length}</OutlineBadge>} />
         {/* EC-46 ลบคันสุดท้ายออก → แจ้งทันที (สร้างแผนใหม่ยังไม่แจ้ง ใช้คำอธิบายใน Empty state แทน) */}
-        {errors.vehicles && <span role="alert" className="text-sm text-error-600">{errors.vehicles}</span>}
+        {currentErrors.vehicles && (errors.vehicles || d.vehicles.length > 0) && <span role="alert" className="text-sm text-error-600">{currentErrors.vehicles}</span>}
         {d.vehicles.length === 0 ? (
           <EmptyState
             kind="data-empty"
@@ -379,7 +383,7 @@ export function downloadPlanExcel(vs: PlanVehicle[]) {
   const n = new Date();
   const name = `${String(n.getDate()).padStart(2, "0")}-${String(n.getMonth() + 1).padStart(2, "0")}-${n.getFullYear()}.xls`;
   const esc = (x: string) => x.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? c);
-  const head = ["ทะเบียน", "สังกัด", "ยี่ห้อ รุ่น", "ประเภทยานพาหนะ", "มูลค่ายานพาหนะ (บาท)", "ราคากลาง", "ประเมิน Overhaul (บาท)", "อายุการใช้งาน (ปี)"];
+  const head = ["ทะเบียน", "สังกัด", "ยี่ห้อ รุ่น", "ประเภทยานพาหนะ", "มูลค่ายานพาหนะ (บาท)", "ราคากลางยานพาหนะใหม่", "ประเมิน Overhaul (บาท)", "อายุการใช้งาน (ปี)"];
   const rows = vs.map((v) => [v.plate, v.affiliation, `${v.make} ${v.model}`, v.type, currency(v.value), v.referencePrice === null ? "-" : currency(v.referencePrice), v.overhaulEstimate === null ? "-" : currency(v.overhaulEstimate), String(v.ageYears)]);
   const html = `<html><head><meta charset="utf-8"></head><body><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
   const a = document.createElement("a");

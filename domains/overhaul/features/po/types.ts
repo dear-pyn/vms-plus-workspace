@@ -45,9 +45,10 @@ export interface PurchaseOrder {
 
 export type PODraft = Pick<PurchaseOrder, "name" | "garageId" | "contractStart" | "contractEnd" | "plates" | "docs">;
 
-/** ขั้นของหน้างานรายคัน — จอใช้ "นัดเอารถเข้าอู่" แต่ FigJam Section 11 ให้เปลี่ยนเป็น "การนำรถเข้าอู่" ·
+/** ขั้นของหน้างานรายคัน — จอใช้ "นัดเอารถเข้าอู่" แต่ FigJam Section 11 ให้เปลี่ยนเป็น "การนำยานพาหนะเข้าอู่" ·
  *  ขั้น 7 "ยืนยันการส่งอนุมัติ" มีในจอ J–P (S15/S20 อนุมัติปิดงาน) */
-export const JOB_STEPS = ["การส่งมอบรถ", "ตรวจรับรถ", "ติดตามงานซ่อม", "ตรวจรับงาน", "นัดรับรถ", "ปิดงาน", "ยืนยันการส่งอนุมัติ"] as const;
+/** U+2060 (word joiner) กันตัดบรรทัดกลางคำ "ยาน|พาหนะ" ในแถบขั้นตอน — ตัดได้หลัง "การส่งมอบ" "ตรวจรับ" "นัดรับ" (เจ้าของงาน 27 พ.ย. 2569) */
+export const JOB_STEPS = ["การส่งมอบยาน\u2060พาหนะ", "ตรวจรับยาน\u2060พาหนะ", "ติดตามงานซ่อม", "ตรวจรับงาน", "นัดรับยาน\u2060พาหนะ", "ปิดงาน", "ยืนยันการส่งอนุมัติ"] as const;
 
 /** ผู้ประสานงาน / ผู้ลงนาม (กบค. · หน่วยงาน) */
 export interface Staff {
@@ -57,9 +58,10 @@ export interface Staff {
   phone: string;
   /** "กบค." หรือชื่อสังกัดหน่วยงานเจ้าของยานพาหนะ */
   unit: string;
+  mainDepartmentAdmin?: boolean;
 }
 
-/** นัดหมายขั้น 1 (นำเข้าอู่) / ขั้น 5 (รับรถคืน) */
+/** นัดหมายขั้น 1 (นำเข้าอู่) / ขั้น 5 (รับยานพาหนะคืน) */
 export interface Appointment {
   from: string;
   to: string;
@@ -74,17 +76,17 @@ export interface Appointment {
 export type JobCode = "V1" | "V2" | "V3" | "V4" | "V4.1" | "V5" | "V6" | "V7" | "V8" | "V9" | "V10" | "V10.1" | "V10.2" | "V10.3" | "V11";
 
 export const JOB_STATUS: Record<JobCode, { label: string; step: number; tone: PillTone }> = {
-  V1: { label: "รอนัดหมายนำรถเข้าอู่", step: 1, tone: "gray" },
+  V1: { label: "รอนัดหมายนำยานพาหนะเข้าอู่", step: 1, tone: "gray" },
   V2: { label: "รอหน่วยงานตอบรับเข้าอู่", step: 1, tone: "warning" },
   V3: { label: "หน่วยงานปฏิเสธเข้าอู่", step: 1, tone: "error" },
   V4: { label: "หน่วยงานตอบรับเข้าอู่แล้ว", step: 1, tone: "info" },
-  "V4.1": { label: "รอตรวจรับรถ", step: 2, tone: "warning" },
+  "V4.1": { label: "รอตรวจรับยานพาหนะ", step: 2, tone: "warning" },
   V5: { label: "กำลังซ่อม", step: 3, tone: "info" },
   V6: { label: "อยู่ระหว่างรอตรวจ", step: 4, tone: "warning" },
   V7: { label: "รอนัดหมาย", step: 5, tone: "gray" },
-  V8: { label: "รอหน่วยงานตอบรับรถ", step: 5, tone: "warning" },
-  V9: { label: "หน่วยงานปฏิเสธรับรถ", step: 5, tone: "error" },
-  V10: { label: "หน่วยงานตอบรับรถแล้ว", step: 6, tone: "info" },
+  V8: { label: "รอหน่วยงานตอบรับนัดรับยานพาหนะ", step: 5, tone: "warning" },
+  V9: { label: "หน่วยงานปฏิเสธนัดรับยานพาหนะ", step: 5, tone: "error" },
+  V10: { label: "หน่วยงานตอบรับนัดรับยานพาหนะแล้ว", step: 6, tone: "info" },
   "V10.1": { label: "อยู่ระหว่างปิดงาน", step: 6, tone: "info" },
   /** D-O1 ปิดงานแล้ว รอกดส่งอนุมัติขั้น 7 (จอ P.1 เขียน "รอ ผบช. อนุมัติปิดงาน" — ตัดผู้อนุมัติตาม Refinement 9/11/2026 จึงไม่มีสถานะรอ ผบช.) */
   "V10.2": { label: "รอส่งอนุมัติปิดงาน", step: 7, tone: "warning" },
@@ -124,7 +126,7 @@ export interface AuditEntry {
   action: string;
 }
 
-/** รายการเอกสารรับรถ 1 ข้อ — ภาพ UAT 16 พ.ย. 2569 (ตาราง: รายการ · มี/ไม่มี (Radio) · ชำรุด · ผิดรุ่น (Checkbox) · หมายเหตุ) */
+/** รายการเอกสารรับยานพาหนะ 1 ข้อ — ภาพ UAT 16 พ.ย. 2569 (ตาราง: รายการ · มี/ไม่มี (Radio) · ชำรุด · ผิดรุ่น (Checkbox) · หมายเหตุ) */
 export interface CheckItem {
   item: string;
   /** มี = true · ไม่มี = false · ยังไม่เลือก = null */
@@ -138,25 +140,25 @@ export interface CheckItem {
   count?: string;
 }
 
-/** ขั้น 2 ตรวจรับรถ (S8 · scene I) */
-/** ขั้น 1 "นำรถเข้า" — ยานพาหนะอยู่อู่แล้ว ไม่นัดหมายกับหน่วยงาน */
+/** ขั้น 2 ตรวจรับยานพาหนะ (S8 · scene I) */
+/** ขั้น 1 "นำยานพาหนะเข้า" — ยานพาหนะอยู่อู่แล้ว ไม่นัดหมายกับหน่วยงาน */
 export interface DirectIntake {
   /** dd/mm/yyyy (พ.ศ.) */
   date: string;
-  /** เลขไมล์ตอนนำรถเข้า — จอ 16 พ.ย. 2569 "ไม่มีการนัดหมาย" ไม่มีช่องนี้แล้ว (ข้อมูลเก่ายังมีได้) */
+  /** เลขไมล์ตอนนำยานพาหนะเข้า — จอ 16 พ.ย. 2569 "ไม่มีการนัดหมาย" ไม่มีช่องนี้แล้ว (ข้อมูลเก่ายังมีได้) */
   mileageKm?: number;
-  /** ขั้น 1: ผู้ส่งมอบรถ (พนักงานหน่วยงานที่นำรถมาส่ง · เจ้าของงาน 17 พ.ย. 2569 เดิม "ผู้ประสานงาน (กบค.)") · ขั้น 5: ผู้รับมอบรถ (หน่วยงาน · เดิม "ผู้ประสานงาน (กบค.)") — รหัสพนักงาน */
+  /** ขั้น 1: ผู้ส่งมอบยานพาหนะ (พนักงานหน่วยงานที่นำรถมาส่ง · เจ้าของงาน 17 พ.ย. 2569 เดิม "ผู้ประสานงาน (กบค.)") · ขั้น 5: ผู้รับมอบยานพาหนะ (หน่วยงาน · เดิม "ผู้ประสานงาน (กบค.)") — รหัสพนักงาน */
   coordinatorId: string;
 }
 
 export interface Intake {
-  /** วันที่รับรถเข้าอู่ dd/mm/yyyy — ระบบใส่จากขั้น 1 (วันที่หน่วยงานเลือก / วันที่นำรถเข้า) หรือวันที่บันทึก */
+  /** วันที่รับยานพาหนะเข้าอู่ dd/mm/yyyy — ระบบใส่จากขั้น 1 (วันที่หน่วยงานเลือก / วันที่นำยานพาหนะเข้า) หรือวันที่บันทึก */
   date: string;
   mileageKm: number | null;
   /** ชั่วโมงการทำงาน (ชม.) ตอนรับรถ — ไม่บังคับ (เจ้าของงาน 17 พ.ย. 2569) */
   engineHours?: number | null;
   checks: CheckItem[];
-  /** ลงนามการรับมอบรถ (ภาพ UAT 16 พ.ย. 2569): ผู้ส่งมอบรถ (หน่วยงาน) · ผู้รับมอบรถ (กบค.) — รหัสพนักงาน */
+  /** ลงนามการรับมอบยานพาหนะ (ภาพ UAT 16 พ.ย. 2569): ผู้ส่งมอบยานพาหนะ (หน่วยงาน) · ผู้รับมอบยานพาหนะ (กบค.) — รหัสพนักงาน */
   delivererId?: string;
   receiverId?: string;
   photos: Photo[];
@@ -201,7 +203,13 @@ export interface PartUsed {
   oldQty?: number;
   /** หมายเหตุ (SMI กรอกในแถว · Input กรอกใน modal) */
   remark?: string;
+  /** ที่มา (25 พ.ย. 2569): smart = Smart Inventory · spare = คลังสำรอง · self = ส่วนที่ขาดซึ่งเลือก "ซื้อเอง" · ไม่มี = กรอกเองในขั้น 6 */
+  source?: PartSource;
+  /** ข้อมูลตามที่ Smart Inventory ส่งกลับ (Items[]): Guid · MatNo · MatCount = MatSt (จากสต็อก) + MatBu (จัดซื้อ) · Status — ไม่มีหมวดและราคา */
+  si?: { guid: string; matNo: string | null; matCount: number; matSt: number; matBu: number; status: SmartInventoryStatus };
 }
+
+export type PartSource = "smart" | "spare" | "self";
 
 /** ขั้น 6 อะไหล่ที่เบิกจากคลัง (ตาราง O.5: เบิก · ใช้ · คืน = เบิก − ใช้ · สถานะการคืน) */
 export interface StockReturn {
@@ -216,17 +224,31 @@ export interface StockReturn {
 /** ระยะรับประกัน (วัน) — เจ้าของงาน 16 พ.ย. 2569: กรอกตัวเลขเองได้ (เดิมเลือก 90/180/360/720) */
 export type WarrantyDays = number;
 
+export interface MachineWorkEntry {
+  id: string;
+  machine: string;
+  parts: string;
+  labor: number;
+  partsCost: number;
+  operator: string;
+  start: string;
+  end: string;
+}
+
 /** ขั้น 6–7 ปิดงาน + ส่งอนุมัติ (S14 · S15 · S20 · scene O P U) */
 export interface CloseOut {
-  /** วันที่ส่งมอบรถคืน dd/mm/yyyy */
+  /** วันที่ส่งมอบยานพาหนะคืน dd/mm/yyyy */
   returnedAt: string;
   receiver: string;
   body: PartUsed[];
   tools: PartUsed[];
+  /** อะไหล่ที่เบิกแต่ยังไม่ระบุหมวด (Smart Inventory ไม่ส่งหมวด) — ปิดงานได้เมื่อว่าง */
+  unassigned?: PartUsed[];
   stock: StockReturn[];
   labor: number | null;
   other: number | null;
-  warranty: { on: boolean; start: string; days: WarrantyDays | null };
+  workPerformed?: string;
+  warranty: { on: boolean; start: string; days: WarrantyDays | null; note?: string };
   closedAt?: string;
   /** ส่งอนุมัติปิดงาน (ขั้น 7) */
   approval?: { sentAt: string; sentBy: string; approverId: string; result?: "approved" | "returned"; reason?: string; at?: string };
@@ -246,7 +268,7 @@ export interface VehicleJob {
   /** ขั้น 1 — ไม่มี = ยังไม่นัด · skipped = ข้ามขั้นตอน (FigJam Section 11: ยานพาหนะอยู่อู่แล้ว) */
   appt1?: Appointment;
   skipped1?: boolean;
-  /** ขั้น 1 เลือก "นำรถเข้า" (16 พ.ย. 2569): ข้อมูลตอนรับรถเข้าอู่ — ใช้เป็นค่าตั้งต้นของขั้น 2 */
+  /** ขั้น 1 เลือก "นำยานพาหนะเข้า" (16 พ.ย. 2569): ข้อมูลตอนรับยานพาหนะเข้าอู่ — ใช้เป็นค่าตั้งต้นของขั้น 2 */
   direct1?: DirectIntake;
   /** ขั้น 2 */
   intake?: Intake;
@@ -257,7 +279,7 @@ export interface VehicleJob {
   /** ขั้น 5 */
   appt5?: Appointment;
   skipped5?: boolean;
-  /** ขั้น 5 เลือก "ไม่มีการนัดหมาย" (16 พ.ย. 2569): วันที่ส่งมอบรถคืน · ผู้รับมอบรถ (หน่วยงาน · เจ้าของงาน 17 พ.ย. 2569 ลบช่อง "ผู้รับรถ (หน่วยงาน)" ที่ซ้ำออก) — ค่าตั้งต้นขั้น 6 */
+  /** ขั้น 5 เลือก "ไม่มีการนัดหมาย" (16 พ.ย. 2569): วันที่ส่งมอบยานพาหนะคืน · ผู้รับมอบยานพาหนะ (หน่วยงาน · เจ้าของงาน 17 พ.ย. 2569 ลบช่อง "ผู้รับรถ (หน่วยงาน)" ที่ซ้ำออก) — ค่าตั้งต้นขั้น 6 */
   direct5?: DirectIntake;
   /** ขั้น 6–7 */
   close?: CloseOut;
@@ -266,6 +288,10 @@ export interface VehicleJob {
 /** หมวดอะไหล่ (ตรงกับตารางขั้น 6: body = ตัวรถ/เครื่องยนต์ · tools = เครื่องจักรกล) */
 export type PartCat = "body" | "tools";
 /** อะไหล่ 1 รายการในใบเบิก — ราคาต่อหน่วยจาก master อะไหล่ ณ วันที่เบิก */
+export type ShortageMethod = "self" | "smart-inventory";
+
+export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "CANCELLED" | "UNKNOWN";
+
 export interface RequisitionLine {
   partId: string;
   name: string;
@@ -274,6 +300,11 @@ export interface RequisitionLine {
   price: number;
   qty: number;
   cat: PartCat;
+  smartInventory?: { guid: string; status: SmartInventoryStatus; stockQty: number; buyQty: number };
+  canonicalPartId?: string;
+  stockSource?: { warehouse: "main" | "spare"; itemId: string };
+  stockAllocation?: { main: number; spare: number };
+  shortage?: { qty: number; method: ShortageMethod };
   /** ยกเลิกรายการนี้ (เจ้าของงาน 23 พ.ย. 2569: ยกเลิกทีละรายการ ไม่ต้องจัดการเป็นใบ) */
   cancelled?: { reason: string; at: string };
 }
@@ -292,7 +323,11 @@ export interface Requisition {
   cancelledAt?: string;
   /** เลขที่เอกสารเบิกจากคลัง (Smart Inventory/SAP) — ยังไม่แสดง · ไว้รับจาก API หรือคีย์เองถ้าลูกค้าต้องการ (EC-59) */
   docNo?: string;
+  /** ผู้อนุมัติ 3 คนตามฟิลด์ Smart Inventory (Approvers.InspectorEmpId · StoreHeadEmpId · ApproverEmpId) — EC-71 · 27 พ.ย. 2569 ค่าตั้งต้นตามผู้เบิก แก้ได้ */
+  approvers?: RequisitionApprovers;
 }
+
+export interface RequisitionApprovers { inspectorId: string; storeHeadId: string; approverId: string }
 
 /** งานรายคัน + PO + อู่ + ยานพาหนะ (หน้าสรุปรายคัน · หน้าฝั่งหน่วยงาน) — ย้ายจาก CloseApproval.tsx ที่ลบไปตามมติตัดผู้อนุมัติ */
 export interface PendingClose {
