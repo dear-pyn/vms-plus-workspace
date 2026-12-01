@@ -148,10 +148,10 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const [busy, setBusy] = useState(false);
   const k = q.trim().toLowerCase();
   const withSources = (list: typeof catalog) => list.flatMap((p) => [...(p.reserveOnly ? [] : [{ p, source: "main" as Source }]), ...(p.stock.spare > 0 ? [{ p, source: "spare" as Source }] : [])]);
-  /* เจ้าของงาน 1 ธ.ค. 2569 (ภาพตัวอย่าง): อะไหล่แนะนำมี badge "แนะนำ" และเรียงขึ้นบนสุด · ยังไม่ค้นหา = แสดงทั้งคลัง · ค้นหา = กรองแล้วแนะนำยังอยู่บน (EC-106 ที่มา pending) */
+  /* เจ้าของงาน 1 ธ.ค. 2569: UI และการเลือกเหมือนเดิม (ค้นหาก่อนถึงมีรายการ) · เพิ่มแค่ badge "แนะนำ" และเรียงอะไหล่แนะนำขึ้นบนสุดของผลค้นหา (EC-106 ที่มา pending) */
   const recIds = recommendedPartIds(v);
   const rank = (id: string) => { const i = recIds.indexOf(id); return i < 0 ? recIds.length : i; };
-  const matched = k ? catalog.filter((part) => part.name.toLowerCase().includes(k) || part.code?.toLowerCase().includes(k)) : catalog;
+  const matched = k ? catalog.filter((part) => part.name.toLowerCase().includes(k) || part.code?.toLowerCase().includes(k)) : [];
   const shown = withSources([...matched].sort((a, b) => rank(a.id) - rank(b.id)));
   function setQty(source: Source, itemId: string, qty: number) {
     const part = catalog.find((item) => item.id === itemId);
@@ -292,13 +292,15 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
                   const sel = lines.find((line) => line.partId === sourceLineId(source, p.id));
                   const full = source === "spare" && (sel?.qty ?? 0) >= p.stock.spare; /* EC-104 */
                   return (
-                    <li key={`${source}-${p.id}`} className={`flex items-center gap-3 rounded-xl border p-4 ${sel ? "border-brand-200 bg-brand-25" : "border-gray-200"}`}>
+                    <li key={`${source}-${p.id}`} className="flex items-start gap-3 rounded-xl border border-gray-200 p-4">
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <PartIdentity part={{ ...p, price: source === "main" ? 0 : p.price }} recommended={recIds.includes(p.id)} />
-                        <span className="text-xs text-gray-600"><b className="font-semibold text-gray-700">{source === "main" ? "Smart Inventory" : "คลังสำรอง"} :</b> คงเหลือ {p.stock[source]} {p.unit}</span>
+                        <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                          <Pill tone={source === "main" ? "info" : "warning"}>{source === "main" ? "Smart Inventory" : "คลังสำรอง"}</Pill>
+                          คงเหลือ {p.stock[source]} {p.unit}
+                        </span>
                       </div>
-                      {/* ภาพตัวอย่าง: ยังไม่เลือก = ปุ่มรอง + · เลือกแล้ว = ปุ่มหลัก ✓ และการ์ดเน้นสี (กดซ้ำ = เพิ่มจำนวน) */}
-                      <Button variant={sel ? "primary" : "secondary"} size="sm" iconOnly={sel ? "check" : "add"} disabled={full}
+                      <Button variant={sel ? "secondary" : "primary"} size="sm" iconOnly="add" disabled={full}
                         aria-label={`เพิ่ม ${p.name} จาก${SOURCES[source]}`} onClick={() => setQty(source, p.id, (sel?.qty ?? 0) + 1)} />
                     </li>
                   );
