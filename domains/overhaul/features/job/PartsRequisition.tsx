@@ -142,6 +142,8 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const onHeader = HEADER_STEP && step === 3;
   const [header, setHeader] = useState<RequisitionHeader>(() => defaultHeader(v));
   const headerErr = headerErrors(header);
+  /* คู่มือ API SPIMS v1.0 ข้อ 4.3: SendTo · SendDetail บังคับ → ว่าง = ปุ่มยืนยันกดไม่ได้ (ไม่ขึ้นข้อความ ตามกติกาช่องบังคับ) */
+  const headerBlocked = !!Object.keys(headerErr).length || !header.sendTo.trim() || !header.sendDetail.trim();
   const [approvers, setApprovers] = useState<RequisitionApprovers>({ inspectorId: REQ_APPROVERS.inspector[0].id, storeHeadId: REQ_APPROVERS.storeHead[0].id, approverId: REQ_APPROVERS.approver[0].id });
   const [methods, setMethods] = useState<Partial<Record<string, ShortageMethod>>>({});
   const [q, setQ] = useState("");
@@ -193,7 +195,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
       ...line,
       stockAllocation: { main, spare },
       shortage: missing > 0 && method ? { qty: missing, method } : undefined,
-    })), approvers, HEADER_STEP && withHeader ? header : undefined);
+    })), approvers, HEADER_STEP ? (withHeader ? header : skippedHeader(v)) : undefined);
     setBusy(false);
     if (ok) onClose();
   }
@@ -220,12 +222,12 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
         else if (canConfirm) setStep(step + 1);
       }}
       footer={onHeader ? (
-        /* ขั้นข้ามได้ (ขั้นสุดท้าย): ข้ามและยืนยันเบิก = ส่งใบเบิกโดยไม่มีข้อมูลส่วนหัว · ยืนยันเบิกอะไหล่ = ส่งพร้อมข้อมูลที่กรอก */
+        /* ขั้นข้ามได้ (ขั้นสุดท้าย): ข้ามและยืนยันเบิก = ส่งเฉพาะ 2 ช่องบังคับด้วยค่าตั้งต้น (ช่องอื่นว่าง) · ยืนยันเบิกอะไหล่ = ส่งตามที่กรอก */
         <>
           <Button variant="tertiaryBrand" disabled={busy} onClick={() => void confirm(false)}>ข้ามและยืนยันเบิก</Button>
           <div className="flex items-center gap-3">
             <Button variant="secondary" disabled={busy} onClick={() => setStep(2)}>ย้อนกลับ</Button>
-            <Button loading={busy} disabled={!!Object.keys(headerErr).length} onClick={() => void confirm(true)}>ยืนยันเบิกอะไหล่</Button>
+            <Button loading={busy} disabled={headerBlocked} onClick={() => void confirm(true)}>ยืนยันเบิกอะไหล่</Button>
           </div>
         </>
       ) : undefined}
@@ -381,9 +383,19 @@ const defaultHeader = (v: ReqVehicle): RequisitionHeader => ({
   headerText: ["ซ่อม Overhaul", v.plate, v.sub].filter(Boolean).join(" · "),
 });
 /** Smart Inventory ตีกลับ ; ในกอง/เขต · แผนก · การไฟฟ้า (Checklist C6 → 400) · ฉบับที่ต้องเป็นตัวเลข */
+/** ข้ามขั้นข้อมูลส่วนหัว: SPIMS บังคับ SendTo · SendDetail ทุกใบ → ส่งค่าตั้งต้นของ 2 ช่องนี้ ช่องอื่นว่าง (BE ส่งเป็น null) */
+const skippedHeader = (v: ReqVehicle): RequisitionHeader => {
+  const d = defaultHeader(v);
+  return { docCopy: "", docTo: "", depStamp1: "", depStamp2: "", depStamp3: "", reciptNo: "", reciptDate: "", sendTo: d.sendTo, sendDetail: d.sendDetail, headerText: "" };
+};
+/** ความยาวสูงสุดตามคู่มือ API SPIMS v1.0 ข้อ 4.3 (DocTo · HeaderText 500 · อื่น 255) · ReciptDate BE แปลงเป็น yyyy-MM-dd (ห้ามส่ง "-") */
+const HEADER_MAX: Record<keyof RequisitionHeader, number> = { docCopy: 255, docTo: 500, depStamp1: 255, depStamp2: 255, depStamp3: 255, reciptNo: 255, reciptDate: 255, sendTo: 255, sendDetail: 255, headerText: 500 };
 function headerErrors(h: RequisitionHeader): Partial<Record<keyof RequisitionHeader, string>> {
   const e: Partial<Record<keyof RequisitionHeader, string>> = {};
+  for (const k of Object.keys(HEADER_MAX) as (keyof RequisitionHeader)[]) if (h[k].length > HEADER_MAX[k]) e[k] = `ระบุได้ไม่เกิน ${HEADER_MAX[k].toLocaleString()} ตัวอักษร`;
   for (const k of ["depStamp1", "depStamp2", "depStamp3"] as const) if (h[k].includes(";")) e[k] = "ห้ามใช้เครื่องหมาย ;";
+  /* SPIMS รวม DepStamp เป็น "{1};{2};{3}" ยาวรวมไม่เกิน 255 */
+  if (!e.depStamp3 && [h.depStamp1, h.depStamp2, h.depStamp3].join(";").length > 255) e.depStamp3 = "กอง/เขต แผนก และการไฟฟ้า รวมกันระบุได้ไม่เกิน 253 ตัวอักษร";
   if (h.docCopy && !/^\d+$/.test(h.docCopy)) e.docCopy = "กรุณาระบุเป็นตัวเลข";
   return e;
 }
@@ -393,7 +405,7 @@ function HeaderForm({ value: h, errors, onChange }: { value: RequisitionHeader; 
   );
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      <SectionBar description="ข้อมูลที่จะพิมพ์บนใบเบิกของ Smart Inventory · มีค่าตั้งต้นให้แล้ว แก้ได้ · ข้ามขั้นนี้ได้">ข้อมูลส่วนหัว</SectionBar>
+      <SectionBar description="ข้อมูลที่จะพิมพ์บนใบเบิกของ Smart Inventory · มีค่าตั้งต้นให้แล้ว แก้ได้ · ข้ามขั้นนี้ได้ (ระบบใช้ค่าตั้งต้นของช่องบังคับ)">ข้อมูลส่วนหัว</SectionBar>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {f("docCopy", "ฉบับที่")}
         {f("docTo", "ส่งให้")}
@@ -403,8 +415,8 @@ function HeaderForm({ value: h, errors, onChange }: { value: RequisitionHeader; 
         <div className="hidden md:block" />
         {f("reciptNo", "ใบส่งของเลขที่")}
         <DateField label="ลงวันที่" optional value={h.reciptDate} onChange={(d) => onChange({ ...h, reciptDate: d })} />
-        {f("sendTo", "โดยให้ส่งไปที่กอง/คลังพัสดุ")}
-        {f("sendDetail", "สำหรับใช้ในงาน")}
+        {f("sendTo", "โดยให้ส่งไปที่กอง/คลังพัสดุ", false)}
+        {f("sendDetail", "สำหรับใช้ในงาน", false)}
         <div className="md:col-span-2">{f("headerText", "ข้อความส่วนหัว")}</div>
       </div>
     </div>
