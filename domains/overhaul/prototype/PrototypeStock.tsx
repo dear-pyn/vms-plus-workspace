@@ -17,11 +17,11 @@ function seedReserves(): ReserveItem[] {
     moves: [{ at: SEED_AT, kind: "create", qty: p.stock.spare, balance: p.stock.spare, by: BY }],
   }));
   const manual = ([
-    ["rs-seal-spool", null, "SEAL SPOOL UPPER CONTROL (1 ชุด มี 5 ก้าน 1 ก้านมี 3 ชิ้น)", "ชุด", 1, 2500],
-    ["rs-seal-room", null, "SEAL กั้นห้อง UPPER CONTROL (1 ชุดมี 40 ตัว)", "ชุด", 1, 1800],
-    ["rs-ptt-hyd", "2370090010", "PTT HYDRAULIC 32,46", "ลิตร", 5, 120],
-  ] as const).map(([id, matNo, matDetail, unit, qty, price]): ReserveItem => ({
-    id, matNo, matDetail, unit, qty, price, updatedAt: SEED_AT, moves: [{ at: SEED_AT, kind: "create", qty, balance: qty, by: BY }],
+    ["rs-seal-spool", null, "SEAL SPOOL UPPER CONTROL (1 ชุด มี 5 ก้าน 1 ก้านมี 3 ชิ้น)", "ชุด", 1, 2500, "ใช้กับรถกระเช้า UPPER CONTROL รุ่นเดิม"],
+    ["rs-seal-room", null, "SEAL กั้นห้อง UPPER CONTROL (1 ชุดมี 40 ตัว)", "ชุด", 1, 1800, undefined],
+    ["rs-ptt-hyd", "2370090010", "PTT HYDRAULIC 32,46", "ลิตร", 5, 120, "เก็บที่ชั้นวางน้ำมัน ห้องอะไหล่ 2"],
+  ] as const).map(([id, matNo, matDetail, unit, qty, price, note]): ReserveItem => ({
+    id, matNo, matDetail, unit, qty, price, note, updatedAt: SEED_AT, moves: [{ at: SEED_AT, kind: "create", qty, balance: qty, by: BY }],
   }));
   return [...fromCatalog, ...manual];
 }

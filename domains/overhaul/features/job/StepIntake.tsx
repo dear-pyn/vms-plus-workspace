@@ -17,6 +17,7 @@ import { Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { Checkbox } from "@ui/Checkbox";
 import { Combobox } from "@ui/Combobox";
+import { ConfirmDialog } from "@ui/Modal";
 import { SectionHeader } from "@ui/PageHeader";
 import { Radio } from "@ui/Radio";
 import { DataTable, Td, Th } from "@ui/Table";
@@ -140,11 +141,11 @@ export function StepIntake({
           {/* เจ้าของงาน 17 พ.ย. 2569: เพิ่ม "ชั่วโมงการทำงาน" (ถ้ามี) — ยานพาหนะที่มีมิเตอร์ชั่วโมง (เครน/กระเช้า) · ตัวเลขเต็ม ใส่จุลภาค ไม่เกิน 6 หลัก
               component: `Text input` ของไลบรารี (TextField optional) แบบเดียวกับเลขไมล์ */}
           <TextField
-            label="ชั่วโมงการทำงาน (ชม.)"
+            label="ชั่วโมงการทำงานปัจจุบัน (ชม.)" /* feedback v2 30 พ.ย. 2569: "ชั่วโมงการทำงาน เป็นปัจจุบัน" — คู่กับ "เลขไมล์ปัจจุบัน (กม.)" */
             error={fieldError("hours")}
             optional
             inputMode="numeric"
-            placeholder={locked ? "—" : "ระบุชั่วโมงการทำงาน"}
+            placeholder={locked ? "—" : "ระบุชั่วโมงการทำงานปัจจุบัน"}
             readOnly={locked}
             value={shown.hours}
             onChange={(e) => {
@@ -236,8 +237,8 @@ export function StepIntake({
             ③ ส่งแล้ว = ช่องปิด · ปุ่ม "แก้ไข" เปิด (ยังไม่เซ็น → กลับไป ②) · เซ็นแล้ว (Confirm) = ช่องปิด + Pill "เซ็นลงนามแล้ว" ไม่มีแก้ไข
             component: Input dropdown (Combobox · disabled) · Secondary button md · `Pill outline` Success/Warning — ไฟล์ Component VMS Plus · ภาพ UAT handover sign */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <Signer label="ผู้ส่งมอบยานพาหนะ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
-          <Signer label="ผู้รับมอบยานพาหนะ (กบค.)" error={fieldError("receiverId")} side="กบค." unit="กบค." value={shown.receiverId} onChange={(v) => setF((x) => ({ ...x, receiverId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
+          <Signer label="ผู้ส่งมอบยานพาหนะ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} warnLock={!intakeLocked(intake)} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
+          <Signer label="ผู้รับมอบยานพาหนะ (กบค.)" error={fieldError("receiverId")} side="กบค." unit="กบค." value={shown.receiverId} onChange={(v) => setF((x) => ({ ...x, receiverId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} warnLock={!intakeLocked(intake)} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
         </div>
       </section>
 
@@ -258,7 +259,9 @@ export function StepIntake({
 }
 
 /** ผู้ลงนาม 1 คน — สถานะ ①②③ ตามกระดานเจ้าของงาน 17 พ.ย. 2569 */
-function Signer({ label, info, side, unit, value, onChange, intake, staff, locked, allowSend, onSend, error, blocked }: {
+function Signer({ label, info, side, unit, value, onChange, intake, staff, locked, allowSend, onSend, error, blocked, warnLock }: {
+  /** feedback v2 30 พ.ย. 2569: กดเซ็นลงนามครั้งแรก (ข้อมูลยังแก้ได้) → modal แจ้งก่อนว่าเซ็นแล้วแก้ข้อมูลไม่ได้ */
+  warnLock?: boolean;
   label: string;
   /** ผู้ส่งมอบยานพาหนะที่ระบุไว้ในขั้น 1 — ใช้บอกใน helper ว่าช่องตั้งต้นมาจากไหน และบอกชื่อเดิมเมื่อเปลี่ยนเป็นคนที่มาส่งจริง (18 พ.ย. 2569) */
   planned?: string;
@@ -280,13 +283,14 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
   const signed = sent?.result === "approved" || (!sent && !!intake?.confirmedAt);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState(false);
   const open = !locked && !signed && (!sent || editing);
   const canSend = !signed && allowSend && (open || !sent);
   /* เจ้าของงาน 25 พ.ย. 2569: ไม่ใส่ข้อความช่วยใต้ช่อง ("ตามที่ระบุไว้ในขั้นที่ 1 …" / "ขั้นที่ 1 ระบุไว้: …") */
   async function send() {
     if (busy || blocked || !value) return;
     setBusy(true);
-    try { if (await onSend(side, value)) setEditing(false); } finally { setBusy(false); }
+    try { if (await onSend(side, value)) setEditing(false); } finally { setBusy(false); setAsk(false); }
   }
   return (
     <div className="flex flex-col items-start gap-3">
@@ -306,7 +310,7 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
       {signed ? (
         <Pill tone="success">เซ็นลงนามแล้ว</Pill>
       ) : canSend ? (
-        <Button variant="secondary" disabled={blocked || !value} loading={busy} onClick={() => void send()}>
+        <Button variant="secondary" disabled={blocked || !value} loading={busy} onClick={() => (warnLock ? setAsk(true) : void send())}>
           เซ็นลงนาม
         </Button>
       ) : sent ? (
@@ -318,6 +322,10 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
           )}
         </div>
       ) : null}
+      <ConfirmDialog open={ask} icon="warning" iconTone="warning" title="ยืนยันการเซ็นลงนาม"
+        description="เมื่อเซ็นลงนามแล้ว จะแก้ไขข้อมูลการตรวจรับยานพาหนะไม่ได้"
+        confirmLabel="เซ็นลงนาม" cancelLabel="กลับไปตรวจสอบ" loading={busy}
+        onClose={() => setAsk(false)} onConfirm={() => void send()} />
     </div>
   );
 }

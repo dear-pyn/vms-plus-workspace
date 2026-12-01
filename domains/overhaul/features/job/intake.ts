@@ -52,7 +52,7 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
   const mileage = draft.mileage.trim().replace(/,/g, "");
   if (!mileage) errors.mileage = "กรุณาระบุเลขไมล์ปัจจุบัน";
   else if (!/^\d{1,7}$/.test(mileage)) errors.mileage = "กรุณาระบุเลขไมล์เป็นตัวเลขไม่เกิน 7 หลัก";
-  if (draft.hours.trim() && !/^\d{1,6}$/.test(draft.hours.trim().replace(/,/g,""))) errors.hours = "กรุณาระบุชั่วโมงการทำงานเป็นตัวเลขไม่เกิน 6 หลัก";
+  if (draft.hours.trim() && !/^\d{1,6}$/.test(draft.hours.trim().replace(/,/g,""))) errors.hours = "กรุณาระบุชั่วโมงการทำงานปัจจุบันเป็นตัวเลขไม่เกิน 6 หลัก";
   if (draft.checks.length !== INTAKE_CHECKS.length || draft.checks.some(c=>c.has!==true&&c.has!==false)) errors.checks = "กรุณาเลือกมีหรือไม่มีให้ครบทุกรายการ";
   const battery = draft.checks.find(c=>c.item===BATTERY);
   if (battery?.has) {

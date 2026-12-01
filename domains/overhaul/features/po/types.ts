@@ -325,9 +325,18 @@ export interface Requisition {
   docNo?: string;
   /** ผู้อนุมัติ 3 คนตามฟิลด์ Smart Inventory (Approvers.InspectorEmpId · StoreHeadEmpId · ApproverEmpId) — EC-71 · 27 พ.ย. 2569 ค่าตั้งต้นตามผู้เบิก แก้ได้ */
   approvers?: RequisitionApprovers;
+  /** ข้อมูลส่วนหัวใบจอง (Header ของ POST /reservations) — ขั้นข้ามได้ ยังไม่ตัดสินว่าจะมีไหม · ข้าม = ไม่ส่ง (EC-105 · 1 ธ.ค. 2569) */
+  header?: RequisitionHeader;
 }
 
 export interface RequisitionApprovers { inspectorId: string; storeHeadId: string; approverId: string }
+/** ฟิลด์ตามจอ Smart Inventory "ข้อมูลส่วนหัว" ↔ Header: ฉบับที่ DocCopy · ส่งให้ DocTo · กอง/เขต DepStamp1 · แผนก DepStamp2 · การไฟฟ้า DepStamp3
+ *  ใบส่งของเลขที่ ReciptNo · ลงวันที่ ReciptDate · โดยให้ส่งไปที่กอง/คลังพัสดุ SendTo · สำหรับใช้ในงาน SendDetail · ข้อความส่วนหัว HeaderText
+ *  เลขที่ / วันที่เอกสาร Smart Inventory ออกให้หลังสร้างใบจอง (ไม่อยู่ในฟอร์ม) */
+export interface RequisitionHeader {
+  docCopy: string; docTo: string; depStamp1: string; depStamp2: string; depStamp3: string;
+  reciptNo: string; reciptDate: string; sendTo: string; sendDetail: string; headerText: string;
+}
 
 /** งานรายคัน + PO + อู่ + ยานพาหนะ (หน้าสรุปรายคัน · หน้าฝั่งหน่วยงาน) — ย้ายจาก CloseApproval.tsx ที่ลบไปตามมติตัดผู้อนุมัติ */
 export interface PendingClose {

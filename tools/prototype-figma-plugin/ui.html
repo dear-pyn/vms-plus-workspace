@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.5 system-ui, sans-serif; margin: 16px; color: #30233f; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: #5b5266; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; margin-bottom: 12px; }
+  input[type=text] { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+  #list { border: 1px solid #ddd; border-radius: 6px; height: 260px; overflow: auto; padding: 4px 8px; margin-bottom: 12px; }
+  #list label { display: flex; gap: 6px; padding: 3px 0; align-items: flex-start; }
+  #list .g { color: #64278b; font-weight: 600; margin-top: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  button { padding: 8px 18px; background: #64278b; color: #fff; border: 0; border-radius: 6px; font: inherit; cursor: pointer; }
+  button:disabled { background: #c9bfd3; cursor: default; }
+  button.link { background: none; color: #64278b; padding: 0; }
+  #status { white-space: pre-wrap; margin-top: 10px; }
+  .err { color: #b42318; }
+</style>
+<h2>VMS+ · Prototype → Figma</h2>
+<p>เลือกไฟล์ JSON จาก <code>npm run figma:scenes</code> (จัดตาม scene + เลขกำกับ) หรือ <code>npm run figma:export</code> แล้วเลือกหน้าที่จะวาดลงหน้านี้</p>
+<label class="field">ไฟล์ JSON
+  <input id="file" type="file" accept=".json,application/json">
+</label>
+<label class="field">คำนำหน้าชื่อ frame
+  <input id="prefix" type="text" value="OH2">
+</label>
+<div class="row"><strong id="count">ยังไม่มีไฟล์</strong><button class="link" id="all" type="button" hidden>เลือกทั้งหมด</button></div>
+<div id="list" role="group" aria-label="หน้าที่จะวาด"></div>
+<button id="build" type="button" disabled>วาดลง Figma</button>
+<div id="status" role="status"></div>
+<script>
+  let data = null;
+  const $ = (id) => document.getElementById(id);
+  const boxes = () => [...$("list").querySelectorAll("input[type=checkbox]")];
+  const refresh = () => {
+    const n = boxes().filter((b) => b.checked).length;
+    $("count").textContent = data ? `เลือก ${n} จาก ${data.screens.length} หน้า` : "ยังไม่มีไฟล์";
+    $("build").disabled = !data || n === 0 || !$("prefix").value.trim();
+    $("all").textContent = n === boxes().length ? "ไม่เลือกเลย" : "เลือกทั้งหมด";
+  };
+  $("file").onchange = async () => {
+    const f = $("file").files[0];
+    $("status").textContent = "";
+    $("list").textContent = "";
+    data = null;
+    if (!f) return refresh();
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.format !== "vms-prototype-figma@1" || !Array.isArray(d.screens)) throw Error("ไฟล์นี้ไม่ใช่ผลจาก npm run figma:export");
+      data = d;
+      let last = null;
+      d.screens.forEach((s, i) => {
+        const head = s.sceneNo ? `Scene ${s.sceneNo} · ${s.sceneTitle}` : s.group;
+        if (head !== last) { const g = document.createElement("div"); g.className = "g"; g.textContent = head; $("list").appendChild(g); last = head; }
+        const l = document.createElement("label");
+        const c = document.createElement("input");
+        c.type = "checkbox"; c.checked = true; c.value = i; c.onchange = refresh;
+        const t = document.createElement("span"); t.textContent = s.num ? `${s.num} ${s.row} · ${s.label}` : (s.scene ? "↳ " : "") + s.title;
+        l.append(c, t);
+        $("list").appendChild(l);
+      });
+      $("all").hidden = false;
+      $("status").textContent = `${d.branch || ""} ${d.sha || ""} · ดึงเมื่อ ${new Date(d.exportedAt).toLocaleString("th-TH")}`.trim();
+    } catch (e) {
+      $("status").innerHTML = "";
+      const s = document.createElement("span"); s.className = "err"; s.textContent = "เปิดไฟล์ไม่ได้: " + e.message; $("status").appendChild(s);
+    }
+    refresh();
+  };
+  $("all").onclick = () => { const on = boxes().some((b) => !b.checked); boxes().forEach((b) => (b.checked = on)); refresh(); };
+  $("prefix").oninput = refresh;
+  $("build").onclick = () => {
+    $("build").disabled = true;
+    $("status").textContent = "กำลังวาด…";
+    const selected = boxes().filter((b) => b.checked).map((b) => +b.value);
+    parent.postMessage({ pluginMessage: { type: "build", data, selected, prefix: $("prefix").value.trim() } }, "*");
+  };
+  onmessage = (e) => {
+    const m = e.data.pluginMessage;
+    if (!m) return;
+    if (m.type === "progress") { $("status").textContent = m.text; return; }
+    $("status").textContent = "";
+    const s = document.createElement("span");
+    if (!m.ok) s.className = "err";
+    s.textContent = (m.ok ? "สำเร็จ: " : "ไม่สำเร็จ: ") + m.text + (m.notes && m.notes.length ? "\n· " + m.notes.join("\n· ") : "");
+    $("status").appendChild(s);
+    refresh();
+  };
+</script>
+</html>

@@ -28,6 +28,8 @@ export function siteRoot(basePath = process.env.NEXT_PUBLIC_BASE_PATH || ""): st
   return basePath.replace(/\/preview\/[^/]+$/, "");
 }
 
-export function versionHref(v: ProtoVersion, basePath?: string): string {
+export function versionHref(v: ProtoVersion, basePath = process.env.NEXT_PUBLIC_BASE_PATH || ""): string {
+  /* รันในเครื่อง (ไม่มี basePath): ไม่มีโฟลเดอร์ /preview/<branch>/ — เปิดต้นแบบของ branch ที่ checkout อยู่ */
+  if (!basePath) return v.path;
   return `${siteRoot(basePath)}${v.branch ? `/preview/${v.branch}` : ""}${v.path}`;
 }

@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "SPIMS × VMS Plus (Kong) — ทดสอบระบบ",
+    "description": "ชุดทดสอบ API SPIMS ผ่าน Kong ตามคู่มือ VmsPlusApi-User-Manual-Kong v1.0\n\nก่อนยิง: ตั้งค่าในแท็บ Variables ของ collection (ใส่ใน Current value เท่านั้น) — apikey, requesterEmpId, inspectorEmpId, storeHeadEmpId, approverEmpId, costcenter, matNo1, matNo2\n\nลำดับ: 1 → 2 → 3 → 4 แล้วค่อยยิงโฟลเดอร์ 'Checklist'\n\n⚠️ ขั้นที่ 3 สร้างใบจองจริงใน SPIMS และกันยอดคลังทันที — แจ้งทีม SPIMS ยกเลิกใบทดสอบหลังเทส",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "apikey", "type": "string" },
+      { "key": "value", "value": "{{apikey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://mmapi.pea.co.th/spims/vmsplus" },
+    { "key": "apikey", "value": "" },
+    { "key": "testPrefix", "value": "[ทดสอบระบบ VMS+]" },
+    { "key": "matNo1", "value": "2330200610" },
+    { "key": "matNo2", "value": "2310200140" },
+    { "key": "matCount", "value": "1" },
+    { "key": "requesterEmpId", "value": "" },
+    { "key": "inspectorEmpId", "value": "" },
+    { "key": "storeHeadEmpId", "value": "" },
+    { "key": "approverEmpId", "value": "" },
+    { "key": "costcenter", "value": "" },
+    { "key": "vehiclePlate", "value": "ทะเบียนทดสอบ" },
+    { "key": "idemKey", "value": "" },
+    { "key": "docNo", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1) ตรวจรหัสพัสดุ — POST /materials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Success = true', () => pm.expect(b.Success).to.eql(true));",
+              "const nf = (b.Data && b.Data.NotFound) || [];",
+              "pm.test('ไม่มีรหัสใน NotFound', () => pm.expect(nf, 'NotFound: ' + nf.join(',')).to.be.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"MatNos\": [\"{{matNo1}}\", \"{{matNo2}}\"]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/materials", "host": ["{{baseUrl}}"], "path": ["materials"] }
+      }
+    },
+    {
+      "name": "2) ดูยอดคงเหลือสุทธิ — POST /materials/stock",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Success = true', () => pm.expect(b.Success).to.eql(true));",
+              "(b.Data && b.Data.Items || []).forEach(i => console.log(`${i.MatNo} Labst=${i.Labst} Reserved=${i.ReservedQty} Available=${i.AvailableQty} AsOf=${b.Data.AsOf || i.AsOf}`));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"MatNos\": [\"{{matNo1}}\", \"{{matNo2}}\"]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/materials/stock", "host": ["{{baseUrl}}"], "path": ["materials", "stock"] }
+      }
+    },
+    {
+      "name": "3) สร้างใบจอง — POST /reservations",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// สร้าง Idempotency-Key ใหม่ถ้ายังว่าง (ล้างค่า idemKey เพื่อสร้างใบใหม่)",
+              "if (!pm.collectionVariables.get('idemKey')) {",
+              "  const ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);",
+              "  pm.collectionVariables.set('idemKey', 'VMS-TEST-' + ts);",
+              "}",
+              "['apikey','requesterEmpId','inspectorEmpId','storeHeadEmpId','approverEmpId','costcenter'].forEach(k => {",
+              "  if (!pm.collectionVariables.get(k)) throw new Error('ยังไม่ได้ตั้งค่า variable: ' + k);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created (หรือ 200 Replay)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "const b = pm.response.json();",
+              "if (b.Success && b.Data && b.Data.Docno) {",
+              "  pm.collectionVariables.set('docNo', String(b.Data.Docno));",
+              "  console.log('Docno = ' + b.Data.Docno + ' | Idempotency-Key = ' + pm.collectionVariables.get('idemKey'));",
+              "} else {",
+              "  console.log('Error', JSON.stringify(b.Errors));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+          { "key": "Idempotency-Key", "value": "{{idemKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"RequesterEmpId\": \"{{requesterEmpId}}\",\n  \"Header\": {\n    \"SendTo\": \"แผนกยานพาหนะ\",\n    \"SendDetail\": \"{{testPrefix}} ซ่อมบำรุงยานพาหนะ\",\n    \"DocCopy\": \"1\",\n    \"DocTo\": \"หผ.คลังพัสดุ\",\n    \"DepStamp1\": \"กองบริการ\",\n    \"DepStamp2\": \"แผนกยานพาหนะ\",\n    \"DepStamp3\": \"กฟภ.\",\n    \"ReciptNo\": null,\n    \"ReciptDate\": null,\n    \"HeaderText\": \"{{testPrefix}} ใบแจ้งซ่อม {{idemKey}} (ห้ามเบิกจ่ายจริง)\"\n  },\n  \"Approvers\": {\n    \"InspectorEmpId\": \"{{inspectorEmpId}}\",\n    \"StoreHeadEmpId\": \"{{storeHeadEmpId}}\",\n    \"ApproverEmpId\": \"{{approverEmpId}}\"\n  },\n  \"Items\": [\n    {\n      \"MatNo\": \"{{matNo1}}\",\n      \"MatCount\": {{matCount}},\n      \"Costcenter\": \"{{costcenter}}\",\n      \"Gl\": null,\n      \"Detailtxt\": \"{{testPrefix}} ทะเบียน {{vehiclePlate}}\"\n    }\n  ]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+      }
+    },
+    {
+      "name": "4) ติดตามสถานะ — GET /reservations/{docNo}/status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "console.log('DocStatus = ' + (b.Data && b.Data.DocStatus));",
+              "// คู่มือ: อย่าเช็กถี่กว่า 5 นาทีต่อใบ"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservations/{{docNo}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["reservations", "{{docNo}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Checklist (ยิงหลังข้อ 3)",
+      "item": [
+        {
+          "name": "C4) Replay — key + body เดิม → 200 + Idempotent-Replayed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Idempotent-Replayed: true', () => pm.expect(pm.response.headers.get('Idempotent-Replayed')).to.eql('true'));",
+                  "pm.test('Docno เดิม', () => pm.expect(String(pm.response.json().Data.Docno)).to.eql(pm.collectionVariables.get('docNo')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+              { "key": "Idempotency-Key", "value": "{{idemKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RequesterEmpId\": \"{{requesterEmpId}}\",\n  \"Header\": {\n    \"SendTo\": \"แผนกยานพาหนะ\",\n    \"SendDetail\": \"{{testPrefix}} ซ่อมบำรุงยานพาหนะ\",\n    \"DocCopy\": \"1\",\n    \"DocTo\": \"หผ.คลังพัสดุ\",\n    \"DepStamp1\": \"กองบริการ\",\n    \"DepStamp2\": \"แผนกยานพาหนะ\",\n    \"DepStamp3\": \"กฟภ.\",\n    \"ReciptNo\": null,\n    \"ReciptDate\": null,\n    \"HeaderText\": \"{{testPrefix}} ใบแจ้งซ่อม {{idemKey}} (ห้ามเบิกจ่ายจริง)\"\n  },\n  \"Approvers\": {\n    \"InspectorEmpId\": \"{{inspectorEmpId}}\",\n    \"StoreHeadEmpId\": \"{{storeHeadEmpId}}\",\n    \"ApproverEmpId\": \"{{approverEmpId}}\"\n  },\n  \"Items\": [\n    {\n      \"MatNo\": \"{{matNo1}}\",\n      \"MatCount\": {{matCount}},\n      \"Costcenter\": \"{{costcenter}}\",\n      \"Gl\": null,\n      \"Detailtxt\": \"{{testPrefix}} ทะเบียน {{vehiclePlate}}\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "C5) Conflict — key เดิม body ต่าง → 422 IDEMPOTENCY_KEY_REUSED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Code = IDEMPOTENCY_KEY_REUSED', () => pm.expect(JSON.stringify(pm.response.json().Errors)).to.include('IDEMPOTENCY_KEY_REUSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+              { "key": "Idempotency-Key", "value": "{{idemKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RequesterEmpId\": \"{{requesterEmpId}}\",\n  \"Header\": {\n    \"SendTo\": \"แผนกยานพาหนะ\",\n    \"SendDetail\": \"{{testPrefix}} ซ่อมบำรุงยานพาหนะ\",\n    \"HeaderText\": \"{{testPrefix}} ใบแจ้งซ่อม {{idemKey}} (body เปลี่ยน)\"\n  },\n  \"Approvers\": {\n    \"InspectorEmpId\": \"{{inspectorEmpId}}\",\n    \"StoreHeadEmpId\": \"{{storeHeadEmpId}}\",\n    \"ApproverEmpId\": \"{{approverEmpId}}\"\n  },\n  \"Items\": [\n    {\n      \"MatNo\": \"{{matNo1}}\",\n      \"MatCount\": 2,\n      \"Costcenter\": \"{{costcenter}}\",\n      \"Detailtxt\": \"{{testPrefix}} ทะเบียน {{vehiclePlate}}\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "C6) Validation — ; ใน DepStamp + ReciptDate \"-\" → 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.variables.set('badKey', 'VMS-TEST-BAD-' + Date.now());"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('Code = VALIDATION_ERROR', () => pm.expect(JSON.stringify(pm.response.json().Errors)).to.include('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+              { "key": "Idempotency-Key", "value": "{{badKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RequesterEmpId\": \"{{requesterEmpId}}\",\n  \"Header\": {\n    \"SendTo\": \"แผนกยานพาหนะ\",\n    \"SendDetail\": \"{{testPrefix}} ทดสอบ validation\",\n    \"DepStamp1\": \"กองบริการ;ทดสอบ\",\n    \"ReciptDate\": \"-\",\n    \"HeaderText\": \"{{testPrefix}} ทดสอบ validation (ต้องไม่ถูกสร้าง)\"\n  },\n  \"Approvers\": {\n    \"InspectorEmpId\": \"{{inspectorEmpId}}\",\n    \"StoreHeadEmpId\": \"{{storeHeadEmpId}}\",\n    \"ApproverEmpId\": \"{{approverEmpId}}\"\n  },\n  \"Items\": [\n    {\n      \"MatNo\": \"{{matNo1}}\",\n      \"MatCount\": 1,\n      \"Costcenter\": \"{{costcenter}}\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "ไม่ส่ง Idempotency-Key → 400 IDEMPOTENCY_KEY_REQUIRED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('Code = IDEMPOTENCY_KEY_REQUIRED', () => pm.expect(JSON.stringify(pm.response.json().Errors)).to.include('IDEMPOTENCY_KEY_REQUIRED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RequesterEmpId\": \"{{requesterEmpId}}\",\n  \"Header\": {\n    \"SendTo\": \"แผนกยานพาหนะ\",\n    \"SendDetail\": \"{{testPrefix}} ทดสอบไม่ส่ง key\",\n    \"HeaderText\": \"{{testPrefix}} ทดสอบไม่ส่ง key (ต้องไม่ถูกสร้าง)\"\n  },\n  \"Approvers\": {\n    \"InspectorEmpId\": \"{{inspectorEmpId}}\",\n    \"StoreHeadEmpId\": \"{{storeHeadEmpId}}\",\n    \"ApproverEmpId\": \"{{approverEmpId}}\"\n  },\n  \"Items\": [\n    { \"MatNo\": \"{{matNo1}}\", \"MatCount\": 1, \"Costcenter\": \"{{costcenter}}\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "ไม่ส่ง apikey → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{docNo}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations", "{{docNo}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Docno ไม่มีจริง → 404 RESERVATION_NOT_FOUND",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/6901999999/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations", "6901999999", "status"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@ function PartList({ title, parts }: { title: string; parts: PartUsed[] }) {
         {parts.map((p) => (
           <div key={p.id} className="flex items-start justify-between gap-6">
             <dt className="text-md text-black">{`${p.code ? `${p.code} - ` : ""}${p.name} x${p.qty.toLocaleString()}`}</dt>
-            <dd className="shrink-0 text-md text-black tabular-nums">{baht(p.qty * p.price)}</dd>
+            <dd className="shrink-0 text-md text-black tabular-nums">{baht(p.qty * p.price) /* ไม่มีราคา = 0.00 บาท (1 ธ.ค. 2569) */}</dd>
           </div>
         ))}
         <div className="flex items-center justify-between gap-6 border-t border-gray-300 pt-4">

@@ -48,6 +48,10 @@ export const SOURCE_LABEL: Record<PartSource, string> = { smart: "คลัง S
 const SI_STATUS: Partial<Record<SmartInventoryStatus, string>> = { COMPLETED: "เบิกจ่ายสำเร็จ", CANCELLED: "ยกเลิกแล้ว", APPROVED: "อนุมัติแล้ว รอเบิกจ่าย" };
 const partSub = (p: PartUsed) => [p.si ? p.si.matNo ?? undefined : p.code, p.source && SOURCE_LABEL[p.source]].filter(Boolean).join(" · ") || undefined;
 const fixedRow = (p: PartUsed) => p.source === "smart" || p.source === "spare";
+/** แถวที่เบิกจากคลัง (Smart Inventory · คลังสำรอง · ข้อมูลเดิม smi-) — feedback v2 30 พ.ย. 2569: แก้ได้แค่จำนวนที่ใช้ (≤ ที่เบิก) และหมายเหตุ · ราคาล็อก ไม่บังคับ */
+const storeRow = (p: PartUsed) => fixedRow(p) || p.withdrawn != null;
+/** ปิดงานได้: แถวที่ไม่ได้เบิกจากคลังต้องมีราคา (แถวจากคลังไม่บังคับราคา · เจ้าของงาน 30 พ.ย. 2569) */
+const missingPrice = (p: PartUsed) => !storeRow(p) && !p.price;
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/,/g, "")));
 const okNum = (s: string) => /^\d+(\.\d{1,2})?$/.test(s.replace(/,/g, "").trim());
 
@@ -92,13 +96,13 @@ export function PartsTable({ label, parts, onChange, onEdit, onRemove, menu, lim
                 {/* เจ้าของงาน 16 พ.ย. 2569: ข้อความรอง = รหัสอะไหล่ เท่านั้น · ไม่มีรหัส = ไม่แสดงบรรทัดรอง */}
                 <CellStack main={p.name} sub={partSub(p)} />
               </Td>
-              <Td className="text-right tabular-nums">{p.source && !p.price ? <StatusBadge tone="error">ยังไม่ระบุ</StatusBadge> : currency(p.price)}</Td>
+              <Td className="text-right tabular-nums">{!storeRow(p) && p.source && !p.price ? <StatusBadge tone="error">ยังไม่ระบุ</StatusBadge> : currency(p.price) /* เจ้าของงาน 1 ธ.ค. 2569: แถวจากคลังไม่มีราคา = 0.00 · ซื้อเองยังไม่กรอก = ป้ายแดง (ต้องกรอกก่อนปิดงาน) */}</Td>
               <Td>
                 {/* เจ้าของงาน 16 พ.ย. 2569: หน่วยอยู่ข้างหลังช่อง Number input (นอกกล่อง)
                     20 พ.ย. 2569: ช่องกว้างไม่เท่ากันเพราะหน่วยยาวไม่เท่ากัน (เมตร/กล่อง) บีบช่อง ⇒ ช่องไม่หด + คอลัมน์ 190 → 210 */}
                 {edit && (!rowEditable || rowEditable(p)) ? (
                   <span className="flex items-center gap-2 whitespace-nowrap">
-                    <NumberInput label={`จำนวนที่ใช้ ${p.name}`} min={limits ? limits(p).min : p.withdrawn != null ? 0 : 1} max={limits ? limits(p).max : p.withdrawn} value={p.qty} onChange={(v) => onChange!(p.id, { qty: v })} className="shrink-0" />
+                    <NumberInput label={`จำนวนที่ใช้ ${p.name}`} min={limits ? limits(p).min : 1 /* เจ้าของงาน 1 ธ.ค. 2569: แถวจากคลังลดได้ถึง 1 · ส่วนที่ลดไปอยู่ "จำนวนที่คืน" */} max={limits ? limits(p).max : p.withdrawn} value={p.qty} onChange={(v) => onChange!(p.id, { qty: v })} className="shrink-0" />
                     <span className="text-md text-gray-600">{p.unit}</span>
                   </span>
                 ) : (
@@ -163,7 +167,7 @@ export function WarrantyRows({ w }: { w: CloseOut["warranty"] }) {
   </>;
 }
 
-type PartForm = { id?: string; cat: Cat; name: string; code: string; qty: string; unit: string; price: string; oldQty: string; remark: string };
+type PartForm = { id?: string; cat: Cat; name: string; code: string; qty: string; unit: string; price: string; oldQty: string; remark: string; /** จำนวนที่เบิกมา (แถวจากคลัง) */ max?: number };
 const blankPart = (cat: Cat): PartForm => ({ cat, name: "", code: "", qty: "", unit: "", price: "", oldQty: "", remark: "" });
 
 /** Modal "เพิ่มอะไหล่ที่ใช้จริง" (บอร์ด 0.2) + ราคา + หมายเหตุ (โน้ต "เพิ่ม ราคา · ลบได้ · แก้ได้" · "เพิ่มหมายเหตุใน modal นี้ด้วย") */
@@ -177,34 +181,38 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
   }, !!form);
   if (!form || !f) return null;
   /* แถวจากคลัง (smi- ข้อมูลเดิม · si- ตามข้อมูล Smart Inventory 25 พ.ย. 2569) ล็อกชื่อ/รหัส/หน่วย */
-  const smi = !!f.id && (f.id.startsWith("smi-") || f.id.startsWith("si-"));
+  const smi = !!f.id && (f.id.startsWith("smi-") || f.id.startsWith("si-") || f.max != null);
+  /* feedback v2 30 พ.ย. 2569: แถวจากคลังทั้ง 2 แก้ได้แค่จำนวนที่ใช้ (≤ จำนวนที่เบิกมา) และหมายเหตุ — ราคา · อะไหล่เก่า ล็อก */
+  const overMax = smi && f.max != null && Number(f.qty) > f.max;
   const set = (p: Partial<PartForm>, k?: string) => { setF({ ...f, ...p }); if (k) setErr((e) => ({ ...e, [k]: "" })); };
   function save() {
     const e: Record<string, string> = {
       name: f!.name.trim() ? "" : "กรุณาระบุชื่ออะไหล่",
-      qty: /^\d+$/.test(f!.qty.trim()) && Number(f!.qty) >= 1 ? "" : "กรุณาระบุจำนวนเป็นจำนวนเต็มตั้งแต่ 1",
+      qty: smi
+        ? /^\d+$/.test(f!.qty.trim()) && Number(f!.qty) >= 1 ? (overMax ? `จำนวนที่ใช้ต้องไม่เกินจำนวนที่เบิกมา (${f!.max!.toLocaleString()} ${f!.unit})` : "") : "กรุณาระบุจำนวนที่ใช้ตั้งแต่ 1" /* เจ้าของงาน 1 ธ.ค. 2569: แถวจากคลังต่ำสุด 1 */
+        : /^\d+$/.test(f!.qty.trim()) && Number(f!.qty) >= 1 ? "" : "กรุณาระบุจำนวนเป็นจำนวนเต็มตั้งแต่ 1",
       unit: f!.unit ? "" : "กรุณาเลือกหน่วย",
-      price: okNum(f!.price) && !(smi && !Number(f!.price.replace(/,/g, ""))) ? "" : "กรุณาระบุราคาต่อหน่วย",
+      price: smi || okNum(f!.price) ? "" : "กรุณาระบุราคาต่อหน่วย",
     };
     setErr(e);
     if (!Object.values(e).some(Boolean)) onSave(f!);
   }
   return (
     <Modal open title={f.id ? "แก้ไขอะไหล่ที่ใช้จริง" : "เพิ่มอะไหล่ที่ใช้จริง"} confirmLabel={f.id ? "บันทึก" : "เพิ่ม"} onClose={onClose} onConfirm={save}
-      confirmDisabled={!f.name.trim() || !f.qty.trim() || !f.unit || !f.price.trim() || (smi && !Number(f.price.replace(/,/g, "")))} /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */>
+      confirmDisabled={!f.name.trim() || !f.qty.trim() || !f.unit || (!smi && !f.price.trim())} /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */>
       <div className="flex flex-col gap-4">
         {/* เจ้าของงาน 30 พ.ย. 2569: ไม่มีช่องเลือกหมวดใน modal — เปิดจากปุ่มเพิ่มของแต่ละหมวดอยู่แล้ว · ย้ายหมวดใช้เมนู … "ย้ายไป…" */}
         <TextField label="ชื่ออะไหล่" placeholder="ระบุชื่ออะไหล่" readOnly={smi} value={f.name} onChange={(e) => set({ name: e.target.value }, "name")} error={err.name || undefined} />
         <TextField label="รหัสอะไหล่" optional placeholder="ระบุรหัสอะไหล่" readOnly={smi} value={f.code} onChange={(e) => set({ code: e.target.value })} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="จำนวนที่ใช้จริง" inputMode="numeric" placeholder="0" value={f.qty} onChange={(e) => set({ qty: e.target.value.replace(/\D/g, "") }, "qty")} error={err.qty || undefined} />
+          <TextField label="จำนวนที่ใช้จริง" inputMode="numeric" placeholder="0" value={f.qty} onChange={(e) => set({ qty: e.target.value.replace(/\D/g, "") }, "qty")} error={err.qty || (overMax ? `จำนวนที่ใช้ต้องไม่เกินจำนวนที่เบิกมา (${f.max!.toLocaleString()} ${f.unit})` : undefined)} helper={smi && f.max != null && !overMax && !err.qty ? `เบิกมา ${f.max.toLocaleString()} ${f.unit}` : undefined} />
           {/* เจ้าของงาน 16 พ.ย. 2569: แก้ไขแล้วแก้หน่วยได้ (รวมอะไหล่เบิกคลัง) */}
           <SelectField label="หน่วย" placeholder="เลือกหน่วย" disabled={smi} value={f.unit} onChange={(e) => set({ unit: e.target.value }, "unit")} options={UNITS.map((u) => ({ value: u, label: u }))} error={err.unit || undefined} />
         </div>
         {/* จำนวนอะไหล่เก่าย้ายมากรอกใน modal (17 พ.ย. 2569) · ไม่บังคับ ว่าง = 0 */}
-        <TextField label="จำนวนอะไหล่เก่า" optional inputMode="numeric" placeholder="0" value={f.oldQty} onChange={(e) => set({ oldQty: e.target.value.replace(/\D/g, "") })} />
+        <TextField label="จำนวนอะไหล่เก่า" optional inputMode="numeric" placeholder="0" readOnly={smi} value={f.oldQty} onChange={(e) => set({ oldQty: e.target.value.replace(/\D/g, "") })} />
         {/* เจ้าของงาน 16 พ.ย. 2569: ช่องเงินทุกช่องใช้รูปแบบเงิน — พิมพ์แล้วใส่จุลภาค · ออกจากช่องเติม .00 (MoneyField · T12) */}
-        <MoneyField label="ราคาต่อหน่วย (บาท)" placeholder="0.00" value={f.price} onChange={(v) => set({ price: v }, "price")} error={err.price || undefined} />
+        <MoneyField label="ราคาต่อหน่วย (บาท)" placeholder={smi ? "-" : "0.00"} readOnly={smi} value={f.price} onChange={(v) => set({ price: v }, "price")} error={err.price || undefined} />
         <TextArea label="หมายเหตุ" optional placeholder="ระบุหมายเหตุ" rows={3} value={f.remark} onChange={(e) => set({ remark: e.target.value })} />
       </div>
     </Modal>
@@ -256,7 +264,7 @@ export function StepClose({
      ไม่ครบ = ไม่มีอะไหล่ทั้ง 2 หมวด + ไม่มีค่าแรง/ระยะประกัน · บันทึกไม่สำเร็จ = ข้อมูลครบแต่ server ตอบ 500 (marker "error") */
   usePrototypeFill((mode) => {
     const mk = mockParts();
-    const smi = [...defaults.body, ...(defaults.unassigned ?? [])].filter((p) => p.withdrawn != null).map((p) => ({ ...p, price: p.price || 1500 })).map((p, i) => (i === 0 && p.withdrawn! > 1 ? { ...p, qty: p.withdrawn! - 1, oldQty: p.withdrawn! - 1, remark: "ใช้ไม่หมด คืนคลัง 1" } : { ...p, oldQty: p.qty }));
+    const smi = [...defaults.body, ...(defaults.unassigned ?? [])].filter((p) => p.withdrawn != null).map((p, i) => (i === 0 && p.withdrawn! > 1 ? { ...p, qty: p.withdrawn! - 1, oldQty: p.withdrawn! - 1, remark: "ใช้ไม่หมด คืนคลัง 1" } : { ...p, oldQty: p.qty }));
     setD({
       ...d,
       receiver: mode === "error" ? "error" : defaults.receiver,
@@ -311,7 +319,7 @@ export function StepClose({
     const row: PartUsed = { id: f.id ?? `pt-${Date.now()}`, name: f.name.trim(), code: f.code.trim() || undefined, qty: Number(f.qty), unit: f.unit, price: num(f.price) ?? 0, oldQty: f.oldQty ? Number(f.oldQty) : 0, remark: f.remark.trim() };
     setD((x) => {
       const old = x[f.cat].find((r) => r.id === row.id);
-      const keep = (o: PartUsed): PartUsed => (fixedRow(o) ? { ...o, ...row, name: o.name, code: o.code, unit: o.unit, qty: Math.min(row.qty, o.withdrawn ?? row.qty), withdrawn: o.withdrawn, source: o.source, si: o.si } : { ...o, ...row, withdrawn: o.withdrawn, source: o.source, si: o.si });
+      const keep = (o: PartUsed): PartUsed => (storeRow(o) ? { ...o, qty: Math.min(row.qty, o.withdrawn ?? row.qty), remark: row.remark } : { ...o, ...row, withdrawn: o.withdrawn, source: o.source, si: o.si });
       if (!old) return { ...x, [f.cat]: [...x[f.cat], row] };
       return { ...x, [f.cat]: x[f.cat].map((r) => (r.id === row.id ? keep(old) : r)) };
     });
@@ -319,14 +327,14 @@ export function StepClose({
     onNotify(f.id ? "แก้ไขอะไหล่สำเร็จ" : "เพิ่มอะไหล่สำเร็จ");
     setModal(null);
   }
-  const openEdit = (cat: Cat, p: PartUsed) => setModal({ id: p.id, cat, name: p.name, code: p.code ?? "", qty: String(p.qty), unit: p.unit, price: p.price ? currency(p.price) : "", oldQty: p.oldQty ? String(p.oldQty) : "", remark: p.remark ?? "" });
+  const openEdit = (cat: Cat, p: PartUsed) => setModal({ id: p.id, cat, name: p.name, code: p.code ?? "", qty: String(p.qty), unit: p.unit, price: p.price ? currency(p.price) : "", oldQty: p.oldQty ? String(p.oldQty) : "", remark: p.remark ?? "", ...(storeRow(p) ? { max: p.withdrawn ?? p.qty } : {}) });
   const daysError = () => (!d.warranty.on ? "" : !d.warranty.days ? "กรุณาระบุจำนวนวันที่รับประกัน" : d.warranty.days > WARRANTY_MAX_DAYS ? `จำนวนวันที่รับประกันต้องไม่เกิน ${WARRANTY_MAX_DAYS.toLocaleString()} วัน` : "");
   function validate(): boolean {
     const e: Record<string, string> = {
       parts: d.body.length + d.tools.length ? "" : "กรุณาระบุอะไหล่ที่ใช้อย่างน้อย 1 รายการ",
       /* 25 พ.ย. 2569 ตามข้อมูล Smart Inventory: ต้องระบุหมวดครบ · ทุกแถวมีราคา · รายการเบิกต้องเบิกจ่ายสำเร็จแล้ว */
       unassigned: d.unassigned?.length ? `กรุณาระบุหมวดของอะไหล่ที่เบิกอีก ${d.unassigned.length} รายการ` : "",
-      price: [...d.body, ...d.tools].some((p) => !p.price) ? "กรุณาระบุราคาต่อหน่วยของอะไหล่ให้ครบ (เมนู … → แก้ไข)" : "",
+      price: [...d.body, ...d.tools].some(missingPrice) ? "กรุณาระบุราคาต่อหน่วยของอะไหล่ให้ครบ (เมนู … → แก้ไข)" : "",
       labor: !labor.trim() ? "กรุณาระบุค่าแรง" : okNum(labor) ? "" : "กรุณาระบุจำนวนเงินเป็นตัวเลข",
       other: other.trim() && !okNum(other) ? "กรุณาระบุจำนวนเงินเป็นตัวเลข" : "",
       start: d.warranty.on && !parseThaiDate(d.warranty.start) ? "กรุณาเลือกวันเริ่มรับประกัน" : "",
@@ -356,16 +364,18 @@ export function StepClose({
       <SectionHeader title="อะไหล่ที่เบิก — รอระบุหมวด" badge={<Pill tone="warning">{d.unassigned.length} รายการ</Pill>} />
       <p className="-mt-2 text-sm text-gray-600">เลือกหมวดให้ทุกรายการก่อนปิดงาน</p>
       {err.unassigned && <p role="alert" className="text-sm text-error-600">{err.unassigned}</p>}
-      <DataTable label="อะไหล่ที่เบิก รอระบุหมวด" cols={[300, 160, 200, 170, 320]}>
-        <thead><tr><Th>อะไหล่</Th><Th>ที่มา</Th><Th>จำนวนที่เบิก</Th><Th>สถานะ</Th><Th>ระบุหมวด</Th></tr></thead>
+      {/* feedback v2 1 ธ.ค. 2569: โครงเดียวกับตารางอะไหล่แยกหมวด/ตารางขั้น 3 — ชื่ออะไหล่ (รหัส · คลัง) → ราคาต่อหน่วย → จำนวนที่เบิก · ราคารวมที่เบิก (เดิมมีคอลัมน์ "ที่มา" แยก) */}
+      <DataTable label="อะไหล่ที่เบิก รอระบุหมวด" striped cols={[280, 120, 200, 140, 170, 320]}>
+        <thead><tr><Th>ชื่ออะไหล่</Th><Th className="text-right">ราคาต่อหน่วย</Th><Th>จำนวนที่เบิก</Th><Th className="text-right">ราคารวมที่เบิก</Th><Th>สถานะ</Th><Th>ระบุหมวด</Th></tr></thead>
         <tbody>{d.unassigned.map((p) => (
           <tr key={p.id}>
-            <Td className="whitespace-normal"><CellStack main={p.name} sub={p.si?.matNo ?? (p.si ? "ไม่มีรหัสพัสดุ" : p.code)} /></Td>
-            <Td>{p.source ? SOURCE_LABEL[p.source] : "-"}</Td>
+            <Td className="whitespace-normal"><CellStack main={p.name} sub={[p.si ? p.si.matNo ?? "ไม่มีรหัสพัสดุ" : p.code, p.source && SOURCE_LABEL[p.source]].filter(Boolean).join(" · ") || undefined} /></Td>
+            <Td className="text-right tabular-nums">{p.price || storeRow(p) ? currency(p.price) : <StatusBadge tone="error">ยังไม่ระบุ</StatusBadge> /* แถวจากคลังไม่มีราคา = 0.00 · ซื้อเอง = ต้องกรอกราคา */}</Td>
             <Td className="tabular-nums">
               {`${p.qty.toLocaleString()} ${p.unit}`}
-              {p.si && p.si.matBu > 0 && <div className="text-xs text-gray-600">{`จากสต็อก ${p.si.matSt.toLocaleString()} · Smart Inventory จัดซื้อ ${p.si.matBu.toLocaleString()}`}</div>}
+              {/* เจ้าของงาน 1 ธ.ค. 2569: ไม่แสดงบรรทัด "จากสต็อก n · Smart Inventory จัดซื้อ n" ในตารางรอระบุหมวด */}
             </Td>
+            <Td className="text-right tabular-nums">{currency(p.qty * p.price)}</Td>
             <Td>{p.si ? <Pill tone={p.si.status === "COMPLETED" ? "success" : "warning"}>{SI_STATUS[p.si.status] ?? "รอเบิกจากคลัง"}</Pill> : "-"}</Td>
             <Td>
               <span className="flex flex-wrap items-center gap-2">
@@ -502,7 +512,7 @@ export function StepClose({
           size="lg"
           loading={busy}
           /* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */
-          disabled={!(d.body.length + d.tools.length) || !!d.unassigned?.length || [...d.body, ...d.tools].some((p) => !p.price) || !labor.trim() || (d.warranty.on && (!d.warranty.start || !d.warranty.days))}
+          disabled={!(d.body.length + d.tools.length) || !!d.unassigned?.length || [...d.body, ...d.tools].some(missingPrice) || !labor.trim() || (d.warranty.on && (!d.warranty.start || !d.warranty.days))}
           onClick={async () => {
             if (busy || !validate()) return;
             /* เจ้าของงาน 25 พ.ย. 2569: ไม่บล็อกรายการที่ Smart Inventory ยังเบิกจ่ายไม่สำเร็จ — เตือนด้วย modal แล้วปิดงานต่อได้ */

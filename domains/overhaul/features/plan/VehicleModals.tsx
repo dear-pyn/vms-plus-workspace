@@ -28,11 +28,12 @@ export function formatMoneyTyping(t: string): string {
   return intFmt + dec;
 }
 
-export function MoneyField({ label, value, onChange, error, placeholder, onBlurCheck, optional }: { label: string; value: string; onChange: (v: string) => void; error?: string; placeholder?: string; onBlurCheck?: () => void; optional?: boolean }) {
+export function MoneyField({ label, value, onChange, error, placeholder, onBlurCheck, optional, readOnly }: { label: string; value: string; onChange: (v: string) => void; error?: string; placeholder?: string; onBlurCheck?: () => void; optional?: boolean; readOnly?: boolean }) {
   return (
     <TextField
       label={label}
       optional={optional}
+      readOnly={readOnly}
       inputMode="decimal"
       placeholder={placeholder}
       value={value}

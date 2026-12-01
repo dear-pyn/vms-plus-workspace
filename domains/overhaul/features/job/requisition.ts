@@ -11,10 +11,11 @@ const BEFORE_STEP3 = new Set<JobCode>(["V1", "V2", "V3", "V4", "V4.1"]);
 export const canRequisition = (code?: JobCode) => !code || BEFORE_STEP3.has(code) || code === "V5";
 
 /** ข้อมูลก่อนมีใบเบิก (งานที่ผ่านขั้น 3 แล้ว): ถือเป็นใบเบิกที่เบิกแล้ว 1 ใบ จากรายการเบิกคลังชุดเดิมของขั้น 6 */
+/* ข้อมูลเดิมเบิกจาก Smart Inventory → ไม่มีราคา (EC-68 · 1 ธ.ค. 2569) */
 const LEGACY_LINES: Requisition["lines"] = [
-  { partId: "p-bat", name: "แบตเตอรี่ 12V 100Ah", code: "1-81200-345-0", unit: "ลูก", price: 3200, qty: 2, cat: "body" },
-  { partId: "p-alt", name: "ไดชาร์จ 24V 50A", code: "8-97253-921-0", unit: "ตัว", price: 6850, qty: 1, cat: "body" },
-  { partId: "p-wire", name: "สายไฟ 6 sq.mm สีแดง", code: "WR-6SQ-RED", unit: "เมตร", price: 45, qty: 30, cat: "body" },
+  { partId: "p-bat", name: "แบตเตอรี่ 12V 100Ah", code: "1-81200-345-0", unit: "ลูก", price: 0, qty: 2, cat: "body" },
+  { partId: "p-alt", name: "ไดชาร์จ 24V 50A", code: "8-97253-921-0", unit: "ตัว", price: 0, qty: 1, cat: "body" },
+  { partId: "p-wire", name: "สายไฟ 6 sq.mm สีแดง", code: "WR-6SQ-RED", unit: "เมตร", price: 0, qty: 30, cat: "body" },
 ];
 /** stored = PlanVehicle.requisitions · code = สถานะงานของคันนั้น (ไม่มี = ยังไม่มี Purchase Order) */
 export function requisitionsOf(stored: Requisition[] | undefined, code?: JobCode): Requisition[] {
@@ -49,8 +50,8 @@ export function withdrawnParts(reqs: Requisition[], cat: PartCat, stockOnly = fa
 }
 
 /** เพิ่มใบเบิกใหม่ (สถานะรอเบิกจากคลัง) ต่อท้ายใบเดิมของคันนั้น */
-export function withNewRequisition(reqs: Requisition[], lines: Requisition["lines"], at: string, by: string, id: string, approvers?: Requisition["approvers"]): { next: Requisition[]; added: Requisition } {
-  const added: Requisition = { id, no: nextRequisitionNo(reqs), at, by, lines, status: "pending", ...(approvers ? { approvers } : {}) };
+export function withNewRequisition(reqs: Requisition[], lines: Requisition["lines"], at: string, by: string, id: string, approvers?: Requisition["approvers"], header?: Requisition["header"]): { next: Requisition[]; added: Requisition } {
+  const added: Requisition = { id, no: nextRequisitionNo(reqs), at, by, lines, status: "pending", ...(approvers ? { approvers } : {}), ...(header ? { header } : {}) };
   return { next: [...reqs, added], added };
 }
 /** ยกเลิกรายการเบิก 1 รายการ — ได้เฉพาะรายการที่ยังรอเบิกจากคลัง · ต้องมีเหตุผล · ไม่เข้าเงื่อนไข = null */
@@ -145,7 +146,7 @@ export function closeParts(reqs: Requisition[]): PartUsed[] {
       const stock = l.smartInventory?.stockQty ?? Math.max(0, l.qty - shortage);
       const spare = l.stockSource?.warehouse === "spare";
       const status: SmartInventoryStatus = l.smartInventory?.status ?? (r.status === "issued" ? "COMPLETED" : "CREATED");
-      const base = { name: l.name, code: l.code, unit: l.unit, price: 0, oldQty: 0, remark: "" };
+      const base = { name: l.name, code: l.code, unit: l.unit, price: spare ? l.price : 0 /* คลังสำรองมีราคาที่กรอกไว้ · Smart Inventory ไม่ส่งราคา */, oldQty: 0, remark: "" };
       const total = stock + (l.smartInventory?.buyQty ?? buyBySi);
       if (total > 0) {
         const guid = l.smartInventory?.guid ?? `${r.id}:${l.partId}`;
@@ -154,7 +155,7 @@ export function closeParts(reqs: Requisition[]): PartUsed[] {
           si: { guid, matNo: l.code || null, matCount: total, matSt: stock, matBu: l.smartInventory?.buyQty ?? buyBySi, status },
         });
       }
-      if (self > 0) out.push({ ...base, id: `self-${r.id}:${l.partId}`, qty: self, source: "self" });
+      if (self > 0) out.push({ ...base, price: 0, id: `self-${r.id}:${l.partId}`, qty: self, source: "self" });
     }
   return out;
 }

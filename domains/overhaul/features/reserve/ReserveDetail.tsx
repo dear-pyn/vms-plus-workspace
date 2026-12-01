@@ -42,7 +42,8 @@ export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: Reserv
             {moves.map((m, i) => (
               <tr key={i}>
                 <Td className="tabular-nums">{m.at}</Td>
-                <Td className="whitespace-normal">{MOVE_LABEL[m.kind]}{m.note ? <span className="block text-sm text-gray-600">{m.note}</span> : null}</Td>
+                {/* feedback v2 1 ธ.ค. 2569: คอลัมน์ประเภทไม่ต้องมี sub text (หมายเหตุของรายการ) */}
+                <Td>{MOVE_LABEL[m.kind]}</Td>
                 <Td className="tabular-nums">{m.qty > 0 ? "+" : ""}{m.qty.toLocaleString()} {item.unit}</Td>
                 <Td className="tabular-nums">{m.balance.toLocaleString()} {item.unit}</Td>
                 <Td>{m.by}</Td>

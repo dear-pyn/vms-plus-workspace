@@ -17,7 +17,7 @@ import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
 import { SentBackAttachments } from "./SentBackAttachments";
 import { canRequisition, closeParts, requisitionsOf, withNewRequisition } from "./requisition";
-import type { Requisition, RequisitionApprovers, RequisitionLine } from "../po/types";
+import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
 import type { Inspection, ProgressEntry } from "../po/types";
 import { StepClose, type CloseDraft } from "./StepClose";
@@ -185,10 +185,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   /* v2 EC-56: ใบเบิกอะไหล่เก็บที่ยานพาหนะในแผน (เบิกได้ก่อนมี Purchase Order ที่หน้ารายละเอียดแผน) · หน้านี้ = ขั้น 3 เบิกเพิ่มระหว่างซ่อม · กดซ่อมสำเร็จแล้วล็อก */
   const reqs = requisitionsOf(vehicle?.requisitions, job.code);
   const reqEditable = !viewOnly && !!onRequisitions && canRequisition(job.code);
-  async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers): Promise<boolean> {
+  async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader): Promise<boolean> {
     await wait(500);
     if (!reqEditable || !lines.length) return false;
-    const { next } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers);
+    const { next } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers, header);
     onRequisitions?.(job.plate, next, { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ รอเบิกจากคลัง` });
     return true;
   }

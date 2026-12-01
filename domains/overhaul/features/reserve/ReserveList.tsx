@@ -1,6 +1,6 @@
 "use client";
 /** คลังสำรอง — รายการ (แบบเดียวกับเมนู อู่/ศูนย์บริการ · เจ้าของงาน 25 พ.ย. 2569)
- *  คอลัมน์: รหัสอะไหล่ (MatNo) · ชื่ออะไหล่ (MatDetail) · คงเหลือ · ราคาต่อหน่วย · อัปเดตล่าสุด · เมนู 3 จุด (คำเดียวกับ modal เพิ่มอะไหล่ขั้น 6)
+ *  คอลัมน์: รหัสอะไหล่ (MatNo) · ชื่ออะไหล่ (MatDetail) · คงเหลือ · ราคาต่อหน่วย · หมายเหตุ (feedback v2 30 พ.ย. 2569) · อัปเดตล่าสุด · เมนู 3 จุด (คำเดียวกับ modal เพิ่มอะไหล่ขั้น 6)
  *  ปุ่ม: เพิ่มอะไหล่ (modal) · ลบได้เมื่อคงเหลือ 0 (EC-67) · เจ้าของงาน 25 พ.ย. 2569: ตัดการโอนจาก Smart Inventory ออกก่อน */
 import { useMemo, useState } from "react";
 import { currency } from "@rules/currency.mjs";
@@ -50,9 +50,9 @@ export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
         <EmptyState kind="search-not-found" title="ไม่พบอะไหล่" description="ไม่มีอะไหล่ที่ตรงกับคำค้น" action={<Button variant="secondary" onClick={() => setQ("")}>ล้างคำค้น</Button>} />
       ) : (
         <>
-          <DataTable label="รายการอะไหล่ในคลังสำรอง" striped cols={[170, 420, 140, 150, 180, 56]}>
+          <DataTable label="รายการอะไหล่ในคลังสำรอง" striped cols={[150, 340, 130, 140, 240, 160, 56]}>
             <thead>
-              <tr><Th>รหัสอะไหล่</Th><Th>ชื่ออะไหล่</Th><Th>คงเหลือ</Th><Th className="text-right">ราคาต่อหน่วย</Th><Th>อัปเดตล่าสุด</Th><Th aria-label="จัดการ" /></tr>
+              <tr><Th>รหัสอะไหล่</Th><Th>ชื่ออะไหล่</Th><Th>คงเหลือ</Th><Th className="text-right">ราคาต่อหน่วย</Th><Th>หมายเหตุ</Th><Th>อัปเดตล่าสุด</Th><Th aria-label="จัดการ" /></tr>
             </thead>
             <tbody>
               {shown.map((r) => (
@@ -63,6 +63,7 @@ export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
                   </Td>
                   <Td className="tabular-nums">{r.qty.toLocaleString()} {r.unit}</Td>
                   <Td className="text-right tabular-nums">{currency(r.price)}</Td>
+                  <Td title={r.note}><span className="line-clamp-2 break-words whitespace-normal">{r.note || "—"}</span></Td>
                   <Td className="tabular-nums">{r.updatedAt}</Td>
                   <Td className="w-14 text-right">
                     <RowMenu

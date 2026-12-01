@@ -16,3 +16,6 @@ public/figma-render/
 # รายงานประจำสัปดาห์ — snapshot บอร์ดและ log เก็บเฉพาะเครื่อง
 tools/weekly-report/snapshots/
 tools/weekly-report/logs/
+
+# ผลดึงหน้าจอต้นแบบไป Figma (สร้างใหม่ได้ด้วย npm run figma:export)
+tools/figma-export/out/
