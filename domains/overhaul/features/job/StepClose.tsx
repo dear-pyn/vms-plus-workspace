@@ -45,7 +45,7 @@ const CATS = [
 ] as const;
 /** ที่มาของอะไหล่ (ข้อความรองใต้ชื่อ) — แถวที่มีที่มาแก้ชื่อ/รหัส/หน่วยไม่ได้ และลบไม่ได้ */
 export const SOURCE_LABEL: Record<PartSource, string> = { smart: "คลัง Smart Inventory", spare: "คลังสำรอง", self: "ซื้อเอง" };
-const SI_STATUS: Partial<Record<SmartInventoryStatus, string>> = { COMPLETED: "เบิกจ่ายสำเร็จ", CANCELLED: "ยกเลิกแล้ว", APPROVED: "อนุมัติแล้ว รอเบิกจ่าย" };
+const SI_STATUS: Partial<Record<SmartInventoryStatus, string>> = { COMPLETED: "เบิกจ่ายสำเร็จ", CANCELLED: "ยกเลิกแล้ว", APPROVED: "อนุมัติแล้ว รอเบิกจ่าย", SEND_FAILED: "ส่งไม่สำเร็จ", SENDING: "กำลังส่งไป Smart Inventory", UNKNOWN: "ไม่ทราบสถานะ" };
 const partSub = (p: PartUsed) => [p.si ? p.si.matNo ?? undefined : p.code, p.source && SOURCE_LABEL[p.source]].filter(Boolean).join(" · ") || undefined;
 const fixedRow = (p: PartUsed) => p.source === "smart" || p.source === "spare";
 /** แถวที่เบิกจากคลัง (Smart Inventory · คลังสำรอง · ข้อมูลเดิม smi-) — feedback v2 30 พ.ย. 2569: แก้ได้แค่จำนวนที่ใช้ (≤ ที่เบิก) และหมายเหตุ · ราคาล็อก ไม่บังคับ */
@@ -375,7 +375,7 @@ export function StepClose({
               {/* เจ้าของงาน 1 ธ.ค. 2569: ไม่แสดงบรรทัด "จากสต็อก n · Smart Inventory จัดซื้อ n" ในตารางรอระบุหมวด */}
             </Td>
             <Td className="text-right tabular-nums">{currency(p.qty * p.price)}</Td>
-            <Td>{p.si ? <Pill tone={p.si.status === "COMPLETED" ? "success" : "warning"}>{SI_STATUS[p.si.status] ?? "รอเบิกจากคลัง"}</Pill> : "-"}</Td>
+            <Td>{p.si ? <Pill tone={p.si.status === "COMPLETED" ? "success" : p.si.status === "SEND_FAILED" ? "error" : "warning"}>{SI_STATUS[p.si.status] ?? "รอเบิกจากคลัง"}</Pill> : "-"}</Td>
             <Td>
               <span className="flex flex-wrap items-center gap-2">
                 {CATS.map((c) => <Button key={c.k} variant="secondary" size="sm" onClick={() => assign(p, c.k)}>{c.k === "body" ? "ตัวรถ/เครื่องยนต์" : "เครื่องจักรกล"}</Button>)}

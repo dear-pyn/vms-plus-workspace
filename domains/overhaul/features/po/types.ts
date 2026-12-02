@@ -291,7 +291,10 @@ export type PartCat = "body" | "tools";
 /** อะไหล่ 1 รายการในใบเบิก — ราคาต่อหน่วยจาก master อะไหล่ ณ วันที่เบิก */
 export type ShortageMethod = "self" | "smart-inventory";
 
-export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "CANCELLED" | "UNKNOWN";
+/** สถานะจาก SPIMS + สถานะฝั่ง VMS Plus: SENDING กำลังส่ง (ระหว่างส่งซ้ำอัตโนมัติ) · SEND_FAILED ส่งไม่สำเร็จ (MTD-788 AC-18 · AC-21) */
+export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "CANCELLED" | "UNKNOWN" | "SENDING" | "SEND_FAILED";
+/** สาเหตุที่ส่งไม่สำเร็จ (คำภาษาไทยตามตาราง "Error จาก SPIMS" MTD-788 · retryable = 409/500/502/503/timeout ส่งซ้ำได้) */
+export interface SpimsError { code: string; text: string; retryable: boolean }
 
 export interface RequisitionLine {
   partId: string;
@@ -301,7 +304,7 @@ export interface RequisitionLine {
   price: number;
   qty: number;
   cat: PartCat;
-  smartInventory?: { guid: string; status: SmartInventoryStatus; stockQty: number; buyQty: number };
+  smartInventory?: { guid: string; status: SmartInventoryStatus; stockQty: number; buyQty: number; error?: SpimsError };
   canonicalPartId?: string;
   stockSource?: { warehouse: "main" | "spare"; itemId: string };
   stockAllocation?: { main: number; spare: number };

@@ -24,7 +24,9 @@ import { REQ_APPROVERS, usePrototypeStock } from "../../prototype/PrototypeStock
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine, ShortageMethod, SmartInventoryStatus } from "../po/types";
 import { TextField } from "@ui/TextField";
 import { DateField } from "@ui/DateField";
-import { canCancelRequisitionLine, lineStatus, requisitionRows } from "./requisition";
+import { canCancelRequisitionLine, canResend, lineStatus, requisitionRows } from "./requisition";
+import { useSiMode } from "../../prototype/siMode";
+import { Alert } from "@ui/Alert";
 import { SortTh, type VehicleSort } from "../vehicle/VehicleTable";
 
 const SHORTAGE_LABELS = { self: "ซื้อเอง", "smart-inventory": "ให้ Smart Inventory จัดซื้อ" } satisfies Record<ShortageMethod, string>;
@@ -32,7 +34,8 @@ const SOURCES = { main: "คลัง Smart Inventory", spare: "คลังส�
 type Source = keyof typeof SOURCES;
 type SourceLine = RequisitionLine & { stockSource: NonNullable<RequisitionLine["stockSource"]> };
 const sourceLineId = (warehouse: Source, itemId: string) => `${warehouse}:${itemId}`;
-const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: "warning" | "success" | "gray" }> = {
+type Tone = "warning" | "success" | "gray" | "info" | "error";
+const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: Tone }> = {
   CREATED: { label: "สร้างแล้ว รอตรวจ", tone: "warning" },
   RETURNED: { label: "ถูกตีกลับให้แก้ไข", tone: "warning" },
   EDITING: { label: "อยู่ระหว่างแก้ไข", tone: "warning" },
@@ -41,11 +44,14 @@ const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: "warning
   COMPLETED: { label: "เบิกจ่ายสำเร็จ", tone: "success" },
   CANCELLED: { label: "ยกเลิกแล้ว", tone: "gray" },
   UNKNOWN: { label: "ไม่ทราบสถานะ", tone: "gray" },
+  /* สถานะฝั่ง VMS Plus (MTD-788 AC-21) — 2 ธ.ค. 2569 */
+  SENDING: { label: "กำลังส่งไป Smart Inventory", tone: "info" },
+  SEND_FAILED: { label: "ส่งไม่สำเร็จ", tone: "error" },
 };
 /** ลำดับสถานะตอนเรียง: ต้องแก้/รอดำเนินการก่อน → อนุมัติ/เบิกแล้ว → ยกเลิก · ไม่รู้จัก = ท้าย */
-const STATUS_ORDER = ["ถูกตีกลับให้แก้ไข", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกแล้ว", "เบิกจ่ายสำเร็จ", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
+const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกแล้ว", "เบิกจ่ายสำเร็จ", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
 const statusRank = (label: string) => { const i = STATUS_ORDER.indexOf(label); return i < 0 ? STATUS_ORDER.length : i; };
-const STATUS: Record<Requisition["status"], { label: string; tone: "warning" | "success" | "gray" }> = {
+const STATUS: Record<Requisition["status"], { label: string; tone: Tone }> = {
   pending: { label: "รอเบิกจากคลัง", tone: "warning" },
   issued: { label: "เบิกแล้ว", tone: "success" },
   cancelled: { label: "ยกเลิกแล้ว", tone: "gray" },
@@ -56,11 +62,14 @@ const rowStatus = (request: Requisition, line: RequisitionLine) => (line.smartIn
 export interface ReqVehicle { plate: string; sub?: string; model?: string; type?: string; editable: boolean; reqs: Requisition[] }
 type AddFn = (plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader) => Promise<boolean>;
 type CancelFn = (plate: string, reqId: string, partId: string, reason: string) => Promise<boolean>;
+type ResendFn = (plate: string, reqId: string) => Promise<boolean>;
 export type Ask = { title: string; description: string; run: (reason: string) => Promise<boolean> };
 
-export function PartsRequisition({ vehicle, onAdd, onCancel }: {
+export function PartsRequisition({ vehicle, onAdd, onCancel, onResend }: {
   vehicle: ReqVehicle;
   onAdd: AddFn;
+  /** ส่งใบเบิกไป Smart Inventory อีกครั้ง (เฉพาะสาเหตุที่ส่งซ้ำได้ · pending OQ-08 MTD-788) */
+  onResend?: ResendFn;
   /** ไม่ส่ง = ไม่มีเมนูยกเลิกรายการเบิก (เจ้าของงาน 26 พ.ย. 2569 "ยกเลิกการเบิก ยังไม่ต้อง" — ปิดไว้ก่อน) */
   onCancel?: CancelFn;
 }) {
@@ -104,17 +113,25 @@ export function PartsRequisition({ vehicle, onAdd, onCancel }: {
                 </Td>
                 <Td><Pill tone={status.tone}>{status.label}</Pill>
                   {line.cancelled && <div className="text-xs text-gray-600">{line.cancelled.reason}</div>}
+                  {/* MTD-788 AC-23: สาเหตุภาษาไทย ไม่แสดง code ดิบ */}
+                  {line.smartInventory?.error && line.smartInventory.status === "SEND_FAILED" && <div className="mt-1 text-xs text-error-700">{line.smartInventory.error.text}</div>}
                 </Td>
                 <Td><CellStack main={request.at || "—"} sub={request.docNo ? `เลขที่เอกสาร ${request.docNo}` : undefined} /></Td>
-                <Td>{vehicle.editable && onCancel && canCancelRequisitionLine(request, line) && (
-                  <RowMenu label={`จัดการ ${line.name}`} items={[{
-                    label: "ยกเลิกรายการเบิก", icon: "block", danger: true, onSelect: () => setAsk({
-                      title: "ยกเลิกรายการเบิก",
-                      description: `${line.name} · ${line.qty.toLocaleString()} ${line.unit}`,
-                      run: (reason) => onCancel(vehicle.plate, request.id, line.partId, reason),
-                    }),
-                  }]} />
-                )}</Td>
+                <Td>{(() => {
+                  const items = [
+                    ...(vehicle.editable && onResend && canResend(line) ? [{
+                      label: "ส่งอีกครั้ง", icon: "refresh", onSelect: () => { void onResend(vehicle.plate, request.id); },
+                    }] : []),
+                    ...(vehicle.editable && onCancel && canCancelRequisitionLine(request, line) ? [{
+                      label: "ยกเลิกรายการเบิก", icon: "block", danger: true, onSelect: () => setAsk({
+                        title: "ยกเลิกรายการเบิก",
+                        description: `${line.name} · ${line.qty.toLocaleString()} ${line.unit}`,
+                        run: (reason) => onCancel(vehicle.plate, request.id, line.partId, reason),
+                      }),
+                    }] : []),
+                  ];
+                  return items.length ? <RowMenu label={`จัดการ ${line.name}`} items={items} /> : null;
+                })()}</Td>
               </tr>
             );
           })}</tbody>
@@ -131,6 +148,8 @@ export function PartsRequisition({ vehicle, onAdd, onCancel }: {
  *  ลูกค้าเลือกทาง B (29 พ.ย. 2569): เปิดจากขั้น 3 ของยานพาหนะคันนั้นเท่านั้น — ไม่มีช่องเลือกยานพาหนะ · ยอดคงเหลือเป็นข้อมูลจำลอง รอ Smart Inventory API (EC-59) */
 export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVehicle; onClose: () => void; onAdd: AddFn }) {
   const { catalog } = usePrototypeStock();
+  /* MTD-788 EC-03: ดึงยอด Smart Inventory ไม่ได้ (502/503/timeout) → แผงซ้ายยังแสดงคลังสำรอง + แจ้งเตือน ไม่ใช่หน้าว่าง (จำลองจากปุ่ม Mock) */
+  const stockDown = useSiMode() === "stock-down";
   const [lines, setLines] = useState<SourceLine[]>([]);
   /* เจ้าของงาน 27 พ.ย. 2569: ไม่แยกแท็บคลัง — รายการเดียว แต่ละ item แยกตามแหล่ง (Smart Inventory / คลังสำรอง) · 3 ขั้น: เลือกอะไหล่ → ตรวจสอบ → ผู้อนุมัติ */
   const [step, setStep] = useState(1);
@@ -149,7 +168,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const k = q.trim().toLowerCase();
-  const withSources = (list: typeof catalog) => list.flatMap((p) => [...(p.reserveOnly ? [] : [{ p, source: "main" as Source }]), ...(p.stock.spare > 0 ? [{ p, source: "spare" as Source }] : [])]);
+  const withSources = (list: typeof catalog) => list.flatMap((p) => [...(p.reserveOnly || stockDown ? [] : [{ p, source: "main" as Source }]), ...(p.stock.spare > 0 ? [{ p, source: "spare" as Source }] : [])]);
   /* เจ้าของงาน 1 ธ.ค. 2569: UI และการเลือกเหมือนเดิม (ค้นหาก่อนถึงมีรายการ) · เพิ่มแค่ badge "แนะนำ" และเรียงอะไหล่แนะนำขึ้นบนสุดของผลค้นหา (EC-106 ที่มา pending) */
   const recIds = recommendedPartIds(v);
   const rank = (id: string) => { const i = recIds.indexOf(id); return i < 0 ? recIds.length : i; };
@@ -283,6 +302,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)]">
           <section className="flex min-h-0 flex-col gap-4 rounded-xl border border-gray-200 p-6" aria-label="คลังอะไหล่">
             <SectionBar>คลังอะไหล่</SectionBar>
+            {stockDown && <Alert tone="warning" title="ดึงยอด Smart Inventory ไม่ได้">ลองอีกครั้งภายหลัง · ตอนนี้เลือกได้เฉพาะคลังสำรอง</Alert>}
             <div className="shrink-0"><SearchInput value={q} onChange={setQ} placeholder="ค้นหาชื่อหรือรหัสอะไหล่" aria-label="ค้นหาชื่อหรือรหัสอะไหล่" /></div>
             {shown.length === 0 ? (
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

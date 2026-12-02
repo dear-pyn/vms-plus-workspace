@@ -15,7 +15,8 @@ import { StepIntake, type IntakeDraft } from "./StepIntake";
 import { StepProgress, canFinish, type ProgressDraft } from "./StepProgress";
 import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
-import { canRequisition, closeParts, requisitionsOf, withNewRequisition } from "./requisition";
+import { canRequisition, closeParts, requisitionsOf, sentToSpims, withNewRequisition, withResent, withSpimsResult } from "./requisition";
+import { siSendResult } from "../../prototype/siMode";
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
 import type { Inspection, ProgressEntry } from "../po/types";
@@ -184,9 +185,26 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader): Promise<boolean> {
     await wait(500);
     if (!reqEditable || !lines.length) return false;
-    const { next } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers, header);
-    onRequisitions?.(job.plate, next, { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ รอเบิกจากคลัง` });
+    const { next, added } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers, header);
+    /* 2 ธ.ค. 2569: ผลส่ง Smart Inventory ตามโหมดจำลอง (MTD-788 AC-18 · AC-21 · AC-23 · EC-12) — บันทึกใบเบิกไว้ก่อนเสมอ ส่งไม่สำเร็จก็ไม่หาย */
+    const res = sentToSpims(added) ? siSendResult() : null;
+    if (!res) { onRequisitions?.(job.plate, next, { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ รอเบิกจากคลัง` }); return true; }
+    const saved = next.map((r) => (r.id === added.id ? withSpimsResult(r, res) : r));
+    onRequisitions?.(job.plate, saved, res.status === "SEND_FAILED"
+      ? { msg: "ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", description: `บันทึกรายการไว้แล้ว · ${res.error?.text}`, tone: "error" }
+      : res.status === "SENDING" ? { msg: "กำลังส่งใบเบิกไป Smart Inventory", description: "ระบบจะส่งซ้ำให้อัตโนมัติ", tone: "info" }
+      : { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ` });
     return true;
+  }
+  /** ส่งใบเบิกอีกครั้ง (pending OQ-08 MTD-788) — ส่งทั้งใบด้วย key และ body เดิม · โหมดจำลองยังล้ม = ยังส่งไม่สำเร็จ */
+  async function resendRequisition(_plate: string, reqId: string): Promise<boolean> {
+    await wait(500);
+    const res = siSendResult();
+    const failed = res?.status === "SEND_FAILED";
+    onRequisitions?.(job.plate, withResent(reqs, reqId, failed ? res : { status: "CREATED" }), failed
+      ? { msg: "ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", description: res?.error?.text, tone: "error" }
+      : { msg: "ส่งใบเบิกไป Smart Inventory สำเร็จ" });
+    return !failed;
   }
   /* เจ้าของงาน 26 พ.ย. 2569 "ยกเลิกการเบิก ยังไม่ต้อง": ไม่มีเมนูยกเลิกรายการเบิกทั้งขั้น 3 และขั้น 6 (ตรรกะ withCancelledLine/lineOfGuid ยังอยู่ใน requisition.ts) */
   /* แสดงที่ขั้น 3 (ขั้นปัจจุบัน หรือดูย้อนหลังหลังซ่อมสำเร็จ) · มุมหน่วยงานไม่แสดง */
@@ -387,6 +405,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
         <PartsRequisition
           vehicle={{ plate: job.plate, sub: po.id, model: vehicle ? `${vehicle.make} ${vehicle.model}` : undefined, type: vehicle?.type, editable: reqEditable, reqs }}
           onAdd={addRequisition}
+          onResend={resendRequisition}
         />
       )}
       {belowSteps && view === current ? belowSteps : renderStep()}

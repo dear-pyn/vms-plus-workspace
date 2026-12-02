@@ -2,7 +2,9 @@
 /** Prototype-only controls. Handlers change form state; normal validation/save still applies. */
 import { useEffect, useState } from "react";
 import { Button } from "@ui/Button";
+import { SelectField } from "@ui/SelectField";
 import { resetPrototypeData, useStorageMode } from "./usePrototypeData";
+import { SI_MODES, setSiMode, useSiMode, type SiMode } from "./siMode";
 export type MockMode = "ready" | "missing" | "error";
 const EVENT = "overhaul:mock-fill";
 /** ปุ่มสร้างชุดเคสทดสอบ (19 พ.ย. 2569) — หน้าต้นแบบรับแล้วเพิ่มชุดลง localStorage เครื่องนี้ */
@@ -25,6 +27,7 @@ export function MockTools() {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const storage = useStorageMode();
+  const si = useSiMode();
   function fill(mode: MockMode) {
     const detail: Request = { mode, handled: false };
     window.dispatchEvent(new CustomEvent(EVENT, { detail }));
@@ -41,6 +44,9 @@ export function MockTools() {
         <Button variant="secondary" onClick={() => fill("missing")}>จำลองข้อมูลไม่ครบ</Button>
         <Button variant="secondary" onClick={() => fill("error")}>จำลองบันทึกไม่สำเร็จ</Button>
         <p className="text-xs text-gray-600">{message}</p>
+        {/* 2 ธ.ค. 2569: จำลองผล Smart Inventory ให้เห็นจอตอนล้ม (MTD-788 EC-03 · AC-18 · AC-21 · AC-23 · EC-12) */}
+        <SelectField label="Smart Inventory" value={si} onChange={(e) => setSiMode(e.target.value as SiMode)} options={SI_MODES} />
+        {si !== "ok" && <p className="text-xs text-warning-700">มีผลกับกล่องเบิกอะไหล่และการกดยืนยันเบิกครั้งถัดไป</p>}
         {/* 17 พ.ย. 2569: ทางเข้าสารบัญเคส + รีเซ็ตข้อมูล · 23 พ.ย. 2569 เปลี่ยนชื่อเป็น Overview */}
         <div className="flex flex-col gap-2 border-t border-gray-200 pt-3">
           <Button variant="tertiaryBrand" iconLeft="list_alt" onClick={() => { window.location.hash = "/cases"; setOpen(false); }}>Overview</Button>

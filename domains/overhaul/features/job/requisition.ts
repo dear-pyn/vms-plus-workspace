@@ -3,7 +3,7 @@
  *  เบิกได้ตั้งแต่ยังไม่มี Purchase Order (หน้ารายละเอียดแผน) และเบิกเพิ่มระหว่างซ่อม (ขั้น 3) จนกด "ซ่อมสำเร็จ" · ยกเลิกได้เฉพาะใบที่ยังรอเบิกจากคลัง ·
  *  ยอดเบิกรวมเป็นค่าตั้งต้นของตารางอะไหล่ขั้น 6 (จำนวนที่คืน = เบิก − ใช้ ตามเดิม) */
 import { progressTime } from "./progress-sort.mjs";
-import type { JobCode, PartCat, PartUsed, Requisition, SmartInventoryStatus } from "../po/types";
+import type { JobCode, PartCat, PartUsed, Requisition, SmartInventoryStatus, SpimsError } from "../po/types";
 
 /* ขั้นตาม JOB_STATUS (types.ts) — เขียนเป็นชุดสถานะเพื่อไม่ import ค่าจาก types.ts (node test import ไฟล์นี้ตรง ๆ) */
 const BEFORE_STEP3 = new Set<JobCode>(["V1", "V2", "V3", "V4", "V4.1"]);
@@ -53,6 +53,30 @@ export function withdrawnParts(reqs: Requisition[], cat: PartCat, stockOnly = fa
 export function withNewRequisition(reqs: Requisition[], lines: Requisition["lines"], at: string, by: string, id: string, approvers?: Requisition["approvers"], header?: Requisition["header"]): { next: Requisition[]; added: Requisition } {
   const added: Requisition = { id, no: nextRequisitionNo(reqs), at, by, lines, status: "pending", ...(approvers ? { approvers } : {}), ...(header ? { header } : {}) };
   return { next: [...reqs, added], added };
+}
+/** ผลส่งใบเบิกไป Smart Inventory (MTD-788 AC-18 · AC-21 · AC-23 · EC-12) — ใบเบิกบันทึกฝั่ง VMS Plus ก่อนส่งเสมอ (Idempotency-Key = id ใบเบิก)
+ *  มีผลเฉพาะรายการจากคลัง Smart Inventory · รายการคลังสำรองไม่ส่ง SPIMS */
+export type SpimsResult = { status: SmartInventoryStatus; error?: SpimsError };
+export const SPIMS_ERRORS = {
+  timeout: { code: "TIMEOUT", text: "ระบบ Smart Inventory ไม่ตอบ", retryable: true },
+  employee: { code: "EMPLOYEE_NOT_FOUND", text: "ไม่พบรหัสพนักงานของผู้อนุมัติ", retryable: false },
+} satisfies Record<string, SpimsError>;
+const toSpims = (l: Requisition["lines"][number]) => !l.cancelled && l.stockSource?.warehouse !== "spare";
+export function withSpimsResult(r: Requisition, res: SpimsResult): Requisition {
+  return { ...r, lines: r.lines.map((l) => (!toSpims(l) ? l : {
+    ...l, smartInventory: {
+      guid: l.smartInventory?.guid ?? `${r.id}:${l.partId}`, status: res.status,
+      stockQty: l.stockAllocation?.main ?? Math.max(0, l.qty - (l.shortage?.qty ?? 0)),
+      buyQty: l.shortage?.method === "smart-inventory" ? l.shortage.qty : 0,
+      ...(res.error ? { error: res.error } : {}),
+    },
+  })) };
+}
+export const sentToSpims = (r: Requisition) => r.lines.some(toSpims);
+/** ส่งอีกครั้ง: เฉพาะสาเหตุที่ส่งซ้ำได้ · ส่งทั้งใบด้วย key และ body เดิม (pending OQ-08 MTD-788: ปุ่มส่งอีกครั้ง หรือให้เบิกใหม่) */
+export const canResend = (l: Requisition["lines"][number]) => l.smartInventory?.status === "SEND_FAILED" && !!l.smartInventory.error?.retryable;
+export function withResent(reqs: Requisition[], reqId: string, res: SpimsResult): Requisition[] {
+  return reqs.map((r) => (r.id === reqId && r.lines.some(canResend) ? withSpimsResult(r, res) : r));
 }
 /** ยกเลิกรายการเบิก 1 รายการ — ได้เฉพาะรายการที่ยังรอเบิกจากคลัง · ต้องมีเหตุผล · ไม่เข้าเงื่อนไข = null */
 export function canCancelRequisitionLine(request: Requisition, line: Requisition["lines"][number]): boolean {
