@@ -253,7 +253,8 @@ export interface CloseOut {
   /** ส่งอนุมัติปิดงาน (ขั้น 7) */
   approval?: { sentAt: string; sentBy: string; approverId: string; result?: "approved" | "returned"; reason?: string; at?: string };
   /** ผู้บังคับบัญชาส่งกลับแก้ไข (U.13) — แสดงจนกว่าจะส่งอนุมัติใหม่ */
-  returned?: { reason: string; at: string; by: string };
+  /** editedAt = กบค. กด "บันทึกการแก้ไข" ขั้น 6 แล้ว → Alert ขั้น 6 หาย (เจ้าของงาน 2 ธ.ค. 2569) · ล้างทั้งก้อนเมื่อส่งอนุมัติใหม่ */
+  returned?: { reason: string; at: string; by: string; editedAt?: string };
 }
 
 /** งานของยานพาหนะ 1 คันใน PO — รายละเอียดแต่ละขั้นเติมใน scene H–P */

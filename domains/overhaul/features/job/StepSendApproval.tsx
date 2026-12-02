@@ -7,24 +7,22 @@
  *  component: สรุปงานรายคัน (CloseSummary) · Alert · Secondary/Primary button lg · Modal Form (ปุ่ม ปิด / ส่งอนุมัติ ตามจอ UAT) ·
  *    Input dropdown แบบค้นหา (Combobox ไอคอน person · พิมพ์ 3 ตัวก่อนค้นรายชื่อ ตามกติกา 16 พ.ย. 2569) */
 import { useState } from "react";
-import { SectionHeader } from "@ui/PageHeader";
-import { Row } from "./StepAppointment";
 import { Button } from "@ui/Button";
 import { Combobox } from "@ui/Combobox";
 import { Modal } from "@ui/Modal";
 import type { Garage, PurchaseOrder, Staff, VehicleJob } from "../po/types";
 import type { PlanVehicle } from "../vehicle/types";
-import { CloseSummary } from "./CloseSummary";
+import { CloseSummary, type SummaryEdit } from "./CloseSummary";
 import { usePrototypeFill } from "../../prototype/MockTools";
 
 /** ผู้อนุมัติปิดงาน — ต้นแบบ: พนักงาน กบค. ทุกคน (รอยืนยันว่าเป็นตำแหน่งใด) */
 export const approversOf = (staff: Staff[]) => staff.filter((s) => s.unit === "กบค.");
 
 export function StepSendApproval({
-  job, po, garage, vehicle, staff, onBack, onSend, viewOnly, onEditClose,
+  job, po, garage, vehicle, staff, onBack, onSend, viewOnly, edit,
 }: {
-  /** ทาง A (27 พ.ย. 2569): ถูกส่งกลับแก้ไข → ไปแก้ขั้นปิดงาน */
-  onEditClose?: () => void;
+  /** ส่งกลับแก้ไข (เจ้าของงาน 2 ธ.ค. 2569): แก้รูป/เอกสารทีละ section ในหน้าสรุป */
+  edit?: SummaryEdit;
   job: VehicleJob;
   po: PurchaseOrder;
   garage?: Garage;
@@ -65,20 +63,9 @@ export function StepSendApproval({
 
   return (
     <>
-      {returned && job.code === "V10.2" && (
-        /* ตัด Alert (18 พ.ย. 2569) → แถวข้อมูลในกล่องเทา (Content item row) */
-        <section className="flex flex-col gap-4">
-          <SectionHeader title="ผลการพิจารณาปิดงาน" />
-          <dl className="rounded-lg bg-gray-50 p-6">
-            <Row cols={3} items={[["ส่งกลับแก้ไขโดย", returned.by], ["วันที่ส่งกลับ", returned.at], ["เหตุผล", returned.reason]]} />
-          </dl>
-          {onEditClose && !viewOnly && (
-            <div><Button variant="secondary" iconLeft="edit" onClick={onEditClose}>แก้ไขขั้นปิดงาน</Button></div>
-          )}
-        </section>
-      )}
+      {/* เจ้าของงาน 2 ธ.ค. 2569: ผลการพิจารณาปิดงาน (ส่งกลับแก้ไข) ย้ายไป Alert ขั้น 6 · ขั้น 7 ไม่ต้องมี */}
       {/* เจ้าของงาน 17 พ.ย. 2569: ไม่ใส่ Alert info "รออนุมัติปิดงาน" — สถานะดูจาก Badge หัวหน้า · ผู้อนุมัติดู/แก้ได้จากปุ่ม "แก้ไขผู้อนุมัติ" */}
-      <CloseSummary job={job} po={po} garage={garage} vehicle={vehicle} />
+      <CloseSummary job={job} po={po} garage={garage} vehicle={vehicle} edit={returned && job.code === "V10.2" && !viewOnly ? edit : undefined} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="secondary" size="lg" onClick={onBack}>
           ย้อนกลับ

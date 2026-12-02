@@ -220,13 +220,12 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
 }
 
 export function StepClose({
-  close, defaults, readOnly, onBack, onClose, onNotify, canCancel, onCancelLine, returned, attachments,
+  close, defaults, readOnly, onBack, onClose, onNotify, canCancel, onCancelLine, returned,
 }: {
   /** ส่งกลับแก้ไข: รูปภาพ/เอกสารจากขั้นอื่น (กรอกในขั้น 6 ไม่ได้) แสดงแบบอ่าน + ปุ่ม "แก้ไข" — เจ้าของงาน 27 พ.ย. 2569 */
-  attachments?: ReactNode;
   /** ผู้อนุมัติส่งกลับแก้ไข (ทาง A · เจ้าของงาน 27 พ.ย. 2569) → แก้ขั้นปิดงานได้อีกครั้ง แล้วส่งอนุมัติใหม่ที่ขั้น 7
    *  เจ้าของงาน 29 พ.ย. 2569: อะไหล่ต้องแก้ได้ — จำนวนที่ใช้ · แก้ไข/ลบ · ย้ายหมวด · เพิ่มรายการ ทั้ง 2 หมวด (ตารางเดียวกับตอนปิดงานครั้งแรก) */
-  returned?: { reason: string; at: string; by: string };
+  returned?: { reason: string; at: string; by: string; editedAt?: string };
   /** ยกเลิกรายการเบิกที่ยังรอเบิกจากคลังได้ไหม (guid ของแถว) */
   canCancel?: (guid: string) => boolean;
   onCancelLine?: (guid: string, reason: string) => Promise<boolean>;
@@ -427,10 +426,11 @@ export function StepClose({
 
   return (
     <>
-      {returned && (
+      {returned && !returned.editedAt /* เจ้าของงาน 2 ธ.ค. 2569: กด "บันทึกการแก้ไข" แล้ว Alert หาย */ && (
+        /* เจ้าของงาน 2 ธ.ค. 2569: ผลการพิจารณาปิดงานรายงานที่ Alert ขั้น 6 ที่เดียว (ขั้น 7 ไม่มีส่วนผลการพิจารณาแล้ว) */
         <Alert tone="warning" title="ผู้อนุมัติส่งกลับแก้ไข">
-          {returned.reason} · โดย {returned.by} · {returned.at}
-        </Alert>
+          <span className="block">เหตุผล: {returned.reason}</span>
+          <span className="block">ส่งกลับโดย {returned.by} · {returned.at}</span>        </Alert>
       )}
       {/* เจ้าของงาน 25 พ.ย. 2569: รายละเอียดงานที่ดำเนินการอยู่บนสุดของขั้นปิดงาน · รายการซ่อมบำรุงเครื่องจักรย้ายไปแท็บตารางบำรุงรักษาของยานพาหนะ */}
       <section className="flex flex-col gap-4">
@@ -502,7 +502,6 @@ export function StepClose({
         )}
         <TextArea label="หมายเหตุ" optional placeholder="ระบุหมายเหตุ" value={d.warranty.note ?? ""} onChange={(e) => setD({ ...d, warranty: { ...d.warranty, note: e.target.value } })} />
       </section>
-      {returned && attachments}
       <div className="flex items-center justify-between gap-3">
         <Button variant="secondary" size="lg" onClick={() => requestLeave()}>
           ย้อนกลับ

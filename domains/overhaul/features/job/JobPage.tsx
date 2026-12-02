@@ -15,7 +15,6 @@ import { StepIntake, type IntakeDraft } from "./StepIntake";
 import { StepProgress, canFinish, type ProgressDraft } from "./StepProgress";
 import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
-import { SentBackAttachments } from "./SentBackAttachments";
 import { canRequisition, closeParts, requisitionsOf, withNewRequisition } from "./requisition";
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
@@ -66,8 +65,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   const st = JOB_STATUS[job.code];
   const current = job.code === "V11" ? 8 : st.step; // ปิดงานแล้ว = ครบทุกขั้น
   // Track explicit navigation separately from progression. A remote reply advances the active step.
-  const [selection, setSelection] = useState({ code: job.code, step: Math.min(current, 7) });
-  const view = selection.code === job.code ? Math.min(selection.step, current) : Math.min(current, 7);
+  /* เจ้าของงาน 2 ธ.ค. 2569: ถูกส่งกลับแก้ไข → เปิดที่ขั้น 6 (Alert ผลการพิจารณาอยู่ขั้น 6) · บันทึกการแก้ไขแล้วไปขั้น 7 ตาม set() */
+  const landing = job.code === "V10.2" && job.close?.returned && !job.close.returned.editedAt && !viewOnly ? 6 : Math.min(current, 7);
+  const [selection, setSelection] = useState({ code: job.code, step: landing });
+  const view = selection.code === job.code ? Math.min(selection.step, current) : landing;
   const setViewing = (step: number) => setSelection({ code: job.code, step });
   const key = jobKey(po.id, job.plate);
   /* เดิม 25 พ.ย. 2569: เซ็นครบสองฝ่ายแล้วไปขั้น 3 เอง — ยกเลิก 2 ธ.ค. 2569 (เจ้าของงาน "ถ้าเซ็นลงนามมาแล้ว ต้องกดปุ่มถัดไปก่อน ไม่ auto") → กบค. กด "ถัดไป" ที่ขั้น 2 */
@@ -214,7 +215,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     }
     /* ทาง A (เจ้าของงาน 27 พ.ย. 2569): ถูกส่งกลับแก้ไข → แก้ขั้น 6 แล้วบันทึก คงเหตุผลที่ส่งกลับไว้จนกว่าจะส่งอนุมัติใหม่ */
     const back = job.code === "V10.2" ? job.close?.returned : undefined;
-    const close = { ...d, stock: d.stock.map((x) => ({ ...x, sent: x.withdrawn > x.used })), closedAt: nowStamp(), ...(back ? { returned: back, approval: job.close?.approval } : {}) };
+    const close = { ...d, stock: d.stock.map((x) => ({ ...x, sent: x.withdrawn > x.used })), closedAt: nowStamp(), ...(back ? { returned: { ...back, editedAt: nowStamp() }, approval: job.close?.approval } : {}) };
     if (back) {
       set("V10.2", { close, progress: 100, detail: ["แก้ไขตามที่ส่งกลับแล้ว", "รอส่งอนุมัติใหม่"] }, { msg: "บันทึกการแก้ไขสำเร็จ", description: "ส่งอนุมัติใหม่ได้ที่ขั้นยืนยันการส่งอนุมัติ" });
       return true;
@@ -329,8 +330,6 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
         /* ทาง A: ส่งกลับแก้ไข (V10.2 + returned) → ขั้น 6 แก้ได้อีกครั้ง */
         const sentBack = job.code === "V10.2" && !!job.close?.returned && !viewOnly;
         return <StepClose key={`c-${job.code}-${sentBack ? "edit" : "v"}`} close={job.close} defaults={closeDefaults} readOnly={ro && !sentBack} returned={sentBack ? job.close?.returned : undefined}
-          attachments={sentBack ? <SentBackAttachments inspection={job.inspection} onSave={async (inspection) => { await wait(400); onUpdate({ ...job, inspection }, { msg: "บันทึกรูปภาพและเอกสารสำเร็จ" }); return true; }}
-            intakePhotos={job.intake?.photos} onSaveIntakePhotos={async (photos) => { await wait(400); if (!job.intake) return false; onUpdate({ ...job, intake: { ...job.intake, photos } }, { msg: "บันทึกรูปภาพสำเร็จ" }); return true; }} /> : undefined}
           onBack={onGoPO} onClose={closeJob} onNotify={onNotify} />;
       }
     }
@@ -343,7 +342,9 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           vehicle={vehicle}
           onBack={onGoPO}
           onSend={sendApproval}
-          onEditClose={() => setViewing(6)}
+          edit={{
+            inspection: async (patch) => { await wait(400); onUpdate({ ...job, inspection: { safety: [], other: [], photos: [], ...job.inspection, ...patch } }, { msg: patch.other ? "แก้ไขเอกสารอื่น ๆ สำเร็จ" : "แก้ไขเอกสาร Safety Inspection สำเร็จ" }); return true; },
+          }}
           staff={staff}
           viewOnly={viewOnly}
         />

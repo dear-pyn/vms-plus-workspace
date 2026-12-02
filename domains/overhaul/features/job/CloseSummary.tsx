@@ -15,7 +15,9 @@ import type { Garage, PurchaseOrder, VehicleJob } from "../po/types";
 import type { PlanVehicle } from "../vehicle/types";
 import { FileRow } from "../plan/PlanDetail";
 import { PhotoStrip } from "../shared/PhotoUploader";
-import type { PartUsed } from "../po/types";
+import type { Inspection, PartUsed } from "../po/types";
+import type { PlanFile } from "../plan/types";
+import { EditFilesSection } from "./SentBackAttachments";
 import { costRows, sumParts, warrantyEnd } from "./close";
 
 const baht = (n: number) => `${currency(n)} บาท`;
@@ -109,7 +111,23 @@ export function Box({ items, cols = 3 }: { items: Array<[string, ReactNode]>; co
   );
 }
 
-export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job: VehicleJob; po: PurchaseOrder; garage?: Garage; vehicle?: PlanVehicle; warrantyExtra?: Array<[string, ReactNode]> }) {
+const fileList = (files: PlanFile[]) =>
+  files.length ? (
+    <ul className="flex flex-col gap-2">
+      {files.map((f) => (
+        <FileRow key={f.name} file={f} />
+      ))}
+    </ul>
+  ) : (
+    <p className="text-md text-gray-600">ไม่มีเอกสาร</p>
+  );
+
+/** ส่งกลับแก้ไข (MTD-792 · เจ้าของงาน 2 ธ.ค. 2569): section เอกสารขั้น 4 มีปุ่ม "แก้ไข" ในหน้าสรุปขั้น 7 · รูปไม่แก้ (เจ้าของงาน 2 ธ.ค. 2569 "step 7 แก้ไขแค่เอกสารพอ") · ไม่ส่ง = ดูอย่างเดียว (หน้าผู้อนุมัติ) */
+export type SummaryEdit = {
+  inspection: (patch: Partial<Inspection>) => Promise<boolean>;
+};
+
+export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: { job: VehicleJob; po: PurchaseOrder; garage?: Garage; vehicle?: PlanVehicle; warrantyExtra?: Array<[string, ReactNode]>; edit?: SummaryEdit }) {
   const c = job.close;
   const w = c?.warranty;
   const log = job.progressLog ?? [];
@@ -211,18 +229,25 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra }: { job:
           {/* ภาพหน้าปิดงาน 16 พ.ย. 2569: การ์ดยานพาหนะแบบมีรูป (เลขไมล์ล่าสุด = เลขไมล์ปัจจุบันที่กรอกตอนตรวจรับยานพาหนะ ขั้น 2) */}
           <VehicleCard plate={job.plate} vehicle={vehicle} lastMileage={job.intake?.mileageKm} />
         </section>
-        <section className="flex flex-col gap-4">
-          <SectionHeader title="เอกสาร Safety Inspection" />
-          {job.inspection?.safety.length ? (
-            <ul className="flex flex-col gap-2">
-              {job.inspection.safety.map((f) => (
-                <FileRow key={f.name} file={f} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-md text-gray-600">ไม่มีเอกสาร</p>
-          )}
-        </section>
+        {edit ? (
+          <EditFilesSection title="เอกสาร Safety Inspection" required files={job.inspection?.safety ?? []} onSave={(safety) => edit.inspection({ safety })}
+            view={fileList(job.inspection?.safety ?? [])} />
+        ) : (
+          <section className="flex flex-col gap-4">
+            <SectionHeader title="เอกสาร Safety Inspection" />
+            {fileList(job.inspection?.safety ?? [])}
+          </section>
+        )}
+        {/* ระบบจริง (maintain-d-fe FinishJobDocumentsList · 2 ธ.ค. 2569): แสดง "เอกสารอื่น ๆ" เมื่อมีไฟล์ · อัปโหลดที่ขั้น 4 · ส่งกลับแก้ไข = แสดงเสมอเพื่อแนบเพิ่มได้ */}
+        {edit ? (
+          <EditFilesSection title="เอกสารอื่น ๆ" files={job.inspection?.other ?? []} onSave={(other) => edit.inspection({ other })}
+            view={fileList(job.inspection?.other ?? [])} />
+        ) : job.inspection?.other.length ? (
+          <section className="flex flex-col gap-4">
+            <SectionHeader title="เอกสารอื่น ๆ" />
+            {fileList(job.inspection.other)}
+          </section>
+        ) : null}
       </div>
     </div>
   );
