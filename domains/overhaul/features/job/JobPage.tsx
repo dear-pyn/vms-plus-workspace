@@ -2,7 +2,7 @@
 /** หน้างานรายคัน — จอ OH2 / H–P (S7–S15) : Page header (breadcrumb 4 ชั้น + Badge outline สถานะ) · ข้อมูลยานพาหนะ · Progress steps · เนื้อหาขั้น
  *  ขั้นที่ผ่านแล้วกดดูย้อนหลังได้ (S17 "ดูย้อนหลัง") · ขั้นยังไม่ถึงกดไม่ได้
  *  ขั้น: 1/5 StepAppointment · 2 StepIntake · 3 StepProgress · 4 StepInspection · 6 StepClose · 7 StepSendApproval · viewOnly = มุมหน่วยงานเจ้าของ (S17) */
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { OutlineBadge } from "@ui/Badge";
 import { PageHeader, SectionHeader } from "@ui/PageHeader";
 import { EmptyState } from "@ui/EmptyState";
@@ -22,7 +22,7 @@ import { StepInspection } from "./StepInspection";
 import type { Inspection, ProgressEntry } from "../po/types";
 import { StepClose, type CloseDraft } from "./StepClose";
 import { StepSendApproval } from "./StepSendApproval";
-import { emptyChecks, intakeLocked, validateIntakeForSign, advanceSignedIntake } from "./intake";
+import { emptyChecks, intakeLocked, validateIntakeForSign } from "./intake";
 import { todayThai } from "../shared/time";
 import { nowStamp } from "../shared/time";
 import { T, jobKey, type ToastMsg } from "../shared/messages";
@@ -70,12 +70,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   const view = selection.code === job.code ? Math.min(selection.step, current) : Math.min(current, 7);
   const setViewing = (step: number) => setSelection({ code: job.code, step });
   const key = jobKey(po.id, job.plate);
-  /* เจ้าของงาน 25 พ.ย. 2569: เปิดงานที่เซ็นลงนามครบสองฝ่ายแล้วแต่ยังค้างขั้น 2 (ข้อมูลเดิม) → บันทึกการรับยานพาหนะให้และไปขั้น 3 */
-  useEffect(() => {
-    if (viewOnly) return;
-    const next = advanceSignedIntake(job, nowStamp());
-    if (next) onUpdate(next);
-  }, [job, viewOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* เดิม 25 พ.ย. 2569: เซ็นครบสองฝ่ายแล้วไปขั้น 3 เอง — ยกเลิก 2 ธ.ค. 2569 (เจ้าของงาน "ถ้าเซ็นลงนามมาแล้ว ต้องกดปุ่มถัดไปก่อน ไม่ auto") → กบค. กด "ถัดไป" ที่ขั้น 2 */
   const set = (code: JobCode, patch: Partial<VehicleJob>, toast?: ToastMsg) => {
     onUpdate({ ...job, ...patch, code }, toast);
     setSelection({ code, step: JOB_STATUS[code].step });

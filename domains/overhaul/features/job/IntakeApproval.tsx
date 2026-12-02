@@ -1,13 +1,17 @@
 "use client";
 /** หน้าเซ็นลงนามการรับมอบยานพาหนะ (ขั้น 2) — เจ้าของงาน 17 พ.ย. 2569: บันทึกขั้น 2 แล้วส่งแจ้งเตือนให้ผู้ส่งมอบยานพาหนะ/ผู้รับมอบยานพาหนะ "เซ็นรับทราบจากอีกหน้า"
- *  → ปุ่มเดียว "เซ็นลงนาม" (ไม่มีปฏิเสธ) · เซ็นแล้วขั้น 2 แสดง "เซ็นลงนามแล้ว" ใต้ชื่อ
+ *  → ปุ่ม "เซ็นลงนาม" → Modal ยืนยัน (centered · เจ้าของงาน 2 ธ.ค. 2569) · เซ็นแล้วขั้น 2 แสดง "เซ็นลงนามแล้ว" ใต้ชื่อ
+ *  เจ้าของงาน 2 ธ.ค. 2569 "มีปฏิเสธได้" (MTD-858): ปุ่ม "ปฏิเสธ" (Tertiary danger แบบส่งกลับแก้ไข) → Modal เหตุผลบังคับ → กบค. ได้แจ้งเตือน แก้แล้วส่งใหม่
  *  เดิม FigJam Section 12 (refinement 12 พ.ย. 2569):
  *  "เข้ามาด้วยวิธีกด Noti เห็นหัวข้อการอนุมัติว่าคือเรื่องอะไร ของรถคันไหน กดเข้าไปดูรายละเอียด ให้ CF ด้วยปุ่มยืนยันอนุมัติ/ปฏิเสธ
  *   หลังจาก action เสร็จ จะแสดงว่าอนุมัติแล้ว/ปฏิเสธแล้ว" · จอฝั่งผู้ยืนยัน "**รอ UI" → ต้นแบบประกอบจากของกลางไปก่อน (D-I2)
  *  component: Page header + Badge outline · Content item row · Table (ดูอย่างเดียว) · File upload Gallery (ดูอย่างเดียว) · Alert ·
  *    อนุมัติทันที (กติกา submit 17 พ.ย. 2569) · Modal Form + Text area (เหตุผลที่ปฏิเสธ) · Secondary danger / Primary button lg */
 import { useState } from "react";
+import { Alert } from "@ui/Alert";
 import { EmptyState } from "@ui/EmptyState";
+import { Modal } from "@ui/Modal";
+import { TextArea } from "@ui/TextArea";
 import { OutlineBadge, Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { PageHeader, SectionHeader } from "@ui/PageHeader";
@@ -17,7 +21,7 @@ import { StepIntake } from "./StepIntake";
 import { Row } from "./StepAppointment";
 
 export function IntakeApproval({
-  plate, poId, vehicle, intake, me, staff, onSign, onBackToJob,
+  plate, poId, vehicle, intake, me, staff, onSign, onReject, onBackToJob,
 }: {
   plate: string;
   poId: string;
@@ -27,10 +31,17 @@ export function IntakeApproval({
   me?: Staff;
   staff: Staff[];
   onSign: () => Promise<boolean>;
+  /** ปฏิเสธพร้อมเหตุผล — คืน true เมื่อสำเร็จ */
+  onReject: (reason: string) => Promise<boolean>;
   /** ต้นแบบ: กลับไปหน้างานรายคันของ กบค. */
   onBackToJob: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState(false);
+  /* เจ้าของงาน 2 ธ.ค. 2569 "เอา modal ยืนยันหน้าเซ็นลงนามด้วย" (เดิม 17 พ.ย. เซ็นทันที) */
+  const [askSign, setAskSign] = useState(false);
+  const [reason, setReason] = useState("");
+  const [err, setErr] = useState("");
   const mine = intake?.approvals.find((a) => a.staffId === me?.id);
 
   async function sign() {
@@ -38,6 +49,13 @@ export function IntakeApproval({
     setBusy(true);
     await onSign();
     setBusy(false);
+  }
+
+  async function reject() {
+    if (busy) return;
+    if (!reason.trim()) return setErr("กรุณาระบุเหตุผลที่ปฏิเสธ");
+    setBusy(true);
+    try { if (await onReject(reason.trim())) setAsk(false); } finally { setBusy(false); }
   }
 
   const pending = mine?.sentAt && !mine.result;
@@ -50,13 +68,18 @@ export function IntakeApproval({
         title={plate}
         subtitle={`เซ็นลงนามการรับมอบยานพาหนะ ตาม ${poId} · ผู้ลงนาม ${me?.name ?? "—"}`}
         badge={
-          mine?.result === "approved" ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : pending ? undefined : <OutlineBadge tone="disabled">ไม่มีคำขอ</OutlineBadge>
+          mine?.result === "approved" ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : mine?.result === "rejected" ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : pending ? undefined : <OutlineBadge tone="disabled">ไม่มีคำขอ</OutlineBadge>
         }
         actions={
           pending && (
-            <Button size="lg" loading={busy} onClick={() => void sign()}>
-              เซ็นลงนาม
-            </Button>
+            <>
+              <Button variant="tertiaryDanger" size="lg" disabled={busy} onClick={() => { setReason(""); setErr(""); setAsk(true); }}>
+                ปฏิเสธ
+              </Button>
+              <Button size="lg" loading={busy && !ask && !askSign} disabled={busy} onClick={() => setAskSign(true)}>
+                เซ็นลงนาม
+              </Button>
+            </>
           )
         }
       />
@@ -71,6 +94,11 @@ export function IntakeApproval({
         </>
       ) : (
         <>
+          {mine.result === "rejected" && (
+            <Alert title={`ปฏิเสธการลงนามแล้ว · ${mine.at ?? ""}`}>
+              เหตุผล: {mine.reason} · กบค. จะแก้ไขข้อมูลแล้วส่งให้เซ็นใหม่
+            </Alert>
+          )}
           <section className="flex flex-col gap-4">
             <SectionHeader title="ข้อมูลยานพาหนะ" />
             <dl className="flex flex-col gap-5 rounded-lg bg-gray-50 p-6">
@@ -82,6 +110,39 @@ export function IntakeApproval({
           <StepIntake intake={intake} staff={staff} readOnly onBack={onBackToJob} onSave={async () => false} onSendSign={async () => false} />
         </>
       )}
+      <Modal
+        open={askSign}
+        variant="centered"
+        icon="draw"
+        footerAlign="fill"
+        cancelLabel="ไม่ใช่ตอนนี้"
+        title="ยืนยันการเซ็นลงนาม"
+        description={`เซ็นลงนามการรับมอบยานพาหนะ ${poId} (${plate}) หรือไม่ ?`}
+        confirmLabel="เซ็นลงนาม"
+        confirmLoading={busy}
+        onClose={() => !busy && setAskSign(false)}
+        onConfirm={() => void sign().then(() => setAskSign(false))}
+      />
+      {/* เจ้าของงาน 2 ธ.ค. 2569 "ใช้แบบที่คนอื่นใช้กัน" → ไลบรารี `Modal` Type=Destructive centered image with input
+          (Featured icon สีแดงกลาง · หัวข้อกลาง · ช่องเหตุผล · ปุ่มเต็มความกว้าง 2 ปุ่ม) */}
+      <Modal
+        open={ask}
+        variant="centered"
+        icon="cancel"
+        iconTone="error"
+        footerAlign="fill"
+        cancelLabel="ไม่ใช่ตอนนี้"
+        title="ปฏิเสธการลงนาม"
+        description="แจ้งเหตุผลให้ กบค. แก้ไขข้อมูลแล้วส่งให้เซ็นใหม่"
+        confirmLabel="ปฏิเสธการลงนาม"
+        confirmVariant="danger"
+        confirmLoading={busy}
+        confirmDisabled={!reason.trim()}
+        onClose={() => !busy && setAsk(false)}
+        onConfirm={() => void reject()}
+      >
+        <TextArea label="เหตุผลที่ปฏิเสธ" placeholder="ระบุเหตุผล" value={reason} onChange={(e) => { setReason(e.target.value); setErr(""); }} error={err || undefined} />
+      </Modal>
     </div>
   );
 }

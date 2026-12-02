@@ -25,7 +25,8 @@ import { TextField } from "@ui/TextField";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
 import { PhotoUploader } from "../shared/PhotoUploader";
 import type { CheckItem, Intake, Staff, Photo } from "../po/types";
-import { BATTERY, checkIntakeDate, emptyChecks, intakeComplete, intakeLocked, validateIntakeForSign } from "./intake";
+import { BATTERY, checkIntakeDate, emptyChecks, intakeComplete, intakeLocked, intakeRejections, validateIntakeForSign } from "./intake";
+import { Alert } from "@ui/Alert";
 import { GIVER_INFO } from "../shared/messages";
 
 export interface IntakeDraft {
@@ -86,7 +87,7 @@ export function StepIntake({
   const fieldError = (key: string) => errors[key] ? currentErrors[key] : undefined;
   const [dateErr, setDateErr] = useState("");
   const checkMileage = (v = shown.mileage) => (!v.trim() ? "กรุณาระบุเลขไมล์ปัจจุบัน" : /^\d{1,7}$/.test(v.replace(/,/g, "")) ? "" : "กรุณาระบุเลขไมล์เป็นตัวเลข");
-  /* ลงนาม: ต้องเซ็นครบทั้ง 2 ฝ่าย (ผู้ส่งมอบ + ผู้รับมอบ) ก่อนบันทึกและถัดไป */
+  /* ลงนาม: ต้องเซ็นครบทั้ง 2 ฝ่าย (ผู้ส่งมอบ + ผู้รับมอบ) ก่อนกด "ถัดไป" (เจ้าของงาน 2 ธ.ค. 2569: ไม่ไปขั้น 3 เอง · ปุ่มเดิม "บันทึกและถัดไป") */
   const signedBoth = (["หน่วยงาน", "กบค."] as const).every((side) => intake?.approvals.find((a) => a.side === side)?.result === "approved");
   const ready = intakeComplete(shown.checks, shown.delivererId, shown.receiverId) && !Object.keys(currentErrors).length && signedBoth;
 
@@ -235,6 +236,7 @@ export function StepIntake({
             ① ยังไม่เลือก = ช่องเปิด (placeholder) · ปุ่ม "เซ็นลงนาม" ปิด
             ② เลือกแล้ว = ช่องเปิด · "เซ็นลงนาม" เปิด → แจ้งเตือนให้คนนั้นเซ็นรับทราบจากหน้าเซ็นลงนาม
             ③ ส่งแล้ว = ช่องปิด · ปุ่ม "แก้ไข" เปิด (ยังไม่เซ็น → กลับไป ②) · เซ็นแล้ว (Confirm) = ช่องปิด + Pill "เซ็นลงนามแล้ว" ไม่มีแก้ไข
+            ⑤ ถูกปฏิเสธ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) = ช่องเปิด + Alert เหตุผล + ประวัติ · ข้อมูลขั้น 2 ปลดล็อก · "เซ็นลงนาม" = ส่งใหม่
             component: Input dropdown (Combobox · disabled) · Secondary button md · `Pill outline` Success/Warning — ไฟล์ Component VMS Plus · ภาพ UAT handover sign */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Signer label="ผู้ส่งมอบยานพาหนะ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} warnLock={!intakeLocked(intake)} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
@@ -249,7 +251,7 @@ export function StepIntake({
         </Button>
         {!readOnly && (
           <Button size="lg" disabled={!ready || uploading} loading={busy} onClick={save}>
-            บันทึกและถัดไป
+            ถัดไป
           </Button>
         )}
       </div>
@@ -281,10 +283,13 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
   const sent = intake?.approvals.find((a) => a.side === side);
   /* ข้อมูลเดิมก่อนมีการเซ็นลงนาม (ไม่มีรายการ แต่บันทึกขั้น 2 แล้ว) = ถือว่าเซ็นแล้ว */
   const signed = sent?.result === "approved" || (!sent && !!intake?.confirmedAt);
+  /* ⑤ ถูกปฏิเสธ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) = ช่องเปิด + Alert เหตุผล · "เซ็นลงนาม" = ส่งให้เซ็นใหม่ */
+  const rejected = sent?.result === "rejected" ? sent : undefined;
+  const history = rejected ? intakeRejections(intake) : [];
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
-  const open = !locked && !signed && (!sent || editing);
+  const open = !locked && !signed && (!sent || editing || !!rejected);
   const canSend = !signed && allowSend && (open || !sent);
   /* เจ้าของงาน 25 พ.ย. 2569: ไม่ใส่ข้อความช่วยใต้ช่อง ("ตามที่ระบุไว้ในขั้นที่ 1 …" / "ขั้นที่ 1 ระบุไว้: …") */
   async function send() {
@@ -307,6 +312,18 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
         onChange={onChange}
         options={staff.filter((s) => s.unit === unit).map((s) => ({ value: s.id, label: s.name, sub: `${s.id} · ${s.role}`, keywords: s.id }))}
       />
+      {rejected && (
+        <Alert className="w-full" title={`${staff.find((s) => s.id === rejected.staffId)?.name ?? side} ปฏิเสธการลงนาม · ${rejected.at ?? ""}`}>
+          <p>เหตุผล: {rejected.reason}</p>
+          <p>แก้ไขข้อมูลแล้วกดเซ็นลงนามเพื่อส่งให้เซ็นใหม่</p>
+          {history.length > 1 && (
+            <details className="mt-1">
+              <summary className="cursor-pointer">ประวัติการปฏิเสธ ({history.length} ครั้ง)</summary>
+              <ul className="mt-1 list-disc pl-5">{history.map((h, i) => <li key={i}>{h.at} · {h.who} · {h.reason}</li>)}</ul>
+            </details>
+          )}
+        </Alert>
+      )}
       {signed ? (
         <Pill tone="success">เซ็นลงนามแล้ว</Pill>
       ) : canSend ? (

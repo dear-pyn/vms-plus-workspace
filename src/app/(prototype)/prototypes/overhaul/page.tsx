@@ -40,7 +40,7 @@ import { ReservePages, type ReserveRoute } from "@overhaul/prototype/ReservePage
 import type { InstalledMachine } from "@overhaul/features/vehicle/InstalledMachines";
 import { JobPage } from "@overhaul/features/job/JobPage";
 import { IntakeApproval } from "@overhaul/features/job/IntakeApproval";
-import { advanceSignedIntake, signIntake } from "@overhaul/features/job/intake";
+import { rejectIntake, signIntake } from "@overhaul/features/job/intake";
 import type { PendingClose } from "@overhaul/features/po/types";
 import { AgencyList, AgencyReply, awaitingReply, type AgencyAnswer, type AgencyItem } from "@overhaul/features/job/AgencyPages";
 import { ApprovalList, ApprovalReview, awaitingApproval, type ApprovalDecision } from "@overhaul/features/job/ApprovalPages";
@@ -598,9 +598,16 @@ export default function OverhaulPrototype() {
             const at = nowStamp();
             const intake = signIntake(j.intake, me.id, at, me.name);
             if (intake === j.intake) return j;
-            return advanceSignedIntake({ ...j, intake }, at) ?? { ...j, intake }; // เซ็นครบสองฝ่าย → ขั้น 3 (25 พ.ย. 2569)
+            return { ...j, intake }; // เซ็นครบสองฝ่ายแล้วยังอยู่ขั้น 2 — กบค. กด "ถัดไป" เอง (เจ้าของงาน 2 ธ.ค. 2569 · ไม่ auto)
           }));
           say(T.intakeConfirmed()); // New toast "บันทึกข้อมูลสำเร็จ"
+          return true;
+        }}
+        onReject={async (reason) => {
+          await wait(600);
+          if (!job.intake || !me) return false;
+          setJobs((js) => js.map((j) => (j.poId !== job.poId || j.plate !== job.plate || !j.intake ? j : { ...j, intake: rejectIntake(j.intake, me.id, nowStamp(), me.name, reason) })));
+          say(T.intakeConfirmed()); // New toast "บันทึกข้อมูลสำเร็จ" · แจ้งเตือน กบค. สร้างจาก approvals (N.signRejected)
           return true;
         }}
       />
@@ -762,6 +769,7 @@ export default function OverhaulPrototype() {
     j.intake?.approvals.forEach((a) => {
       const nm = staff.find((s) => s.id === a.staffId)?.name ?? a.side;
       if (!a.result) ev(`sg-${a.staffId}-${a.requestId ?? a.sentAt}`, a.sentAt, a.side === "หน่วยงาน" ? `${nm} (หน่วยงาน ${unit})` : nm, N.signRequest(k), "warning", { view: "approve", po: j.poId, plate: j.plate, staff: a.staffId }, a.requestedAt);
+      else if (a.result === "rejected") ev(`sr-${a.staffId}-${a.requestId ?? a.at}`, a.at, "กบค.", N.signRejected(nm, k, a.reason ?? "—"), "error", jobGo); // MTD-858 ปฏิเสธ → กบค.
       else ev(`sd-${a.staffId}`, a.at, "กบค.", N.signed(nm, k), "success", jobGo);
     });
     ev("n17", j.intake?.confirmedAt, delivererName ? `${delivererName} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`, N.intakeConfirmed(), "success", agencyGo); // แถว 17 → หน่วยงาน คนเดียว
