@@ -36,14 +36,15 @@ export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: Reserv
       </section>
       <section className="flex flex-col gap-5">
         <SectionLabel title="ประวัติการเคลื่อนไหว" />
-        <DataTable label="ประวัติการเคลื่อนไหว" cols={[180, 240, 140, 140, 220]}>
-          <thead><tr><Th>วันที่</Th><Th>รายการ</Th><Th>จำนวน</Th><Th>คงเหลือ</Th><Th>ผู้ทำรายการ</Th></tr></thead>
+        <DataTable label="ประวัติการเคลื่อนไหว" cols={[180, 200, 220, 140, 140, 220]}>
+          <thead><tr><Th>วันที่</Th><Th>รายการ</Th><Th>อ้างอิง</Th><Th>จำนวน</Th><Th>คงเหลือ</Th><Th>ผู้ทำรายการ</Th></tr></thead>
           <tbody>
             {moves.map((m, i) => (
               <tr key={i}>
                 <Td className="tabular-nums">{m.at}</Td>
                 {/* feedback v2 1 ธ.ค. 2569: คอลัมน์ประเภทไม่ต้องมี sub text (หมายเหตุของรายการ) */}
                 <Td>{MOVE_LABEL[m.kind]}</Td>
+                <Td>{m.reference ?? "—"}</Td>
                 <Td className="tabular-nums">{m.qty > 0 ? "+" : ""}{m.qty.toLocaleString()} {item.unit}</Td>
                 <Td className="tabular-nums">{m.balance.toLocaleString()} {item.unit}</Td>
                 <Td>{m.by}</Td>

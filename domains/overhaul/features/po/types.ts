@@ -63,6 +63,7 @@ export interface Staff {
 
 /** นัดหมายขั้น 1 (นำเข้าอู่) / ขั้น 5 (รับยานพาหนะคืน) */
 export interface Appointment {
+  requestId?: string;
   from: string;
   to: string;
   coordinatorId: string;
@@ -195,6 +196,8 @@ export interface PartUsed {
   unit: string;
   /** ราคาต่อหน่วย (บาท) */
   price: number;
+  priceEntered?: boolean;
+  reserveItemId?: string;
   /** รหัสอะไหล่ (Serial number) — แสดงเป็นข้อความรองใต้ชื่ออะไหล่ (Scope 16 พ.ย. 2569) */
   code?: string;
   /** อะไหล่ที่เบิกจากคลัง (SMI): จำนวนที่เบิก — จำนวนที่คืน = เบิก − ใช้ · ไม่มี = กรอกเอง (Input) */
@@ -251,7 +254,8 @@ export interface CloseOut {
   warranty: { on: boolean; start: string; days: WarrantyDays | null; note?: string };
   closedAt?: string;
   /** ส่งอนุมัติปิดงาน (ขั้น 7) */
-  approval?: { sentAt: string; sentBy: string; approverId: string; result?: "approved" | "returned"; reason?: string; at?: string };
+  previousApprovals?: Array<{ sentAt: string; approverId: string; requestId?: string }>;
+  approval?: { requestId?: string; sentAt: string; sentBy: string; approverId: string; result?: "approved" | "returned"; reason?: string; at?: string };
   /** ผู้บังคับบัญชาส่งกลับแก้ไข (U.13) — แสดงจนกว่าจะส่งอนุมัติใหม่ */
   /** editedAt = กบค. กด "บันทึกการแก้ไข" ขั้น 6 แล้ว → Alert ขั้น 6 หาย (เจ้าของงาน 2 ธ.ค. 2569) · ล้างทั้งก้อนเมื่อส่งอนุมัติใหม่ */
   returned?: { reason: string; at: string; by: string; editedAt?: string };
@@ -267,6 +271,7 @@ export interface VehicleJob {
   /** ข้อความรายละเอียดตามสถานะ 2 บรรทัด (คอลัมน์ "รายละเอียดตามสถานะ" จอ F.4.2) */
   detail: [string, string?];
   /** ขั้น 1 — ไม่มี = ยังไม่นัด · skipped = ข้ามขั้นตอน (FigJam Section 11: ยานพาหนะอยู่อู่แล้ว) */
+  previousAppointments?: Array<{ step: 1 | 5; appointment: Appointment }>;
   appt1?: Appointment;
   skipped1?: boolean;
   /** ขั้น 1 เลือก "นำยานพาหนะเข้า" (16 พ.ย. 2569): ข้อมูลตอนรับยานพาหนะเข้าอู่ — ใช้เป็นค่าตั้งต้นของขั้น 2 */
@@ -292,7 +297,7 @@ export type PartCat = "body" | "tools";
 export type ShortageMethod = "self" | "smart-inventory";
 
 /** สถานะจาก SPIMS + สถานะฝั่ง VMS Plus: SENDING กำลังส่ง (ระหว่างส่งซ้ำอัตโนมัติ) · SEND_FAILED ส่งไม่สำเร็จ (MTD-788 AC-18 · AC-21) */
-export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "CANCELLED" | "UNKNOWN" | "SENDING" | "SEND_FAILED";
+export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "PARTIALLY_COMPLETED" | "CANCELLED" | "UNKNOWN" | "SENDING" | "SEND_FAILED";
 /** สาเหตุที่ส่งไม่สำเร็จ (คำภาษาไทยตามตาราง "Error จาก SPIMS" MTD-788 · retryable = 409/500/502/503/timeout ส่งซ้ำได้) */
 export interface SpimsError { code: string; text: string; retryable: boolean }
 

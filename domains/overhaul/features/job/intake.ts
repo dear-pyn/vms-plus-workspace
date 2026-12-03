@@ -67,7 +67,7 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
 
 /** ส่งคำขอลงนามสำเร็จแล้ว ล็อกข้อมูลทั้งขั้น 02 ทันที (เจ้าของงาน 18 พ.ย. 2569)
  *  ถูกปฏิเสธแล้ว (คำขอนั้นปิด) ไม่นับ → ปลดล็อกให้ กบค. แก้ข้อมูลแล้วส่งใหม่ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) */
-export const intakeLocked = (intake?: Intake) => !!intake?.approvals.some(a => (!!a.sentAt && !a.result) || a.result === "approved");
+export const intakeLocked = (intake?: Intake) => !!intake && !intake.approvals.some((a) => a.result === "rejected") && intake.approvals.some((a) => (!!a.sentAt && !a.result) || a.result === "approved");
 
 /** ผู้ลงนามกด "เซ็นลงนาม" (รับทราบอย่างเดียว ไม่มีปฏิเสธ — เจ้าของงาน 17 พ.ย. 2569) */
 export function signIntake(prev: Intake, staffId: string, at: string, staffName: string): Intake {
@@ -80,21 +80,16 @@ export function signIntake(prev: Intake, staffId: string, at: string, staffName:
 }
 
 /** ผู้ลงนามกด "ปฏิเสธ" พร้อมเหตุผล (บังคับ) — เจ้าของงาน 2 ธ.ค. 2569 "มีปฏิเสธได้" (เดิมสมมติฐานข้อ 22 · TODO 4.3 · E-11)
- *  ได้ทั้งสองฝ่าย · ข้อมูลขั้น 2 จะถูกแก้ จึงยกเลิกคำขอ/ลายเซ็นของอีกฝ่ายด้วย ให้ กบค. ส่งเซ็นใหม่ทั้งรอบ (สมมติฐานต้นแบบ · MTD-858 OQ-05)
+ *  ได้ทั้งสองฝ่าย · เก็บลายเซ็นอีกฝ่ายไว้จนกว่าข้อมูลตรวจรับร่วมเปลี่ยน (MTD-858 OQ-09)
  *  ไม่ใช่คำขอที่รอเซ็นของคนนี้ / ไม่มีเหตุผล = คืนค่าเดิม */
 export function rejectIntake(prev: Intake, staffId: string, at: string, staffName: string, reason: string): Intake {
   const why = reason.trim();
   const mine = prev.approvals.find(a => a.staffId === staffId && a.sentAt && !a.result);
   if (!mine || !why) return prev;
-  const voided = prev.approvals.filter(a => a !== mine && (a.result === "approved" || (a.sentAt && !a.result)));
   return {
     ...prev,
-    approvals: prev.approvals.flatMap((a) => (a === mine ? [{ ...a, result: "rejected" as const, reason: why, at }] : voided.includes(a) ? [] : [a])),
-    log: [
-      ...prev.log,
-      { at, who: staffName, action: `ปฏิเสธการลงนามการรับมอบยานพาหนะ เหตุผล: ${why}` },
-      ...voided.map(a => ({ at, who: "ระบบ", action: `ยกเลิก${a.result === "approved" ? "ลายเซ็น" : "คำขอเซ็นลงนาม"}ฝ่าย${a.side} เพราะมีการปฏิเสธ` })),
-    ],
+    approvals: prev.approvals.map((a) => a === mine ? { ...a, result: "rejected", reason: why, at } : a),
+    log: [...prev.log, { at, who: staffName, action: `ปฏิเสธการลงนามการรับมอบยานพาหนะ เหตุผล: ${why}` }],
   };
 }
 

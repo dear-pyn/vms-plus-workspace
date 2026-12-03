@@ -35,7 +35,7 @@ import { seedFleet } from "@overhaul/mock/fleet";
 import { seedPlans } from "@overhaul/mock/plans";
 import { seedGarages } from "@overhaul/mock/garages";
 import { seedStaff } from "@overhaul/mock/staff";
-import { PrototypeStockProvider } from "@overhaul/prototype/PrototypeStock";
+import { PrototypeStockProvider, REQ_APPROVERS } from "@overhaul/prototype/PrototypeStock";
 import { ReservePages, type ReserveRoute } from "@overhaul/prototype/ReservePages";
 import type { InstalledMachine } from "@overhaul/features/vehicle/InstalledMachines";
 import { JobPage } from "@overhaul/features/job/JobPage";
@@ -73,6 +73,8 @@ type Route =
   | { view: "po"; id: string; po: string }
   | { view: "poEdit"; id: string; po: string; from?: string }
   | { view: "job"; po: string; plate: string }
+  | { view: "oldNotice"; po: string; plate: string; notice: "appointment1" | "appointment5" | "approval" }
+  | { view: "pendingSign" }
   | { view: "approve"; po: string; plate: string; staff: string }
   | { view: "agency" }
   | { view: "cases" }
@@ -119,6 +121,9 @@ function parse(hash: string): Route {
   if (ag) return { view: "agencyJob", po: decodeURIComponent(ag[1]), plate: decodeURIComponent(ag[2]) };
   const sm = h.match(/^\/summary\/([^/]+)\/([^/]+)$/);
   if (sm) return { view: "job", po: decodeURIComponent(sm[1]), plate: decodeURIComponent(sm[2]) }; // เจ้าของงาน 16 พ.ย. 2569: ไม่มีหน้าสรุปรายคัน — ลิงก์เก่าไปหน้างานรายคัน
+  const oldNotice = h.match(/^\/old-notice\/(appointment1|appointment5|approval)\/([^/]+)\/([^/]+)$/);
+  if (oldNotice) return { view: "oldNotice", notice: oldNotice[1] as "appointment1" | "appointment5" | "approval", po: decodeURIComponent(oldNotice[2]), plate: decodeURIComponent(oldNotice[3]) };
+  if (h === "/pending-sign") return { view: "pendingSign" };
   const ap = h.match(/^\/approve\/([^/]+)\/([^/]+)\/([^/]+)$/);
   if (ap) return { view: "approve", po: decodeURIComponent(ap[1]), plate: decodeURIComponent(ap[2]), staff: decodeURIComponent(ap[3]) };
   const jb = h.match(/^\/job\/([^/]+)\/(.+)$/);
@@ -140,6 +145,8 @@ function href(r: Route): string {
     case "po": return `/plan/${r.id}/po/${r.po}`;
     case "poEdit": return `/plan/${r.id}/po/${r.po}/edit${r.from ? `?from=${r.from}` : ""}`;
     case "job": return `/job/${r.po}/${encodeURIComponent(r.plate)}`;
+    case "oldNotice": return `/old-notice/${r.notice}/${encodeURIComponent(r.po)}/${encodeURIComponent(r.plate)}`;
+    case "pendingSign": return "/pending-sign";
     case "approve": return `/approve/${r.po}/${encodeURIComponent(r.plate)}/${r.staff}`;
     case "agency": return "/agency";
     case "approval": return "/approval";
@@ -230,6 +237,7 @@ export default function OverhaulPrototype() {
   const [askEdit, setAskEdit] = useState(false);
   const [agencyUnit, setAgencyUnit] = useState("");
   const [approverMe, setApproverMe] = useState("");
+  const [signerMe, setSignerMe] = useState("");
   /** Q แจ้งเตือน (กระดิ่ง): อ่านแล้ว / ลบทั้งหมด — เก็บในหน่วยความจำ */
   const [readIds, setReadIds] = useState<string[]>([]);
   const [clearedIds, setClearedIds] = useState<string[]>([]);
@@ -252,8 +260,8 @@ export default function OverhaulPrototype() {
   };
   const notify = useCallback((msg: string, tone: ToastTone = "success", description?: string) => setToast({ msg, tone, description }), []);
   /** v2 EC-56: ใบเบิกอะไหล่เก็บที่ยานพาหนะในแผน (เบิกได้ก่อนมี Purchase Order) — ใช้ทั้งหน้ารายละเอียดแผนและหน้างานรายคันขั้น 3 */
-  const saveRequisitions = (planId: string) => (plate: string, reqs: Requisition[], t?: ToastMsg) => {
-    setPlans((ps) => ps.map((x) => (x.id === planId ? { ...x, vehicles: x.vehicles.map((v) => (v.plate === plate ? { ...v, requisitions: reqs } : v)) } : x)));
+  const saveRequisitions = (planId: string) => (plate: string, reqs: Requisition[] | ((latest: Requisition[]) => Requisition[]), t?: ToastMsg) => {
+    setPlans((ps) => ps.map((x) => (x.id === planId ? { ...x, vehicles: x.vehicles.map((v) => (v.plate === plate ? { ...v, requisitions: typeof reqs === "function" ? reqs(v.requisitions ?? []) : reqs } : v)) } : x)));
     if (t) notify(t.msg, t.tone ?? "success", t.description);
   };
   /** ชีต OH-Toast (17 พ.ย. 2569): ข้อความทั้งหมดอยู่ที่ features/shared/messages.ts */
@@ -424,7 +432,7 @@ export default function OverhaulPrototype() {
     const w = j.close.warranty;
     const next: VehicleJob = d.approved
       ? { ...j, code: "V11", progress: 100, close: { ...j.close, approval: { ...j.close.approval, result: "approved", at } }, detail: [`ปิดงาน ${today()}`, w.on ? `ประกันถึง ${warrantyEnd(w.start, w.days)}` : "ไม่มีการรับประกัน"] }
-      : { ...j, code: "V10.2", close: { ...j.close, approval: { ...j.close.approval, result: "returned", reason: d.reason, at }, returned: { reason: d.reason, at, by: who } }, detail: ["ผู้อนุมัติส่งกลับแก้ไข", "รอส่งอนุมัติใหม่"] };
+      : { ...j, code: "V10.2", close: { ...j.close, approval: { ...j.close.approval, result: "returned", reason: d.reason, at }, returned: { reason: d.reason, at, by: who } }, detail: ["ผู้อนุมัติส่งกลับแก้ไข", "รอปิดงาน"] };
     const nextJobs = jobs.map((x) => (x.poId === j.poId && x.plate === j.plate ? next : x));
     setJobs(nextJobs);
     const planPOIds = pos.filter((x) => x.planId === item.plan.id).map((x) => x.id);
@@ -573,6 +581,34 @@ export default function OverhaulPrototype() {
         onOpenApproval={(sid) => go({ view: "approve", po: po.id, plate: job.plate, staff: sid })}
       />
     );
+  } else if (route.view === "oldNotice") {
+    const item = closeItem(route.po, route.plate);
+    const noAppointment = route.notice === "appointment1" ? item?.job.skipped1 : item?.job.skipped5;
+    const message = route.notice === "approval" ? "คำขอนี้เปลี่ยนผู้อนุมัติแล้ว"
+      : noAppointment ? "นัดนี้ถูกเปลี่ยนเป็นไม่มีการนัดหมายแล้ว" : "นัดนี้ถูกเปลี่ยนแล้ว";
+    body = item ? <section className="flex flex-col gap-4 p-6">
+      <h1 className="text-2xl font-semibold">{jobKey(item.po.id, item.job.plate)}</h1>
+      <p role="status">{message}</p>
+      <p>สถานะปัจจุบัน: {item.job.detail.at(-1) ?? "—"}</p>
+    </section> : <EmptyState kind="data-empty" title="ไม่พบหน้างานรายคัน" />;
+  } else if (route.view === "pendingSign") {
+    const requests = jobs.flatMap((job) => (job.intake?.approvals ?? [])
+      .filter((a) => a.sentAt && !a.result)
+      .map((a) => ({ job, approval: a })));
+    const mine = requests.filter(({ approval }) => approval.staffId === signerMe);
+    body = <section className="flex flex-col gap-6 p-6">
+      <h1 className="text-2xl font-semibold">รอเซ็นลงนาม</h1>
+      <SelectField label="จำลองผู้ลงนาม" value={signerMe} onChange={(e) => setSignerMe(e.target.value)}
+        placeholder="เลือกผู้ลงนาม"
+        options={staff.map((member) => ({ value: member.id, label: member.name }))} />
+      {mine.length ? <ul className="flex flex-col gap-3">{mine.map(({ job, approval }) => (
+        <li key={approval.requestId ?? `${job.poId}:${job.plate}:${approval.side}`}>
+          <Button variant="secondary" onClick={() => go({ view: "approve", po: job.poId, plate: job.plate, staff: signerMe })}>
+            {jobKey(job.poId, job.plate)} · {approval.side}
+          </Button>
+        </li>
+      ))}</ul> : <EmptyState kind="data-empty" title={signerMe ? "ไม่มีคำขอที่รอเซ็นลงนาม" : "เลือกผู้ลงนามเพื่อดูคำขอ"} />}
+    </section>;
   } else if (route.view === "approve" && jobs.some((j) => j.poId === route.po && j.plate === route.plate)) {
     // เจ้าของงาน 17 พ.ย. 2569: ผู้ส่งมอบยานพาหนะ/ผู้รับมอบยานพาหนะ กดแจ้งเตือน → หน้าเซ็นลงนามการรับมอบยานพาหนะ (ปุ่มเดียว "เซ็นลงนาม")
     const po = pos.find((x) => x.id === route.po)!;
@@ -734,15 +770,20 @@ export default function OverhaulPrototype() {
     }
   }
 
-  const notiAll: Array<NotificationItem & { go: Route; timestamp?: number }> = jobs.flatMap((j) => {
-    const out: Array<NotificationItem & { go: Route; timestamp?: number }> = [];
+  const notiAll: Array<NotificationItem & { go?: Route; timestamp?: number }> = jobs.flatMap((j) => {
+    const out: Array<NotificationItem & { go?: Route; timestamp?: number }> = [];
     const w = j.close?.warranty;
     /* v2 (EC-53): รอบ 30 วัน → หน่วยงานเจ้าของยานพาหนะ + กบค. (ตรวจความสมบูรณ์) · รอบ 15 วัน → กบค. (เตรียมคืนเงินค้ำประกัน · ผู้รับยัง pending) ·
        ปิดงานตอนเหลือ ≤ 15 วัน = รอบเดียวรวมสองเรื่อง ส่งทั้งสองฝ่าย */
+    const warrantyRecipients = new Set(["กบค.", "ผู้ดูแลหน่วยงาน"]);
+    for (const id of [j.appt1?.coordinatorId ?? j.direct1?.coordinatorId, j.appt5?.coordinatorId ?? j.direct5?.coordinatorId]) {
+      const person = staff.find((member) => member.id === id);
+      if (person) warrantyRecipients.add(person.name);
+    }
     const endDate = j.code === "V11" && w?.on ? parseThaiDate(warrantyEnd(w.start, w.days)) : null;
     const alert = endDate ? warrantyAlert(endDate, new Date(), parseThaiDate(j.close?.approval?.at?.slice(0, 10) ?? "")) : null;
     if (alert && w)
-      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${alert.round === 30 || alert.combined ? "หน่วยงานเจ้าของยานพาหนะ และ กบค." : "กบค."}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), go: { view: "job", po: j.poId, plate: j.plate } }); // ไม่มีหน้าสรุปรายคัน (16 พ.ย. 2569) → หน้างานรายคัน
+      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${[...warrantyRecipients].join(" · ")}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), go: { view: "job", po: j.poId, plate: j.plate } }); // ไม่มีหน้าสรุปรายคัน (16 พ.ย. 2569) → หน้างานรายคัน
     const unit = plans.flatMap((p) => p.vehicles).find((v) => v.plate === j.plate)?.affiliation ?? "";
     /* เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 "ไม่มีการนัดหมาย" ต้องแจ้งเตือนหน่วยงานว่าส่งมอบยานพาหนะคืนแล้ว (แทนแจ้งเตือนนัดรับยานพาหนะ) */
     if (j.direct5) {
@@ -761,9 +802,15 @@ export default function OverhaulPrototype() {
     const jobGo: Route = { view: "job", po: j.poId, plate: j.plate };
     ([[1, j.appt1], [5, j.appt5]] as const).forEach(([n, a]) => {
       if (!a) return;
-      ev(`n13-${n}-${a.sentAt}`, a.sentAt, `หน่วยงาน ${unit}`, N.apptSent(k), "info", agencyGo); // แถว 13 → หน่วยงาน คนเดียว
-      if (a.reply?.accepted) ev(`n15-${n}`, a.reply.at, "กบค.", N.apptAccepted(unit, k), "success", jobGo); // แถว 15 → ตาม role กบค.
+      ev(`n13-${n}-${a.requestId ?? a.sentAt}`, a.sentAt, staff.find((member) => member.id === a.coordinatorId)?.name ?? `หน่วยงาน ${unit}`, N.apptSent(k), "info", agencyGo); // แถว 13 → หน่วยงาน คนเดียว
+      if (a.reply?.accepted) ev(`n15-${n}`, a.reply.at, "กบค.", N.apptAccepted(unit, k), "success", jobGo);
+      else if (a.reply) ev(`n16-${n}`, a.reply.at, "กบค.", `หน่วยงาน ${unit} ปฏิเสธนัดหมาย ${k} เหตุผล: ${a.reply.reason ?? "—"}`, "error", jobGo); // แถว 15 → ตาม role กบค.
     });
+    for (const { step, appointment } of j.previousAppointments ?? []) {
+      const person = staff.find((member) => member.id === appointment.coordinatorId);
+      ev(`n13-${step}-${appointment.requestId ?? appointment.sentAt}`, appointment.sentAt, person?.name ?? `หน่วยงาน ${unit}`,
+        N.apptSent(k), "info", { view: "oldNotice", po: j.poId, plate: j.plate, notice: step === 1 ? "appointment1" : "appointment5" });
+    }
     const delivererName = staff.find((s) => s.id === j.intake?.delivererId)?.name;
     /* ขั้น 2 เซ็นลงนามการรับมอบยานพาหนะ (เจ้าของงาน 17 พ.ย. 2569 · ไม่อยู่ในชีต): คำขอ → ผู้ลงนามแต่ละคน · เซ็นแล้ว → กบค. */
     j.intake?.approvals.forEach((a) => {
@@ -772,10 +819,39 @@ export default function OverhaulPrototype() {
       else if (a.result === "rejected") ev(`sr-${a.staffId}-${a.requestId ?? a.at}`, a.at, "กบค.", N.signRejected(nm, k, a.reason ?? "—"), "error", jobGo); // MTD-858 ปฏิเสธ → กบค.
       else ev(`sd-${a.staffId}`, a.at, "กบค.", N.signed(nm, k), "success", jobGo);
     });
-    ev("n17", j.intake?.confirmedAt, delivererName ? `${delivererName} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`, N.intakeConfirmed(), "success", agencyGo); // แถว 17 → หน่วยงาน คนเดียว
+    ev("n17", j.intake?.confirmedAt, delivererName ? `${delivererName} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`, N.intakeConfirmed(), "success", agencyGo);
+    const intakeReceiver = staff.find((member) => member.id === j.intake?.receiverId);
+    if (intakeReceiver) ev("n17-kbc", j.intake?.confirmedAt, intakeReceiver.name, N.intakeConfirmed(), "success", jobGo);
+    const plan = plans.find((entry) => entry.id === pos.find((po) => po.id === j.poId)?.planId);
+    const requisitions = plan?.vehicles.find((vehicle) => vehicle.plate === j.plate)?.requisitions ?? [];
+    for (const req of requisitions) {
+      if (!req.approvers || req.status === "cancelled") continue;
+      for (const id of new Set(Object.values(req.approvers).filter(Boolean))) {
+        const recipient = staff.find((member) => member.id === id)?.name ??
+          Object.values(REQ_APPROVERS).flat().find((member) => member.id === id)?.name;
+        if (!recipient) continue;
+        if (recent(req.at)) out.push({
+          id: `requisition-${req.id}-${id}`, status: "info",
+          time: `${req.at} · ถึง ${recipient}`,
+          text: `คำขอเบิกอะไหล่ ${k} ครั้งที่ ${req.no} รอการอนุมัติ`,
+        });
+      }
+    }
     const ap = j.close?.approval;
-    if (j.code === "V10.3" && ap) ev(`n25-${ap.sentAt}`, ap.sentAt, staff.find((s) => s.id === ap.approverId)?.name ?? "ผู้อนุมัติ", N.approvalSent(oh), "warning", { view: "approvalJob", po: j.poId, plate: j.plate }); // แถว 25 → หัวหน้า กบค.
-    if (ap?.result === "approved") ev("n27", ap.at, "กบค.", N.approved(oh), "success", jobGo); // แถว 27 → กบค.
+    if (j.code === "V10.3" && ap) ev(`n25-${ap.requestId ?? ap.sentAt}`, ap.sentAt, staff.find((s) => s.id === ap.approverId)?.name ?? "ผู้อนุมัติ", N.approvalSent(oh), "warning", { view: "approvalJob", po: j.poId, plate: j.plate }); // แถว 25 → หัวหน้า กบค.
+    for (const previous of j.close?.previousApprovals ?? []) {
+      ev(`n25-${previous.requestId ?? previous.sentAt}`, previous.sentAt,
+        staff.find((member) => member.id === previous.approverId)?.name ?? "ผู้อนุมัติ",
+        N.approvalSent(oh), "warning", { view: "oldNotice", po: j.poId, plate: j.plate, notice: "approval" });
+    }
+    if (ap?.result === "approved") {
+      const people = [j.appt1?.coordinatorId ?? j.direct1?.coordinatorId, j.appt5?.coordinatorId ?? j.direct5?.coordinatorId];
+      const recipients = new Set(["กบค.", "กรย.", ...people.flatMap((id) => {
+        const person = staff.find((member) => member.id === id);
+        return person ? [person.name] : [];
+      })]);
+      ev("n27", ap.at, [...recipients].join(" · "), N.approved(oh), "success", jobGo);
+    } // แถว 27 → กบค.
     if (ap?.result === "returned") ev(`n29-${ap.at}`, ap.at, "กบค.", N.notApproved(oh, ap.reason ?? "—"), "error", jobGo); // แถว 29 → กบค.
     return out;
   }).sort((a, b) => (b.timestamp ?? notificationTime(b.time)) - (a.timestamp ?? notificationTime(a.time)));
@@ -784,14 +860,14 @@ export default function OverhaulPrototype() {
   return (
     <AppShell
       nav={mainNav(process.env.NEXT_PUBLIC_BASE_PATH || "")}
-      activeId={route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "reserve" || route.view === "reserveItem" ? "overhaul-reserve" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
+      activeId={route.view === "pendingSign" ? "overhaul-sign" : route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "reserve" || route.view === "reserveItem" ? "overhaul-reserve" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
       notifications={
         <NotificationBell
           items={noti}
           onOpenItem={(id) => {
             setReadIds((r) => [...r, id]);
             const n = notiAll.find((x) => x.id === id);
-            if (n) go(n.go); // Q.5 กดแจ้งเตือนประกัน → หน้างานรายคัน (ตัดหน้าสรุปรายคัน 16 พ.ย. 2569)
+            if (n?.go) go(n.go); // Q.5 กดแจ้งเตือนประกัน → หน้างานรายคัน (ตัดหน้าสรุปรายคัน 16 พ.ย. 2569)
           }}
           onClearAll={() => setClearedIds(notiAll.map((n) => n.id))}
         />

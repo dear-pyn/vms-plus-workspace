@@ -25,7 +25,7 @@ import { TextField } from "@ui/TextField";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
 import { PhotoUploader } from "../shared/PhotoUploader";
 import type { CheckItem, Intake, Staff, Photo } from "../po/types";
-import { BATTERY, checkIntakeDate, emptyChecks, intakeComplete, intakeLocked, intakeRejections, validateIntakeForSign } from "./intake";
+import { BATTERY, checkIntakeDate, emptyChecks, intakeComplete, intakeLocked, validateIntakeForSign } from "./intake";
 import { Alert } from "@ui/Alert";
 import { GIVER_INFO } from "../shared/messages";
 
@@ -285,7 +285,7 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
   const signed = sent?.result === "approved" || (!sent && !!intake?.confirmedAt);
   /* ⑤ ถูกปฏิเสธ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) = ช่องเปิด + Alert เหตุผล · "เซ็นลงนาม" = ส่งให้เซ็นใหม่ */
   const rejected = sent?.result === "rejected" ? sent : undefined;
-  const history = rejected ? intakeRejections(intake) : [];
+
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -310,18 +310,12 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
         disabled={!open || busy || blocked}
         value={value}
         onChange={onChange}
-        options={staff.filter((s) => s.unit === unit).map((s) => ({ value: s.id, label: s.name, sub: `${s.id} · ${s.role}`, keywords: s.id }))}
+        options={staff.filter((s) => side === "หน่วยงาน" || s.unit === unit).map((s) => ({ value: s.id, label: s.name, sub: `${s.id} · ${s.role}`, keywords: s.id }))}
       />
       {rejected && (
         <Alert className="w-full" title={`${staff.find((s) => s.id === rejected.staffId)?.name ?? side} ปฏิเสธการลงนาม · ${rejected.at ?? ""}`}>
           <p>เหตุผล: {rejected.reason}</p>
           <p>แก้ไขข้อมูลแล้วกดเซ็นลงนามเพื่อส่งให้เซ็นใหม่</p>
-          {history.length > 1 && (
-            <details className="mt-1">
-              <summary className="cursor-pointer">ประวัติการปฏิเสธ ({history.length} ครั้ง)</summary>
-              <ul className="mt-1 list-disc pl-5">{history.map((h, i) => <li key={i}>{h.at} · {h.who} · {h.reason}</li>)}</ul>
-            </details>
-          )}
         </Alert>
       )}
       {signed ? (

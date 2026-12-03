@@ -240,7 +240,9 @@ export function PlanForm({ plan, fleet, ownCostCenter, costCenters, onCancel, on
                 />
               )}
             />
-            {/* EC-03 ยอดรวมราคาประเมินเทียบวงเงินงบประมาณ · เจ้าของงาน 19 พ.ย. 2569: เอาข้อความเตือนสีส้ม "เกินวงเงินงบประมาณ" ออก (คงยอดรวมสีเทา) */}
+            {Number.isFinite(d.budget) && totalEstimate > d.budget && (
+              <p role="status" className="text-sm text-warning-700">ราคาประเมินรวมเกินวงเงินงบประมาณ</p>
+            )}
             <p className="text-sm text-gray-600">
               รวมราคาประเมิน Overhaul {currency(totalEstimate)} บาท{Number.isFinite(d.budget) ? ` จากวงเงินงบประมาณ ${currency(d.budget)} บาท` : ""}
             </p>

@@ -26,6 +26,7 @@ export function mainNav(prototypeBase: string): NavGroup[] {
         /* เจ้าของงาน 16 พ.ย. 2569: เมนูใหม่ใต้ Overhaul สำหรับหน่วยงานเจ้าของยานพาหนะ — รายการรายคันที่รอตอบรับนัดหมาย (S16) */
         { id: "overhaul-reply", label: "ตอบรับนัดหมาย", href: `${prototypeBase}/prototypes/overhaul/#/agency` },
         /* เจ้าของงาน 17 พ.ย. 2569: เมนูใหม่ "อนุมัติปิดงาน" สำหรับผู้อนุมัติ (แบบเดียวกับตอบรับนัดหมาย) */
+        { id: "overhaul-sign", label: "รอเซ็นลงนาม", href: `${prototypeBase}/prototypes/overhaul/#/pending-sign` },
         { id: "overhaul-approval", label: "อนุมัติปิดงาน", href: `${prototypeBase}/prototypes/overhaul/#/approval` },
         /* เจ้าของงาน 17 พ.ย. 2569: เมนู Dashboard อยู่ใต้ จัดการยานพาหนะขนาดใหญ่ (ไม่ใช้เมนูภาพรวม Dashboard ระดับบน) */
         { id: "overhaul-dashboard", label: "Dashboard Overhaul", href: `${prototypeBase}/prototypes/overhaul/#/dashboard` },

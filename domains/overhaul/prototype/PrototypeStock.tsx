@@ -1,13 +1,14 @@
 "use client";
-/** สต็อกจำลองของต้นแบบ (หน่วยความจำ ไม่ใช้ localStorage) — Smart Inventory (คลังหลัก) + คลังสำรอง
+/** สต็อกจำลองของต้นแบบ (บันทึกในเบราว์เซอร์) — Smart Inventory (คลังหลัก) + คลังสำรอง
  *  คลังสำรองเป็นรายการ CRUD (เจ้าของงาน 25 พ.ย. 2569) · catalog ที่กล่องเบิกอะไหล่ใช้ คำนวณยอดคลังสำรองจากรายการนี้
  *  อะไหล่ที่เพิ่มเองในคลังสำรอง (ไม่ได้โอนจาก Smart Inventory) แสดงในแท็บคลังสำรองด้วย · ไม่มีราคา (Smart Inventory ไม่ส่งราคา · EC-67) */
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PART_CATALOG, type CatalogPart } from "../mock/parts";
 import type { ReserveDraft, ReserveItem } from "../features/reserve/types";
 import { nowStamp } from "../features/shared/time";
 
 const BY = "กบค. (ผู้ใช้งานปัจจุบัน)";
+const STORAGE_KEY = "vms-overhaul-reserve-stock-v1";
 const SEED_AT = "20/11/2569 09:00";
 
 /** ตั้งต้น: อะไหล่ที่มียอดคลังสำรองใน PART_CATALOG + 3 รายการแบบเอกสาร Smart Inventory (ไม่มีรหัสพัสดุ 2 รายการ) */
@@ -44,7 +45,19 @@ export const REQ_APPROVERS: Record<"inspector" | "storeHead" | "approver", Appro
   ],
 };
 
+interface StockMovement {
+  itemId?: string;
+  matNo?: string;
+  name?: string;
+  unit?: string;
+  price?: number;
+  qty: number;
+  operation: string;
+}
+
 interface StockApi {
+  issue: (items: StockMovement[], reference: string) => boolean;
+  receive: (items: StockMovement[], reference: string) => boolean;
   catalog: CatalogPart[];
   reserves: ReserveItem[];
   /** คืน id ของรายการ */
@@ -52,11 +65,64 @@ interface StockApi {
   deleteReserve: (id: string) => boolean;
 }
 
-const StockContext = createContext<StockApi>({ catalog: PART_CATALOG, reserves: [], saveReserve: () => "", deleteReserve: () => false });
+const StockContext = createContext<StockApi>({ catalog: PART_CATALOG, reserves: [], issue: () => false, receive: () => false, saveReserve: () => "", deleteReserve: () => false });
 
 export function PrototypeStockProvider({ children }: { children: ReactNode }) {
   const main: Record<string, number> = Object.fromEntries(PART_CATALOG.map((p) => [p.id, p.stock.main]));
-  const [reserves, setReserves] = useState<ReserveItem[]>(seedReserves);
+  const [reserves, setReserveState] = useState<ReserveItem[]>(seedReserves);
+  const current = useRef(reserves);
+  useEffect(() => {
+    const restore = (value: string | null) => {
+      try {
+        const data: unknown = value ? JSON.parse(value) : seedReserves();
+        if (!Array.isArray(data)) return;
+        current.current = data;
+        setReserveState(data);
+      } catch {
+        // Keep the current mock rows when browser storage is unavailable.
+      }
+    };
+    try { restore(window.localStorage.getItem(STORAGE_KEY)); } catch { /* Use the mock seed. */ }
+    const sync = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) restore(event.newValue);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  function setReserves(update: (items: ReserveItem[]) => ReserveItem[]) {
+    current.current = update(current.current);
+    setReserveState(current.current);
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current.current)); } catch { /* Memory fallback. */ }
+  }
+
+  function move(items: StockMovement[], reference: string, kind: "issue" | "return"): boolean {
+    const next = [...current.current];
+    const at = nowStamp();
+    for (const item of items) {
+      const existing = next.find((r) => r.moves.some((m) => m.operation === item.operation)) ?? next.find((r) => !r.deleted &&
+        ((item.itemId && (r.id === item.itemId || r.partId === item.itemId)) ||
+          (!item.itemId && item.matNo && r.matNo === item.matNo)));
+      const previous = next.flatMap((r) => r.moves).filter((m) => m.operation === item.operation);
+      if (kind === "issue" && previous.length) continue;
+      const delta = kind === "issue" ? -item.qty : item.qty - previous.reduce((sum, m) => sum + m.qty, 0);
+      if (!delta) continue;
+      if (!existing && (kind === "issue" || !item.name || !item.unit)) return false;
+      const row: ReserveItem = existing ?? {
+        id: crypto.randomUUID(), matNo: item.matNo || null, matDetail: item.name!,
+        unit: item.unit!, price: item.price ?? 0, qty: 0, updatedAt: at, moves: [],
+      };
+      const balance = row.qty + delta;
+      if (balance < 0) return false;
+      const updated: ReserveItem = {
+        ...row, deleted: false, qty: balance, updatedAt: at,
+        moves: [...row.moves, { at, kind, qty: delta, balance, by: BY, reference, operation: item.operation }],
+      };
+      if (existing) next[next.indexOf(existing)] = updated;
+      else next.push(updated);
+    }
+    setReserves(() => next);
+    return true;
+  }
 
   const catalog = useMemo<CatalogPart[]>(() => {
     const live = reserves.filter((r) => !r.deleted);
@@ -72,7 +138,7 @@ export function PrototypeStockProvider({ children }: { children: ReactNode }) {
       setReserves((rs) => rs.map((r) => {
         if (r.id !== id) return r;
         const delta = d.qty - r.qty;
-        return { ...r, ...fields, qty: d.qty, updatedAt: at, moves: delta ? [...r.moves, { at, kind: "adjust", qty: delta, balance: d.qty, by: BY, note: d.note || undefined }] : r.moves };
+        return { ...r, ...fields, qty: d.qty, updatedAt: delta ? at : r.updatedAt, moves: delta ? [...r.moves, { at, kind: "adjust", qty: delta, balance: d.qty, by: BY, note: d.note || undefined }] : r.moves };
       }));
       return id;
     }
@@ -88,7 +154,7 @@ export function PrototypeStockProvider({ children }: { children: ReactNode }) {
     return true;
   }
 
-  return <StockContext.Provider value={{ catalog, reserves, saveReserve, deleteReserve }}>{children}</StockContext.Provider>;
+  return <StockContext.Provider value={{ catalog, reserves, saveReserve, deleteReserve, issue: (items, reference) => move(items, reference, "issue"), receive: (items, reference) => move(items, reference, "return") }}>{children}</StockContext.Provider>;
 }
 
 export const usePrototypeStock = () => useContext(StockContext);

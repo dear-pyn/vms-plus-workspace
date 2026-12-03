@@ -175,7 +175,7 @@ export function closeParts(reqs: Requisition[]): PartUsed[] {
       if (total > 0) {
         const guid = l.smartInventory?.guid ?? `${r.id}:${l.partId}`;
         out.push({
-          ...base, id: `si-${guid}`, qty: total, withdrawn: total, source: spare ? "spare" : "smart",
+          ...base, id: `si-${guid}`, qty: total, withdrawn: total, source: spare ? "spare" : "smart", reserveItemId: spare ? l.stockSource?.itemId : undefined,
           si: { guid, matNo: l.code || null, matCount: total, matSt: stock, matBu: l.smartInventory?.buyQty ?? buyBySi, status },
         });
       }

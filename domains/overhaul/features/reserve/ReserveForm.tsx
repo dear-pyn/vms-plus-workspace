@@ -59,7 +59,6 @@ export function ReserveFormModal({ item, all, onClose, onSave }: {
     if (r !== true) setSaveError(r);
   }
 
-  const delta = item && /^\d+$/.test(qty.trim()) ? Number(qty) - item.qty : 0;
   return (
     <Modal open title={item ? "แก้ไขอะไหล่ในคลังสำรอง" : "เพิ่มอะไหล่ในคลังสำรอง"} confirmLabel={item ? "บันทึก" : "เพิ่ม"} confirmLoading={saving}
       confirmDisabled={!complete} onConfirm={submit} onClose={onClose}>
@@ -67,12 +66,11 @@ export function ReserveFormModal({ item, all, onClose, onSave }: {
         <TextField label="ชื่ออะไหล่" placeholder="ระบุชื่ออะไหล่" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => touch("matDetail")} error={err("matDetail")} />
         <TextField label="รหัสอะไหล่" optional placeholder="ระบุรหัสอะไหล่" value={code} onChange={(e) => setCode(e.target.value)} onBlur={() => touch("matNo")} error={err("matNo")} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="จำนวนคงเหลือ" inputMode="numeric" placeholder="0" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} onBlur={() => touch("qty")} error={err("qty")}
-            helper={delta ? `บันทึกเป็นการปรับยอด ${delta > 0 ? "+" : ""}${delta.toLocaleString()}` : undefined} />
+          <TextField label="จำนวนคงเหลือ" inputMode="numeric" placeholder="0" value={qty} onChange={(e) => setQty(e.target.value)} onBlur={() => touch("qty")} error={err("qty")} />
           <SelectField label="หน่วย" placeholder="เลือกหน่วย" value={unit} onChange={(e) => { setUnit(e.target.value); touch("unit"); }} options={UNITS.map((u) => ({ value: u, label: u }))} error={err("unit")} />
         </div>
         <MoneyField label="ราคาต่อหน่วย (บาท)" placeholder="0.00" value={price} onChange={setPrice} onBlurCheck={() => touch("price")} error={err("price")} />
-        <TextArea label="หมายเหตุ" optional rows={3} placeholder={item ? "เช่น เหตุผลที่ปรับยอด" : "ระบุหมายเหตุ"} value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextArea label="หมายเหตุ" optional rows={3} placeholder="ระบุหมายเหตุ" value={note} onChange={(e) => setNote(e.target.value)} />
         {saveError && <p role="alert" className="text-sm text-error-600">บันทึกข้อมูลไม่สำเร็จ · {saveError}</p>}
       </div>
     </Modal>

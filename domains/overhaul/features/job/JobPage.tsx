@@ -16,6 +16,7 @@ import { StepProgress, canFinish, type ProgressDraft } from "./StepProgress";
 import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
 import { canRequisition, closeParts, requisitionsOf, sentToSpims, withNewRequisition, withResent, withSpimsResult } from "./requisition";
+import { usePrototypeStock } from "../../prototype/PrototypeStock";
 import { siSendResult } from "../../prototype/siMode";
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
@@ -42,7 +43,7 @@ export interface JobPageProps {
   /** บันทึกงาน (จำลองเครือข่ายที่หน้า page) — คืน true เมื่อสำเร็จ */
   onUpdate: (next: VehicleJob, toast?: ToastMsg) => void;
   /** v2 EC-56: บันทึกใบเบิกของคันนี้ลงยานพาหนะในแผน · ไม่ส่ง = ดูอย่างเดียว */
-  onRequisitions?: (plate: string, reqs: Requisition[], toast?: ToastMsg) => void;
+  onRequisitions?: (plate: string, reqs: Requisition[] | ((latest: Requisition[]) => Requisition[]), toast?: ToastMsg) => void;
   onNotify: (msg: string, tone?: "success" | "error" | "info" | "warning", description?: string) => void;
   /** ต้นแบบ: เปิดหน้าผู้ยืนยันการรับมอบ (ขั้น 2) */
   onOpenApproval: (staffId: string) => void;
@@ -63,7 +64,7 @@ export interface JobPageProps {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGoPlan, onGoPO, onUpdate, onRequisitions, onNotify, onOpenApproval, viewOnly, actions, top, belowSteps, hideSteps, crumbs }: JobPageProps) {
-  const st = JOB_STATUS[job.code];
+  const st = (job.code === "V10.2" && job.close?.returned && !job.close.returned.editedAt ? { ...JOB_STATUS[job.code], label: "รอปิดงาน" } : JOB_STATUS[job.code]);
   const current = job.code === "V11" ? 8 : st.step; // ปิดงานแล้ว = ครบทุกขั้น
   // Track explicit navigation separately from progression. A remote reply advances the active step.
   /* เจ้าของงาน 2 ธ.ค. 2569: ถูกส่งกลับแก้ไข → เปิดที่ขั้น 6 (Alert ผลการพิจารณาอยู่ขั้น 6) · บันทึกการแก้ไขแล้วไปขั้น 7 ตาม set() */
@@ -78,6 +79,11 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     setSelection({ code, step: JOB_STATUS[code].step });
   };
 
+  const previousAppointments = (step: 1 | 5) => {
+    const appointment = step === 1 ? job.appt1 : job.appt5;
+    return [...(job.previousAppointments ?? []), ...(appointment ? [{ step, appointment }] : [])];
+  };
+
   async function sendAppt(kind: 1 | 5, a: Appointment): Promise<boolean> {
     await wait(600);
     if (/error/i.test(a.note)) {
@@ -85,8 +91,9 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       return false;
     }
     const range = `${a.from} – ${a.to}`;
-    if (kind === 1) set("V2", { appt1: a, detail: [`นัดเข้าอู่ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent()); // ชีต OH-Toast แถว 13
-    else set("V8", { appt5: a, detail: [`นัดรับยานพาหนะ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent());
+    const appointment = { ...a, requestId: crypto.randomUUID() };
+    if (kind === 1) set("V2", { appt1: appointment, previousAppointments: previousAppointments(1), detail: [`นัดเข้าอู่ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent()); // ชีต OH-Toast แถว 13
+    else set("V8", { appt5: appointment, previousAppointments: previousAppointments(5), detail: [`นัดรับยานพาหนะ ${range}`, "รอหน่วยงานตอบรับ"] }, T.apptSent());
     return true;
   }
   function reply(kind: 1 | 5, accepted: boolean) {
@@ -129,14 +136,32 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     await wait(500);
     const at = nowStamp();
     const base = job.intake ?? { date: "", mileageKm: null, checks: emptyChecks(), photos: [], approvals: [], log: [] };
-    if (base.approvals.some(a => a.side === side && a.result === "approved")) return false;
+    const editable = !intakeLocked(base);
+    const details = {
+      date: draft.date,
+      mileageKm: draft.mileage ? Number(draft.mileage.replace(/,/g, "")) : null,
+      engineHours: draft.hours ? Number(draft.hours.replace(/,/g, "")) : null,
+      checks: draft.checks,
+      photos: draft.photos,
+    };
+    const sharedChanged = editable && base.approvals.some((a) => a.result === "approved") &&
+      (details.date !== base.date || details.mileageKm !== base.mileageKm ||
+        details.engineHours !== (base.engineHours ?? null) ||
+        JSON.stringify(details.checks) !== JSON.stringify(base.checks) ||
+        JSON.stringify(details.photos) !== JSON.stringify(base.photos));
+    if (!sharedChanged && base.approvals.some((a) => a.side === side && a.result === "approved")) return false;
     const who = staff.find((x) => x.id === staffId)?.name ?? staffId;
+    const request = (requestSide: "หน่วยงาน" | "กบค.", recipient: string) => ({
+      side: requestSide, staffId: recipient, sentAt: at, requestId: crypto.randomUUID(), requestedAt: Date.now(),
+    });
     const intake = {
       ...base,
-      ...(!intakeLocked(base) ? { date: draft.date, mileageKm: draft.mileage ? Number(draft.mileage.replace(/,/g,"")) : null, engineHours: draft.hours ? Number(draft.hours.replace(/,/g,"")) : null, checks: draft.checks, photos: draft.photos, delivererId: draft.delivererId, receiverId: draft.receiverId } : {}),
+      ...(editable ? { ...details, delivererId: draft.delivererId, receiverId: draft.receiverId } : {}),
       ...(side === "หน่วยงาน" ? { delivererId: staffId } : { receiverId: staffId }),
-      approvals: [...base.approvals.filter((a) => a.side !== side), { side, staffId, sentAt: at, requestId: crypto.randomUUID(), requestedAt: Date.now() }],
-      log: [...base.log, { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: `ส่งให้ ${who} เซ็นลงนามการรับมอบยานพาหนะ` }],
+      approvals: sharedChanged
+        ? [request("หน่วยงาน", side === "หน่วยงาน" ? staffId : draft.delivererId), request("กบค.", side === "กบค." ? staffId : draft.receiverId)]
+        : [...base.approvals.filter((a) => a.side !== side), request(side, staffId)],
+      log: [...base.log, { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: sharedChanged ? "ข้อมูลตรวจรับเปลี่ยน ส่งคำขอลงนามใหม่ทั้งสองฝ่าย" : `ส่งให้ ${who} เซ็นลงนามการรับมอบยานพาหนะ` }],
     };
     onUpdate({ ...job, intake }, T.apptSent() /* New toast "บันทึกข้อมูลสำเร็จ" */);
     return true;
@@ -180,20 +205,33 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   }
 
   /* v2 EC-56: ใบเบิกอะไหล่เก็บที่ยานพาหนะในแผน (เบิกได้ก่อนมี Purchase Order ที่หน้ารายละเอียดแผน) · หน้านี้ = ขั้น 3 เบิกเพิ่มระหว่างซ่อม · กดซ่อมสำเร็จแล้วล็อก */
+  const stock = usePrototypeStock();
+  const reference = `${job.plate} · ${po.id}`;
   const reqs = requisitionsOf(vehicle?.requisitions, job.code);
   const reqEditable = !viewOnly && !!onRequisitions && canRequisition(job.code);
   async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader): Promise<boolean> {
     await wait(500);
     if (!reqEditable || !lines.length) return false;
     const { next, added } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers, header);
+    if (!stock.issue(lines.filter((line) => line.stockSource?.warehouse === "spare").map((line) => ({
+      itemId: line.stockSource?.itemId, qty: line.qty, operation: `issue:${added.id}:${line.partId}`,
+    })), reference)) {
+      onNotify("ยอดคลังสำรองเปลี่ยนระหว่างทำรายการ", "error", "กรุณาตรวจสอบยอดคงเหลือแล้วลองอีกครั้ง");
+      return false;
+    }
     /* 2 ธ.ค. 2569: ผลส่ง Smart Inventory ตามโหมดจำลอง (MTD-788 AC-18 · AC-21 · AC-23 · EC-12) — บันทึกใบเบิกไว้ก่อนเสมอ ส่งไม่สำเร็จก็ไม่หาย */
-    const res = sentToSpims(added) ? siSendResult() : null;
+    const res = sentToSpims(added) ? (siSendResult() ?? { status: "CREATED" as const }) : null;
     if (!res) { onRequisitions?.(job.plate, next, { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ รอเบิกจากคลัง` }); return true; }
-    const saved = next.map((r) => (r.id === added.id ? withSpimsResult(r, res) : r));
-    onRequisitions?.(job.plate, saved, res.status === "SEND_FAILED"
-      ? { msg: "ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", description: `บันทึกรายการไว้แล้ว · ${res.error?.text}`, tone: "error" }
-      : res.status === "SENDING" ? { msg: "กำลังส่งใบเบิกไป Smart Inventory", description: "ระบบจะส่งซ้ำให้อัตโนมัติ", tone: "info" }
-      : { msg: "เบิกอะไหล่สำเร็จ", description: `${lines.length} รายการ` });
+    const sending = withSpimsResult(added, { status: "SENDING" });
+    onRequisitions?.(job.plate, (latest) => [...(latest.length ? latest : reqs), sending]);
+    if (res.status !== "SENDING") {
+      setTimeout(() => {
+        onRequisitions?.(job.plate, (latest) => latest.map((r) =>
+          r.id === added.id ? withSpimsResult(r, res) : r), res.status === "SEND_FAILED"
+          ? { msg: "ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", description: res.error?.text, tone: "error" }
+          : undefined);
+      }, 650);
+    }
     return true;
   }
   /** ส่งใบเบิกอีกครั้ง (pending OQ-08 MTD-788) — ส่งทั้งใบด้วย key และ body เดิม · โหมดจำลองยังล้ม = ยังส่งไม่สำเร็จ */
@@ -233,6 +271,15 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     }
     /* ทาง A (เจ้าของงาน 27 พ.ย. 2569): ถูกส่งกลับแก้ไข → แก้ขั้น 6 แล้วบันทึก คงเหตุผลที่ส่งกลับไว้จนกว่าจะส่งอนุมัติใหม่ */
     const back = job.code === "V10.2" ? job.close?.returned : undefined;
+    const returns = [...d.body, ...d.tools].filter((part) => part.withdrawn != null).map((part) => ({
+      itemId: part.reserveItemId, matNo: part.code, name: part.name, unit: part.unit, price: part.price,
+      qty: Math.max(0, (part.withdrawn ?? 0) - part.qty),
+      operation: `return:${po.id}:${job.plate}:${part.id}`,
+    }));
+    if (!stock.receive(returns, reference)) {
+      onNotify("บันทึกการคืนอะไหล่ไม่สำเร็จ", "error", "กรุณาตรวจสอบยอดคลังสำรองแล้วลองอีกครั้ง");
+      return false;
+    }
     const close = { ...d, stock: d.stock.map((x) => ({ ...x, sent: x.withdrawn > x.used })), closedAt: nowStamp(), ...(back ? { returned: { ...back, editedAt: nowStamp() }, approval: job.close?.approval } : {}) };
     if (back) {
       set("V10.2", { close, progress: 100, detail: ["แก้ไขตามที่ส่งกลับแล้ว", "รอส่งอนุมัติใหม่"] }, { msg: "บันทึกการแก้ไขสำเร็จ", description: "ส่งอนุมัติใหม่ได้ที่ขั้นยืนยันการส่งอนุมัติ" });
@@ -248,12 +295,18 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     if (!job.close) return false;
     const resend = job.code === "V10.3";
     const approver = staff.find((s) => s.id === approverId);
-    set("V10.3", { progress: 100, close: { ...job.close, returned: undefined, approval: { sentAt: resend && job.close.approval ? job.close.approval.sentAt : nowStamp(), sentBy: "กบค. (ผู้ใช้งานปัจจุบัน)", approverId } }, detail: [`ส่งอนุมัติ ${todayThai()}`, `รอ ${approver?.name ?? "ผู้อนุมัติ"} อนุมัติ`] }, resend ? { msg: "แก้ไขผู้อนุมัติสำเร็จ" } /* ไม่มีในชีต */ : T.approvalSent() /* แถว 25 */);
+    set("V10.3", { progress: 100, close: { ...job.close, returned: undefined,
+      previousApprovals: [...(job.close.previousApprovals ?? []), ...(job.close.approval ? [job.close.approval] : [])],
+      approval: { sentAt: nowStamp(), requestId: crypto.randomUUID(), sentBy: "กบค. (ผู้ใช้งานปัจจุบัน)", approverId } }, detail: [`ส่งอนุมัติ ${todayThai()}`, `รอ ${approver?.name ?? "ผู้อนุมัติ"} อนุมัติ`] }, resend ? { msg: "แก้ไขผู้อนุมัติสำเร็จ" } /* ไม่มีในชีต */ : T.approvalSent() /* แถว 25 */);
     return true;
   }
 
   function renderStep(): ReactNode {
     const ro = viewOnly || view < current;
+    const canReschedule = !viewOnly && (
+      (view === 1 && job.code === "V4.1" && !job.intake?.approvals.length) ||
+      (view === 5 && job.code === "V10" && !job.close)
+    );
     const none = (title: string, text: string) => <EmptyState kind="data-empty" title={title} description={text} />;
     if (viewOnly && view === 1 && !job.appt1 && !job.skipped1) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนำยานพาหนะเข้าอู่ทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้"); // S.4
     if (viewOnly && view === 5 && !job.appt5) return none("ยังไม่มีนัดหมาย", "กบค. จะแจ้งช่วงวันนัดรับยานพาหนะทางแจ้งเตือน แล้วตอบรับหรือปฏิเสธได้ที่หน้านี้");
@@ -281,11 +334,12 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           rejected={job.code === "V3"}
           garage={garage}
           staff={staff}
-          readOnly={ro}
-          past={view < current}
+          readOnly={ro && !canReschedule}
+          past={view < current && !canReschedule}
+          canReschedule={canReschedule}
           onBack={onGoPO}
           onSubmit={(a) => sendAppt(1, a)}
-          onSkip={(d) => set("V4.1", { skipped1: true, direct1: d, appt1: undefined /* เปลี่ยนจากนัดหมายที่ส่งไว้ = ยกเลิกนัดเดิม (25 พ.ย. 2569) */, detail: [`นำยานพาหนะเข้า ${d.date}`, "รอตรวจรับยานพาหนะ"] }, { msg: "ข้ามขั้นตอนนัดหมายแล้ว", tone: "info" })}
+          onSkip={(d) => set("V4.1", { skipped1: true, direct1: d, previousAppointments: previousAppointments(1), appt1: undefined /* เปลี่ยนจากนัดหมายที่ส่งไว้ = ยกเลิกนัดเดิม (25 พ.ย. 2569) */, detail: [`นำยานพาหนะเข้า ${d.date}`, "รอตรวจรับยานพาหนะ"] }, { msg: "ข้ามขั้นตอนนัดหมายแล้ว", tone: "info" })}
           onSimulateReply={(ok) => reply(1, ok)}
         />
       );
@@ -334,11 +388,12 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           rejected={job.code === "V9"}
           garage={garage}
           staff={staff}
-          readOnly={ro}
-          past={view < current}
+          readOnly={ro && !canReschedule}
+          past={view < current && !canReschedule}
+          canReschedule={canReschedule}
           onBack={onGoPO}
           onSubmit={(a) => sendAppt(5, a)}
-          onSkip={(d) => set("V10.1" /* ไม่มีนัด = ไม่ใช่ "หน่วยงานตอบรับนัดรับยานพาหนะแล้ว" (V10) */, { skipped5: true, direct5: d, appt5: undefined, detail: [`ส่งมอบยานพาหนะคืน ${d.date}`, "รอปิดงาน"] }, { msg: "บันทึกการส่งมอบยานพาหนะคืนสำเร็จ" }) /* แจ้งเตือนหน่วยงานสร้างจาก direct5 ที่ page.tsx */}
+          onSkip={(d) => set("V10.1" /* ไม่มีนัด = ไม่ใช่ "หน่วยงานตอบรับนัดรับยานพาหนะแล้ว" (V10) */, { skipped5: true, direct5: d, previousAppointments: previousAppointments(5), appt5: undefined, detail: [`ส่งมอบยานพาหนะคืน ${d.date}`, "รอปิดงาน"] }, { msg: "บันทึกการส่งมอบยานพาหนะคืนสำเร็จ" }) /* แจ้งเตือนหน่วยงานสร้างจาก direct5 ที่ page.tsx */}
           onSimulateReply={(ok) => reply(5, ok)}
         />
       );

@@ -40,7 +40,7 @@ export function Row({ items, cols = 4 }: { items: Array<[string, ReactNode]>; co
 }
 
 export function StepAppointment({
-  kind, appt, rejected, garage, staff, readOnly, past, onBack, onSubmit, onSkip, onSimulateReply,
+  kind, appt, rejected, garage, staff, readOnly, past, canReschedule = false, onBack, onSubmit, onSkip, onSimulateReply,
 }: {
   kind: 1 | 5;
   appt?: Appointment;
@@ -52,6 +52,7 @@ export function StepAppointment({
   readOnly?: boolean;
   /** ย้อนกลับมาดูขั้นที่ผ่านไปแล้ว — ใช้หน้าตาแบบ UAT (รายละเอียดการนัดหมาย) */
   past?: boolean;
+  canReschedule?: boolean;
   onBack: () => void;
   onSubmit: (a: Appointment) => Promise<boolean>;
   /** ขั้น 1 เลือก "นำยานพาหนะเข้า" — ส่งวันที่ · เลขไมล์ปัจจุบัน · ผู้ประสานงาน (กบค.) */
@@ -65,14 +66,14 @@ export function StepAppointment({
      ส่งนัดแล้วรอตอบรับ = หน้ารอตอบกลับ (กด "แก้ไขนัดหมาย" แล้วเป็นฟอร์ม) · ตอบรับแล้ว / ย้อนดู / มุมมองดูอย่างเดียว = อ่านอย่างเดียว */
   const waiting = !!appt && !appt.reply && !rejected;
   const [editMode, setEditMode] = useState(false);
-  const editing = !past && !readOnly && !appt?.reply?.accepted && (!waiting || editMode);
+  const editing = !past && !readOnly && (!appt?.reply?.accepted || (canReschedule && editMode)) && (!waiting || editMode);
   const init = useMemo(() => ({ from: appt?.from ?? "", to: appt?.to ?? "", coordinatorId: appt?.coordinatorId ?? defaultCoordinatorId, note: appt?.note ?? "" }), [appt, defaultCoordinatorId]);
   const [f, setF] = useState(init);
   const [err, setErr] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   /** ยังไม่ส่งนัด: เลือกได้ว่าจะนัดหมาย หรือไม่มีการนัดหมาย — ขั้น 1 และขั้น 5 (เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 เหมือนขั้น 1 · ไม่ใช่การข้ามขั้น แต่เป็นอีกวิธี — แทน D-N1) */
   /* เจ้าของงาน 25 พ.ย. 2569 "กดแก้ไขนัดหมายแล้วต้องแก้ไขได้หมด ยกเว้นเค้าตอบรับแล้ว": เปลี่ยนเป็นไม่มีการนัดหมายได้จนกว่าหน่วยงานตอบรับ */
-  const canDirect = !appt?.reply?.accepted;
+  const canDirect = !appt?.reply?.accepted || !!canReschedule;
   /* ภาพเจ้าของงาน 16 พ.ย. 2569: เปิดหน้ามายังไม่เลือก — ปุ่ม "ยืนยัน" ปิดจนกว่าจะเลือก · ส่งนัดแล้ว = "นัดหมาย" เลือกไว้ */
   const [mode, setMode] = useState<"" | "appt" | "direct">(appt ? "appt" : "");
   const direct = canDirect && mode === "direct";
@@ -207,6 +208,7 @@ export function StepAppointment({
           {/* เจ้าของงาน 18 พ.ย. 2569 "ตัด alert กล่องสีในหน้าจอ" — คำตอบหน่วยงาน (วันที่เลือก · เหตุผลที่ปฏิเสธ) ย้ายไปเป็นช่องอ่านอย่างเดียวใน summary */}
           {summary}
         </section>
+        {canReschedule && <Button variant="secondary" onClick={() => { setF(init); setErr({}); setEditMode(true); }}>แก้ไขนัดหมาย</Button>}
         <div className="flex items-center justify-between gap-3" /* H.5 ไม่มีเส้นคั่น */>
           <Button variant="secondary" size="lg" onClick={onBack}>
             ย้อนกลับ

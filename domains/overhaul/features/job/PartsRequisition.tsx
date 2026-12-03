@@ -35,13 +35,14 @@ type Source = keyof typeof SOURCES;
 type SourceLine = RequisitionLine & { stockSource: NonNullable<RequisitionLine["stockSource"]> };
 const sourceLineId = (warehouse: Source, itemId: string) => `${warehouse}:${itemId}`;
 type Tone = "warning" | "success" | "gray" | "info" | "error";
-const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: Tone }> = {
+export const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: Tone }> = {
   CREATED: { label: "สร้างแล้ว รอตรวจ", tone: "warning" },
   RETURNED: { label: "ถูกตีกลับให้แก้ไข", tone: "warning" },
   EDITING: { label: "อยู่ระหว่างแก้ไข", tone: "warning" },
-  READY_TO_PRINT: { label: "ออกรายงานได้", tone: "gray" },
-  APPROVED: { label: "อนุมัติแล้ว รอเบิกจ่าย", tone: "warning" },
+  READY_TO_PRINT: { label: "ออกรายงานได้", tone: "warning" },
+  APPROVED: { label: "อนุมัติแล้ว รอเบิกจ่าย", tone: "info" },
   COMPLETED: { label: "เบิกจ่ายสำเร็จ", tone: "success" },
+  PARTIALLY_COMPLETED: { label: "เบิกจ่ายสำเร็จบางรายการ", tone: "success" },
   CANCELLED: { label: "ยกเลิกแล้ว", tone: "gray" },
   UNKNOWN: { label: "ไม่ทราบสถานะ", tone: "gray" },
   /* สถานะฝั่ง VMS Plus (MTD-788 AC-21) — 2 ธ.ค. 2569 */
@@ -153,27 +154,22 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const [lines, setLines] = useState<SourceLine[]>([]);
   /* เจ้าของงาน 27 พ.ย. 2569: ไม่แยกแท็บคลัง — รายการเดียว แต่ละ item แยกตามแหล่ง (Smart Inventory / คลังสำรอง) · 3 ขั้น: เลือกอะไหล่ → ตรวจสอบ → ผู้อนุมัติ */
   const [step, setStep] = useState(1);
-  /* เจ้าของงาน 1 ธ.ค. 2569: ขั้น "ข้อมูลส่วนหัว" ใส่ไว้ก่อน ยังไม่ตัดสินว่าจะมีไหม — ข้ามได้ · ถอดออกได้ด้วย HEADER_STEP = false (EC-105) */
-  /* เจ้าของงาน 1 ธ.ค. 2569 "อยากตรวจสอบรายการก่อน": ข้อมูลส่วนหัวเป็นขั้นสุดท้าย (เลือกอะไหล่ → ตรวจสอบรายการ → ข้อมูลส่วนหัว) */
-  const STEPS = HEADER_STEP ? ["เลือกอะไหล่", "ตรวจสอบรายการ", "ข้อมูลส่วนหัว"] : ["เลือกอะไหล่", "ตรวจสอบรายการ"];
+  const STEPS = ["เลือกอะไหล่", "ตรวจสอบรายการ", "ข้อมูลส่วนหัว"];
   const last = STEPS.length;
   const onReview = step === 2;
-  const onHeader = HEADER_STEP && step === 3;
-  const [header, setHeader] = useState<RequisitionHeader>(() => defaultHeader(v));
+  const onHeader = step === 3;
+  const [header, setHeader] = useState<RequisitionHeader>(() => emptyHeader());
   const headerErr = headerErrors(header);
   /* คู่มือ API SPIMS v1.0 ข้อ 4.3: SendTo · SendDetail บังคับ → ว่าง = ปุ่มยืนยันกดไม่ได้ (ไม่ขึ้นข้อความ ตามกติกาช่องบังคับ) */
   const headerBlocked = !!Object.keys(headerErr).length || !header.sendTo.trim() || !header.sendDetail.trim();
-  const [approvers, setApprovers] = useState<RequisitionApprovers>({ inspectorId: REQ_APPROVERS.inspector[0].id, storeHeadId: REQ_APPROVERS.storeHead[0].id, approverId: REQ_APPROVERS.approver[0].id });
+  const [approvers, setApprovers] = useState<RequisitionApprovers>({ inspectorId: "", storeHeadId: "", approverId: "" });
   const [methods, setMethods] = useState<Partial<Record<string, ShortageMethod>>>({});
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const k = q.trim().toLowerCase();
   const withSources = (list: typeof catalog) => list.flatMap((p) => [...(p.reserveOnly || stockDown ? [] : [{ p, source: "main" as Source }]), ...(p.stock.spare > 0 ? [{ p, source: "spare" as Source }] : [])]);
-  /* เจ้าของงาน 1 ธ.ค. 2569: UI และการเลือกเหมือนเดิม (ค้นหาก่อนถึงมีรายการ) · เพิ่มแค่ badge "แนะนำ" และเรียงอะไหล่แนะนำขึ้นบนสุดของผลค้นหา (EC-106 ที่มา pending) */
-  const recIds = recommendedPartIds(v);
-  const rank = (id: string) => { const i = recIds.indexOf(id); return i < 0 ? recIds.length : i; };
   const matched = k ? catalog.filter((part) => part.name.toLowerCase().includes(k) || part.code?.toLowerCase().includes(k)) : [];
-  const shown = withSources([...matched].sort((a, b) => rank(a.id) - rank(b.id)));
+  const shown = withSources(matched);
   function setQty(source: Source, itemId: string, qty: number) {
     const part = catalog.find((item) => item.id === itemId);
     if (!part) return;
@@ -207,14 +203,14 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const ids = [approvers.inspectorId, approvers.storeHeadId, approvers.approverId];
   const dupApprover = new Set(ids.filter(Boolean)).size < ids.filter(Boolean).length;
   const approversOk = ids.every(Boolean) && !dupApprover;
-  async function confirm(withHeader = false) {
-    if (busy || !canConfirm || step !== last || !approversOk) return;
+  async function confirm() {
+    if (busy || !canConfirm || step !== last || !approversOk || headerBlocked) return;
     setBusy(true);
     const ok = await onAdd(v.plate, splitLines.map(({ line, main, spare, missing, method }) => ({
       ...line,
       stockAllocation: { main, spare },
       shortage: missing > 0 && method ? { qty: missing, method } : undefined,
-    })), approvers, HEADER_STEP ? (withHeader ? header : skippedHeader(v)) : undefined);
+    })), approvers, header);
     setBusy(false);
     if (ok) onClose();
   }
@@ -241,12 +237,10 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
         else if (canConfirm) setStep(step + 1);
       }}
       footer={onHeader ? (
-        /* ขั้นข้ามได้ (ขั้นสุดท้าย): ข้ามและยืนยันเบิก = ส่งเฉพาะ 2 ช่องบังคับด้วยค่าตั้งต้น (ช่องอื่นว่าง) · ยืนยันเบิกอะไหล่ = ส่งตามที่กรอก */
         <>
-          <Button variant="tertiaryBrand" disabled={busy} onClick={() => void confirm(false)}>ข้ามและยืนยันเบิก</Button>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full justify-end items-center gap-3">
             <Button variant="secondary" disabled={busy} onClick={() => setStep(2)}>ย้อนกลับ</Button>
-            <Button loading={busy} disabled={headerBlocked} onClick={() => void confirm(true)}>ยืนยันเบิกอะไหล่</Button>
+            <Button loading={busy} disabled={headerBlocked} onClick={() => void confirm()}>ยืนยันเบิกอะไหล่</Button>
           </div>
         </>
       ) : undefined}
@@ -276,7 +270,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
             </DataTable>
           </div>
           <section className="shrink-0 border-t border-gray-200 pt-5" aria-label="ผู้อนุมัติการเบิก">
-            <SectionBar description="ค่าตั้งต้นตามแผนกของผู้เบิก เปลี่ยนได้ · ต้องไม่ซ้ำกัน">ผู้อนุมัติการเบิก</SectionBar>
+            <SectionBar description="เลือกผู้อนุมัติให้ครบ 3 คน และต้องไม่ซ้ำกัน">ผู้อนุมัติการเบิก</SectionBar>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               {([["inspectorId", "inspector", "ผู้ตรวจ"], ["storeHeadId", "storeHead", "หัวหน้าคลังพัสดุ"], ["approverId", "approver", "ผู้อนุมัติ"]] as const).map(([key, list, label]) => {
                 const dup = !!approvers[key] && ids.filter((x) => x === approvers[key]).length > 1;
@@ -316,7 +310,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
                   return (
                     <li key={`${source}-${p.id}`} className="flex items-start gap-3 rounded-xl border border-gray-200 p-4">
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <PartIdentity part={{ ...p, price: source === "main" ? 0 : p.price }} recommended={recIds.includes(p.id)} />
+                        <PartIdentity part={{ ...p, price: source === "main" ? 0 : p.price }} />
                         <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                           <Pill tone={source === "main" ? "info" : "warning"}>{source === "main" ? "Smart Inventory" : "คลังสำรอง"}</Pill>
                           คงเหลือ {p.stock[source]} {p.unit}
@@ -385,29 +379,11 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
 }
 
 /** หัวข้อแผงแบบงานซ่อม (repair ui.tsx SectionBar) */
-/** อะไหล่แนะนำ (ข้อมูลจำลอง) — ระบบจริงต้องตกลงที่มา: Parts Catalog ตามรุ่น · ประวัติ Overhaul รุ่นเดียวกัน · หรือรายการที่ กบค. ตั้งเอง (EC-106)
- *  ต้นแบบ: ยานพาหนะที่มีเครน/กระเช้า/เจาะ = อะไหล่เครื่องจักรกลก่อน · อื่น ๆ = อะไหล่ตัวรถ/เครื่องยนต์ที่เปลี่ยนบ่อย */
-function recommendedPartIds(v: ReqVehicle): string[] {
-  const machine = /เครน|กระเช้า|เจาะ|ไฮดรอลิก/.test(`${v.type ?? ""} ${v.model ?? ""}`);
-  const engine = ["p-oilf", "p-oil", "p-bat", "p-piston"];
-  const tools = ["p-hseal", "p-sling", "p-limit", "p-hpump"];
-  return machine ? [...tools, ...engine.slice(0, 2)] : [...engine, "p-alt"];
-}
-
-/** ขั้นข้อมูลส่วนหัว — เปิด/ปิดทั้งขั้นที่นี่ที่เดียว (เจ้าของงาน 1 ธ.ค. 2569 "อนาคตอาจจะถอดออก") */
-const HEADER_STEP = true;
-/** ค่าตั้งต้นตามตัวอย่างใบจองของ Smart Inventory (Postman collection SPIMS-VMSPlus) — ข้อมูลจำลอง รอยืนยันค่าจริง */
-const defaultHeader = (v: ReqVehicle): RequisitionHeader => ({
-  docCopy: "1", docTo: "หผ.คลังพัสดุ", depStamp1: "กองบริการ", depStamp2: "แผนกยานพาหนะ", depStamp3: "กฟภ.",
-  reciptNo: "", reciptDate: "", sendTo: "แผนกยานพาหนะ", sendDetail: "ซ่อมบำรุงยานพาหนะ (Overhaul)",
-  headerText: ["ซ่อม Overhaul", v.plate, v.sub].filter(Boolean).join(" · "),
+const emptyHeader = (): RequisitionHeader => ({
+  docCopy: "", docTo: "", depStamp1: "", depStamp2: "", depStamp3: "",
+  reciptNo: "", reciptDate: "", sendTo: "", sendDetail: "", headerText: "",
 });
-/** Smart Inventory ตีกลับ ; ในกอง/เขต · แผนก · การไฟฟ้า (Checklist C6 → 400) · ฉบับที่ต้องเป็นตัวเลข */
-/** ข้ามขั้นข้อมูลส่วนหัว: SPIMS บังคับ SendTo · SendDetail ทุกใบ → ส่งค่าตั้งต้นของ 2 ช่องนี้ ช่องอื่นว่าง (BE ส่งเป็น null) */
-const skippedHeader = (v: ReqVehicle): RequisitionHeader => {
-  const d = defaultHeader(v);
-  return { docCopy: "", docTo: "", depStamp1: "", depStamp2: "", depStamp3: "", reciptNo: "", reciptDate: "", sendTo: d.sendTo, sendDetail: d.sendDetail, headerText: "" };
-};
+
 /** ความยาวสูงสุดตามคู่มือ API SPIMS v1.0 ข้อ 4.3 (DocTo · HeaderText 500 · อื่น 255) · ReciptDate BE แปลงเป็น yyyy-MM-dd (ห้ามส่ง "-") */
 const HEADER_MAX: Record<keyof RequisitionHeader, number> = { docCopy: 255, docTo: 500, depStamp1: 255, depStamp2: 255, depStamp3: 255, reciptNo: 255, reciptDate: 255, sendTo: 255, sendDetail: 255, headerText: 500 };
 function headerErrors(h: RequisitionHeader): Partial<Record<keyof RequisitionHeader, string>> {
@@ -455,10 +431,10 @@ function SectionBar({ children, description }: { children: ReactNode; descriptio
   );
 }
 
-function PartIdentity({ part, recommended }: { part: Pick<RequisitionLine, "name" | "code" | "unit" | "price">; recommended?: boolean }) {
+function PartIdentity({ part }: { part: Pick<RequisitionLine, "name" | "code" | "unit" | "price"> }) {
   return (
     <>
-      <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-black">{part.name}{recommended && <Pill tone="info">แนะนำ</Pill>}</span>
+      <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-black">{part.name}</span>
       <span className="text-xs text-gray-600">
         {part.code && `${part.code} · `}1 {part.unit}{part.price ? ` | ${currency(part.price)} บาท` : null /* เจ้าของงาน 1 ธ.ค. 2569: ไม่มีราคา = ไม่แสดงส่วนราคา */}
       </span>

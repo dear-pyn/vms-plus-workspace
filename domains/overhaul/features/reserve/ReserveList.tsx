@@ -59,7 +59,7 @@ export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
                 <tr key={r.id}>
                   <Td className="tabular-nums">{r.matNo ?? "—"}</Td>
                   <Td title={r.matDetail}>
-                    <button type="button" onClick={() => onOpen(r.id)} className="line-clamp-2 text-left font-semibold break-words whitespace-normal text-black hover:text-brand-900 hover:underline">{r.matDetail}</button>
+                    <span className="line-clamp-2 font-semibold break-words whitespace-normal text-black">{r.matDetail}</span>
                   </Td>
                   <Td className="tabular-nums">{r.qty.toLocaleString()} {r.unit}</Td>
                   <Td className="text-right tabular-nums">{currency(r.price)}</Td>

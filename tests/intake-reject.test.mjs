@@ -15,13 +15,13 @@ test('MTD-858: reject needs a pending request of that signer and a reason', () =
   assert.equal(rejectIntake(signed, 'A', 't2', 'นาย ก', 'ข้อมูลผิด'), signed);
 });
 
-test('MTD-858: reject closes the request, unlocks step 2 and voids the other side', () => {
+test('MTD-858: reject closes the request, unlocks step 2 and preserves the signed other side', () => {
   const afterB = signIntake(base(), 'B', '02/12/2569 09:05', 'นาย ข');
   const r = rejectIntake(afterB, 'A', '02/12/2569 09:10', 'นาย ก', ' เลขไมล์ไม่ตรง ');
-  assert.deepEqual(r.approvals.map(a => [a.side, a.result, a.reason]), [['หน่วยงาน', 'rejected', 'เลขไมล์ไม่ตรง']]);
+  assert.deepEqual(r.approvals.map(a => [a.side, a.result, a.reason]), [['หน่วยงาน', 'rejected', 'เลขไมล์ไม่ตรง'], ['กบค.', 'approved', undefined]]);
   assert.equal(intakeLocked(r), false);
   assert.equal(bothSigned(r), false);
-  assert.ok(r.log.some(e => e.action.includes('ยกเลิกลายเซ็นฝ่ายกบค.')));
+  assert.equal(r.approvals[1].at, '02/12/2569 09:05');
   assert.deepEqual(intakeRejections(r), [{ at: '02/12/2569 09:10', who: 'นาย ก', reason: 'เลขไมล์ไม่ตรง' }]);
 });
 

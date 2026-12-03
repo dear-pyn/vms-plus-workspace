@@ -2,7 +2,7 @@
  *  ฟิลด์ตามรายการใน payload เอกสารเบิกของ Smart Inventory: Guid · MatNo (บางรายการเป็น null) · MatDetail · จำนวน
  *  payload ไม่มีหน่วยนับและราคา → กรอกเอง · เจ้าของงาน 25 พ.ย. 2569: ช่องเพิ่มอะไหล่แบบเดียวกับ "เพิ่มอะไหล่ที่ใช้จริง" ขั้น 6 (ชื่อ · รหัส · จำนวน · หน่วย · ราคาต่อหน่วย · หมายเหตุ) */
 
-export type ReserveMoveKind = "create" | "adjust";
+export type ReserveMoveKind = "create" | "adjust" | "issue" | "return";
 
 export interface ReserveMove {
   /** dd/mm/yyyy HH:mm (พ.ศ.) */
@@ -13,6 +13,8 @@ export interface ReserveMove {
   /** คงเหลือหลังทำรายการ */
   balance: number;
   by: string;
+  reference?: string;
+  operation?: string;
   note?: string;
 }
 
@@ -48,6 +50,8 @@ export interface ReserveDraft {
 export const MOVE_LABEL: Record<ReserveMoveKind, string> = {
   create: "เพิ่มรายการ",
   adjust: "ปรับยอด",
+  issue: "เบิกออก",
+  return: "รับคืน",
 };
 
 export const draftOf = (r?: ReserveItem): ReserveDraft =>
