@@ -773,19 +773,14 @@ export default function OverhaulPrototype() {
   const notiAll: Array<NotificationItem & { go?: Route; timestamp?: number }> = jobs.flatMap((j) => {
     const out: Array<NotificationItem & { go?: Route; timestamp?: number }> = [];
     const w = j.close?.warranty;
-    /* v2 (EC-53): รอบ 30 วัน → หน่วยงานเจ้าของยานพาหนะ + กบค. (ตรวจความสมบูรณ์) · รอบ 15 วัน → กบค. (เตรียมคืนเงินค้ำประกัน · ผู้รับยัง pending) ·
-       ปิดงานตอนเหลือ ≤ 15 วัน = รอบเดียวรวมสองเรื่อง ส่งทั้งสองฝ่าย */
     const plan = plans.find((entry) => entry.id === pos.find((po) => po.id === j.poId)?.planId);
-    const warrantyRecipients = new Set(["กบค.", "ผู้ดูแลหน่วยงาน"]);
-    for (const id of [j.appt1?.coordinatorId ?? j.direct1?.coordinatorId, j.appt5?.coordinatorId ?? j.direct5?.coordinatorId]) {
-      const person = staff.find((member) => member.id === id);
-      if (person) warrantyRecipients.add(person.name);
-    }
+    const unit = plan?.vehicles.find((vehicle) => vehicle.plate === j.plate)?.affiliation ?? "";
+    // Prototype uses the vehicle's affiliation label. The real recipient lookup uses dept_sap.
+    const warrantyRecipients = ["กบค.", "กรย.", unit ? `หน่วยงานเจ้าของยานพาหนะ (${unit})` : "หน่วยงานเจ้าของยานพาหนะ"];
     const endDate = j.code === "V11" && w?.on ? parseThaiDate(warrantyEnd(w.start, w.days)) : null;
     const alert = endDate ? warrantyAlert(endDate, new Date(), parseThaiDate(j.close?.approval?.at?.slice(0, 10) ?? "")) : null;
     if (alert && w)
-      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${[...warrantyRecipients].join(" · ")}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), ...(plan ? { go: { view: "detail" as const, id: plan.id } } : {}) });
-    const unit = plans.flatMap((p) => p.vehicles).find((v) => v.plate === j.plate)?.affiliation ?? "";
+      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${warrantyRecipients.join(" · ")}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), ...(plan ? { go: { view: "detail" as const, id: plan.id } } : {}) });
     /* เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 "ไม่มีการนัดหมาย" ต้องแจ้งเตือนหน่วยงานว่าส่งมอบยานพาหนะคืนแล้ว (แทนแจ้งเตือนนัดรับยานพาหนะ) */
     if (j.direct5) {
       const d5 = j.direct5;

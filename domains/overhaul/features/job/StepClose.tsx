@@ -158,7 +158,7 @@ export function CostTable({ c }: { c: Pick<CloseOut, "body" | "tools" | "labor" 
 export function WarrantyRows({ w }: { w: CloseOut["warranty"] }) {
   return <>
     {w.on ? (
-    <Row items={[["วันเริ่มรับประกัน", w.start], ["จำนวนวันที่รับประกัน", w.days ? `${w.days} วัน` : ""], ["วันหมดอายุประกัน", warrantyEnd(w.start, w.days)], ["แจ้งเตือนก่อนหมด", "30 วัน (หน่วยงานเจ้าของยานพาหนะ และ กบค.) · 15 วัน (หน่วยงานเจ้าของยานพาหนะ และ กบค.)"]]} />
+    <Row items={[["วันเริ่มรับประกัน", w.start], ["จำนวนวันที่รับประกัน", w.days ? `${w.days} วัน` : ""], ["วันหมดอายุประกัน", warrantyEnd(w.start, w.days)], ["แจ้งเตือนก่อนหมด", "30 วัน (กบค., กรย. และหน่วยงานเจ้าของยานพาหนะ) · 15 วัน (กบค., กรย. และหน่วยงานเจ้าของยานพาหนะ)"]]} />
   ) : (
     <Row items={[["การรับประกันงานซ่อม", "ไม่มี"], ["แจ้งเตือนก่อนหมด", "ไม่แจ้งเตือน"]]} />
     )}
@@ -204,7 +204,11 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
         <TextField label="ชื่ออะไหล่" placeholder="ระบุชื่ออะไหล่" readOnly={smi} value={f.name} onChange={(e) => set({ name: e.target.value }, "name")} error={err.name || undefined} />
         <TextField label="รหัสอะไหล่" optional placeholder="ระบุรหัสอะไหล่" readOnly={smi} value={f.code} onChange={(e) => set({ code: e.target.value })} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="จำนวนที่ใช้จริง" inputMode="numeric" placeholder="0" value={f.qty} onChange={(e) => set({ qty: e.target.value }, "qty")} error={err.qty || (overMax ? `จำนวนที่ใช้ต้องไม่เกินจำนวนที่เบิกมา (${f.max!.toLocaleString()} ${f.unit})` : undefined)} helper={smi && f.max != null && !overMax && !err.qty ? `เบิกมา ${f.max.toLocaleString()} ${f.unit}` : undefined} />
+          <TextField label="จำนวนที่ใช้จริง" inputMode="numeric" placeholder="0" value={f.qty} onChange={(e) => {
+            /* เกินจำนวนที่เบิก → ล็อกเป็นจำนวนที่เบิกทันที (เจ้าของงาน 04/12/2569 · MTD-790 AC-07) */
+            const v = e.target.value;
+            set({ qty: smi && f.max != null && /^\d+$/.test(v.trim()) && Number(v) > f.max ? String(f.max) : v }, "qty");
+          }} error={err.qty || (overMax ? `จำนวนที่ใช้ต้องไม่เกินจำนวนที่เบิกมา (${f.max!.toLocaleString()} ${f.unit})` : undefined)} helper={smi && f.max != null && !overMax && !err.qty ? `เบิกมา ${f.max.toLocaleString()} ${f.unit}` : undefined} />
           {/* เจ้าของงาน 16 พ.ย. 2569: แก้ไขแล้วแก้หน่วยได้ (รวมอะไหล่เบิกคลัง) */}
           <SelectField label="หน่วย" placeholder="เลือกหน่วย" disabled={smi} value={f.unit} onChange={(e) => set({ unit: e.target.value }, "unit")} options={(smi && f.unit && !UNITS.includes(f.unit) ? [f.unit, ...UNITS] : UNITS).map((u) => ({ value: u, label: u }))} error={err.unit || undefined} />
         </div>
@@ -470,7 +474,7 @@ export function StepClose({
               </Alert>
             ) : (
               <Alert tone="info" title="ระบบจะแจ้งเตือนทางกระดิ่งในระบบก่อนประกันหมด 30 วัน และ 15 วัน">
-                30 วัน: หน่วยงานเจ้าของยานพาหนะ และ กบค. ตรวจสอบความสมบูรณ์ของยานพาหนะ หากพบชำรุดให้ผู้รับจ้างแก้ไขก่อนหมดประกัน · 15 วัน: หน่วยงานเจ้าของยานพาหนะ และ กบค. เตรียมเอกสารคืนเงินค้ำประกัน
+                30 วัน: กบค., กรย. และหน่วยงานเจ้าของยานพาหนะ ตรวจสอบความสมบูรณ์ของยานพาหนะ หากพบชำรุดให้ผู้รับจ้างแก้ไขก่อนหมดประกัน · 15 วัน: กบค., กรย. และหน่วยงานเจ้าของยานพาหนะ เตรียมเอกสารคืนเงินค้ำประกัน
               </Alert>
             )}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
