@@ -42,7 +42,7 @@
 - Technical: สถานะ → ทำไม → ทำอะไร → ตรวจอย่างไร → Change log
 
 ## บล็อกสถานะของ Feature (บนสุด)
-## สถานะ (อัปเดต DD/MM/25xx)
+## สถานะ
 - Stage: Brief | Prototype | Refinement | Customer confirm | Build | QA | Done
 - Gate: ผ่าน | ไม่ผ่าน | รอ — <เหตุผล/หลักฐาน>
 - ถัดไป: <action 1 ข้อ> — <ใคร>
@@ -79,6 +79,6 @@ Defect column = ที่อยู่ของ story ที่มี bug เป�
 ⭐️ Vaseline · ❤️ Peidmerge (ทีม, ถามก่อนใส่) · Open questions (มี OQ ที่ block) · Customer confirm (รอ กฟภ.) · Carry-over (ข้าม sprint)
 
 ## Health check ("เช็กสุขภาพ FLO MTD") — รายงานเท่านั้น
-H1 ไม่มี epic · H2 ค้าง backlog >3 วันทำการ · H3 ไม่มี/บล็อกสถานะเก่า >3 วันทำการ · H4 รอแต่ไม่มี tag/blocks/hold · H5 Done แต่ AC ไม่ครบหรือ Bug เปิด / Defect แต่ไม่มี Bug เปิด · H6 ข้อตกลงอยู่แค่ comment · H7 Coverage ขาด · H8 epic summary ว่าง/เก่า >7 วัน · H9 ไม่มีคนรับ · H10 scope ซ้ำ · H11 title ผิดรูปแบบ · H12 Bug ไม่มี fixes · H13 Discovery subtask ไม่ครบหรือค้าง column >5 วันทำการ · H14 JO ไม่มี epic Discovery deliverables หรือเอกสารไม่ครบ 8
+H1 ไม่มี epic · H2 ค้าง backlog >3 วันทำการ · H3 ไม่มีบล็อกสถานะ หรือการ์ดไม่ถูกแก้ >3 วันทำการ (ดูวันที่แก้ล่าสุดของ FLO · หัวข้อสถานะไม่ใส่วันที่) · H4 รอแต่ไม่มี tag/blocks/hold · H5 Done แต่ AC ไม่ครบหรือ Bug เปิด / Defect แต่ไม่มี Bug เปิด · H6 ข้อตกลงอยู่แค่ comment · H7 Coverage ขาด · H8 epic summary ว่าง/เก่า >7 วัน · H9 ไม่มีคนรับ · H10 scope ซ้ำ · H11 title ผิดรูปแบบ · H12 Bug ไม่มี fixes · H13 Discovery subtask ไม่ครบหรือค้าง column >5 วันทำการ · H14 JO ไม่มี epic Discovery deliverables หรือเอกสารไม่ครบ 8
 ตอบเป็นตาราง: กฎ | Item | เจอ | แนะนำ | ใครทำ
 ```

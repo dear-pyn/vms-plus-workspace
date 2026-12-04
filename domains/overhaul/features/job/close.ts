@@ -4,7 +4,8 @@ import type { CloseOut, PartUsed, StockReturn, WarrantyDays } from "../po/types"
 
 /** ระยะรับประกันสูงสุดที่รับ (วัน) — กันพิมพ์ผิดหลักมาก (ยังไม่เคาะเพดานจริง) */
 export const WARRANTY_MAX_DAYS = 3650;
-export const UNITS = ["ชิ้น", "ชุด", "ลิตร", "เส้น", "ลูก", "ตัว", "เมตร", "คู่", "กล่อง"];
+/** หน่วยตามตารางหน่วยในระบบ (เจ้าของงาน 03/12/2569 · MTD-789 AC-03) — ใช้ทั้งคลังสำรองและเพิ่มอะไหล่ขั้น 6 */
+export const UNITS = ["ชิ้น", "ถัง", "กระป๋อง", "กก.", "ลิตร", "เมตร", "คู่", "แพ็ค"];
 
 /** วันหมดอายุประกัน = วันเริ่ม + ระยะ (AC-S14: 09/11/2569 + 360 วัน = 04/11/2570) */
 export function warrantyEnd(start: string, days: WarrantyDays | null): string {

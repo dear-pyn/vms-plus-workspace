@@ -50,7 +50,9 @@ export const T = {
  *  {overhaul ระบบ xxx} = "Overhaul" + ชื่อ PO (เช่น "ซ่อมระบบเครื่องยนต์") ต่อด้วย {PO (ทะเบียน)} · ปลายทางตามคอลัมน์ "ปลายทาง" */
 export const ohName = (poName: string, key: string) => `Overhaul ${poName} ${key}`;
 export const N = {
-  /** 13 → หน่วยงาน คนเดียว */ apptSent: (key: string) => `ส่งยืนยัน ${key} สำเร็จ`,
+  /** 13 → หน่วยงาน คนเดียว */ apptSent: (step: 1 | 5, key: string, date: string) => step === 1
+    ? `กรุณาตอบรับนัดนำยานพาหนะ ${key} เข้าอู่ วันที่ ${date}`
+    : `กรุณาตอบรับนัดรับยานพาหนะ ${key} คืน วันที่ ${date}`,
   /** 15 → ตาม role กบค. (ตาม Toast) */ apptAccepted: (unit: string, key: string) => `หน่วยงาน ${unit} ของ ${key} ยืนยันนัดหมายแล้ว`,
   /** 17 → หน่วยงาน คนเดียว (ตาม Toast) */ intakeConfirmed: () => "ยืนยันรับยานพาหนะสำเร็จ",
   /** 25 → หัวหน้า กบค. (ผู้อนุมัติ) */ approvalSent: (oh: string) => `คำขอปิดงาน ${oh} รอการตอบรับ`,

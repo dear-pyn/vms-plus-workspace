@@ -71,7 +71,7 @@ export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
                       items={[
                         { label: "ดูรายละเอียด", icon: "quick_reference_all", onSelect: () => onOpen(r.id) },
                         { label: "แก้ไข", icon: "stylus", onSelect: () => onEdit(r.id) },
-                        { label: r.qty > 0 ? "ลบอะไหล่ (ต้องไม่มีคงเหลือ)" : "ลบอะไหล่", icon: "delete", danger: true, disabled: r.qty > 0, onSelect: () => onDelete(r.id) },
+                        { label: r.qty > 0 ? "ลบได้เมื่อคงเหลือเป็น 0" : "ลบอะไหล่", icon: "delete", danger: true, disabled: r.qty > 0, onSelect: () => onDelete(r.id) },
                       ]}
                     />
                   </Td>

@@ -26,7 +26,7 @@ export function ReserveFormModal({ item, all, onClose, onSave }: {
   const [name, setName] = useState(item?.matDetail ?? "");
   const [code, setCode] = useState(item?.matNo ?? "");
   const [qty, setQty] = useState(item ? String(item.qty) : "");
-  const [unit, setUnit] = useState(item?.unit ?? "");
+  const [unit, setUnit] = useState(item && UNITS.includes(item.unit) ? item.unit : "");
   const [price, setPrice] = useState(item?.price ? currency(item.price) : "");
   const [note, setNote] = useState(item?.note ?? "");
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});

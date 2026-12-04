@@ -171,7 +171,7 @@ description ยาวเกินที่ FLO รับ → ย้ายหั�
 Type `Epic` · ไม่ใส่ tag · ไม่ขึ้น board
 
 ```markdown
-## สถานะ (อัปเดต DD/MM/25xx)
+## สถานะ
 
 - Story: เสร็จ x / ทั้งหมด y · Coverage ขาด: n ข้อ
 - รอ: ไม่มี | OQ-xx จาก <ใคร>
@@ -235,7 +235,7 @@ Type `Epic` · ไม่ใส่ tag · ไม่ขึ้น board
 Type `Feature` · epic บังคับ · tag ทีม
 
 ```markdown
-## สถานะ (อัปเดต DD/MM/25xx)
+## สถานะ
 
 - Stage: Brief | Prototype | Refinement | Customer confirm | Build | QA | Done
 - Gate: ผ่าน | ไม่ผ่าน | รอ — <เหตุผล / หลักฐาน>
@@ -367,7 +367,7 @@ Status: `[ ]` ยังไม่ผ่าน · `[x]` ผ่านและม�
 Type `Bug` · epic เดียวกับ story · `add_related_item fixes <story>` บังคับ · tag ทีม
 
 ```markdown
-## สถานะ (อัปเดต DD/MM/25xx)
+## สถานะ
 
 - Severity: High | Medium | Low
 - Env: local | dev | SIT | UAT | PEA · build/commit: <sha>
@@ -402,7 +402,7 @@ Type `Bug` · epic เดียวกับ story · `add_related_item fixes <st
 Type `Technical` · epic ไม่บังคับ
 
 ```markdown
-## สถานะ (อัปเดต DD/MM/25xx)
+## สถานะ
 
 - ถัดไป: <action> — <ใคร>
 - รอ: ไม่มี | <อะไร>
@@ -471,7 +471,7 @@ Type `Technical` · epic ไม่บังคับ
 | --- | --- | --- |
 | H1 | Feature/Bug ไม่มี epic | ไม่รู้ว่าเป็นส่วนของอะไร |
 | H2 | อยู่ backlog ไม่มี stage ในบล็อกสถานะ นานเกิน 3 วันทำการ | ตกหล่น |
-| H3 | ไม่มีบล็อกสถานะ หรือ อัปเดตเก่ากว่า 3 วันทำการ (การ์ดบน board) | สถานะไม่จริง |
+| H3 | ไม่มีบล็อกสถานะ หรือการ์ดไม่ถูกแก้เกิน 3 วันทำการ (ดูวันที่แก้ล่าสุดของ FLO) (การ์ดบน board) | สถานะไม่จริง |
 | H4 | `รอ:` ไม่ว่าง แต่ไม่มี tag / `blocks` / hold | รอแต่ไม่มีใครเห็น |
 | H5 | อยู่ Done แต่ AC ยังไม่ `[x]` ครบ หรือมี Bug เปิดที่ `fixes` · อยู่ Defect แต่ไม่มี Bug เปิด | ผ่าน gate ทั้งที่ไม่ครบ / column ไม่ตรง |
 | H6 | comment ใหม่กว่า Change log และมีคำว่า AC / เปลี่ยน / ตัดสิน / เคลียร์ | ข้อตกลงอยู่แค่ใน comment |

@@ -58,7 +58,9 @@ export function IntakeApproval({
     try { if (await onReject(reason.trim())) setAsk(false); } finally { setBusy(false); }
   }
 
-  const pending = mine?.sentAt && !mine.result;
+  if (!intake || !mine) return <EmptyState kind="data-empty" title="ไม่พบคำขอเซ็นลงนาม" />;
+
+  const pending = mine.sentAt && !mine.result;
   /* เจ้าของงาน 18 พ.ย. 2569 "หน้าเซ็นลงนามมอบรถ ให้เหมือนรายคันเลยแต่เป็นแบบ view only":
      หัวหน้า + ปุ่ม "เซ็นลงนาม" ขวาบน (แบบหน้าตอบรับนัดหมาย/อนุมัติปิดงาน) · ข้อมูลยานพาหนะ (แบบหน้ารายคัน) · ขั้น 2 ตรวจรับยานพาหนะ (StepIntake readOnly) */
   return (
@@ -83,17 +85,7 @@ export function IntakeApproval({
           )
         }
       />
-      {!intake || !mine ? (
-        <>
-          <EmptyState kind="data-empty" title="ไม่พบคำขอเซ็นลงนาม" description="คำขอนี้ถูกยกเลิกหรือส่งใหม่แล้ว ดูคำขอล่าสุดจากแจ้งเตือน" />
-          <div>
-            <Button variant="tertiary" iconLeft="arrow_back" onClick={onBackToJob}>
-              ต้นแบบ: กลับหน้างานรายคัน (กบค.)
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
+      {(        <>
           {mine.result === "rejected" && (
             <Alert title={`ปฏิเสธการลงนามแล้ว · ${mine.at ?? ""}`}>
               เหตุผล: {mine.reason} · กบค. จะแก้ไขข้อมูลแล้วส่งให้เซ็นใหม่

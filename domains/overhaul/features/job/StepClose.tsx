@@ -206,7 +206,7 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="จำนวนที่ใช้จริง" inputMode="numeric" placeholder="0" value={f.qty} onChange={(e) => set({ qty: e.target.value }, "qty")} error={err.qty || (overMax ? `จำนวนที่ใช้ต้องไม่เกินจำนวนที่เบิกมา (${f.max!.toLocaleString()} ${f.unit})` : undefined)} helper={smi && f.max != null && !overMax && !err.qty ? `เบิกมา ${f.max.toLocaleString()} ${f.unit}` : undefined} />
           {/* เจ้าของงาน 16 พ.ย. 2569: แก้ไขแล้วแก้หน่วยได้ (รวมอะไหล่เบิกคลัง) */}
-          <SelectField label="หน่วย" placeholder="เลือกหน่วย" disabled={smi} value={f.unit} onChange={(e) => set({ unit: e.target.value }, "unit")} options={UNITS.map((u) => ({ value: u, label: u }))} error={err.unit || undefined} />
+          <SelectField label="หน่วย" placeholder="เลือกหน่วย" disabled={smi} value={f.unit} onChange={(e) => set({ unit: e.target.value }, "unit")} options={(smi && f.unit && !UNITS.includes(f.unit) ? [f.unit, ...UNITS] : UNITS).map((u) => ({ value: u, label: u }))} error={err.unit || undefined} />
         </div>
         {/* จำนวนอะไหล่เก่าย้ายมากรอกใน modal (17 พ.ย. 2569) · ไม่บังคับ ว่าง = 0 */}
         <TextField label="จำนวนอะไหล่เก่า" optional inputMode="numeric" placeholder="0" readOnly={smi} value={f.oldQty} onChange={(e) => set({ oldQty: e.target.value.replace(/\D/g, "") })} />
@@ -325,7 +325,7 @@ export function StepClose({
     onNotify(f.id ? "แก้ไขอะไหล่สำเร็จ" : "เพิ่มอะไหล่สำเร็จ");
     setModal(null);
   }
-  const openEdit = (cat: Cat, p: PartUsed) => setModal({ id: p.id, cat, name: p.name, code: p.code ?? "", qty: String(p.qty), unit: p.unit, price: missingPrice(p) ? "" : currency(p.price), oldQty: p.oldQty ? String(p.oldQty) : "", remark: p.remark ?? "", ...(storeRow(p) ? { max: returned ? p.qty : p.withdrawn ?? p.qty } : {}) });
+  const openEdit = (cat: Cat, p: PartUsed) => setModal({ id: p.id, cat, name: p.name, code: p.code ?? "", qty: String(p.qty), unit: storeRow(p) || UNITS.includes(p.unit) ? p.unit : "", price: missingPrice(p) ? "" : currency(p.price), oldQty: p.oldQty ? String(p.oldQty) : "", remark: p.remark ?? "", ...(storeRow(p) ? { max: returned ? p.qty : p.withdrawn ?? p.qty } : {}) });
   const daysError = () => (!d.warranty.on ? "" : !d.warranty.days ? "กรุณาระบุจำนวนวันที่รับประกัน" : d.warranty.days > WARRANTY_MAX_DAYS ? `จำนวนวันที่รับประกันต้องไม่เกิน ${WARRANTY_MAX_DAYS.toLocaleString()} วัน` : "");
   function validate(): boolean {
     const e: Record<string, string> = {
