@@ -58,7 +58,8 @@ export function IntakeApproval({
     try { if (await onReject(reason.trim())) setAsk(false); } finally { setBusy(false); }
   }
 
-  if (!intake || !mine) return <EmptyState kind="data-empty" title="ไม่พบคำขอเซ็นลงนาม" />;
+  /* MTD-858 AC-06: ไม่ใช่ผู้ลงนาม = ไม่เห็นทะเบียน PO ผู้ลงนาม หรือข้อมูลตรวจรับ */
+  if (!intake || !mine) return <EmptyState kind="data-empty" title="ไม่พบคำขอเซ็นลงนาม" description="คำขอนี้ถูกยกเลิกหรือส่งใหม่แล้ว ดูคำขอล่าสุดจากแจ้งเตือน" />;
 
   const pending = mine.sentAt && !mine.result;
   /* เจ้าของงาน 18 พ.ย. 2569 "หน้าเซ็นลงนามมอบรถ ให้เหมือนรายคันเลยแต่เป็นแบบ view only":
@@ -70,7 +71,7 @@ export function IntakeApproval({
         title={plate}
         subtitle={`เซ็นลงนามการรับมอบยานพาหนะ ตาม ${poId} · ผู้ลงนาม ${me?.name ?? "—"}`}
         badge={
-          mine?.result === "approved" ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : mine?.result === "rejected" ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : pending ? undefined : <OutlineBadge tone="disabled">ไม่มีคำขอ</OutlineBadge>
+          mine?.result === "approved" ? <Pill tone="success">{mine.at ? `เซ็นลงนามแล้ว · ${mine.at}` : "เซ็นลงนามแล้ว"}</Pill> : mine?.result === "rejected" ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : pending ? undefined : <OutlineBadge tone="disabled">ไม่มีคำขอ</OutlineBadge>
         }
         actions={
           pending && (

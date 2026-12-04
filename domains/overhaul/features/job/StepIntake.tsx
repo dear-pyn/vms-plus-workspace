@@ -236,7 +236,7 @@ export function StepIntake({
             ① ยังไม่เลือก = ช่องเปิด (placeholder) · ปุ่ม "เซ็นลงนาม" ปิด
             ② เลือกแล้ว = ช่องเปิด · "เซ็นลงนาม" เปิด → แจ้งเตือนให้คนนั้นเซ็นรับทราบจากหน้าเซ็นลงนาม
             ③ ส่งแล้ว = ช่องปิด · ปุ่ม "แก้ไข" เปิด (ยังไม่เซ็น → กลับไป ②) · เซ็นแล้ว (Confirm) = ช่องปิด + Pill "เซ็นลงนามแล้ว" ไม่มีแก้ไข
-            ⑤ ถูกปฏิเสธ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) = ช่องเปิด + Alert เหตุผล + ประวัติ · ข้อมูลขั้น 2 ปลดล็อก · "เซ็นลงนาม" = ส่งใหม่
+            ⑤ ถูกปฏิเสธ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) = ช่องเปิด + Alert เหตุผลล่าสุด (ไม่มีประวัติ/ตัวนับ · OQ-08) · ข้อมูลขั้น 2 ปลดล็อก · "เซ็นลงนาม" = ส่งใหม่
             component: Input dropdown (Combobox · disabled) · Secondary button md · `Pill outline` Success/Warning — ไฟล์ Component VMS Plus · ภาพ UAT handover sign */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Signer label="ผู้ส่งมอบยานพาหนะ" info={GIVER_INFO} error={fieldError("delivererId")} side="หน่วยงาน" unit="หน่วยงาน" planned={defaultDeliverer} value={shown.delivererId} onChange={(v) => setF((x) => ({ ...x, delivererId: v }))} intake={intake} staff={staff} locked={signerLocked} allowSend={!readOnly} warnLock={!intakeLocked(intake)} onSend={requestSign} blocked={busy || uploading || (!intakeLocked(intake) && Object.keys(currentErrors).some((k) => k !== "delivererId" && k !== "receiverId"))} />
@@ -319,7 +319,8 @@ function Signer({ label, info, side, unit, value, onChange, intake, staff, locke
         </Alert>
       )}
       {signed ? (
-        <Pill tone="success">เซ็นลงนามแล้ว</Pill>
+        /* MTD-858 Q-03 / AC-09: วัน-เวลาที่เซ็นต่อท้าย (ข้อมูลเดิมก่อนมีฟีเจอร์ไม่มีเวลา) */
+        <Pill tone="success">{sent?.at ? `เซ็นลงนามแล้ว · ${sent.at}` : "เซ็นลงนามแล้ว"}</Pill>
       ) : canSend ? (
         <Button variant="secondary" disabled={blocked || !value} loading={busy} onClick={() => (warnLock ? setAsk(true) : void send())}>
           เซ็นลงนาม
