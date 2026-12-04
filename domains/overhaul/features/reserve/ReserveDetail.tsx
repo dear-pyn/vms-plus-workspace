@@ -39,6 +39,10 @@ export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: Reserv
         <DataTable label="ประวัติการเคลื่อนไหว" cols={[180, 200, 220, 140, 140, 220]}>
           <thead><tr><Th>วันที่</Th><Th>รายการ</Th><Th>อ้างอิง</Th><Th>จำนวน</Th><Th>คงเหลือ</Th><Th>ผู้ทำรายการ</Th></tr></thead>
           <tbody>
+            {/* MTD-827 empty state: ปกติมีแถว "เพิ่ม" ตั้งแต่สร้างเสมอ · ข้อมูลนำเข้า/ข้อมูลเก่าที่ไม่มีประวัติ แสดงแถวเดียวแทนตารางว่าง */}
+            {!moves.length && (
+              <tr><Td colSpan={6} className="text-center text-gray-600">ยังไม่มีประวัติการเคลื่อนไหว</Td></tr>
+            )}
             {moves.map((m, i) => (
               <tr key={i}>
                 <Td className="tabular-nums">{m.at}</Td>
