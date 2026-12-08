@@ -43,14 +43,14 @@ export const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: T
   APPROVED: { label: "อนุมัติแล้ว รอเบิกจ่าย", tone: "info" },
   COMPLETED: { label: "เบิกจ่ายสำเร็จ", tone: "success" },
   PARTIALLY_COMPLETED: { label: "เบิกจ่ายสำเร็จบางรายการ", tone: "success" },
-  CANCELLED: { label: "ยกเลิกแล้ว", tone: "gray" },
+  CANCELLED: { label: "ยกเลิก", tone: "gray" } /* MTD-788 เจ้าของงาน 08/12/2569 · คลังสำรองยังใช้ "ยกเลิกแล้ว" */,
   UNKNOWN: { label: "ไม่ทราบสถานะ", tone: "gray" },
   /* สถานะฝั่ง VMS Plus (MTD-788 AC-21) — 2 ธ.ค. 2569 */
   SENDING: { label: "กำลังส่งไป Smart Inventory", tone: "info" },
   SEND_FAILED: { label: "ส่งไม่สำเร็จ", tone: "error" },
 };
 /** ลำดับสถานะตอนเรียง: ต้องแก้/รอดำเนินการก่อน → อนุมัติ/เบิกแล้ว → ยกเลิก · ไม่รู้จัก = ท้าย */
-const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกแล้ว", "เบิกจ่ายสำเร็จ", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
+const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกแล้ว", "เบิกจ่ายสำเร็จ", "ยกเลิก", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
 const statusRank = (label: string) => { const i = STATUS_ORDER.indexOf(label); return i < 0 ? STATUS_ORDER.length : i; };
 const STATUS: Record<Requisition["status"], { label: string; tone: Tone }> = {
   pending: { label: "รอเบิกจากคลัง", tone: "warning" },

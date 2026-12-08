@@ -218,10 +218,9 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       onNotify("ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", "error", res.error?.text);
       return true;
     }
-    if (res?.status === "SENDING" || res?.status === "UNKNOWN") {
-      onNotify(res.status === "SENDING" ? "กำลังส่งใบเบิกไป Smart Inventory" : "ยังไม่ทราบผลการส่งใบเบิก", "info");
-      return false;
-    }
+    /* MTD-788 AC-18 (เจ้าของงาน 08/12/2569): ส่งช้า/ยังไม่ทราบผล → ไม่มี toast · modal ยังเปิด ข้อมูลยังอยู่
+       กดยืนยันอีกครั้ง = ตรวจผลใบเดิมด้วย Idempotency-Key เดิม ไม่สร้างใบใหม่ */
+    if (res?.status === "SENDING" || res?.status === "UNKNOWN") return false;
     if (!stock.issue(lines.filter((line) => line.stockSource?.warehouse === "spare").map((line) => ({
       itemId: line.stockSource?.itemId, qty: line.qty, operation: `issue:${added.id}:${line.partId}`,
     })), reference)) {
