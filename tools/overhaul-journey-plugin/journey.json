@@ -1,0 +1,211 @@
+{
+  "revision": "r22 · prototype 49d6e06",
+  "status": "ฉบับร่างสำหรับทบทวน",
+  "phases": [
+    [0, 3, "เปิดเมนู สร้างแผนและ Purchase Order"],
+    [3, 3, "ขั้น 1–2 · นำเข้าอู่และลงนาม"],
+    [6, 2, "ขั้น 3–4 · ติดตามและตรวจรับงาน"],
+    [8, 4, "ขั้น 5–7 · ส่งคืน ปิดงานและอนุมัติ"]
+  ],
+  "lanes": [
+    ["kbc", "กบค.\nผู้วางแผนและดูแลงาน"],
+    ["agency", "หน่วยงานเจ้าของ\nยานพาหนะ"],
+    ["signer", "ผู้ส่งมอบและผู้รับมอบ\nผู้ลงนามสองฝ่าย"],
+    ["approver", "ผู้อนุมัติปิดงาน\nที่ กบค. เลือก"],
+    ["system", "ระบบ VMS Plus\nหน้าจอและผลที่ระบบแสดง"],
+    ["planStatus", "สถานะแผน"],
+    ["poStatus", "Purchase Order\nตัวเลขบนหน้ารายการ"],
+    ["vehicleStatus", "สถานะยานพาหนะ"],
+    ["noti", "Noti"]
+  ],
+  "notificationGroups": [
+    [3, "ขั้น 1 · ส่งมอบยานพาหนะ"],
+    [4, "ขั้น 2 · ลงนาม"],
+    [5, "ขั้น 2 · ยืนยันรับยานพาหนะ"],
+    [6, "ขั้น 3 · เบิกอะไหล่"],
+    [8, "ขั้น 5 · นัดรับยานพาหนะ"],
+    [10, "ขั้น 7 และหลังปิดงาน"]
+  ],
+  "nodes": [
+    ["start", 0, "kbc", "terminal", "Start"],
+    ["plan", 1, "kbc", "action", "สร้างแผน Overhaul\nเลือกยานพาหนะ ระบุงบ\nและแนบเอกสาร"],
+    ["po", 2, "kbc", "action", "สร้าง Purchase Order\nเลือกอู่และยานพาหนะ\nแนบใบสั่งจ้าง"],
+    ["input", 3, "kbc", "decision", "ขั้น 1\nการส่งมอบยานพาหนะ\nมีนัดหมายหรือไม่"],
+    ["replyIn", 3, "agency", "action", "เลือกวันนำเข้า\nหรือตอบปฏิเสธ"],
+    ["directIn", 4, "kbc", "display", "บันทึกวันนำเข้า\nกรณีไม่มีนัด", -1],
+    ["intake", 4, "kbc", "action", "ขั้น 2 · ตรวจรับ\nเลือกผู้ส่งมอบและผู้รับมอบ\nแล้วส่งคำขอลงนาม", 1],
+    ["sign", 4, "signer", "action", "ผู้ลงนามทั้งสองฝ่าย\nเปิดคำขอของตน\nเซ็นหรือปฏิเสธ"],
+    ["signed", 5, "signer", "decision", "ลงนามครบ\nสองฝ่ายหรือยัง"],
+    ["progress", 6, "kbc", "action", "ขั้น 3 · ติดตามงานซ่อม\nบันทึกความคืบหน้า\nเบิกอะไหล่ได้ตามจำเป็น"],
+    ["inspect", 7, "kbc", "action", "ขั้น 4 · แนบ Safety Inspection\nอย่างน้อย 1 ไฟล์\nแล้วยืนยันตรวจรับงาน"],
+    ["output", 8, "kbc", "decision", "ขั้น 5\nนัดรับยานพาหนะ\nมีนัดหมายหรือไม่"],
+    ["replyOut", 8, "agency", "action", "เลือกวันรับคืน\nหรือตอบปฏิเสธ"],
+    ["close", 9, "kbc", "action", "ขั้น 6 · ปิดงาน\nระบุอะไหล่ใช้จริง หมวด\nราคา และค่าแรง"],
+    ["send", 10, "kbc", "action", "ขั้น 7 · ยืนยันการส่งอนุมัติ\nเลือกผู้อนุมัติและส่งคำขอ"],
+    ["approve", 10, "approver", "decision", "อนุมัติ\nหรือส่งกลับ"],
+    ["done", 11, "approver", "terminal", "End"],
+    ["planScreen", 1, "system", "display", "รายละเอียดแผน Overhaul\nดูข้อมูลยานพาหนะ · ดูข้อมูลการซ่อม · ระบุราคา"],
+    ["jobScreen", 2, "system", "display", "เปิดหน้างานรายคันจาก Purchase Order"],
+    ["appointmentScreen", 3, "system", "display", "ตอบรับนัดหมาย\nแสดงรายการของหน่วยงาน", -1],
+    ["signScreen", 4, "system", "display", "รอเซ็นลงนาม\nแสดงคำขอที่รอผู้ลงนามคนนั้น"],
+    ["partsScreen", 6, "system", "display", "ใบเบิกอะไหล่รายคัน · คลังสำรอง / Smart Inventory (จำลอง)"],
+    ["safetyScreen", 7, "system", "display", "ตรวจรับงาน Overhaul"],
+    ["outScreen", 8, "system", "display", "ตอบรับนัดหมาย\nไม่มีนัด → บันทึกวันส่งมอบคืน", -1],
+    ["closeScreen", 9, "system", "display", "ปิดงาน Overhaul\nใช้อะไหล่อย่างน้อย 1 รายการ\nและกรอกค่าแรงมากกว่า 0", -1],
+    ["planWaitingPO", 1, "planStatus", "planStatus", "รอเลข PO"],
+    ["planActive", 2, "planStatus", "planStatus", "กำลังดำเนินการ PO"],
+    ["planDone", 10, "planStatus", "planStatus", "อนุมัติ PO"],
+    ["openStatus", 2, "vehicleStatus", "status", "รอนัดหมายนำรถเข้าอู่"],
+    ["repairStatus", 6, "vehicleStatus", "status", "กำลังซ่อม"],
+    ["closeStatus", 9, "vehicleStatus", "status", "อยู่ระหว่างปิดงาน"],
+    ["doneStatus", 10, "vehicleStatus", "status", "รออนุมัติปิดงาน\nปฏิเสธการอนุมัติปิดงาน\nเสร็จสิ้น"],
+    ["entry", 0, "system", "display", "เมนู Overhaul\nรายการแผน Overhaul"],
+    ["signWait", 5, "vehicleStatus", "status", "รอตรวจรับรถ"],
+    ["inspectStatus", 7, "vehicleStatus", "status", "อยู่ระหว่างรอตรวจ\nรอนัดหมาย"],
+    ["closeCheck", 9, "system", "display", "ถ้ายังเบิกจ่ายไม่สำเร็จ\nระบบเตือนและให้เลือกปิดต่อ", 1],
+    ["approvalScreen", 10, "system", "display", "อนุมัติปิดงาน\nแสดงงานของผู้อนุมัติที่เลือก", -1],
+    ["intakeNext", 5, "kbc", "action", "กบค. กดถัดไป\nยืนยันรับยานพาหนะ"],
+    ["statusIn", 3, "vehicleStatus", "status", "รอหน่วยงานตอบรับเข้าอู่\nหน่วยงานตอบรับเข้าอู่แล้ว\nหน่วยงานปฏิเสธเข้าอู่"],
+    ["statusOut", 8, "vehicleStatus", "status", "รอหน่วยงานตอบรับรถ\nหน่วยงานตอบรับรถแล้ว\nหน่วยงานปฏิเสธรับรถ"],
+    ["oldIn", 3, "system", "display", "นัดนี้ถูกเปลี่ยนแล้ว / นัดนี้ถูกเปลี่ยนเป็นไม่มีการนัดหมายแล้ว\nตอบนัดเดิมไม่ได้", 1],
+    ["oldOut", 8, "system", "display", "นัดนี้ถูกเปลี่ยนแล้ว / นัดนี้ถูกเปลี่ยนเป็นไม่มีการนัดหมายแล้ว\nตอบนัดเดิมไม่ได้", 1],
+    ["poProgress", 2, "poStatus", "poStatus", "ดำเนินการแล้ว x/n คัน"]
+  ],
+  "links": [
+    ["start", "plan", "เปิดเมนู Overhaul", "main"],
+    ["plan", "po", "", "main"],
+    [
+      "po",
+      "input",
+      "",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "input",
+      "replyIn",
+      "มีนัด",
+      "main",
+      ["BOTTOM", "TOP"]
+    ],
+    [
+      "input",
+      "directIn",
+      "ไม่มีนัด",
+      "main",
+      ["TOP", "LEFT"]
+    ],
+    [
+      "replyIn",
+      "intake",
+      "ตอบรับ",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "replyIn",
+      "input",
+      "ปฏิเสธ · แก้นัด",
+      "return",
+      ["LEFT", "LEFT"]
+    ],
+    [
+      "directIn",
+      "intake",
+      "",
+      "main",
+      ["BOTTOM", "TOP"]
+    ],
+    [
+      "intake",
+      "sign",
+      "",
+      "main",
+      ["BOTTOM", "TOP"]
+    ],
+    [
+      "sign",
+      "signed",
+      "",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "signed",
+      "intake",
+      "ปฏิเสธ · แก้และส่งคำขอใหม่",
+      "return",
+      [
+        [0.25, 0.25],
+        "RIGHT"
+      ]
+    ],
+    [
+      "signed",
+      "intakeNext",
+      "เซ็นครบสองฝ่าย",
+      "main",
+      ["TOP", "BOTTOM"]
+    ],
+    ["intakeNext", "progress", "", "main"],
+    ["progress", "inspect", "ล่าสุด 100% · กดซ่อมสำเร็จ", "main"],
+    ["inspect", "output", "", "main"],
+    [
+      "output",
+      "replyOut",
+      "มีนัด",
+      "main",
+      ["BOTTOM", "TOP"]
+    ],
+    [
+      "output",
+      "close",
+      "ไม่มีนัด · บันทึกวันส่งคืน",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "replyOut",
+      "close",
+      "ตอบรับ",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "replyOut",
+      "output",
+      "ปฏิเสธ · แก้นัด",
+      "return",
+      ["LEFT", "LEFT"]
+    ],
+    ["close", "send", "", "main"],
+    [
+      "send",
+      "approve",
+      "",
+      "main",
+      ["BOTTOM", "TOP"]
+    ],
+    [
+      "approve",
+      "close",
+      "ส่งกลับแก้ไข",
+      "return",
+      ["LEFT", "BOTTOM"]
+    ],
+    [
+      "approve",
+      "done",
+      "อนุมัติ",
+      "main",
+      ["RIGHT", "LEFT"]
+    ],
+    [
+      "signed",
+      "sign",
+      "ยังไม่ครบ · รออีกฝ่าย",
+      "return",
+      ["BOTTOM", "BOTTOM"]
+    ]
+  ]
+}

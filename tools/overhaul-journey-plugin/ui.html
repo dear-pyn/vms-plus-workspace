@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 20px; font: 14px/1.5 system-ui, sans-serif; color: #18233a; background: #fff; }
+    h1 { margin: 0; font-size: 20px; }
+    button { border: 0; border-radius: 7px; background: #224fa4; color: #fff; padding: 10px 14px; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    #navigation { border-top: 1px solid #dce3ee; margin-top: 16px; padding-top: 14px; }
+    select { display: block; margin: 6px 0 12px; max-width: 100%; font: inherit; }
+    [data-error] { color: #a72323; }
+  </style>
+</head>
+<body>
+  <h1>Overhaul User Journey</h1>
+  <p>วางเส้นทางตั้งแต่เริ่มเรื่องจนปิดงาน พร้อมผู้รับผิดชอบ สิ่งที่ทำ และผลลัพธ์แต่ละช่วง</p>
+  <div><button id="build" type="button">วาง User Journey</button></div>
+  <div id="navigation" hidden>
+    <label for="phase">ข้ามไปยังช่วง</label>
+    <select id="phase"></select>
+    <button id="overview" type="button">ดูทั้งบอร์ด</button>
+  </div>
+  <p id="status" role="status"></p>
+  <script>
+    const button = document.getElementById("build");
+    const navigation = document.getElementById("navigation");
+    const phase = document.getElementById("phase");
+    const focus = (phaseIndex) => parent.postMessage({ pluginMessage: { type: "focus", phaseIndex } }, "*");
+    phase.onchange = () => focus(Number(phase.value));
+    document.getElementById("overview").onclick = () => { phase.value = "-1"; focus(-1); };
+    const status = document.getElementById("status");
+    button.onclick = () => {
+      button.disabled = true;
+      status.removeAttribute("data-error");
+      status.textContent = "กำลังวาง User Journey…";
+      parent.postMessage({ pluginMessage: { type: "build" } }, "*");
+    };
+    window.onmessage = ({ data }) => {
+      const result = data?.pluginMessage;
+      if (result?.navigationError) {
+        status.textContent = result.navigationError;
+        status.setAttribute("data-error", "");
+        return;
+      }
+      if (typeof result?.ok !== "boolean") return;
+      if (result.ok) {
+        phase.replaceChildren(new Option("เลือกช่วง", "-1"), ...result.phases.map((label, index) => new Option(label, String(index))));
+        navigation.hidden = false;
+      }
+      status.textContent = result.message;
+      status.toggleAttribute("data-error", !result.ok);
+      button.disabled = false;
+    };
+  </script>
+</body>
+</html>
