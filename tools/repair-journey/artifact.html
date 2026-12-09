@@ -1,0 +1,262 @@
+<title>งานซ่อม User Journey</title>
+<meta name="claude:search" content="Swimlane user journey of the vehicle repair flow, read left to right with a row per role: requester, unit head, regional office, central repair office, closing approver, system screens, job status and notifications. Each step shows who acts, the screen, the status code and the alert, with warning marks where the current build differs from the intended flow. Also called a service blueprint or swimlane process map.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: swimlane board อ่านซ้าย→ขวา · แถว = ผู้รับผิดชอบ · คอลัมน์ = ลำดับงาน · หัวแถวติดซ้ายขณะเลื่อน */
+:root {
+  --bg: #F7F9FC; --surface: #FFFFFF; --fg: #18233A; --muted: #5A6880; --rule: #D5DEEA;
+  --lane-a: #F1F7FC; --lane-b: #F8FBFE; --lane-stroke: #CFE4F6;
+  --action: #C2E5FF; --action-s: #3DADFF;
+  --decision: #DCCCFF; --decision-s: #874FFF;
+  --display: #C6FAF6; --display-s: #3FC4B8; --sys-lane: #E9FAF4;
+  --plan: #E6D8FF; --plan-s: #874FFF; --plan-lane: #F3EAFF;
+  --po: #EAF2D0; --po-s: #9BA952; --po-lane: #F3F7E5;
+  --veh: #FFECBD; --veh-s: #E2B032; --veh-lane: #FFF6D9;
+  --noti: #FFD6DF; --noti-s: #DC5075; --noti-lane: #FFF0F4;
+  --terminal: #FFFFFF; --terminal-s: #757575;
+  --font: "IBM Plex Sans Thai", "Noto Sans Thai", "Sukhumvit Set", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1522; --surface: #182133; --fg: #E6ECF5; --muted: #9AA8BF; --rule: #2B3850;
+  --lane-a: #141C2B; --lane-b: #172030; --lane-stroke: #263A55;
+  --action: #173A57; --action-s: #4FB6FF; --decision: #2F2452; --decision-s: #A57CFF;
+  --display: #133F3C; --display-s: #45CFC2; --sys-lane: #12282A;
+  --plan: #2C2250; --plan-s: #A57CFF; --plan-lane: #1C1830;
+  --po: #2B3218; --po-s: #B4C46A; --po-lane: #1B1F14;
+  --veh: #3E3214; --veh-s: #E8BE50; --veh-lane: #241F12;
+  --noti: #4A1D2A; --noti-s: #F07A99; --noti-lane: #26161C;
+  --terminal: #182133; --terminal-s: #9AA8BF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1522; --surface: #182133; --fg: #E6ECF5; --muted: #9AA8BF; --rule: #2B3850;
+  --lane-a: #141C2B; --lane-b: #172030; --lane-stroke: #263A55;
+  --action: #173A57; --action-s: #4FB6FF; --decision: #2F2452; --decision-s: #A57CFF;
+  --display: #133F3C; --display-s: #45CFC2; --sys-lane: #12282A;
+  --plan: #2C2250; --plan-s: #A57CFF; --plan-lane: #1C1830;
+  --po: #2B3218; --po-s: #B4C46A; --po-lane: #1B1F14;
+  --veh: #3E3214; --veh-s: #E8BE50; --veh-lane: #241F12;
+  --noti: #4A1D2A; --noti-s: #F07A99; --noti-lane: #26161C;
+  --terminal: #182133; --terminal-s: #9AA8BF; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; }
+.page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-direction: column; gap: 10px; max-width: 1100px; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; text-wrap: balance; }
+.meta { color: var(--muted); font-size: 13px; }
+.how { margin: 0; max-width: 68ch; line-height: 1.6; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 18px; border: 2px solid; box-sizing: border-box; display: inline-block; }
+.sw.round { border-radius: 50%; } .sw.dia { transform: rotate(45deg) scale(.8); } .sw.sq { border-radius: 3px; }
+.sw.dash { width: 26px; height: 0; border-width: 2px 0 0; border-style: dashed; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump button { font: inherit; font-size: 13px; border: 1.5px solid var(--decision-s); background: var(--decision); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.jump button:focus-visible { outline: 3px solid var(--action-s); outline-offset: 2px; }
+.scroller { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.board { position: relative; display: grid; width: max-content; }
+.lanebg { grid-column: 1 / -1; border-bottom: 1px solid var(--lane-stroke); z-index: 0; }
+.lab { position: sticky; left: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 16px 14px; font-weight: 600; line-height: 1.45; white-space: pre-line; background: inherit; border-right: 1px solid var(--lane-stroke); box-shadow: 4px 0 8px -6px rgba(0,0,0,.25); }
+.lab small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.cell { z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 22px 12px; min-width: 0; }
+.cell.fill { align-items: stretch; padding: 12px 8px; }
+.cell.fill .n { flex: 1; }
+.cell.top { justify-content: flex-start; }
+.phase { z-index: 2; margin: 14px 4px 10px; padding: 10px 14px; border-radius: 8px; background: var(--decision); border: 1.5px solid var(--decision-s); font-weight: 700; font-size: 15px; scroll-margin-left: 190px; }
+.gap { z-index: 1; display: flex; justify-content: center; }
+.gap::after { content: ""; width: 3px; background: var(--action-s); opacity: .35; border-radius: 2px; }
+.n { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-line; line-height: 1.45; font-size: 12.5px; border: 2px solid; }
+.n.terminal { width: 70px; height: 70px; border-radius: 50%; background: var(--terminal); border-color: var(--terminal-s); }
+.n.action { width: 156px; height: 156px; border-radius: 50%; background: var(--action); border-color: var(--action-s); font-weight: 600; padding: 14px; }
+.n.decision { width: 176px; height: 176px; border: 0; font-weight: 600; padding: 40px; }
+.n.decision svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; }
+.n.decision polygon { fill: var(--decision); stroke: var(--decision-s); stroke-width: 2; }
+.n.display { width: 196px; min-height: 52px; padding: 10px 12px; border-radius: 8px; background: var(--display); border-color: var(--display-s); }
+.cell.fill .n.display { width: auto; font-size: 13.5px; }
+.n.planStatus { width: 180px; min-height: 52px; padding: 10px; background: var(--plan); border-color: var(--plan-s); border-radius: 4px; }
+.n.poStatus { width: 180px; min-height: 52px; padding: 10px; background: var(--po); border-color: var(--po-s); border-radius: 4px; }
+.n.status { width: 196px; min-height: 52px; padding: 10px; background: var(--veh); border-color: var(--veh-s); border-radius: 4px; }
+.nh { font-weight: 700; font-size: 13px; text-align: center; color: var(--fg); }
+.card { box-sizing: border-box; width: 100%; background: var(--noti); border: 2px solid var(--noti-s); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; }
+.card .ref { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--noti-s); }
+.card .msg { font-weight: 600; }
+.card .to { color: var(--muted); white-space: pre-line; }
+svg.wires { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+svg.wires path { fill: none; stroke-width: 2; }
+svg.wires text { font: 600 12px var(--font); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.notes { max-width: 900px; display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
+.notes h2 { margin: 6px 0 0; font-size: 17px; }
+.notes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { .scroller { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+  <header>
+    <h1>งานซ่อม User Journey</h1>
+    <div class="meta" id="meta"></div>
+    <p class="how">อ่านจากซ้ายไปขวา แต่ละแถวคือผู้รับผิดชอบ แถวล่างแสดงหน้าจอ สถานะ และแจ้งเตือนที่เกิดในขั้นเดียวกัน เลื่อนบอร์ดไปด้านข้างได้ หัวแถวจะค้างอยู่ทางซ้าย</p>
+    <div class="legend" id="legend"></div>
+    <nav class="jump" id="jump" aria-label="ข้ามไปยังช่วง"></nav>
+  </header>
+  <div class="scroller" id="scroller"><div class="board" id="board"></div></div>
+  <section class="notes">
+    <h2>หมายเหตุ</h2>
+    <ul>
+      <li>ฉบับร่างสำหรับทบทวน ลำดับงานอิงโค้ด main 09/12/2569 (status_transitions ใน maintain-d-be และหน้างานซ่อมใน maintain-d-fe) และที่ลองบน UAT 20 พ.ย. 2569 ยังไม่ใช่ requirement ที่ลูกค้ายืนยัน</li>
+      <li>ชื่อสถานะใช้ตามตารางสถานะใน maintain-d-be · กล่องที่มี ⚠ คือจุดที่โค้ดหรือ UAT ยังไม่ตรงกับ flow ที่ควรเป็น (G3–G7 ในแท็บ Flow งานซ่อมของ Hub)</li>
+      <li>โค้ดตอนนี้ข้ามขั้น กรย. พิจารณา ไป กบค. ทันที (G4) · ทางต้นทางซ่อมเองยังไม่มีหน้าจอ (G5) · ซ่อมที่อู่ภายนอกใช้ขั้นเดียวกับ กบค. (G6) · ยังไม่รู้ว่าใครอนุมัติปิดงาน (G7)</li>
+      <li>ซ่อมที่หน้างาน (onsite) ข้าม Step 5 นัดหมายวันคืนรถ</li>
+      <li>แจ้งเตือนทุกจุดเป็นใจความจากรายการ N1–N11 ข้อความจริงยังไม่กำหนด และโมดูลงานซ่อมยังไม่ส่งแจ้งเตือนเลย · N8 แจ้งให้มาลงนามไม่อยู่ใน JO1 จึงไม่ได้วาง · N11 แจ้งผู้แจ้งทุกครั้งที่สถานะเปลี่ยน ไม่ได้วางทีละจุด</li>
+      <li>เส้นประ = ตีกลับ ส่งกลับแก้ไข หรือทางแยกให้ต้นทางซ่อมเอง</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const { journey: J, notifications: NOTI, ruleVersion } = DATA;
+document.getElementById("meta").textContent = `${J.status} · ${J.revision} · ruleVersion ${ruleVersion}`;
+
+const legend = [["terminal","round","Start / End"],["action","round","สิ่งที่คนทำ"],["decision","dia","จุดตัดสินใจ"],["display","sq","หน้าจอ"],
+  ["plan","sq","สถานะแผน"],["po","sq","Purchase Order"],["veh","sq","สถานะยานพาหนะ"],["noti","sq","แจ้งเตือน"]];
+document.getElementById("legend").innerHTML = legend.map(([k,s,l]) =>
+  `<span><i class="sw ${s}" style="background:var(--${k});border-color:var(--${k}-s)"></i>${l}</span>`).join("")
+  + `<span><i class="sw dash" style="border-color:var(--decision-s)"></i>ปฏิเสธ / ส่งกลับ</span>`;
+
+const LABEL_W = 176, COL_W = 250, GAP_W = 40;
+const phaseOf = c => J.phases.findIndex(([f, s]) => c >= f && c < f + s);
+const colCount = J.phases.reduce((t, [, s]) => t + s, 0);
+// grid column (1-based) for each journey column, with a divider track before every phase after the first
+const gridCol = []; const tracks = [`${LABEL_W}px`]; const gapCols = [];
+for (let c = 0; c < colCount; c++) {
+  if (c > 0 && J.phases.some(([f]) => f === c)) { tracks.push(`${GAP_W}px`); gapCols.push(tracks.length); }
+  tracks.push(`${COL_W}px`); gridCol[c] = tracks.length;
+}
+const board = document.getElementById("board");
+board.style.gridTemplateColumns = tracks.join(" ");
+const laneTone = { system: "--sys-lane", planStatus: "--plan-lane", poStatus: "--po-lane", vehicleStatus: "--veh-lane", noti: "--noti-lane" };
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const el = (html, style) => { const t = document.createElement("template"); t.innerHTML = html.trim(); const n = t.content.firstChild; Object.assign(n.style, style); board.append(n); return n; };
+
+// phase header row
+J.phases.forEach(([from, span, label], i) => {
+  el(`<div class="phase" id="phase-${i}">${esc(label)}</div>`, { gridRow: 1, gridColumn: `${gridCol[from]} / ${gridCol[from + span - 1] + 1}` });
+});
+el(`<div></div>`, { gridRow: 1, gridColumn: 1 });
+
+const ROW0 = 2;
+J.lanes.forEach(([id, label], i) => {
+  const row = ROW0 + i;
+  const tone = laneTone[id] ? `var(${laneTone[id]})` : `var(${i % 2 ? "--lane-b" : "--lane-a"})`;
+  el(`<div class="lanebg"></div>`, { gridRow: row, background: tone });
+  const [head, ...rest] = label.split("\n");
+  el(`<div class="lab">${esc(head)}${rest.length ? `<small>${esc(rest.join(" "))}</small>` : ""}</div>`, { gridRow: row, gridColumn: 1, background: tone });
+});
+gapCols.forEach(c => el(`<div class="gap"></div>`, { gridRow: `${ROW0} / ${ROW0 + J.lanes.length}`, gridColumn: c }));
+
+// nodes, grouped into cells (column × lane) and ordered by slot
+const laneIdx = Object.fromEntries(J.lanes.map(([id], i) => [id, i]));
+const cells = new Map();
+for (const [id, column, lane, kind, label, slot = 0] of J.nodes) {
+  const key = `${column}/${lane}`;
+  if (!cells.has(key)) cells.set(key, []);
+  cells.get(key).push({ id, kind, label, slot });
+}
+const nodeEl = {}; const nodeKind = {};
+for (const [key, items] of cells) {
+  const [column, lane] = key.split("/");
+  const cell = el(`<div class="cell${lane === "system" ? " fill" : ""}"></div>`, { gridRow: ROW0 + laneIdx[lane], gridColumn: gridCol[column] });
+  items.sort((a, b) => a.slot - b.slot);
+  for (const { id, kind, label } of items) {
+    const n = document.createElement("div");
+    n.className = `n ${kind}`; n.id = `n-${id}`; n.textContent = label;
+    if (kind === "decision") n.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,1 99,50 50,99 1,50" vector-effect="non-scaling-stroke"/></svg>`);
+    cell.append(n); nodeEl[id] = n; nodeKind[id] = kind;
+  }
+}
+
+// notifications: heading + cards under the column of the step
+const groups = new Map(J.notificationGroups);
+const byCol = new Map();
+for (const [column, ref, message, recipient, destination, note] of NOTI) {
+  if (!byCol.has(column)) byCol.set(column, []);
+  byCol.get(column).push({ ref, message, recipient, destination, note });
+}
+for (const [column, entries] of byCol) {
+  const cell = el(`<div class="cell top"></div>`, { gridRow: ROW0 + laneIdx.noti, gridColumn: gridCol[column] });
+  cell.insertAdjacentHTML("beforeend", `<div class="nh">${esc(groups.get(column) ?? "")}</div>` + entries.map(e =>
+    `<div class="card"><span class="ref">${esc(e.ref)}</span><span class="msg">${esc(e.message)}</span>`
+    + `<span class="to">ถึง · ${esc(e.recipient)}\nเปิด · ${esc(e.destination)}${e.note ? `\n${esc(e.note)}` : ""}</span></div>`).join(""));
+}
+
+// jump buttons
+document.getElementById("jump").innerHTML = J.phases.map(([, , label], i) => `<button type="button" data-p="${i}">${esc(label)}</button>`).join("");
+document.getElementById("jump").addEventListener("click", e => {
+  const p = e.target.closest("button")?.dataset.p; if (p == null) return;
+  const sc = document.getElementById("scroller");
+  sc.scrollTo({ left: document.getElementById(`phase-${p}`).offsetLeft - LABEL_W - 8 });
+});
+
+// connectors: routed by hand from the magnets in journey.json · ทุกเส้นหักมุม เส้นปฏิเสธ/ส่งกลับเป็นเส้นประ
+const wires = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+wires.classList.add("wires"); wires.setAttribute("aria-hidden", "true");
+board.append(wires);
+const SIDE = { LEFT: [0, .5], RIGHT: [1, .5], TOP: [.5, 0], BOTTOM: [.5, 1] };
+const DIR = { LEFT: [-1, 0], RIGHT: [1, 0], TOP: [0, -1], BOTTOM: [0, 1] };
+function rectOf(id) {
+  const b = board.getBoundingClientRect(), r = nodeEl[id].getBoundingClientRect();
+  return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
+}
+function point(id, m) {
+  const r = rectOf(id), f = Array.isArray(m) ? m : SIDE[m];
+  const p = [r.x + f[0] * r.w, r.y + f[1] * r.h];
+  const d = Array.isArray(m) ? (f[0] < .5 ? DIR.LEFT : DIR.RIGHT) : DIR[m];
+  return { p, d };
+}
+function draw() {
+  const b = board.getBoundingClientRect();
+  wires.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`);
+  wires.setAttribute("width", b.width); wires.setAttribute("height", b.height);
+  const colors = { main: "--action-s", decision: "--decision-s", display: "--display-s" };
+  let out = `<defs>${Object.entries(colors).map(([k, v]) =>
+    `<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="var(${v})" stroke-width="1.8"/></marker>`).join("")}</defs>`;
+  const ST = 22;
+  for (const [from, to, label = "", kind = "main", magnets] of J.links) {
+    const a0 = rectOf(from), b0 = rectOf(to);
+    const vertical = Math.abs(a0.x + a0.w / 2 - b0.x - b0.w / 2) < 10;
+    const [sm, em] = magnets ?? (vertical ? (a0.y < b0.y ? ["BOTTOM", "TOP"] : ["TOP", "BOTTOM"]) : ["RIGHT", "LEFT"]);
+    const s = point(from, sm), e = point(to, em);
+    let pts;
+    {
+      const [sx, sy] = s.p, [ex, ey] = e.p;
+      const s1 = [sx + s.d[0] * ST, sy + s.d[1] * ST], e1 = [ex + e.d[0] * ST, ey + e.d[1] * ST];
+      const sh = s.d[0] !== 0, eh = e.d[0] !== 0;
+      if (sh && eh && Math.abs(sy - ey) < 2) pts = [s.p, e.p];
+      else if (!sh && !eh && Math.abs(sx - ex) < 2) pts = [s.p, e.p];
+      else if (sh && eh) { const mx = s.d[0] === -e.d[0] ? (sx + ex) / 2 : (s.d[0] > 0 ? Math.max(s1[0], e1[0]) : Math.min(s1[0], e1[0])); pts = [s.p, [mx, sy], [mx, ey], e.p]; }
+      else if (!sh && !eh) { const my = s.d[1] === -e.d[1] ? (sy + ey) / 2 : (s.d[1] > 0 ? Math.max(s1[1], e1[1]) : Math.min(s1[1], e1[1])); pts = [s.p, [sx, my], [ex, my], e.p]; }
+      else if (sh) pts = [s.p, [ex, sy], e.p];
+      else pts = [s.p, [sx, ey], e.p];
+    }
+    const origin = nodeKind[from];
+    const tone = kind === "return" || origin === "decision" ? "decision" : origin === "display" ? "display" : "main";
+    out += `<path d="M${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L")}" stroke="var(${colors[tone]})"${kind === "return" ? ` stroke-dasharray="8 6"` : ""} marker-end="url(#ah-${tone})"/>`;
+    if (label) {
+      // ป้ายอยู่กลางช่วงที่ยาวที่สุด · ช่วงแนวตั้งวางข้างเส้น · ป้ายยาวแตกบรรทัดที่ " · " ให้อยู่ในช่องว่างระหว่างกล่อง
+      let best = 0, at = [0, 0], upright = false;
+      for (let i = 1; i < pts.length; i++) {
+        const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], L = Math.hypot(dx, dy);
+        if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; upright = Math.abs(dx) < 1; }
+      }
+      const lines = label.split(" · ");
+      const x = upright ? at[0] + 8 : at[0], anchor = upright ? "start" : "middle";
+      const y0 = upright ? at[1] - (lines.length - 1) * 8 : at[1] - 7 - (lines.length - 1) * 15;
+      out += `<text text-anchor="${anchor}">${lines.map((t, i) => `<tspan x="${x.toFixed(1)}" y="${(y0 + i * 15).toFixed(1)}">${esc(t)}</tspan>`).join("")}</text>`;
+    }
+  }
+  wires.innerHTML = out;
+}
+draw();
+document.fonts?.ready.then(draw);
+addEventListener("resize", draw);
+</script>

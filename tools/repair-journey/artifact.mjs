@@ -1,0 +1,13 @@
+// สร้างหน้า artifact ของ งานซ่อม User Journey
+// ใช้: node tools/repair-journey/artifact.mjs <ไฟล์ปลายทาง.html>
+import { readFileSync, writeFileSync } from "node:fs";
+import { notifications } from "./notifications.mjs";
+
+const dir = new URL(".", import.meta.url);
+const journey = JSON.parse(readFileSync(new URL("journey.json", dir), "utf8"));
+const policy = JSON.parse(readFileSync(new URL("../../packages/rules/policy.json", dir), "utf8"));
+const data = JSON.stringify({ journey, notifications, ruleVersion: policy.version }).replace(/</g, "\\u003c");
+const out = process.argv[2];
+if (!out) throw new Error("ระบุไฟล์ปลายทาง เช่น node tools/repair-journey/artifact.mjs /tmp/journey.html");
+writeFileSync(out, readFileSync(new URL("artifact.html", dir), "utf8").replace("/*DATA*/null", data));
+console.log(`เขียน ${out}`);
