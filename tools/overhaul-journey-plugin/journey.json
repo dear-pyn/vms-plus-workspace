@@ -1,5 +1,5 @@
 {
-  "revision": "r22 · prototype 49d6e06",
+  "revision": "r23 · prototype local 08/12/2569",
   "status": "ฉบับร่างสำหรับทบทวน",
   "phases": [
     [0, 3, "เปิดเมนู สร้างแผนและ Purchase Order"],
@@ -28,7 +28,7 @@
   ],
   "nodes": [
     ["start", 0, "kbc", "terminal", "Start"],
-    ["plan", 1, "kbc", "action", "สร้างแผน Overhaul\nเลือกยานพาหนะ ระบุงบ\nและแนบเอกสาร"],
+    ["plan", 1, "kbc", "action", "สร้างแผน Overhaul\nเลือกยานพาหนะ ระบุวงเงินงบประมาณมากกว่า 0\nและแนบเอกสาร"],
     ["po", 2, "kbc", "action", "สร้าง Purchase Order\nเลือกอู่และยานพาหนะ\nแนบใบสั่งจ้าง"],
     ["input", 3, "kbc", "decision", "ขั้น 1\nการส่งมอบยานพาหนะ\nมีนัดหมายหรือไม่"],
     ["replyIn", 3, "agency", "action", "เลือกวันนำเข้า\nหรือตอบปฏิเสธ"],
@@ -48,10 +48,10 @@
     ["jobScreen", 2, "system", "display", "เปิดหน้างานรายคันจาก Purchase Order"],
     ["appointmentScreen", 3, "system", "display", "ตอบรับนัดหมาย\nแสดงรายการของหน่วยงาน", -1],
     ["signScreen", 4, "system", "display", "รอเซ็นลงนาม\nแสดงคำขอที่รอผู้ลงนามคนนั้น"],
-    ["partsScreen", 6, "system", "display", "ใบเบิกอะไหล่รายคัน · คลังสำรอง / Smart Inventory (จำลอง)"],
+    ["partsScreen", 6, "system", "display", "ใบเบิกอะไหล่รายคัน\nคลังสำรองเบิกจ่ายสำเร็จทันทีเมื่อยืนยันเบิก\nSmart Inventory แสดงสถานะตามผลจำลอง"],
     ["safetyScreen", 7, "system", "display", "ตรวจรับงาน Overhaul"],
     ["outScreen", 8, "system", "display", "ตอบรับนัดหมาย\nไม่มีนัด → บันทึกวันส่งมอบคืน", -1],
-    ["closeScreen", 9, "system", "display", "ปิดงาน Overhaul\nใช้อะไหล่อย่างน้อย 1 รายการ\nและกรอกค่าแรงมากกว่า 0", -1],
+    ["closeScreen", 9, "system", "display", "ปิดงาน Overhaul\nใช้อะไหล่อย่างน้อย 1 รายการ\nกรอกค่าแรงมากกว่า 0\nคืนเฉพาะอะไหล่ที่เบิกจากคลังสำรองและใช้ไม่หมด", -1],
     ["planWaitingPO", 1, "planStatus", "planStatus", "รอเลข PO"],
     ["planActive", 2, "planStatus", "planStatus", "กำลังดำเนินการ PO"],
     ["planDone", 10, "planStatus", "planStatus", "อนุมัติ PO"],
@@ -62,7 +62,7 @@
     ["entry", 0, "system", "display", "เมนู Overhaul\nรายการแผน Overhaul"],
     ["signWait", 5, "vehicleStatus", "status", "รอตรวจรับรถ"],
     ["inspectStatus", 7, "vehicleStatus", "status", "อยู่ระหว่างรอตรวจ\nรอนัดหมาย"],
-    ["closeCheck", 9, "system", "display", "ถ้ายังเบิกจ่ายไม่สำเร็จ\nระบบเตือนและให้เลือกปิดต่อ", 1],
+    ["closeCheck", 9, "system", "display", "ถ้า Smart Inventory ยังเบิกจ่ายไม่สำเร็จ\nระบบเตือนและให้เลือกปิดต่อ", 1],
     ["approvalScreen", 10, "system", "display", "อนุมัติปิดงาน\nแสดงงานของผู้อนุมัติที่เลือก", -1],
     ["intakeNext", 5, "kbc", "action", "กบค. กดถัดไป\nยืนยันรับยานพาหนะ"],
     ["statusIn", 3, "vehicleStatus", "status", "รอหน่วยงานตอบรับเข้าอู่\nหน่วยงานตอบรับเข้าอู่แล้ว\nหน่วยงานปฏิเสธเข้าอู่"],

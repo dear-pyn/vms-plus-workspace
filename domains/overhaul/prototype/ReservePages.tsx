@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@ui/Modal";
 import { ReserveDetail } from "../features/reserve/ReserveDetail";
 import { ReserveFormModal } from "../features/reserve/ReserveForm";
 import { ReserveList } from "../features/reserve/ReserveList";
-import { canDeleteReserve, type ReserveDraft } from "../features/reserve/types";
+import { DELETE_BLOCKED, type ReserveDraft } from "../features/reserve/types";
 import { wait } from "../features/shared/time";
 import { usePrototypeStock } from "./PrototypeStock";
 
@@ -56,9 +56,9 @@ export function ReservePages({ route, go, notify, openRefs }: { route: ReserveRo
         onClose={() => setAskDelete(null)}
         onConfirm={() => {
           if (!target) return;
-          const ok = canDeleteReserve(target, openRefs) && deleteReserve(target.id);
+          const ok = deleteReserve(target.id, openRefs);
           setAskDelete(null);
-          notify(ok ? "ลบอะไหล่สำเร็จ" : "ลบไม่ได้ เพราะยังมีคงเหลือ", ok ? "success" : "error");
+          notify(ok ? "ลบอะไหล่สำเร็จ" : DELETE_BLOCKED, ok ? "success" : "error");
           if (ok) list();
         }} />
     </>

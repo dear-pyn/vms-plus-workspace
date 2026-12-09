@@ -260,7 +260,8 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     }
     /* ทาง A (เจ้าของงาน 27 พ.ย. 2569): ถูกส่งกลับแก้ไข → แก้ขั้น 6 แล้วบันทึก คงเหตุผลที่ส่งกลับไว้จนกว่าจะส่งอนุมัติใหม่ */
     const back = job.code === "V10.2" ? job.close?.returned : undefined;
-    const returns = [...d.body, ...d.tools].filter((part) => part.withdrawn != null).map((part) => ({
+    /* MTD-827 AC-05 (เจ้าของงาน 08/12/2569): คืนเข้าคลังสำรองเฉพาะแถวที่เบิกจากคลังสำรอง · ของ Smart Inventory ที่ใช้ไม่หมดไม่เข้าคลังสำรอง (Out of Scope) */
+    const returns = [...d.body, ...d.tools].filter((part) => part.withdrawn != null && part.source === "spare").map((part) => ({
       itemId: part.reserveItemId, matNo: part.code, name: part.name, unit: part.unit, price: part.price,
       qty: Math.max(0, (part.withdrawn ?? 0) - part.qty),
       operation: `return:${po.id}:${job.plate}:${part.id}`,

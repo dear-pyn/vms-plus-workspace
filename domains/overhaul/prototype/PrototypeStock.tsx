@@ -4,7 +4,7 @@
  *  อะไหล่ที่เพิ่มเองในคลังสำรอง (ไม่ได้โอนจาก Smart Inventory) แสดงในแท็บคลังสำรองด้วย · ไม่มีราคา (Smart Inventory ไม่ส่งราคา · EC-67) */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PART_CATALOG, type CatalogPart } from "../mock/parts";
-import type { ReserveDraft, ReserveItem } from "../features/reserve/types";
+import { canDeleteReserve, type ReserveDraft, type ReserveItem } from "../features/reserve/types";
 import { nowStamp } from "../features/shared/time";
 
 const BY = "กบค. (ผู้ใช้งานปัจจุบัน)";
@@ -62,7 +62,7 @@ interface StockApi {
   reserves: ReserveItem[];
   /** คืน id ของรายการ */
   saveReserve: (d: ReserveDraft, id?: string) => string;
-  deleteReserve: (id: string) => boolean;
+  deleteReserve: (id: string, openRefs?: ReadonlySet<string>) => boolean;
 }
 
 const StockContext = createContext<StockApi>({ catalog: PART_CATALOG, reserves: [], issue: () => false, receive: () => false, saveReserve: () => "", deleteReserve: () => false });
@@ -147,9 +147,9 @@ export function PrototypeStockProvider({ children }: { children: ReactNode }) {
     return newId;
   }
 
-  function deleteReserve(id: string) {
-    const r = reserves.find((x) => x.id === id);
-    if (!r || r.qty > 0) return false;
+  function deleteReserve(id: string, openRefs?: ReadonlySet<string>) {
+    const r = current.current.find((item) => item.id === id && !item.deleted);
+    if (!r || !canDeleteReserve(r, openRefs)) return false;
     setReserves((rs) => rs.map((x) => (x.id === id ? { ...x, deleted: true } : x)));
     return true;
   }

@@ -97,7 +97,8 @@ export function PlanForm({ plan, fleet, ownCostCenter, costCenters, onCancel, on
     const e: Record<string, string> = {};
     if (!x.name.trim()) e.name = "กรุณาระบุชื่อแผน";
     if (!x.fiscalYear) e.fiscalYear = "กรุณาเลือกปีงบประมาณ";
-    if (!Number.isFinite(x.budget)) e.budget = "กรุณาระบุวงเงินงบประมาณ";
+    /* MTD-796 (เจ้าของงาน 08/12/2569): วงเงินงบประมาณบังคับ · ว่างหรือ 0 = "กรุณาระบุวงเงินงบประมาณ" ใต้ช่อง (ตรงระบบจริง MTD-794) */
+    if (!Number.isFinite(x.budget) || x.budget <= 0) e.budget = "กรุณาระบุวงเงินงบประมาณ";
     if (!x.budgetType) e.budgetType = "กรุณาเลือกประเภทงบประมาณ";
     if (!x.docs.principle.length) e.principle = "กรุณาแนบหนังสืออนุมัติหลักการ";
     if (!x.docs.budget.length) e.budgetDoc = "กรุณาแนบเอกสารอนุมัติงบ";

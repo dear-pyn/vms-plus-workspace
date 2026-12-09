@@ -236,6 +236,8 @@ export default function OverhaulPrototype() {
   const confirmEdit = useRef<((ok: boolean) => void) | null>(null);
   const [askEdit, setAskEdit] = useState(false);
   const [agencyUnit, setAgencyUnit] = useState("");
+  /** MTD-863 AC-11 (เจ้าของงาน 08/12/2569): ต้นแบบจำลองคนหน่วยงานอื่นเปิดลิงก์หน้างานรายคันมุมหน่วยงาน · "" = หน่วยงานเจ้าของยานพาหนะ */
+  const [agencyJobViewer, setAgencyJobViewer] = useState("");
   const [approverMe, setApproverMe] = useState("");
   const [signerMe, setSignerMe] = useState("");
   /** Q แจ้งเตือน (กระดิ่ง): อ่านแล้ว / ลบทั้งหมด — เก็บในหน่วยความจำ */
@@ -253,6 +255,7 @@ export default function OverhaulPrototype() {
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
+    setAgencyJobViewer(""); // เปลี่ยนหน้า → กลับเป็นหน่วยงานเจ้าของยานพาหนะ (MTD-863 AC-11)
   }, [route]);
 
   const go = (r: Route) => {
@@ -685,7 +688,10 @@ export default function OverhaulPrototype() {
   } else if (route.view === "agencyJob" && closeItem(route.po, route.plate)) {
     /* เจ้าของงาน 16 พ.ย. 2569: หน้ายานพาหนะรายคันมุมหน่วยงาน — รอตอบรับ = ส่วนตอบรับนัดหมายบนสุด + ปุ่มขวาบน · สถานะอื่น = ดูอย่างเดียว */
     const item = agencyItems().find((x) => x.po.id === route.po && x.job.plate === route.plate)!;
-    body = (
+    /* MTD-863 AC-11 (เจ้าของงาน 08/12/2569): ไม่ใช่หน่วยงานเจ้าของยานพาหนะ → BE 403 · หน้าว่างพร้อมข้อความกลางของระบบจริง (FORBIDDEN_MESSAGE) + ปุ่มกลับ */
+    body = agencyJobViewer && agencyJobViewer !== item.vehicle?.affiliation ? (
+      <EmptyState kind="search-not-found" title="คุณไม่มีสิทธิ์เข้าถึงข้อมูลนี้" description="หน้านี้เปิดได้เฉพาะหน่วยงานเจ้าของยานพาหนะ" action={<Button variant="secondary" onClick={() => { setAgencyJobViewer(""); go({ view: "agency" }); }}>กลับไปรายการตอบรับนัดหมาย</Button>} />
+    ) : (
       <AgencyReply
         key={`ar-${item.po.id}-${item.job.plate}-${item.job.code}`}
         item={item}
@@ -759,9 +765,10 @@ export default function OverhaulPrototype() {
     const job = onJob ? items.find((x) => x.po.id === route.po && x.job.plate === route.plate) : undefined;
     if (route.view === "agency" || route.view === "agencyJob") {
       const { units, unit } = loginUnit(items);
-      const value = job?.vehicle?.affiliation ?? unit;
+      const value = onJob ? agencyJobViewer || job?.vehicle?.affiliation || unit : unit;
+      /* หน้ารายคัน: เลือกหน่วยงานอื่นได้เพื่อดูหน้า "ไม่มีสิทธิ์" (MTD-863 AC-11) */
       prototypeBar = (
-        <SelectField aria-label="ต้นแบบ: login เป็นหน่วยงาน" className="w-72 max-md:w-48" icon="science" disabled={onJob} value={value} onChange={(e) => setAgencyUnit(e.target.value)} options={units.map((u) => ({ value: u, label: `ต้นแบบ · ${u}` }))} />
+        <SelectField aria-label="ต้นแบบ: login เป็นหน่วยงาน" className="w-72 max-md:w-48" icon="science" value={value} onChange={(e) => (onJob ? setAgencyJobViewer(e.target.value === job?.vehicle?.affiliation ? "" : e.target.value) : setAgencyUnit(e.target.value))} options={units.map((u) => ({ value: u, label: `ต้นแบบ · ${u}` }))} />
       );
     } else {
       const me = job?.job.close?.approval?.approverId ?? loginApprover(items);
@@ -802,7 +809,7 @@ export default function OverhaulPrototype() {
       const date = a.from === a.to ? a.from : `${a.from} – ${a.to}`;
       ev(`n13-${n}-${a.requestId ?? a.sentAt}`, a.sentAt, staff.find((member) => member.id === a.coordinatorId)?.name ?? `หน่วยงาน ${unit}`, N.apptSent(n, k, date), "info", agencyGo); // แถว 13 → หน่วยงาน คนเดียว
       if (a.reply?.accepted) ev(`n15-${n}`, a.reply.at, "กบค.", N.apptAccepted(unit, k), "success", jobGo);
-      else if (a.reply) ev(`n16-${n}`, a.reply.at, "กบค.", `หน่วยงาน ${unit} ปฏิเสธนัดหมาย ${k} เหตุผล: ${a.reply.reason ?? "—"}`, "error", jobGo); // แถว 15 → ตาม role กบค.
+      else if (a.reply) ev(`n16-${n}`, a.reply.at, "กบค.", `หน่วยงาน ${unit} ของ ${k} ปฏิเสธนัดหมาย เหตุผล: ${a.reply.reason ?? "—"}`, "error", jobGo); // MTD-863 R-12 (เจ้าของงาน 08/12/2569 · ลำดับคำเดียวกับชีตแถว 16) → ตาม role กบค.
     });
     for (const { step, appointment } of j.previousAppointments ?? []) {
       const person = staff.find((member) => member.id === appointment.coordinatorId);
@@ -847,7 +854,7 @@ export default function OverhaulPrototype() {
         const person = staff.find((member) => member.id === id);
         return person ? [person.name] : [];
       })]);
-      /* แถว 27 → เปิดหน้าแผนรวม ตามระบบจริง (เจ้าของงาน 03/12/2569 · MTD-863 AC-10) */
+      /* แถว 27 → เปิดหน้าแผนรวม ตามระบบจริง (เจ้าของงาน 03/12/2569 · MTD-863 R-09) · กรย./หน่วยงาน เจอหน้าไม่มีสิทธิ์ไปก่อน (AC-10 ตัดออก 08/12/2569) */
       ev("n27", ap.at, [...recipients].join(" · "), N.approved(oh), "success", plan ? { view: "detail", id: plan.id } : jobGo);
     }
     if (ap?.result === "returned") ev(`n29-${ap.at}`, ap.at, "กบค.", N.notApproved(oh, ap.reason ?? "—"), "error", jobGo); // แถว 29 → กบค.

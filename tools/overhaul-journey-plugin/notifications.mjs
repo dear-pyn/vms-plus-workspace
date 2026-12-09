@@ -7,14 +7,14 @@ const reason = "{เหตุผล}";
 const name = "{ชื่อ}";
 const overhaul = ohName("{ชื่อ PO}", key);
 const job = "หน้างานรายคัน";
-const agencyJob = "หน้างานรายคัน (มุมหน่วยงาน)";
+const agencyJob = "หน้างานรายคันมุมหน่วยงานแบบดูอย่างเดียว เฉพาะหน่วยงานเจ้าของยานพาหนะ";
 const appointment = "ตอบรับนัดหมาย";
 const approver = "ผู้อนุมัติที่เลือก";
 const plan = "หน้ารายละเอียดแผน";
 
 const response = (column, step) => [
   [column, `R-03 · ขั้น ${step}`, N.apptAccepted(unit, key), "กบค.", job],
-  [column, `ปฏิเสธนัด · ขั้น ${step}`, `หน่วยงาน ${unit} ปฏิเสธนัดหมาย ${key} เหตุผล: ${reason}`, "กบค.", job],
+  [column, `R-12 · ขั้น ${step}`, `หน่วยงาน ${unit} ปฏิเสธนัดหมาย ${key} เหตุผล: ${reason}`, "กบค.", job],
 ];
 
 export const notifications = [
@@ -23,7 +23,7 @@ export const notifications = [
   [4, "R-04", N.signRequest(key), "ผู้ลงนามที่เลือกของแต่ละฝ่าย", "หน้าเซ็นลงนาม"],
   [4, "R-05 · เซ็นแล้ว", N.signed(name, key), "กบค.", job],
   [4, "R-05 · ปฏิเสธ", N.signRejected(name, key, reason), "กบค.", job],
-  [5, "R-06", N.intakeConfirmed(), "ผู้ส่งมอบและ กบค. ที่เลือกขั้น 2", "หน้างานรายคันตามบทบาท"],
+  [5, "R-06", N.intakeConfirmed(), "ผู้ส่งมอบและ กบค. ที่เลือกขั้น 2", `${agencyJob} สำหรับผู้ส่งมอบ · หน้างานรายคันสำหรับ กบค.`],
   [6, "เบิกอะไหล่ · จำลอง", `คำขอเบิกอะไหล่ ${key} ครั้งที่ {ครั้งที่} รอการอนุมัติ`, "ผู้ที่เลือกในรายการเบิก", "กระดิ่งแสดงข้อความ ไม่มีลิงก์"],
   [8, "R-02", N.apptSent(5, key, date), "คนที่เลือกในขั้น 5", appointment],
   ...response(8, 5),
