@@ -29,7 +29,9 @@ export const activeRequisitions = (reqs: Requisition[]) => reqs.filter((r) => r.
 export const activeLines = (reqs: Requisition[]) => activeRequisitions(reqs).flatMap((r) => r.lines.filter((l) => !l.cancelled));
 export const requisitionValue = (reqs: Requisition[]) => activeLines(reqs).reduce((a, l) => a + l.qty * l.price, 0);
 /** สถานะของรายการ = ยกเลิกแล้ว ถ้ารายการหรือการเบิกครั้งนั้นถูกยกเลิก · ไม่งั้นตามการเบิกครั้งนั้น */
-export const lineStatus = (r: Requisition, l: Requisition["lines"][number]): Requisition["status"] => (l.cancelled || r.status === "cancelled" ? "cancelled" : r.status);
+/* เจ้าของงาน 08/12/2569: เบิกจากคลังสำรอง = ตัดยอดทันทีตอนยืนยันเบิก (MTD-827 AC-01) → แถวคลังสำรองเป็น "เบิกจ่ายสำเร็จ" ทันที (คำเดียวกับ Smart Inventory) ไม่มี "รอเบิกจากคลัง" */
+export const lineStatus = (r: Requisition, l: Requisition["lines"][number]): Requisition["status"] =>
+  l.cancelled || r.status === "cancelled" ? "cancelled" : l.stockSource?.warehouse === "spare" ? "issued" : r.status;
 export const nextRequisitionNo = (reqs: Requisition[]) => reqs.reduce((m, r) => Math.max(m, r.no), 0) + 1;
 
 /** ยอดเบิกรวมต่ออะไหล่ (ไม่นับใบที่ยกเลิก) → แถวตั้งต้นของตารางอะไหล่ขั้น 6 ตามหมวด */
@@ -185,7 +187,8 @@ export function closeParts(reqs: Requisition[]): PartUsed[] {
 }
 
 /** ยังเบิกจ่ายไม่สำเร็จ = ปิดงานไม่ได้ */
-export const notIssued = (parts: PartUsed[]) => parts.filter((p) => p.si && p.si.status !== "COMPLETED" && p.si.status !== "CANCELLED");
+/** MTD-790 AC-08: เตือนเฉพาะรายการ Smart Inventory ที่ยังเบิกจ่ายไม่สำเร็จ · คลังสำรองตัดยอดตอนเบิกแล้ว ไม่นับ (เจ้าของงาน 08/12/2569) */
+export const notIssued = (parts: PartUsed[]) => parts.filter((p) => p.source !== "spare" && p.si && p.si.status !== "COMPLETED" && p.si.status !== "CANCELLED");
 
 /** แถวขั้น 6 ที่มาจากรายการเบิกซึ่งยังไม่มี Guid จริงของ Smart Inventory ใช้ guid = "{reqId}:{partId}" (closeParts) → แยกกลับ */
 export function lineOfGuid(reqs: Requisition[], guid: string): { reqId: string; partId: string } | null {

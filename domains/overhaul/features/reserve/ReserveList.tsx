@@ -11,10 +11,12 @@ import { Pagination } from "@ui/Pagination";
 import { RowMenu } from "@ui/RowMenu";
 import { SearchInput } from "@ui/SearchInput";
 import { DataTable, Td, Th } from "@ui/Table";
-import type { ReserveItem } from "./types";
+import { canDeleteReserve, DELETE_BLOCKED, type ReserveItem } from "./types";
 
-export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
+export function ReserveList({ items, openRefs, onOpen, onEdit, onDelete, onCreate }: {
   items: ReserveItem[];
+  /** อ้างอิงงานที่ยังไม่ปิด (MTD-827 EC-03) */
+  openRefs?: ReadonlySet<string>;
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
@@ -71,7 +73,7 @@ export function ReserveList({ items, onOpen, onEdit, onDelete, onCreate }: {
                       items={[
                         { label: "ดูรายละเอียด", icon: "quick_reference_all", onSelect: () => onOpen(r.id) },
                         { label: "แก้ไข", icon: "stylus", onSelect: () => onEdit(r.id) },
-                        { label: r.qty > 0 ? "ลบได้เมื่อคงเหลือเป็น 0" : "ลบอะไหล่", icon: "delete", danger: true, disabled: r.qty > 0, onSelect: () => onDelete(r.id) },
+                        { label: canDeleteReserve(r, openRefs) ? "ลบอะไหล่" : DELETE_BLOCKED, icon: "delete", danger: true, disabled: !canDeleteReserve(r, openRefs), onSelect: () => onDelete(r.id) },
                       ]}
                     />
                   </Td>

@@ -145,10 +145,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       photos: draft.photos,
     };
     const sharedChanged = editable && base.approvals.some((a) => a.result === "approved") &&
+      /* MTD-858 (เจ้าของงาน 08/12/2569): ข้อมูลตรวจรับร่วม = เฉพาะช่องบังคับ (ไม่มี "(ถ้ามี)") · วันที่ตรวจรับ · เลขไมล์ · รายการ 13 ข้อ (รวมแบตเตอรี่)
+         ชั่วโมงการทำงาน (ถ้ามี) และรูป (ถ้ามี) เปลี่ยนแล้วไม่ล้างลายเซ็นอีกฝ่าย */
       (details.date !== base.date || details.mileageKm !== base.mileageKm ||
-        details.engineHours !== (base.engineHours ?? null) ||
-        JSON.stringify(details.checks) !== JSON.stringify(base.checks) ||
-        JSON.stringify(details.photos) !== JSON.stringify(base.photos));
+        JSON.stringify(details.checks) !== JSON.stringify(base.checks));
     if (!sharedChanged && base.approvals.some((a) => a.side === side && a.result === "approved")) return false;
     const who = staff.find((x) => x.id === staffId)?.name ?? staffId;
     const request = (requestSide: "หน่วยงาน" | "กบค.", recipient: string) => ({

@@ -143,3 +143,12 @@ test('cancel picks the cancellable line when a requisition has the same part twi
   assert.deepEqual(lineOfGuid([r], 'r1:a'), { reqId: 'r1', partId: 'a' });
   assert.equal(lineOfGuid([{ ...r, status: 'issued' }], 'r1:a'), null);
 });
+
+test('spare-store lines are issued on confirm and never trigger the Smart Inventory close warning (owner 08/12/2569)', () => {
+  const spare = { ...line('s', 2), stockSource: { warehouse: 'spare', itemId: 'rs-1' } };
+  const { added } = withNewRequisition([], [spare, line('m', 1)], 'now', 'กบค.', 'r9');
+  assert.equal(lineStatus(added, added.lines[0]), 'issued');
+  assert.equal(lineStatus(added, added.lines[1]), 'pending');
+  const rows = closeParts([added]);
+  assert.deepEqual(notIssued(rows).map((r) => r.source), ['smart']);
+});

@@ -378,7 +378,7 @@ export function StepClose({
               {/* เจ้าของงาน 1 ธ.ค. 2569: ไม่แสดงบรรทัด "จากสต็อก n · Smart Inventory จัดซื้อ n" ในตารางรอระบุหมวด */}
             </Td>
             <Td className="text-right tabular-nums">{currency(p.qty * p.price)}</Td>
-            <Td>{p.si ? <Pill tone={SMART_STATUS[p.si.status]?.tone ?? "gray"}>{SMART_STATUS[p.si.status]?.label ?? "ไม่ทราบสถานะ"}</Pill> : "-"}</Td>
+            <Td>{p.source === "spare" ? <Pill tone={SMART_STATUS.COMPLETED.tone}>{SMART_STATUS.COMPLETED.label}</Pill> /* คลังสำรอง: ชื่อสถานะเดียวกับขั้น 3 (MTD-790 AC-01 · 08/12/2569) */ : p.si ? <Pill tone={SMART_STATUS[p.si.status]?.tone ?? "gray"}>{SMART_STATUS[p.si.status]?.label ?? "ไม่ทราบสถานะ"}</Pill> : "-"}</Td>
             <Td>
               <span className="flex flex-wrap items-center gap-2">
                 {CATS.map((c) => <Button key={c.k} variant="secondary" size="sm" onClick={() => assign(p, c.k)}>{c.k === "body" ? "ตัวรถ/เครื่องยนต์" : "เครื่องจักรกล"}</Button>)}

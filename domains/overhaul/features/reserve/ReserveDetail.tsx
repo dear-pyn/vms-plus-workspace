@@ -5,12 +5,13 @@ import { currency } from "@rules/currency.mjs";
 import { Button } from "@ui/Button";
 import { ContentItem as Item, PageHeader, SectionLabel } from "@ui/PageHeader";
 import { DataTable, Td, Th } from "@ui/Table";
-import { MOVE_LABEL, type ReserveItem } from "./types";
+import { canDeleteReserve, DELETE_BLOCKED, MOVE_LABEL, type ReserveItem } from "./types";
 
 const BOX = "grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg bg-gray-50 p-6 md:grid-cols-2 xl:grid-cols-4";
 
-export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: ReserveItem; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
+export function ReserveDetail({ item, openRefs, onBack, onEdit, onDelete }: { item: ReserveItem; openRefs?: ReadonlySet<string>; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
   const moves = [...item.moves].reverse();
+  const deletable = canDeleteReserve(item, openRefs);
   return (
     <div className="flex flex-col gap-8 p-8 max-md:px-4">
       <PageHeader
@@ -18,7 +19,7 @@ export function ReserveDetail({ item, onBack, onEdit, onDelete }: { item: Reserv
         title={item.matDetail}
         actions={
           <>
-            <Button variant="secondaryDanger" iconLeft="delete" disabled={item.qty > 0} title={item.qty > 0 ? "ลบได้เมื่อคงเหลือเป็น 0" : undefined} onClick={onDelete}>ลบอะไหล่</Button>
+            <Button variant="secondaryDanger" iconLeft="delete" disabled={!deletable} title={deletable ? undefined : DELETE_BLOCKED} onClick={onDelete}>ลบอะไหล่</Button>
             <Button variant="secondary" iconLeft="stylus" onClick={onEdit}>แก้ไข</Button>
           </>
         }

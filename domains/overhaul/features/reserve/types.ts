@@ -63,3 +63,9 @@ export function duplicateOf(all: ReserveItem[], d: ReserveDraft, id?: string): R
   const no = d.matNo.trim();
   return all.find((r) => !r.deleted && r.id !== id && ((no && r.matNo === no) || r.matDetail.trim().toLowerCase() === name));
 }
+
+/** MTD-827 EC-03 (เจ้าของงาน 08/12/2569): ลบได้เมื่อคงเหลือ 0 และไม่มีงานที่เบิกอะไหล่นี้ค้างอยู่ (ยังไม่ปิดงาน อาจต้องรับคืน)
+ *  openRefs = อ้างอิง "ทะเบียน · PO" ของงานที่ยังไม่ปิด · ส่งมาจากหน้าที่ถือข้อมูลงาน */
+export const DELETE_BLOCKED = "ลบได้เมื่อคงเหลือเป็น 0 และไม่มีงานที่เบิกค้างอยู่";
+export const canDeleteReserve = (r: ReserveItem, openRefs?: ReadonlySet<string>) =>
+  r.qty === 0 && !r.moves.some((m) => m.kind === "issue" && !!m.reference && !!openRefs?.has(m.reference));

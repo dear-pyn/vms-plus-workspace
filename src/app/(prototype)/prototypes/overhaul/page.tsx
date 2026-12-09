@@ -696,7 +696,8 @@ export default function OverhaulPrototype() {
       />
     );
   } else if (route.view === "reserve" || route.view === "reserveItem") {
-    body = <ReservePages route={route} go={go} notify={notify} />;
+    /* MTD-827 EC-03: งานที่ยังไม่ปิด (ไม่ใช่ V11) อาจต้องรับคืนอะไหล่ → ลบอะไหล่ที่เบิกไปงานนั้นไม่ได้ · อ้างอิงรูปแบบเดียวกับ JobPage "ทะเบียน · PO" */
+    body = <ReservePages route={route} go={go} notify={notify} openRefs={new Set(jobs.filter((j) => j.code !== "V11").map((j) => `${j.plate} · ${j.poId}`))} />;
   } else if (route.view === "garages") {
     body = <GarageList garages={garages} onOpen={(id) => go({ view: "garage", id })} onEdit={(id) => go({ view: "garageEdit", id })} onDelete={setAskDeleteGarage} onCreate={() => go({ view: "garageNew" })} />;
   } else if (route.view === "garageNew") {

@@ -50,11 +50,11 @@ export const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: T
   SEND_FAILED: { label: "ส่งไม่สำเร็จ", tone: "error" },
 };
 /** ลำดับสถานะตอนเรียง: ต้องแก้/รอดำเนินการก่อน → อนุมัติ/เบิกแล้ว → ยกเลิก · ไม่รู้จัก = ท้าย */
-const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกแล้ว", "เบิกจ่ายสำเร็จ", "ยกเลิก", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
+const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกจ่ายสำเร็จ", "ยกเลิก", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
 const statusRank = (label: string) => { const i = STATUS_ORDER.indexOf(label); return i < 0 ? STATUS_ORDER.length : i; };
 const STATUS: Record<Requisition["status"], { label: string; tone: Tone }> = {
   pending: { label: "รอเบิกจากคลัง", tone: "warning" },
-  issued: { label: "เบิกแล้ว", tone: "success" },
+  issued: { label: "เบิกจ่ายสำเร็จ", tone: "success" } /* เจ้าของงาน 08/12/2569: ใช้คำเดียวกับ Smart Inventory COMPLETED ทั้งสองคลัง */,
   cancelled: { label: "ยกเลิกแล้ว", tone: "gray" },
 };
 const rowStatus = (request: Requisition, line: RequisitionLine) => (line.smartInventory ? SMART_STATUS[line.smartInventory.status] ?? SMART_STATUS.UNKNOWN : STATUS[lineStatus(request, line)]);
