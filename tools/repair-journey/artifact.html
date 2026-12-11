@@ -1,5 +1,5 @@
 <title>งานซ่อม User Journey</title>
-<meta name="claude:search" content="Swimlane user journey of the vehicle repair flow, read left to right with a row per role: requester, unit head, regional office, central repair office, closing approver, system screens, job status and notifications. Each step shows who acts, the screen, the status code and the alert, with warning marks where the current build differs from the intended flow. Also called a service blueprint or swimlane process map.">
+<meta name="claude:search" content="Swimlane user journey of the vehicle repair flow, read left to right with a row per role: requester, unit head, regional office, central repair office, closing approver, system screens, job status and notifications. Each step shows who acts, the screen, the status code and the alert, with warning marks where the current build differs from the intended flow, a Smart Inventory lane for stock and requisitions, and a table of reject paths and integration failures. Also called a service blueprint or swimlane process map.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -87,6 +87,21 @@ svg.wires text { font: 600 12px var(--font); fill: var(--fg); paint-order: strok
 .notes { max-width: 900px; display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
 .notes h2 { margin: 6px 0 0; font-size: 17px; }
 .notes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.exc { max-width: 1240px; display: flex; flex-direction: column; gap: 10px; }
+.exc h2 { margin: 6px 0 0; font-size: 17px; }
+.exc h3 { margin: 10px 0 2px; font-size: 15px; }
+.exc p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 80ch; }
+.exc .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.exc table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 13px; line-height: 1.5; }
+.exc th, .exc td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--rule); }
+.exc thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.exc td:first-child { white-space: nowrap; color: var(--muted); }
+.exc td:nth-child(2) { font-weight: 600; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1.5px solid; white-space: nowrap; margin-bottom: 2px; }
+.tag.yes { background: var(--display); border-color: var(--display-s); }
+.tag.some { background: var(--veh); border-color: var(--veh-s); }
+.tag.proto { background: var(--decision); border-color: var(--decision-s); }
+.tag.no { background: var(--noti); border-color: var(--noti-s); }
 @media (prefers-reduced-motion: no-preference) { .scroller { scroll-behavior: smooth; } }
 </style>
 
@@ -99,6 +114,7 @@ svg.wires text { font: 600 12px var(--font); fill: var(--fg); paint-order: strok
     <nav class="jump" id="jump" aria-label="ข้ามไปยังช่วง"></nav>
   </header>
   <div class="scroller" id="scroller"><div class="board" id="board"></div></div>
+  <section class="exc" id="exc"></section>
   <section class="notes">
     <h2>หมายเหตุ</h2>
     <ul>
@@ -107,7 +123,8 @@ svg.wires text { font: 600 12px var(--font); fill: var(--fg); paint-order: strok
       <li>โค้ดตอนนี้ข้ามขั้น กรย. พิจารณา ไป กบค. ทันที (G4) · ทางต้นทางซ่อมเองยังไม่มีหน้าจอ (G5) · ซ่อมที่อู่ภายนอกใช้ขั้นเดียวกับ กบค. (G6) · ยังไม่รู้ว่าใครอนุมัติปิดงาน (G7)</li>
       <li>ซ่อมที่หน้างาน (onsite) ข้าม Step 5 นัดหมายวันคืนรถ</li>
       <li>แจ้งเตือนทุกจุดเป็นใจความจากรายการ N1–N11 ข้อความจริงยังไม่กำหนด และโมดูลงานซ่อมยังไม่ส่งแจ้งเตือนเลย · N8 แจ้งให้มาลงนามไม่อยู่ใน JO1 จึงไม่ได้วาง · N11 แจ้งผู้แจ้งทุกครั้งที่สถานะเปลี่ยน ไม่ได้วางทีละจุด</li>
-      <li>เส้นประ = ตีกลับ ส่งกลับแก้ไข หรือทางแยกให้ต้นทางซ่อมเอง</li>
+      <li>แถว Smart Inventory: งานซ่อมดึงยอดคงเหลือได้แล้ว แต่ยังไม่ส่งใบจอง/ใบเบิกไปคลัง ใบเบิกเก็บใน VMS Plus เท่านั้น · กล่องคลังอนุมัติและสถานะเอกสารวาดตามที่ Overhaul ใช้ (MTD-788) เพื่อให้เห็นทางที่ต้องมี</li>
+      <li>เส้นประ = ปฏิเสธ ตีกลับ ส่งกลับแก้ไข หรือทางแยกให้ต้นทางซ่อมเอง · ทางที่วาดไม่ได้ดูในตารางทางปฏิเสธและข้อผิดพลาด</li>
     </ul>
   </section>
 </div>
@@ -259,4 +276,16 @@ function draw() {
 draw();
 document.fonts?.ready.then(draw);
 addEventListener("resize", draw);
+
+// ทางปฏิเสธ ข้อผิดพลาด และการเรียกระบบอื่น
+{
+  const X = J.exceptions; const host = document.getElementById("exc");
+  if (X && host) {
+    const TAG = { yes: "มีในโค้ด", some: "มีบางส่วน", proto: "มีแค่ในต้นแบบ", no: "ยังไม่มี" };
+    host.innerHTML = `<h2>${esc(X.title || "ทางปฏิเสธ ข้อผิดพลาด และการเรียกระบบอื่น")}</h2><p>${esc(X.intro || "")}</p>`
+      + X.groups.map(([title, rows]) => `<h3>${esc(title)}</h3><div class="tw"><table><thead><tr><th>ขั้น</th><th>เหตุการณ์</th><th>ควรเป็นอย่างไร</th><th>ในโค้ดตอนนี้</th><th>อ้างอิง</th></tr></thead><tbody>`
+        + rows.map(([step, ev, want, st, now, ref]) => `<tr><td>${esc(step)}</td><td>${esc(ev)}</td><td>${esc(want)}</td><td><span class="tag ${esc(st)}">${esc(TAG[st] ?? st)}</span><br>${esc(now)}</td><td>${esc(ref)}</td></tr>`).join("")
+        + `</tbody></table></div>`).join("");
+  }
+}
 </script>
