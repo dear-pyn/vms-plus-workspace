@@ -3,7 +3,37 @@
     "allow": [
       "ClaudeInChromeDomain(vms-plus-uat.odds.team)",
       "mcp__claude-in-chrome__tabs_context_mcp",
-      "ClaudeInChromeDomain(localhost:3020)"
+      "ClaudeInChromeDomain(localhost:3020)",
+      "mcp__flo__get_item",
+      "mcp__flo__list_items",
+      "mcp__flo__get_board",
+      "mcp__flo__search_items",
+      "mcp__flo__list_epics",
+      "mcp__flo__list_milestones",
+      "mcp__flo__get_agent_instructions",
+      "mcp__flo__get_wrap",
+      "mcp__flo__list_wraps",
+      "mcp__flo__list_boards",
+      "mcp__flo__get_waiting_on_me",
+      "mcp__flo__add_comment",
+      "mcp__flo__update_item",
+      "mcp__claude_ai_Gitlab_Odds__search",
+      "mcp__claude_ai_Gitlab_Odds__get_repository_file",
+      "mcp__claude_ai_Gitlab_Odds__list_repository_tree",
+      "mcp__claude_ai_Claude_Docs__read",
+      "mcp__claude_ai_Claude_Docs__guide",
+      "mcp__odt-timesheet__list_entries",
+      "mcp__claude-artifacts__get_artifact",
+      "mcp__claude-artifacts__list_files",
+      "mcp__claude-in-chrome__list_connected_browsers",
+      "mcp__claude-in-chrome__get_page_text",
+      "mcp__claude-in-chrome__find",
+      "mcp__claude_ai_Figma__get_screenshot",
+      "Bash(npm test)",
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx tsc --noEmit *)"
     ]
   }
 }
