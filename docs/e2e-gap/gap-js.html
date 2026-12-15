@@ -1,0 +1,81 @@
+<style>
+.gp-path{padding:12px 20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.gp-path h3{font-size:14px;margin:0}
+.gp-path p{margin:0;line-height:1.6}
+.gp-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.gp-scene{font-family:var(--mono);font-size:12px;color:var(--gray-700);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:4px;padding:1px 6px;word-break:break-all}
+.gp-it ul{margin:0;padding-left:18px}
+.gp-jh{font-size:13px;font-weight:600;color:var(--gray-600);margin:8px 0 0}
+.gp-it details summary{cursor:pointer;font-size:12.5px;color:var(--gray-600)}
+.gp-it details ul{font-size:12.5px;color:var(--gray-700);font-family:var(--mono);word-break:break-all}
+</style>
+<script>
+(function(){
+  const host = document.getElementById('gp-list'); if (!host) return;
+  const D = JSON.parse(document.getElementById('gap-e2e').textContent);
+  const el = (t,a,kids)=>{ const n=document.createElement(t); Object.entries(a||{}).forEach(([k,v])=>{ if(k==='text') n.textContent=v; else n.setAttribute(k,v); }); (kids||[]).forEach(c=>{ if(c==null) return; n.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return n; };
+  const DOM = {overhaul:'Overhaul',repair:'งานซ่อม',maintenance:'บำรุงรักษาตามวาระ',safety:'ปจ.2 Safety inspection'};
+  const PRI = {must:['error','ต้องมี'],should:['warning','ควรมี'],could:['info','มีก็ดี']};
+  const LAB = {confirmed:['success','ยืนยันแล้ว'],observed:['gray','เห็นจากระบบ'],pending:['warning','ยังรอ']};
+  const GAP = {'missing-flow':'ไม่มี flow','missing-state':'ไม่มีสถานะ','missing-screen':'ไม่มีหน้าจอ','missing-noti':'ไม่มีแจ้งเตือน','missing-integration':'ระบบภายนอก','missing-permission':'สิทธิ์','partial':'มีบางส่วน','conflict':'ขัดกัน'};
+  const FLO = k => 'https://flo.odt.co.th/products/205/items/'+String(k).replace('MTD-','');
+  const MAT = {dup:['error','ซ้ำกับ FLO'],partial:['warning','มีใน FLO บางส่วน'],related:['info','FLO เกี่ยวข้อง'],none:['gray','ยังไม่มีใน FLO']};
+  let fDom='', fPri='', fGap='', fMat='', q='';
+  document.getElementById('gp-upd').textContent = 'อัปเดต '+D.updated+' · '+D.cards.length+' การ์ด';
+  function render(){
+    const tiles = document.getElementById('gp-tiles'); tiles.textContent='';
+    Object.entries(DOM).forEach(([k,l])=>{
+      const cs = D.cards.filter(c=>c.domain===k), m = cs.filter(c=>c.priority==='must').length;
+      const b = el('button',{class:'tile','aria-pressed':String(fDom===k)},[el('span',{class:'n',text:String(cs.length)}),el('span',{class:'l',text:l+' · ต้องมี '+m})]);
+      b.addEventListener('click',()=>{ fDom = fDom===k?'':k; render(); });
+      tiles.appendChild(b);
+    });
+    const ctl = document.getElementById('gp-ctl'); ctl.textContent='';
+    const sp = el('select',{'aria-label':'กรองตามความสำคัญ'},[el('option',{value:'',text:'ทุกความสำคัญ'})].concat(Object.entries(PRI).map(([k,v])=>el('option',{value:k,text:v[1]}))));
+    sp.value=fPri; sp.addEventListener('change',()=>{ fPri=sp.value; render(); });
+    const sg = el('select',{'aria-label':'กรองตามชนิดช่องว่าง'},[el('option',{value:'',text:'ทุกชนิด'})].concat(Object.entries(GAP).map(([k,v])=>el('option',{value:k,text:v}))));
+    sg.value=fGap; sg.addEventListener('change',()=>{ fGap=sg.value; render(); });
+    const si = el('input',{type:'search',placeholder:'ค้นหาชื่อการ์ด / หน้าจอ','aria-label':'ค้นหาการ์ด'}); si.value=q;
+    si.addEventListener('input',()=>{ q=si.value.trim().toLowerCase(); renderList(); });
+    const sm = el('select',{'aria-label':'กรองตามการเทียบ FLO'},[el('option',{value:'',text:'เทียบ FLO ทั้งหมด'})].concat(Object.entries(MAT).map(([k,v])=>el('option',{value:k,text:v[1]+' ('+D.cards.filter(c=>c.match===k).length+')'}))));
+    sm.value=fMat; sm.addEventListener('change',()=>{ fMat=sm.value; render(); });
+    ctl.append(sp,sg,sm,si);
+    if (fDom||fPri||fGap||fMat){ const c=el('button',{class:'sbtn',text:'ล้างตัวกรอง'}); c.addEventListener('click',()=>{ fDom=fPri=fGap=fMat=q=''; render(); }); ctl.appendChild(c); }
+    const ph = document.getElementById('gp-paths'); ph.textContent='';
+    (D.paths||[]).filter(p=>!fDom||p.domain===fDom).forEach(p=>{
+      ph.appendChild(el('div',{class:'card gp-path'},[el('h3',{text:DOM[p.domain]+' · เส้นทาง E2E'})].concat(p.lines.map(t=>el('p',{text:t})))));
+    });
+    renderList();
+  }
+  function renderList(){
+    host.textContent='';
+    const cs = D.cards.filter(c=>(!fDom||c.domain===fDom)&&(!fPri||c.priority===fPri)&&(!fGap||c.gap===fGap)&&(!fMat||c.match===fMat)&&(!q||(c.title+' '+c.scene+' '+c.feature+' '+c.id).toLowerCase().includes(q)));
+    let lastJ='';
+    cs.forEach(c=>{
+      const j = DOM[c.domain]+' › '+c.journey;
+      if (j!==lastJ){ host.appendChild(el('p',{class:'gp-jh',text:j})); lastJ=j; }
+      const meta = el('div',{class:'gp-meta'},[
+        el('span',{class:'pill '+(PRI[c.priority]||PRI.could)[0],text:(PRI[c.priority]||PRI.could)[1]}),
+        el('span',{class:'pill gray',text:GAP[c.gap]||c.gap}),
+        el('span',{class:'pill '+(LAB[c.label]||LAB.pending)[0],text:(LAB[c.label]||LAB.pending)[1]}),
+        el('span',{class:'tag',text:c.jo&&c.jo!=='-'?c.jo:'ไม่อยู่ใน JO1'}),
+        c.match ? el('span',{class:'pill '+(MAT[c.match]||MAT.none)[0],text:(MAT[c.match]||MAT.none)[1]}) : null,
+        ...((c.floList&&c.floList.length)?c.floList:(c.flo?[c.flo]:[])).map(k=>el('a',{class:'chip',href:FLO(k),target:'_blank',rel:'noopener',text:k})),
+        c.actor ? el('span',{class:'muted',text:'ผู้ใช้: '+c.actor}) : null
+      ]);
+      const box = (k,v,cls)=> v ? el('div',{class:'box'+(cls?' '+cls:'')},[el('span',{class:'k',text:k}),v]) : null;
+      const det = Array.isArray(c.detail)&&c.detail.length ? el('ul',{},c.detail.map(t=>el('li',{text:t}))) : null;
+      host.appendChild(el('article',{class:'card sa-it gp-it'},[
+        el('div',{class:'top'},[el('h3',{},[el('span',{class:'id',text:c.id+' '}),c.title])]),
+        meta,
+        el('div',{class:'gp-meta'},[el('span',{class:'muted',text:'หน้าจอ:'}),el('span',{class:'gp-scene',text:c.scene||'-'}),el('span',{class:'muted',text:'ขั้น: '+(c.step||'-')})]),
+        c.floNote ? el('div',{class:'gp-meta'},[el('span',{class:'muted',text:'FLO: '+c.floNote+(c.floStatus?' · สถานะ '+c.floStatus:'')})]) : null,
+        el('div',{class:'grid'},[box('ฟีเจอร์ที่ขาด',el('span',{text:c.feature})),box('รายละเอียด',det),box('ต้องถาม',c.question?el('span',{text:c.question}):null,'q')]),
+        (c.evidence||[]).length ? el('details',{},[el('summary',{text:'หลักฐาน ('+c.evidence.length+')'}),el('ul',{},c.evidence.map(t=>el('li',{text:t})))]) : null
+      ]));
+    });
+    if (!cs.length) host.appendChild(el('p',{class:'empty card',text:'ไม่มีการ์ดที่ตรงกับตัวกรอง'}));
+  }
+  render();
+})();
+</script>

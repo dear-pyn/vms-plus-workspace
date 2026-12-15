@@ -1,0 +1,3589 @@
+{
+"product": "MTD",
+"pulled": "2026-12-14",
+"total_reported": 445,
+"count": 445,
+"note": "titles ย่อ · status จาก list_items (todo/in_progress/done/null=ไม่อยู่บนบอร์ด) · labels ไม่มีใน list_items",
+"epics": {
+"MTD-21": "[Overhaul] Notification detail",
+"MTD-29": "[Login] PEA env",
+"MTD-33": "[Overhaul] Dashboard",
+"MTD-18": "[Overhaul] จัดการงาน",
+"MTD-19": "[Overhaul] หน้าปิดงาน",
+"MTD-20": "[Overhaul] Approve management",
+"MTD-22": "[Overhaul] Appointment",
+"MTD-23": "[Overhaul] Garage",
+"MTD-210": "AI agent env",
+"MTD-214": "[MT] F1 แผนบำรุงรักษา",
+"MTD-215": "[MT] F2 แผนเดินทาง",
+"MTD-216": "[MT] F3 งานรายคัน",
+"MTD-217": "[MT] F4 ต้นทุน",
+"MTD-218": "[MT] F5 ติดตาม/แดชบอร์ด",
+"MTD-344": "[SI] Prototype ปจ.2",
+"MTD-441": "[ระบบประเมิน]",
+"MTD-613": "[SI] Implement ปจ.2",
+"MTD-787": "[JO1-UC?] Overhaul v2"
+},
+"items": [
+{
+"key": "MTD-536",
+"title": "[Defect] Wording เมนู ตอบรับนัดหมาย Sidebar",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-404",
+"title": "[Defect] modal เพิ่มยานพาหนะ กรองไม่ตรง",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-435",
+"title": "[Defect] รายละเอียดแผน OH ไม่แสดงตารางรถ",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-405",
+"title": "[Defect] สร้างแผน OH ได้โดยไม่เลือกรถ",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-403",
+"title": "[Defect] modal เพิ่มยานพาหนะ ขนาดเล็กลง",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-278",
+"title": "[Defect][Noti] กรย. ไม่ได้แจ้งเตือนอนุมัติปิดงาน",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-276",
+"title": "[Defect][Noti] กด noti ไม่ไปหน้ารายละเอียดแผน OH",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-440",
+"title": "[Defect][Noti] กดแจ้งเตือนสิ้นสุดประกันไม่ไปหน้าแผน",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-439",
+"title": "[Defect] รถปิดงานแก้ไข/ลบได้ผิดขั้น",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-455",
+"title": "[Defect][Step6] กรอกทศนิยมไม่ได้",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-461",
+"title": "[Defect] วันเริ่มรับประกันเลือกอดีตไม่ได้",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-438",
+"title": "[Defect][Step6] วันเริ่มประกัน pre-fill",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-437",
+"title": "[Defect][Step6] คอลัมน์อะไหล่เก่าไม่ชิดขวา",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-436",
+"title": "[Defect] กดทะเบียนในรายละเอียด PO ไปหน้าผิด",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-402",
+"title": "[Defect] UI เพิ่มยานพาหนะหน้าสร้างแผน OH",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-342",
+"title": "[Defect] คอลัมน์มูลค่า/อายุ/ความคืบหน้า sort ไม่ได้",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-313",
+"title": "[Defect][Filter] งบประมาณ 1-5 ล้าน",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-315",
+"title": "[Defect] ประเภทรถในตารางยานพาหนะที่ OH",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-583",
+"title": "[Defect][Download-report] Excel กรย.",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-208",
+"title": "alert before warranty expired",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-21",
+"labels": []
+},
+{
+"key": "MTD-5",
+"title": "Notification flow",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-21",
+"labels": []
+},
+{
+"key": "MTD-579",
+"title": "[Defect] ปุ่มบันทึกอู่ไม่ disable ไฟล์เกิน",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-310",
+"title": "[Defect][Download-report] ข้อมูล Excel ผิด",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-311",
+"title": "[Defect][Download-report] เรียง Excel ผิด",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-314",
+"title": "[Defect] แท็บยานพาหนะที่ OH wording",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-340",
+"title": "[Defect] ตัวกรองยี่ห้อ/รุ่นตามประเภท",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-265",
+"title": "OH ยานพาหนะที่ OH ตัวกรองปีงบ",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-28",
+"title": "อู่/ศูนย์บริการ",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-23",
+"labels": []
+},
+{
+"key": "MTD-35",
+"title": "ระดับยานพาหนะ (Dashboard)",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-33",
+"labels": []
+},
+{
+"key": "MTD-2",
+"title": "progress bar PO",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-34",
+"title": "ระดับแผน (Dashboard)",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-33",
+"labels": []
+},
+{
+"key": "MTD-92",
+"title": "[SP09][OH] จำกัดขอบเขตแผน OH ตาม role",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-26",
+"title": "OH หน้ายืนยันการส่งอนุมัติงาน",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-20",
+"labels": []
+},
+{
+"key": "MTD-3",
+"title": "Tab ยานพาหนะที่ Overhaul",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-17",
+"title": "รายงานแผน OH เป็น Excel",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-79",
+"title": "[OH] submit-close-job",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-78",
+"title": "[OH] set-warranty",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-77",
+"title": "[OH] enter-close-costs",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-76",
+"title": "[OH] edit-part-rows",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-75",
+"title": "[OH] add-machine-parts",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-74",
+"title": "[OH] add-body-parts",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-24",
+"title": "Create-overhaul-plan",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-27",
+"title": "จัดการนัดหมาย",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-22",
+"labels": []
+},
+{
+"key": "MTD-25",
+"title": "OH หน้าปิดงาน-เพิ่มอะไหล่",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-277",
+"title": "[Defect][Noti] กบค. ไม่ได้แจ้งปิดงานสำเร็จ",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-540",
+"title": "[Defect] คอลัมน์ที่ตั้งหน้าอู่",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-93",
+"title": "[SP09][Scenario 12] upload เอกสารด้านความปลอดภัย",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-90",
+"title": "[SP09][Scenario 4] กบค. สร้าง PO",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-30",
+"title": "create menu ยานพาหนะขนาดใหญ่",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-32",
+"title": "handling logout",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-31",
+"title": "handling token expired",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-73",
+"title": "[OH] see-close-job",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-89",
+"title": "[SP09][Scenario 7] นำรถเข้าอู่ นัดหมาย/ไม่มีนัด",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-91",
+"title": "[SP09][Scenario 9-10] ติดตามผล OH ความคืบหน้า",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-171",
+"title": "[Login] PEA env via VMS+ main",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-250",
+"title": "OH หน้าอนุมัติปิดงาน (ผู้อนุมัติ)",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-20",
+"labels": []
+},
+{
+"key": "MTD-169",
+"title": "[QA] Execute test",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-168",
+"title": "[QA] Prepare test case",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-29",
+"labels": []
+},
+{
+"key": "MTD-170",
+"title": "CI gate lint/Trivy BE",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-182",
+"title": "อัปเกรด golang.org/x",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-185",
+"title": "excelize v2.11.1",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-179",
+"title": "OpenSSL CVE",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-180",
+"title": "SQL script mock user",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-181",
+"title": "Go 1.26.11",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-186",
+"title": "Pipeline tag image",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-193",
+"title": "[QA] Execute test",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-33",
+"labels": []
+},
+{
+"key": "MTD-192",
+"title": "[QA] Prepare test case",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-33",
+"labels": []
+},
+{
+"key": "MTD-194",
+"title": "หัวหน้าปฏิเสธการอนุมัติ (ว่าง · relates MTD-250)",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-201",
+"title": "Coverage BE",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-204",
+"title": "[Refactor] table appointment รองรับ repair/overhaul/maintenance",
+"status": null,
+"board": null,
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-269",
+"title": "[E2E] baseline Playwright",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-270",
+"title": "[E2E] เก็บหลักฐานเมื่อเทสล้ม",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-211",
+"title": "Test spec smart inventory",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-345",
+"title": "[Proto][SI] รายการแผนตรวจ ปจ.2",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-347",
+"title": "[Proto][SI] รายละเอียดแผน พิจารณาผล",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-349",
+"title": "[Proto][SI] อนุมัติแผน ปจ.2",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-346",
+"title": "[Proto][SI] สร้าง แก้ ลบแผน",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-541",
+"title": "[Proto][SI] Feedback รายการแผน",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-542",
+"title": "[Proto][SI] Feedback งบประมาณ",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-543",
+"title": "[Proto][SI] Feedback ตารางแผนเดินทาง",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-544",
+"title": "[Proto][SI] Feedback ฟอร์มสัญญา",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-545",
+"title": "[Proto][SI] Feedback ผู้ดูแลยานพาหนะ",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-546",
+"title": "[Proto][SI] Feedback มุมมองผู้รับจ้าง",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-547",
+"title": "[Proto][SI] Feedback แจ้งเตือนผู้ดูแล",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-548",
+"title": "[Proto][SI] Feedback บทบาท กรย. รายเขต",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-549",
+"title": "[Proto][SI] Feedback หน้าข้อมูลยานพาหนะ+ประวัติ ปจ.2",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-550",
+"title": "[Proto][SI] เครื่องจักรกลในข้อมูลยานพาหนะ",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-350",
+"title": "[Proto][SI] ผู้รับจ้างบันทึกผลและส่งอนุมัติ",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-836",
+"title": "[DEFECT][MTD-231] toast",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-798",
+"title": "[อู่] นำเข้าอู่ 49 ราย",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-23",
+"labels": []
+},
+{
+"key": "MTD-352",
+"title": "[Proto][SI] วาระการตรวจ Excel v3",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-348",
+"title": "[Proto][SI] แผนเดินทาง สร้าง แก้ ลบ",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-351",
+"title": "[Proto][SI] ทะเบียน ปจ.2",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-353",
+"title": "[Proto][SI] ต้นแบบออนไลน์",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-344",
+"labels": []
+},
+{
+"key": "MTD-230",
+"title": "[MT] แผนเดินทาง J1 ดำเนินการเอง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-231",
+"title": "[MT] แผนเดินทาง J2 อนุมัติแผนเดินทาง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-232",
+"title": "[MT] แผนเดินทาง J3 แก้ที่ถูกส่งกลับ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-233",
+"title": "[MT] แผนเดินทาง J4 รับแจ้งเตือน (กรย. ผู้ดูแล ผู้รับจ้าง)",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-234",
+"title": "[MT] แผนเดินทาง J5 จ้างดำเนินการ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-235",
+"title": "[MT] แผนเดินทาง J6 เพิ่ม/เอาออก/แก้รถในไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-236",
+"title": "[MT] แผนเดินทาง J7 ย้ายไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-222",
+"title": "[MT] แผน J1 สร้างจนส่งอนุมัติ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-223",
+"title": "[MT] แผน J2 เพิ่มรถ/กำหนดอะไหล่",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-224",
+"title": "[MT] แผน J3 จัดการรถในแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-225",
+"title": "[MT] แผน J4 หลังส่งอนุมัติ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-226",
+"title": "[MT] แผน J5 error และเงื่อนไข",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-227",
+"title": "[MT] แผน J6 แก้ไขแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-228",
+"title": "[MT] แผน J7 ลบแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-229",
+"title": "[MT] แผน J8 อนุมัติแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-275",
+"title": "[MT] งานรายคัน J7 ตรวจรับงานจ้าง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-240",
+"title": "[MT] งานรายคัน J4 ผู้รับจ้างบันทึกและส่งตรวจ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-280",
+"title": "[MT] สร้างแผน: เพิ่มยานพาหนะ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-281",
+"title": "[MT] สร้างแผน: จัดเข้าไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-241",
+"title": "[MT] งานรายคัน J5 ผลน้ำมันไฮดรอลิก",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-239",
+"title": "[MT] งานรายคัน J3 หน่วยงานปิดงานแทน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-238",
+"title": "[MT] งานรายคัน J2 ส่งออกแผนเดินทาง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-237",
+"title": "[MT] งานรายคัน J1 บันทึกงานรายคัน ดำเนินการเอง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-283",
+"title": "[MT] จัดการอะไหล่หลายคัน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-242",
+"title": "[MT] งานรายคัน J6 รับทราบผล",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-243",
+"title": "[MT] ต้นทุน J1",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-217",
+"labels": []
+},
+{
+"key": "MTD-267",
+"title": "[MT] ข้อมูลเครื่องจักรกล spec UI",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-284",
+"title": "[MT] บันทึกแผนและส่งผู้อนุมัติ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-244",
+"title": "[MT] ติดตาม J1 อะไหล่/ความคืบหน้า (dashboard)",
+"status": null,
+"board": null,
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-245",
+"title": "[MT] ติดตาม J2 ส่งออกรายงานอะไหล่",
+"status": null,
+"board": null,
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-246",
+"title": "[MT] ติดตาม J3 ติดตามรายคัน+ครั้งถัดไป",
+"status": null,
+"board": null,
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-247",
+"title": "[MT] ติดตาม J4 จัดการเครื่องจักรกล",
+"status": null,
+"board": null,
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-248",
+"title": "OH ยานพาหนะที่ Overhaul",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-249",
+"title": "vehicle owner view overhaul page read-only",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-21",
+"labels": []
+},
+{
+"key": "MTD-251",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-252",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-18",
+"labels": []
+},
+{
+"key": "MTD-254",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-253",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-19",
+"labels": []
+},
+{
+"key": "MTD-255",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-20",
+"labels": []
+},
+{
+"key": "MTD-256",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-20",
+"labels": []
+},
+{
+"key": "MTD-257",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-21",
+"labels": []
+},
+{
+"key": "MTD-258",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-21",
+"labels": []
+},
+{
+"key": "MTD-260",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-22",
+"labels": []
+},
+{
+"key": "MTD-259",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-22",
+"labels": []
+},
+{
+"key": "MTD-262",
+"title": "[QA] Execute",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-23",
+"labels": []
+},
+{
+"key": "MTD-261",
+"title": "[QA] Prepare",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-23",
+"labels": []
+},
+{
+"key": "MTD-266",
+"title": "e2e run 4 นาที",
+"status": null,
+"board": null,
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-927",
+"title": "เมนูด้านข้างไฮไลต์ผิด",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-928",
+"title": "UI popup อนุมัติแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-931",
+"title": "[MT] ไตรมาส ปุ่มจัดการอะไหล่",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-949",
+"title": "จัดกลุ่มเมนูตาม BE domain",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-882",
+"title": "[MT] ติดตาม J5 ปฏิทินแผนงาน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-711",
+"title": "ข้อมูลยานพาหนะ section เครื่องจักรกล",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-279",
+"title": "[MT] สร้างแผน: เปิดหน้า กรอกข้อมูล",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-285",
+"title": "[Defect] Modal เลือกยานพาหนะ PO",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-316",
+"title": "[Defect] radio นัดหมาย ค่าวันที่",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-317",
+"title": "[Defect] ปุ่มยืนยัน enable ทั้งที่ไม่ครบ",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-341",
+"title": "[Defect] Toast นัดรถเข้าอู่",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-343",
+"title": "[Defect] Stepper 3 sorting ความคืบหน้า",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-442",
+"title": "[ประเมิน] EV-1 BE domain evaluation",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-792",
+"title": "[OH] แก้ขั้นปิดงานหลังส่งกลับ ส่งอนุมัติใหม่",
+"status": "in_progress",
+"board": "Kanban",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-937",
+"title": "[All] Import ข้อมูลปริมาณมาก",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-930",
+"title": "[Overhaul V3] เชื่อมกับประเมิน",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-830",
+"title": "[Login] Vendor login ผู้รับจ้าง",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-538",
+"title": "[UI Case] 00 รถ/ยานพาหนะ wording",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-539",
+"title": "[UI Case] 01 PO modal wording",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-699",
+"title": "[UI Case] 02 dropdown ทั้งหมด",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-551",
+"title": "AGENT-01",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-552",
+"title": "AGENT-11",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-553",
+"title": "AGENT-10",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-554",
+"title": "AGENT-02",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-555",
+"title": "AGENT-03",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-556",
+"title": "AGENT-12",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-557",
+"title": "AGENT-08",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-558",
+"title": "AGENT-07",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-559",
+"title": "AGENT-04",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-560",
+"title": "AGENT-06",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-561",
+"title": "AGENT-13",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-562",
+"title": "AGENT-19",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-563",
+"title": "AGENT-20",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-564",
+"title": "AGENT-22 test กวาดสิทธิ์ทุก write route",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-565",
+"title": "AGENT-16 repair: ตรวจ role ตอนเปลี่ยนสถานะ",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-566",
+"title": "AGENT-17 slog",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-567",
+"title": "AGENT-18 ข้อความ 5xx",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-568",
+"title": "AGENT-23",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-569",
+"title": "AGENT-14",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-570",
+"title": "AGENT-15",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-571",
+"title": "AGENT-21",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-572",
+"title": "AGENT-24",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-573",
+"title": "AGENT-25",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-574",
+"title": "AGENT-26",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-575",
+"title": "AGENT-27",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-576",
+"title": "AGENT-28",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-577",
+"title": "AGENT-29",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-578",
+"title": "AGENT-30",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-580",
+"title": "FE 401 ไปหน้า persona",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-581",
+"title": "FE Next.js 16.4.6",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-582",
+"title": "BE ย้าย logic migrate/seed",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-970",
+"title": "[Defect][MTD618] คำขอเพิ่มยานพาหนะ ป้าย",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-969",
+"title": "[Defect][MTD618] จำนวนเครื่องจักรกล",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-968",
+"title": "[Defect][MTD618] คันรออนุมัติเลือกใส่แผนเดินทางได้",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-967",
+"title": "[Defect][MTD618] ค่าจ้างตรวจรวมไม่ล็อก",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-625",
+"title": "[SI] F12 แจ้งเตือน (ผู้ดูแล กรย.)",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-978",
+"title": "[Defect] คลังสำรองรหัสซ้ำ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-971",
+"title": "[Defect] ตารางเบิกขั้น 3 ราคา",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-961",
+"title": "[Defect][UAT] หน้าเซ็นลงนาม toast",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-950",
+"title": "[Defect][UAT] ขั้น 2 ไม่มีเลขไมล์/ชั่วโมง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-881",
+"title": "[Defect][PEA-Server] dropdown รายชื่อ mock",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-895",
+"title": "ผลระดับประเมิน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-730",
+"title": "ผู้ดูแลค้นหา/กรองความพึงพอใจ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-729",
+"title": "กบค. ดูผลความพึงพอใจ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-728",
+"title": "ผู้ดูแลเห็นงานที่ประเมินแล้ว",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-727",
+"title": "ผู้ดูแลประเมินความพึงพอใจ 11 ข้อ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-726",
+"title": "ผู้ดูแลเห็นงานซ่อม/OH ที่ยังไม่ประเมิน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-725",
+"title": "กบค. รายการประเมินผู้รับจ้าง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-724",
+"title": "กบค. แนบแบบประเมินที่ลงนาม",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-723",
+"title": "กบค. ดูผล + PDF แบบประเมิน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-722",
+"title": "กบค. ให้คะแนนผู้รับจ้าง 20 ข้อ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-721",
+"title": "กบค. เห็นใบสั่งจ้างที่ยังไม่ประเมิน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-709",
+"title": "BE parity test scripts/sql",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-585",
+"title": "EV-1b seed คำถาม",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-451",
+"title": "S9-5 FE บัญชีทดสอบ เมนู",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-444",
+"title": "EV-3a FE ดาว",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-443",
+"title": "EV-2 HTML→PDF กลาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-447",
+"title": "S9-1 BE เลขสัญญา",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-590",
+"title": "scripts/sql วันที่สัญญา",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-446",
+"title": "กบค. ใส่เลขสัญญาในใบสั่งจ้าง OH",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-974",
+"title": "[OH] ปิดปุ่มปฏิเสธ (ส่งกลับแก้ไข)",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-282",
+"title": "[MT] จัดการอะไหล่ทีละคัน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-712",
+"title": "[SI] ข้อมูลยานพาหนะ ปจ.2 ล่าสุด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-858",
+"title": "[OH] คำขอเซ็นลงนามรับมอบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-863",
+"title": "[OH] integrate notification (Ready to test)",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-614",
+"title": "[SI] F1 สร้างแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-616",
+"title": "[SI] F3 แก้ ลบ ยกเลิกแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-617",
+"title": "[SI] F4 อนุมัติแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-618",
+"title": "[SI] F5 รายละเอียดแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-619",
+"title": "[SI] F6 สร้าง/แก้แผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-620",
+"title": "[SI] F7 อนุมัติแผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-615",
+"title": "[SI] F2 รายการแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-621",
+"title": "[SI] F8 รายละเอียดแผนเดินทาง ส่งออก",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-622",
+"title": "[SI] F9 ผู้รับจ้าง บันทึกผล",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-623",
+"title": "[SI] F10 พิจารณาผล",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-626",
+"title": "[SI] F13 ข้อมูลยานพาหนะ ปจ.2 ล่าสุด",
+"status": null,
+"board": null,
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-788",
+"title": "[OH] เบิกอะไหล่ขั้น 3 กล่องเบิก 3 ขั้น",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-789",
+"title": "[OH] จัดการคลังสำรอง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-624",
+"title": "[SI] F11 ทะเบียน ปจ.2",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-790",
+"title": "[OH] หมวด/ราคาอะไหล่จาก SI ก่อนปิดงาน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-700",
+"title": "[UI Case] 03",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-701",
+"title": "[UI Case] 04",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-704",
+"title": "[UI Case] 05",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-702",
+"title": "[UI Case] 06",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-703",
+"title": "[UI Case] 07",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-705",
+"title": "[UI Case] 08",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-706",
+"title": "[UI Case] 09",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-804",
+"title": "AGENT-34",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-707",
+"title": "BE upload ตรวจผู้เรียก",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-708",
+"title": "BE e2e PO locked",
+"status": null,
+"board": null,
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-803",
+"title": "AGENT-33",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-710",
+"title": "e2e เมนูประเมิน",
+"status": "done",
+"board": "Maintain-d",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-717",
+"title": "[Defect] hover อนุมัติปิดงาน",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-720",
+"title": "[อู่] เลขผู้เสียภาษี Vendor ID",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-713",
+"title": "[Defect] dropdown จม",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-715",
+"title": "[Defect] Modal เพิ่มอะไหล่",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-718",
+"title": "[Defect] สีสถานะ OH",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-716",
+"title": "[Defect] dropdown จม Step 6",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-714",
+"title": "[Defect] ค้นด้วยสังกัด",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-719",
+"title": "[OH] Empty state",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-791",
+"title": "[OH] ปิดงานขั้น 6 ค่าใช้จ่าย ประกัน (Ready to test)",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-793",
+"title": "[OH] ตรวจรับขั้น 2",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-794",
+"title": "[OH] วงเงินงบประมาณ ราคากลาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-795",
+"title": "[OH] Dashboard ปรับคำ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-796",
+"title": "[OH] ปิดปุ่มหลักเมื่อไม่ครบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-799",
+"title": "[อู่] ช่องผู้รับจ้างเลือกจากอู่",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-23",
+"labels": []
+},
+{
+"key": "MTD-932",
+"title": "ตารางอะไหล่ คอลัมน์ SI/เบิกจริง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-939",
+"title": "[MT] อนุมัติแผนเดินทาง ส่งเบิก SI",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-929",
+"title": "[MT] เลือกอะไหล่จาก SI",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-212",
+"title": "[MT] สรุป 5 Feature",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-800",
+"title": "[MT] รุ่นเครื่องจักร/น้ำมันไฮดรอลิก 57 รุ่น",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-805",
+"title": "AGENT-35 viewer scope OH/appointment",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-801",
+"title": "AGENT-31",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-802",
+"title": "AGENT-32",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-806",
+"title": "AGENT-36",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-807",
+"title": "[SI] F14 แจ้งเตือนเพิ่ม (ผู้รับจ้าง หัวหน้า คนสร้างแผน นัดเปลี่ยน)",
+"status": "todo",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-827",
+"title": "[OH] ประวัติคลังสำรอง อ้างอิงยานพาหนะ",
+"status": "todo",
+"board": "Maintain-d",
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-829",
+"title": "ยืนยัน PO ความพึงพอใจตามสังกัด",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-837",
+"title": "CI Sonar main",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-838",
+"title": "Sonar New Code",
+"status": "done",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-857",
+"title": "[OH] Notification Matrix (Brief)",
+"status": null,
+"board": null,
+"epic": "MTD-787",
+"labels": []
+},
+{
+"key": "MTD-860",
+"title": "AGENT-37",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-861",
+"title": "AGENT-38",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-862",
+"title": "ลบไฟล์แบบประเมินหลังพ้นระยะ",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-864",
+"title": "ส่วนให้คะแนนตรง Figma",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-865",
+"title": "ผู้ดูแลประเมินความพึงพอใจงานบำรุงรักษา",
+"status": null,
+"board": null,
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-866",
+"title": "AGENT-39",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-867",
+"title": "[MT] หน้ารายการแผน ค้นหา ตัวกรอง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-926",
+"title": "แผนเดินทาง วันเริ่มในไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-933",
+"title": "[MT] รูปเครื่องจักรกล",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-935",
+"title": "บันทึกตัวกรองแดชบอร์ดความพึงพอใจ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-946",
+"title": "แบบประเมินเมื่อแผนเดินทาง ปจ.2 เสร็จ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-936",
+"title": "สัญญากลางเหตุการณ์งานเสร็จ→รายการประเมิน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-945",
+"title": "ประเมินผู้รับจ้างเมื่อแผนเดินทางจ้างเสร็จ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-944",
+"title": "ความพึงพอใจเมื่องานบำรุงรักษารายคันเสร็จ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-943",
+"title": "กบค. ประเมินผู้รับจ้างเมื่อใบสั่งจ้าง OH ปิด",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-942",
+"title": "ความพึงพอใจเมื่อ OH ปิดงานรายคัน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-941",
+"title": "ประเมินผู้รับจ้างเมื่องานซ่อมส่งอู่เสร็จ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-940",
+"title": "ความพึงพอใจเมื่องานซ่อมเสร็จ (ซ่อมเอง)",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-938",
+"title": "แจ้งเตือนผู้ดูแลทุกวันจนกว่าจะประเมิน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-934",
+"title": "แก้เกณฑ์แดชบอร์ดความพึงพอใจ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-868",
+"title": "[MT] เมนู … ของแถวยานพาหนะ",
+"status": null,
+"board": null,
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-869",
+"title": "[MT] ระบบแจ้งเตือนพื้นฐาน กระดิ่ง",
+"status": null,
+"board": null,
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-870",
+"title": "แจ้งผู้อนุมัติแผน + ผู้สร้างผลอนุมัติ/ส่งกลับ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-871",
+"title": "AGENT-40",
+"status": null,
+"board": null,
+"epic": "MTD-210",
+"labels": []
+},
+{
+"key": "MTD-872",
+"title": "ที่เก็บผู้รับจ้างงานซ่อม/บำรุงรักษา",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-873",
+"title": "แดชบอร์ดความพึงพอใจ",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-874",
+"title": "แดชบอร์ดคะแนนบริษัทผู้รับจ้าง",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-1053",
+"title": "[QA] Execute test SI",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-875",
+"title": "แก้คำถามแบบประเมิน",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-876",
+"title": "กรย. ประเมินผู้รับจ้างที่ กรย. ส่งซ่อม",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-877",
+"title": "กองที่สร้างแผน MT ประเมินผู้รับจ้าง",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-878",
+"title": "กรย. ดูผลความพึงพอใจ",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-879",
+"title": "รายการประเมินแสดงหน่วยงานผู้ประเมิน",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-880",
+"title": "หน่วยงานที่สร้างแผน ปจ.2 ประเมินผู้รับจ้าง",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-898",
+"title": "ทบทวน MVP ประเมิน",
+"status": null,
+"board": null,
+"epic": "MTD-441",
+"labels": []
+},
+{
+"key": "MTD-921",
+"title": "[Defect][MTD236] ย้ายไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-952",
+"title": "[SI] F1 ช่องปีงบประมาณ",
+"status": null,
+"board": null,
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-953",
+"title": "[Defect][MTD614] เบอร์โทรยาว 500",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-954",
+"title": "[Defect][MTD614] วาระตามพิกัดยก",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-955",
+"title": "[Defect][MTD614] ผู้รับจ้างเปิดหน้าสร้างแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-956",
+"title": "[Defect][MTD614] หน้าต่างล้นจอมือถือ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-957",
+"title": "[Defect][MTD614] เลือกทั้งหมด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-958",
+"title": "[Defect][MTD614] สัญญาไม่ครบคู่",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-959",
+"title": "[Defect][MTD617] มือถือหน้าอนุมัติ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-960",
+"title": "[Defect][MTD616] ข้อความแก้ไม่ได้",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-962",
+"title": "[Defect][MTD617] การ์ดส่งกลับแก้ไข",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-963",
+"title": "[Defect][MTD617] จำนวนคันที่ขอ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-964",
+"title": "[Defect][MTD617] ข้อความแจ้งผล",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-965",
+"title": "[Defect][MTD617] หน้าพิจารณาคำขอ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-966",
+"title": "[Defect][MTD618] อนุมัติไม่ครบทุกเครื่อง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-992",
+"title": "[Defect][MTD-858] แนบรูปแล้วส่งเซ็นไม่ได้",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-977",
+"title": "[Defect][MTD620] หน้าพิจารณาแผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-991",
+"title": "[Defect][MTD624] popup ประวัติ/อัปโหลด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-976",
+"title": "[Defect][MTD621] มือถือรายละเอียดแผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-975",
+"title": "[Defect][MTD620] มือถือหน้าพิจารณา",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-972",
+"title": "[Defect][MTD618] แก้ไขผู้รับจ้าง ข้อความ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-973",
+"title": "[UAT] บัญชีผู้รับจ้างทดสอบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-987",
+"title": "[Defect][MTD-858] เลขไมล์รับตัวอักษร",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-983",
+"title": "[Defect][MTD618] คอลัมน์ผล ปจ.2 หลายเครื่อง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-982",
+"title": "[Defect][MTD618] มือถือรายละเอียดแผน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-979",
+"title": "[Defect][MTD623] เพิ่มเครื่องระหว่างแผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-980",
+"title": "[Defect][MTD623] ครบกำหนดตรวจเดิม",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-981",
+"title": "[Defect][MTD615] ตัวเลขเอกสาร ปจ.2",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-984",
+"title": "[Defect][MTD624] ผู้บันทึกแทน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-985",
+"title": "[Defect][MTD623] หน้าต่างพิจารณาผล",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1039",
+"title": "[Defect][MTD614] ตัวกรองหลายสังกัด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-986",
+"title": "[Defect][MTD623] 2 ไอคอน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-988",
+"title": "[Defect][MTD624] ทะเบียนเปิดให้ทุกคน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-990",
+"title": "[Defect][MTD624] ตัวกรองสังกัดซ้ำ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-989",
+"title": "[Defect][MTD624] อัปโหลดนอกแผนไม่สำเร็จ ข้อความนอกจอ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-993",
+"title": "[Defect][MTD618] แก้ไขผู้รับจ้าง ตกบรรทัด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-994",
+"title": "[Defect][MTD-790] ไม่ระบุราคาก็ถัดไปได้",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-995",
+"title": "[Defect][MTD619] เลือกรถในแผนเดินทางอื่น",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-996",
+"title": "[Defect][MTD619] แผนเดินทางผู้รับจ้างเสนอ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-997",
+"title": "[Defect][MTD619] ฟอร์มแผนเดินทาง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-998",
+"title": "[Defect][MTD622] ปุ่มสร้างแผนเดินทางสีเทา",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-999",
+"title": "[Defect][MTD622] ไม่มีปุ่มส่งออก",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1000",
+"title": "[Defect][MTD622] ผู้รับจ้างไม่เห็นสังกัด",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1001",
+"title": "[Defect][MTD622] แถบอัปโหลด 100% ทันที",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1002",
+"title": "[Defect][MTD622] ยืนยันส่งอนุมัติ จำนวนเครื่อง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1003",
+"title": "[Defect][MTD622] มือถือหน้าผู้รับจ้าง",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1004",
+"title": "[Defect][MTD622] หน้าผู้รับจ้าง ไม่ตรงต้นแบบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1005",
+"title": "ปิดเมนูแจ้งซ่อม/ประเมินด้วย feature flag",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1028",
+"title": "[Defect][MTD229] เปลี่ยนล่าสุด",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1019",
+"title": "[Defect][MTD229] หัวหน้าเป็นเลข MR",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1018",
+"title": "[Defect][MTD229] ตารางว่าง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1006",
+"title": "ลบ feature flag REPAIR/EVALUATION",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1007",
+"title": "[MT][CR] แก้แผนที่อนุมัติแล้วต้องผ่านอนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1008",
+"title": "[MT][CR] ไตรมาส เพิ่ม/เอาออก ต้องผ่านอนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1009",
+"title": "[MT][CR] ย้ายไตรมาส ต้องผ่านอนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1010",
+"title": "[MT][CR] แผนเดินทางที่อนุมัติแล้ว แก้รถ ต้องผ่านอนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1011",
+"title": "[Defect][MTD237] ค่าที่กรอก/ลายเซ็นหาย",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-1012",
+"title": "[Defect][MTD237] เซ็นลงนาม ปิดแล้วล้าง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-1013",
+"title": "[Defect][MTD237] ขั้น 1 หมายเหตุ/ภาพไม่บันทึก",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-216",
+"labels": []
+},
+{
+"key": "MTD-1014",
+"title": "[Defect][MTD222] กบผ. หาผู้อนุมัติไม่เจอ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1015",
+"title": "[Defect][MTD222] รอจำหน่าย/ระหว่างโอน เพิ่มได้",
+"status": "done",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1016",
+"title": "[Defect][MTD222] ล้างตัวกรองหุบ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1017",
+"title": "[Defect][MTD222] ข้อความว่างอะไหล่",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1020",
+"title": "[Defect][MTD243] แท็บต้นทุน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-217",
+"labels": []
+},
+{
+"key": "MTD-1021",
+"title": "[Defect][MTD243] มือถือสรุปไตรมาส",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-217",
+"labels": []
+},
+{
+"key": "MTD-1022",
+"title": "[Defect][MTD223] ตัวกรองตารางรถในแผน",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1023",
+"title": "[Defect][MTD222] กรองประเภทมีจุลภาค",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1024",
+"title": "[Defect][MTD224] ลบรถ toast",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1025",
+"title": "[Defect][MTD223] ยืนยันการออก",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1026",
+"title": "[Defect][MTD225] ปุ่มย้อนกลับ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1027",
+"title": "[Defect][MTD225] ช่องเขต/0 รายการ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1029",
+"title": "[Defect][MTD882] ปฏิทินไม่เห็นแผนเดินทาง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-1030",
+"title": "[Defect][MTD882] ผู้รับจ้างไม่เห็นใบจ้าง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-218",
+"labels": []
+},
+{
+"key": "MTD-1031",
+"title": "[Defect][MTD233] หน้าแผนเดินทาง กรย. ว่าง",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1032",
+"title": "[Defect][MTD230] วันดำเนินการ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1033",
+"title": "[Defect][MTD230] กดวันซ้ำ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1034",
+"title": "[Defect][MTD230] สถานะยานพาหนะ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1035",
+"title": "[Defect][MTD230] คันในแผนเดินทางอื่น",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1036",
+"title": "[Defect][MTD230] มือถือหน้าต่างเพิ่มรถ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1037",
+"title": "[Defect][MTD230] ไม่ตรงต้นแบบ",
+"status": "in_progress",
+"board": "บำรุงรักษาตามวาระ",
+"epic": "MTD-215",
+"labels": []
+},
+{
+"key": "MTD-1038",
+"title": "[Defect][MTD614] แก้วาระที่หาเกณฑ์เจอ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1040",
+"title": "[Defect][MTD619] ชื่อแผนเดินทาง 500",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1041",
+"title": "[Defect][MTD618] ปุ่มถูกซ่อน",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1042",
+"title": "[Defect][MTD617] การ์ดอนุมัติแล้ว",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1044",
+"title": "[Defect][MTD614] ฟอร์มไม่ตรงต้นแบบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1045",
+"title": "[Defect][MTD617] ไม่ตรงต้นแบบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1046",
+"title": "[Defect][MTD618] ลำดับปุ่ม",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1047",
+"title": "[Defect][MTD621] หน้าต่างลบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1048",
+"title": "[Defect][MTD614] Safety หลายหน้า",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1049",
+"title": "[Defect][MTD622] ส่งอนุมัติผลไม่ครบ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1043",
+"title": "[Defect][MTD617] ฟอร์มอนุมัติคำขออื่น",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1050",
+"title": "[Defect][MTD222][MTD230] ส่งอนุมัติไม่มีเลือกผู้อนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1051",
+"title": "[Defect][MTD614][MTD619] SI ไม่มีเลือกผู้อนุมัติ",
+"status": null,
+"board": null,
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1052",
+"title": "[QA] Integration test PEA-Server DEV",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1054",
+"title": "[QA] Prepare data UAT",
+"status": "todo",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1055",
+"title": "[Doc][PM] Warranty",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1056",
+"title": "[Doc][PM] Timeline JO1",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1057",
+"title": "[Doc][PM] บุคลากร",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1058",
+"title": "[Doc][PM] Deployment Plan",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1059",
+"title": "[Doc][PM] แผน Implementation",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1060",
+"title": "[Doc][PM] นัดอบรม KT",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1061",
+"title": "[Doc][BA] Requirement Spec",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1062",
+"title": "[Doc][BA] Business Flow",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1063",
+"title": "[Doc][BA] User Manual",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1064",
+"title": "[Doc][UX/UI] Figma Hi-Fi",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1065",
+"title": "[Doc][Dev] Source Code",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1066",
+"title": "[Doc][Dev] System Architecture",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1067",
+"title": "[Doc][Dev] API Spec",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1068",
+"title": "[Doc][Dev] ER + Data Dictionary",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1069",
+"title": "[Doc][Dev] Postman",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1070",
+"title": "[Doc][Dev] อบรม Source Code",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1071",
+"title": "[Doc][Dev] Unit Test report",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1072",
+"title": "[Doc][DevOps] Installation Plan",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1073",
+"title": "[Doc][DevOps] คู่มือติดตั้ง/ผู้ดูแล",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1074",
+"title": "[Doc][DevOps] Server Env",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1075",
+"title": "[Doc][DevOps] Fortify SCA",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1076",
+"title": "[Doc][DevOps] Black Duck",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1077",
+"title": "[Doc][DevOps] WebInspect",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1078",
+"title": "[Doc][QA] Test Plan",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1079",
+"title": "[Doc][QA] Test Case Matrix",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1080",
+"title": "[Doc][QA] รายงานผลทดสอบ",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1081",
+"title": "[Doc][QA] UAT",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1082",
+"title": "[Doc][QA] Load Test",
+"status": "in_progress",
+"board": "Kanban",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1083",
+"title": "[Defect][MTD-858] แก้ผู้ลงนามแล้วส่งซ้ำไม่ได้",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1084",
+"title": "[Defect][MTD-858] แก้ผู้ลงนามแล้วส่งซ้ำไม่ได้ (ซ้ำ 1083)",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+},
+{
+"key": "MTD-1085",
+"title": "[MT][CR] ผู้ส่งเลือกผู้อนุมัติเองแบบ OH",
+"status": null,
+"board": null,
+"epic": "MTD-214",
+"labels": []
+},
+{
+"key": "MTD-1086",
+"title": "[SI][CR] ผู้ส่งเลือกผู้อนุมัติเองแบบ OH",
+"status": null,
+"board": null,
+"epic": "MTD-613",
+"labels": []
+},
+{
+"key": "MTD-1087",
+"title": "[Defect][Noti] กด noti ตอบรับนัดไม่ไปหน้าตอบรับ",
+"status": "in_progress",
+"board": "Maintain-d",
+"epic": null,
+"labels": []
+}
+]
+}

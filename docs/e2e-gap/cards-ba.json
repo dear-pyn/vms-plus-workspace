@@ -1,0 +1,1660 @@
+[
+ {
+  "id": "MT-01",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ทบทวนและยืนยันแผนก่อนถึงรอบ",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "ก่อนถึงรอบไตรมาส",
+  "scene": "/maintenance-utility-vehicle/[planId]/quarters/[quarter]",
+  "feature": "หน่วยงานพื้นที่ยืนยันหรือขอเลื่อนรถในรอบก่อนถึงกำหนด แล้ว กบค. เห็นผลยืนยันก่อนทำแผนเดินทาง",
+  "gap": "missing-flow",
+  "actor": "กบค. (ผู้สร้างแผน) · หน่วยงานพื้นที่/ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้แผนอนุมัติแล้วไปทำแผนเดินทางได้เลย ไม่มีขั้นทบทวน/ยืนยันกับหน่วยงานพื้นที่ ไม่มีงานตั้งเวลาใน BE",
+   "ต้องมี: เตือนล่วงหน้า N วัน · หน้ายืนยัน/ขอเลื่อนของหน่วยงานพื้นที่ · สถานะยืนยันรายคัน · แจ้งผล กบค.",
+   "ถ้าไม่มี: ไปถึงหน้างานแล้วรถไม่อยู่/ไม่ว่าง อะไหล่เตรียมเกิน ข้อ JO1 ตรวจรับไม่ผ่าน"
+  ],
+  "evidence": [
+   "JO1 7.3.2 ทบทวนแผนก่อนถึงกำหนด + ระบบยืนยันแผนระหว่าง กบค. และหน่วยงานพื้นที่",
+   "jo1-check/sa.md 7.3.2 (C36 ~39 MD ไม่มีการ์ด)",
+   "be: ไม่พบ cron/scheduler ใน maintain-d-be"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "เตือนล่วงหน้ากี่วัน · หน่วยงานพื้นที่คือใคร (ผู้ดูแลรถ / กรย. เขต) · ขอเลื่อนได้ไหม ถ้าเลื่อนต้องผ่าน กบค. อนุมัติไหม"
+ },
+ {
+  "id": "MT-02",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แผนล่วงหน้า 2 ปี",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "สร้างแผน",
+  "scene": "/maintenance-utility-vehicle/new",
+  "feature": "วางแผนบำรุงรักษาล่วงหน้า 2 ปีและสรุปความต้องการอะไหล่ 2 ปี",
+  "gap": "missing-flow",
+  "actor": "กบค. (ผู้สร้างแผน)",
+  "detail": [
+   "ตอนนี้แผนเป็นรายปีงบประมาณ 4 ไตรมาส",
+   "ต้องมี: แผน 2 ปี (หรือแผนปีถัดไปร่างล่วงหน้า) + สรุปอะไหล่รวม 2 ปีให้คลัง",
+   "ถ้าไม่มี: ไม่ตรง JO1 และคลังเตรียมอะไหล่ไม่ทัน"
+  ],
+  "evidence": [
+   "JO1 7.3.2 รองรับการวางแผนล่วงหน้า 2 ปี",
+   "MTD-279 แผนรายปี",
+   "jo1-check/sa.md 7.3.2"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": "แผน 2 ปีเป็นแผนเดียว หรือแผนรายปี 2 ฉบับที่สร้างล่วงหน้าได้ · ปีที่ 2 ต้องอนุมัติทันทีหรือทบทวนใหม่"
+ },
+ {
+  "id": "MT-03",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ตั้งค่ารายการตรวจตามประเภทรถ",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "กำหนดสิ่งที่ต้องตรวจ",
+  "scene": "ไม่มีหน้า (ตั้งค่า) · ใช้ใน /maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record",
+  "feature": "ผู้ดูแลระบบ/กบค. กำหนดรายการตรวจสภาพต่อประเภทรถได้เอง",
+  "gap": "partial",
+  "actor": "ผู้ดูแลระบบ · กบค.",
+  "detail": [
+   "ตอนนี้แบบฟอร์มตรวจสภาพผูกตามประเภทรถในโค้ด FE (เช่น รถพ่วงฉีดน้ำ · กระเช้า) แก้ต้องให้ dev",
+   "ต้องมี: หน้าตั้งค่ารายการตรวจตามประเภท + เวอร์ชันของรายการ",
+   "ถ้าไม่มี: กฟภ. เปลี่ยนรายการต้องรอ release"
+  ],
+  "evidence": [
+   "fe/src/domains/maintenance/components/vehicle-job/inspection-step.tsx:23-24",
+   "JO1 7.3.2 กำหนดรายการที่ต้องตรวจของยานพาหนะแต่ละประเภทได้",
+   "jo1-check/sa.md C12"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": "ใครเป็นผู้แก้รายการตรวจ · ต้องเก็บรายการเดิมของงานที่ปิดแล้วไหม"
+ },
+ {
+  "id": "MT-04",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ประวัติซ่อมบำรุงข้ามโมดูลในแผน",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "ดูรถในแผน",
+  "scene": "/maintenance-utility-vehicle/[planId]/vehicles/[vehicleId]",
+  "feature": "แสดงประวัติซ่อม (งานซ่อม · Overhaul · บำรุงรักษา · ปจ.2) ของรถคันนั้นตอนวางแผน",
+  "gap": "partial",
+  "actor": "กบค. · ผู้อนุมัติ",
+  "detail": [
+   "ตอนนี้เห็นแค่อะไหล่ของแผน และประวัติบำรุงรักษาเครื่องจักร (MTD-241)",
+   "ต้องมี: ประวัติรวมต่อคันจากทุกโมดูล",
+   "ถ้าไม่มี: วางสิ่งที่ต้องทำซ้ำกับงานที่เพิ่งซ่อม"
+  ],
+  "evidence": [
+   "JO1 7.3.2 แสดงประวัติการซ่อมบำรุงก่อนหน้าของยานพาหนะ",
+   "jo1-check/sa.md C8"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-05",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] เลือกผู้อนุมัติแผน",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "ส่งอนุมัติแผน",
+  "scene": "/maintenance-utility-vehicle/new",
+  "feature": "ผู้สร้างเลือกผู้อนุมัติได้แบบ Overhaul แทนการใช้สายบังคับบัญชาจาก HR อย่างเดียว",
+  "gap": "conflict",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้สายอนุมัติมาจาก HR GetEmpManager อัตโนมัติ",
+   "MTD-1050 เปิดเป็น Bug แต่ไม่มี AC ต้นทาง · มติงานซ่อม G7 (14/12) ให้เลือกผู้อนุมัติแบบ Overhaul",
+   "ถ้าไม่ตัดสิน: แต่ละโดเมนทำไม่เหมือนกัน"
+  ],
+  "evidence": [
+   "MTD-1050",
+   "jo1-check/ba.md D5",
+   "be/domain/maintenance/adapter/directories.go:33-56"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-1050",
+  "priority": "should",
+  "question": "ใช้การเลือกผู้อนุมัติแบบ Overhaul กับบำรุงรักษาด้วยไหม (CR ไม่ใช่ Bug) · ใช้กับแผนเดินทางด้วยไหม"
+ },
+ {
+  "id": "MT-06",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] สายอนุมัติเมื่อ HR ล่มหรือไม่พบหัวหน้า",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "ส่งอนุมัติแผน/แผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/new · /maintenance-utility-vehicle/[planId]/quarters/[quarter]/travel-plans/new",
+  "feature": "จัดการ 5 ผลลัพธ์ของการดึงสายอนุมัติจาก HR (ใช้กับ ปจ.2 ด้วย)",
+  "gap": "missing-integration",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ HR ไม่ตอบ → wrapper fallback ไป mock ตาม config · ไม่พบหัวหน้า → รายการผู้อนุมัติว่าง · ไม่มี retry/unknown",
+   "ต้องมี: จอบอกว่าดึงสายอนุมัติไม่ได้ ลองใหม่ได้/ไม่ได้ · กันการส่งแผนที่ไม่มีผู้อนุมัติ · ห้าม fallback mock บน prod",
+   "ถ้าไม่มี: แผนค้างที่ไม่มีใครเห็น หรือส่งไปหาผู้อนุมัติปลอม"
+  ],
+  "evidence": [
+   "be/adapter/hr/client.go:28-55",
+   "be/adapter/hr/http_client.go:25-81",
+   "be/domain/maintenance/adapter/directories.go:33-56",
+   "AGENTS.md external call 5 outcomes"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.8",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-07",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แก้แผนที่อนุมัติแล้วต้องผ่านอนุมัติ",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "แก้แผนหลังอนุมัติ",
+  "scene": "/maintenance-utility-vehicle/[planId]/edit",
+  "feature": "แก้แผนสถานะอนุมัติ/ดำเนินการแล้วต้องส่งอนุมัติใหม่",
+  "gap": "conflict",
+  "actor": "ผู้สร้างแผน · ผู้อนุมัติ",
+  "detail": [
+   "ตอนนี้ UpdatePlan จาก approved/in_progress คงสถานะเดิม มีผลทันที (MTD-227)",
+   "CR MTD-1007 ให้ผ่านอนุมัติ แต่ AC เดิมยังไม่ถอด",
+   "ถ้าไม่ตัดสิน: QA เทสตาม AC ขัดกัน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/plan_summary.go:269-324",
+   "MTD-227",
+   "MTD-1007",
+   "jo1-check/ba.md D4"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-1007",
+  "priority": "should",
+  "question": "CR MTD-1007–1010 แทน AC เดิมของ MTD-227/235/236 เลยไหม"
+ },
+ {
+  "id": "MT-08",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ส่งยอดอะไหล่ทั้งปีเข้า Smart Inventory",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "อนุมัติแผน",
+  "scene": "/maintenance-utility-vehicle/[planId]",
+  "feature": "ส่งยอดอะไหล่ตามแผนไป Smart Inventory จริง พร้อมจอ 5 ผลลัพธ์",
+  "gap": "missing-integration",
+  "actor": "ระบบ · ผู้อนุมัติ · กบค.",
+  "detail": [
+   "ตอนนี้ InventorySyncer เขียน log แล้วคืน nil เสมอ ไม่เรียกระบบจริง · error ถูก log ทิ้ง แผนยังอนุมัติ",
+   "ต้องมี: เรียก Smart Inventory จริง + สถานะส่งยอด (สำเร็จ/ลองใหม่ได้/ไม่ได้/กำลังส่ง/ไม่ทราบผล) + ปุ่มส่งซ้ำ + จอใน prototype",
+   "ถ้าไม่มี: คลังไม่รู้ยอดที่ต้องเตรียม"
+  ],
+  "evidence": [
+   "be/domain/maintenance/adapter/directories.go:86-108",
+   "be/domain/maintenance/usecase/plan_service.go:301-305,349-356",
+   "be/cmd/server/router/router.go:109",
+   "MTD-929"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-929",
+  "priority": "must",
+  "question": "ถ้าส่งยอดไม่สำเร็จ แผนยังถือว่าอนุมัติไหม (ขัดกับ AC5 MTD-939 / comment 09/12 MTD-929)"
+ },
+ {
+  "id": "MT-09",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] คืนยอดจอง Smart Inventory เมื่อแก้/ลบแผน",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "แก้/ลบแผนที่อนุมัติแล้ว",
+  "scene": "/maintenance-utility-vehicle/[planId]",
+  "feature": "ส่งยอดแทน/ยอดยกเลิกไป Smart Inventory เมื่อแก้หรือลบแผน",
+  "gap": "missing-integration",
+  "actor": "ผู้สร้างแผน · ระบบ",
+  "detail": [
+   "ตอนนี้ CancelPlanParts เป็น stub log อย่างเดียว",
+   "ต้องมี: ส่งยอดคืน/แทน + 5 ผลลัพธ์ + กันลบถ้าคืนยอดไม่สำเร็จหรือให้ส่งซ้ำ",
+   "ถ้าไม่มี: ยอดคงคลังเพี้ยน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/adapter/directories.go:103-108",
+   "be/domain/maintenance/usecase/plan_service.go:399-400",
+   "jo1-check/sa.md C6"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-10",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] เตือนแผนค้างอนุมัติและมอบหมายแทน",
+  "journey": "แผนประจำปี → อนุมัติ → ส่งยอดอะไหล่",
+  "step": "รออนุมัติ",
+  "scene": "/maintenance-utility-vehicle/approval · /maintenance-utility-vehicle/travel-approval",
+  "feature": "เตือนผู้อนุมัติซ้ำเมื่อค้างเกินกำหนด และให้ผู้อื่นอนุมัติแทนเมื่อไม่อยู่",
+  "gap": "missing-flow",
+  "actor": "ผู้อนุมัติ · ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้แจ้งครั้งเดียวตอนส่ง ไม่มีเตือนซ้ำ ไม่มีผู้แทน · BE ไม่มีงานตั้งเวลา",
+   "ต้องมี: เกณฑ์วันค้าง · เตือนซ้ำ · มอบหมายแทน/เปลี่ยนผู้อนุมัติ",
+   "ถ้าไม่มี: งานค้างที่คนเดียว"
+  ],
+  "evidence": [
+   "be: ไม่พบ scheduler",
+   "jo1-check/sa.md C5"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องมีผู้อนุมัติแทนไหม · ค้างกี่วันจึงเตือน"
+ },
+ {
+  "id": "MT-11",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้อนุมัติเมื่อส่งแผนเดินทาง",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "ส่งแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/travel-approval",
+  "feature": "แจ้งผู้อนุมัติเมื่อมีแผนเดินทางใหม่หรือส่งใหม่หลังแก้",
+  "gap": "missing-noti",
+  "actor": "ผู้อนุมัติ",
+  "detail": [
+   "ตอนนี้แจ้งเฉพาะตอนอนุมัติ ไม่แจ้งตอนส่ง/ส่งใหม่ (มีแค่แผนรายปีที่แจ้ง)",
+   "ต้องมี: แจ้ง + ลิงก์ไปหน้าอนุมัติแผนเดินทาง + ถ้อยคำ",
+   "ถ้าไม่มี: ผู้อนุมัติไม่รู้ว่ามีงาน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/travel_plan_service.go:464,539-555",
+   "be/domain/maintenance/usecase/travel_plan_test.go:11",
+   "docs/journeys/maintenance-user-journey.md หมายเหตุ (ยังไม่กำหนดถ้อยคำ)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-12",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้สร้างผลอนุมัติแผนเดินทาง",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "อนุมัติ/ส่งกลับแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]",
+  "feature": "แจ้งผู้สร้างเมื่อแผนเดินทางอนุมัติหรือถูกส่งกลับพร้อมเหตุผล",
+  "gap": "missing-noti",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้อนุมัติแล้วแจ้งผู้ดูแล + กรย. เท่านั้น · ส่งกลับไม่แจ้งใคร",
+   "ต้องมี: แจ้งอนุมัติ/ส่งกลับ ลิงก์ไปหน้าแก้แผนเดินทาง",
+   "ถ้าไม่มี: ผู้สร้างไม่รู้ต้องแก้ แผนค้าง"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/travel_plan_service.go:539-575",
+   "be/domain/maintenance/adapter/notifier.go:73-105"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-13",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้รับจ้างเมื่อแผนเดินทางจ้างอนุมัติ",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "อนุมัติแผนเดินทางจ้าง",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId] (มุมผู้รับจ้าง)",
+  "feature": "ส่งแจ้งเตือนถึงผู้รับจ้างจริง ไม่ใช่แค่ log",
+  "gap": "missing-noti",
+  "actor": "ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ logContractorNotice เขียน log ว่าไม่ได้ส่ง เพราะผู้รับจ้างไม่มีบัญชีผู้ใช้",
+   "ต้องมี: บัญชีผู้รับจ้าง (ดู SI-05/MTD-830) แล้วส่งตามข้อความใน journey",
+   "ถ้าไม่มี: ผู้รับจ้างไม่รู้ว่าเริ่มงานได้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/travel_plan_service.go:554-565",
+   "MTD-233",
+   "maintenance-user-journey.md แจ้งเตือน ถึงผู้รับจ้าง"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-233",
+  "priority": "must",
+  "question": "ผู้รับจ้างงานบำรุงรักษาเข้าระบบด้วยบัญชีแบบเดียวกับ ปจ.2 ใช่ไหม"
+ },
+ {
+  "id": "MT-14",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ยกเลิกแผนเดินทางที่อนุมัติแล้ว",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "หลังอนุมัติแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]",
+  "feature": "ยกเลิกแผนเดินทางที่อนุมัติแล้วพร้อมเหตุผล คืนรถกลับไตรมาส และแจ้งยกเลิกนัดผู้ดูแล/กรย./ผู้รับจ้าง",
+  "gap": "missing-flow",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ลบได้เฉพาะสถานะถอนส่ง ถ้าอนุมัติแล้วทำได้แค่เอารถออกทีละคัน",
+   "ต้องมี: ยกเลิกทั้งใบ · กันถ้ามีงานเริ่มแล้ว · แจ้งยกเลิกนัด · คืนยอดเบิกอะไหล่",
+   "ถ้าไม่มี: ทริปยกเลิกจริงแต่ระบบยังนัดอยู่"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/travel_plan.go:236-279",
+   "codex-maint-safety.md A3 แผนเดินทาง"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "ยกเลิกแผนเดินทางที่อนุมัติแล้วต้องผ่านผู้อนุมัติไหม"
+ },
+ {
+  "id": "MT-15",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แก้/เลื่อนแผนเดินทางที่อนุมัติแล้ว",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "หลังอนุมัติแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/edit",
+  "feature": "แก้วันที่/ผู้ปฏิบัติงาน/รถของแผนเดินทางที่อนุมัติแล้ว ผ่านอนุมัติใหม่ และแจ้งเปลี่ยนนัด",
+  "gap": "conflict",
+  "actor": "ผู้สร้างแผน · ผู้อนุมัติ · ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้แก้รถ (PUT/DELETE J) ได้ทันทีไม่ผ่านอนุมัติ ไม่แจ้งผู้ดูแล · แก้ทั้งใบได้เฉพาะตอนถูกส่งกลับ/ถอน",
+   "CR MTD-1010 ให้ผ่านอนุมัติ ยังไม่ขึ้นบอร์ด",
+   "ถ้าไม่มี: ผู้ดูแลรถได้นัดเก่า"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/travel_plan.go:253-263",
+   "MTD-1010",
+   "MTD-235"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-1010",
+  "priority": "should",
+  "question": "เปลี่ยนวันหลังอนุมัติต้องอนุมัติใหม่ไหม · ต้องแจ้งเปลี่ยนนัดแบบ ปจ.2 ไหม"
+ },
+ {
+  "id": "MT-16",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ส่งเบิกอะไหล่ไป Smart Inventory เมื่ออนุมัติแผนเดินทาง",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "เบิกอะไหล่ก่อนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]",
+  "feature": "สร้างใบเบิกใน Smart Inventory จากอะไหล่ของแผนเดินทาง พร้อม 5 ผลลัพธ์",
+  "gap": "missing-integration",
+  "actor": "ผู้สร้างแผน · ระบบ",
+  "detail": [
+   "ตอนนี้มีแค่ GET/PUT travel-parts ในระบบเรา ไม่ส่งเบิก",
+   "ต้องมี: ส่งเบิก · สถานะเบิก · ลองใหม่ · ไม่ทราบผล · จอทุกผลลัพธ์",
+   "ถ้าไม่มี: ไม่มีอะไหล่ตอนไปหน้างาน"
+  ],
+  "evidence": [
+   "JO1 7.3.2 เบิกอะไหล่จากคลังก่อนเดินทาง",
+   "MTD-939",
+   "be/domain/maintenance/usecase/travel_plan_service.go:623-673"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-939",
+  "priority": "must",
+  "question": "AC5 MTD-939 ขัดกับ comment 09/12 ใน MTD-929: ส่งเบิกไม่สำเร็จยังอนุมัติได้หรือไม่"
+ },
+ {
+  "id": "MT-17",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ยอดคลังและเบิกจริงในตารางอะไหล่",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "ดูอะไหล่ของแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/[planId]/quarters/[quarter]/parts",
+  "feature": "แสดงยอดคงคลังจาก Smart Inventory และจำนวนเบิกจริงคู่กับจำนวนตามแผน",
+  "gap": "partial",
+  "actor": "ผู้สร้างแผน · ช่าง",
+  "detail": [
+   "ตอนนี้แสดงจำนวนตามแผนเท่านั้น",
+   "ต้องมี: คอลัมน์ยอดคลัง/เบิกจริง + สถานะเมื่อดึงไม่ได้",
+   "ถ้าไม่มี: ไม่รู้ว่าอะไหล่พอไหม"
+  ],
+  "evidence": [
+   "MTD-932",
+   "fe/src/domains/maintenance/services/stock-parts.ts:19-52"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.2",
+  "flo": "MTD-932",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-41",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] กันรถคันเดียวกันซ้อนงานข้ามโมดูล",
+  "journey": "แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่",
+  "step": "ใส่รถในแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/[planId]/quarters/[quarter]/travel-plans/new",
+  "feature": "เตือน/กันเมื่อรถอยู่ในงานซ่อม Overhaul หรือ ปจ.2 ช่วงเดียวกัน",
+  "gap": "missing-state",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้กันเฉพาะในโมดูลตัวเอง (MTD-1035 defect ยังเห็นคันในแผนเดินทางอื่น)",
+   "ต้องมี: เช็กสถานะรถข้ามโมดูล",
+   "ถ้าไม่มี: นัดรถชนกัน"
+  ],
+  "evidence": [
+   "jo1-check/sa.md C2",
+   "MTD-1035",
+   "MTD-1015"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "กันแข็ง หรือแค่เตือน"
+ },
+ {
+  "id": "MT-18",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ภาพก่อน/หลังบำรุงรักษา",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ตรวจสภาพ/สรุปงาน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record",
+  "feature": "แนบภาพรถ/เครื่องมือกลก่อนและหลังบำรุงรักษา และเอกสารที่เกี่ยวข้อง",
+  "gap": "partial",
+  "actor": "ช่าง/ผู้ดำเนินการ · ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้แนบได้เฉพาะเอกสาร Safety Inspection และไฟล์ผลน้ำมัน · defect MTD-1013 ภาพขั้น 1 ไม่ถูกบันทึก",
+   "ต้องมี: ช่องภาพก่อน/หลังแยก + เอกสารอื่น",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3 ไม่มีหลักฐานงาน"
+  ],
+  "evidence": [
+   "JO1 7.3.3 ข้อมูลภาพและเอกสาร (ก่อน/หลัง)",
+   "fe/src/domains/maintenance/components/vehicle-job/vehicle-record-page.tsx:70-71,158-196",
+   "MTD-1013"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-19",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ชั่วโมงสะสมเครื่องจักรและเลขไมล์ในใบตรวจสภาพ",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ตรวจสภาพ",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record",
+  "feature": "บันทึกชั่วโมงสะสมของเครื่องจักร (แยกมิเตอร์) และเลขไมล์ตอนตรวจ",
+  "gap": "partial",
+  "actor": "ช่าง/ผู้ดำเนินการ",
+  "detail": [
+   "ตอนนี้ยังรอข้อมูลมิเตอร์จาก 7.1",
+   "ต้องมี: ช่องกรอก + ตรวจไม่น้อยกว่าครั้งก่อน + ป้อนรอบถัดไป",
+   "ถ้าไม่มี: คำนวณรอบตามชั่วโมงไม่ได้"
+  ],
+  "evidence": [
+   "JO1 7.3.3 ข้อมูลการตรวจสภาพ",
+   "jo1-check/sa.md 7.3.3"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-20",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] พบอาการชำรุดแล้วเปิดใบแจ้งซ่อม",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ตรวจสภาพ/สรุปงาน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record → /repair-utility-vehicle",
+  "feature": "ส่งรายการตรวจที่ต้องแก้ไข/อาการชำรุดเพิ่มเติมไปเปิดใบแจ้งซ่อม โดยดึงข้อมูลรถและอาการไปให้",
+  "gap": "missing-flow",
+  "actor": "ช่าง/ผู้ดำเนินการ · ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้รายการตรวจมีตัวเลือก 'แก้ไข' + หมายเหตุ แต่ไม่ต่อไปงานซ่อม",
+   "ต้องมี: ปุ่มสร้างใบแจ้งซ่อมจากรายการ · ลิงก์กลับ · ใครเป็นผู้แจ้ง",
+   "ถ้าไม่มี: อาการที่พบหายไป รถเสียซ้ำ"
+  ],
+  "evidence": [
+   "fe/src/domains/maintenance/components/vehicle-job/inspection-step.tsx:243-276",
+   "JO1 7.3.3 อาการชำรุดเพิ่มเติม",
+   "jo1-check/sa.md C9"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "ใครเปิดใบแจ้งซ่อม: ช่างหน้างาน หรือผู้ดูแลรถหลังรับทราบ"
+ },
+ {
+  "id": "MT-21",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แก้ไข/ยกเลิกบันทึกงานรายคันหลังปิดงาน",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "หลังปิดงาน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]",
+  "feature": "แก้หรือยกเลิกบันทึกงานที่ปิดแล้ว พร้อมเหตุผลและประวัติการแก้",
+  "gap": "missing-flow",
+  "actor": "ผู้ดำเนินการ · หัวหน้า",
+  "detail": [
+   "ตอนนี้งาน completed ถูกล็อก (ErrJobLocked) แก้ได้แค่ต้นทุนหลังตรวจรับ",
+   "ต้องมี: ขอแก้/ยกเลิก · เหตุผล · log · ลายเซ็นเดิมต้องเซ็นใหม่ไหม",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3 แก้ข้อมูลผิดไม่ได้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/vehicle_job.go:37,423,564,584",
+   "JO1 7.3.3 แก้ไข/ยกเลิกการบันทึกงาน"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "แก้หลังปิดต้องผ่านหัวหน้าไหม · เมื่อแก้ ลายเซ็นและการรับทราบเดิมต้องทำใหม่ไหม"
+ },
+ {
+  "id": "MT-22",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] คืนอะไหล่เหลือเข้าคลังหลังกลับ",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ปิดงาน/กลับจากหน้างาน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]",
+  "feature": "บันทึกอะไหล่ที่ไม่ได้ใช้ คืน Smart Inventory หรือโอนเข้าคลังสำรอง (ไม่มีรหัสพัสดุ)",
+  "gap": "missing-flow",
+  "actor": "ผู้ดำเนินการ · คลัง",
+  "detail": [
+   "ตอนนี้ไม่มี flow คืน",
+   "ต้องมี: รายการคืน · ส่งยอดคืน Smart Inventory 5 ผลลัพธ์ · เพิ่มเข้าคลังสำรอง",
+   "ถ้าไม่มี: ยอดคลังไม่ตรง"
+  ],
+  "evidence": [
+   "JO1 7.3.3 คืนอะไหล่เข้าคลัง (ไม่มีรหัสพัสดุ → คลังสำรอง)",
+   "MTD-789 คลังสำรอง (Overhaul)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "ใช้กติกาเดียวกับงานซ่อมไหม: คืนอัตโนมัติเฉพาะอะไหล่คลังสำรอง ส่วนของ Smart Inventory ให้ผู้ใช้เพิ่มเองในคลังสำรอง"
+ },
+ {
+  "id": "MT-23",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้ลงนามเมื่อมีคำขอลงนาม",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ส่งขอลงนาม",
+  "scene": "/maintenance-utility-vehicle/sign-requests/[requestId]",
+  "feature": "ส่งแจ้งเตือนถึงผู้ถูกขอให้ลงนาม",
+  "gap": "missing-noti",
+  "actor": "ผู้ลงนาม",
+  "detail": [
+   "ตอนนี้ notifySignRequested ถูก comment ไว้ ผู้ลงนามต้องเข้าเมนูรอลงนามเอง",
+   "ต้องมี: เปิดการแจ้ง + ลิงก์ไปหน้าเซ็น",
+   "ถ้าไม่มี: งานค้างที่ขั้นลงนาม"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/job_sign_request_service.go:51,125-131"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-24",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ผู้ลงนามปฏิเสธแล้วแจ้งผู้ส่งและเปลี่ยนผู้ลงนาม",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ลงนาม",
+  "scene": "/maintenance-utility-vehicle/sign-requests/[requestId] · /maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record",
+  "feature": "แจ้งผู้ส่งเมื่อถูกปฏิเสธ และให้ถอน/เปลี่ยนผู้ลงนามได้",
+  "gap": "partial",
+  "actor": "ผู้ส่งคำขอ · ผู้ลงนาม",
+  "detail": [
+   "ตอนนี้ปฏิเสธได้พร้อมเหตุผล ส่งใหม่ได้ แต่ไม่แจ้งผู้ส่ง และไม่มี route ถอน/ลบคำขอ",
+   "ต้องมี: แจ้งผลปฏิเสธ · ถอนคำขอ · เปลี่ยนคน · เตือนคำขอค้าง",
+   "ถ้าไม่มี: ผู้ส่งไม่รู้ว่าถูกปฏิเสธ คำขอค้างกับคนที่ไม่อยู่"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/job_sign_request.go:166-208,265-302",
+   "be/domain/maintenance/adapter/http/handler_vehicle_job.go:63-67"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-25",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้ตรวจรับเมื่อผู้รับจ้างส่งตรวจงาน",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ผู้รับจ้างส่งตรวจ",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]",
+  "feature": "แจ้งหน่วยงานเจ้าของแผนเมื่องานจ้างเป็นรอตรวจรับ",
+  "gap": "missing-noti",
+  "actor": "ผู้สร้างแผน (ผู้ตรวจรับ)",
+  "detail": [
+   "ตอนนี้ส่งตรวจแล้วสถานะ awaiting_acceptance แต่ไม่มีแจ้งเตือน",
+   "ต้องมี: แจ้ง + ลิงก์หน้าตรวจรับ",
+   "ถ้าไม่มี: งานจ้างค้างตรวจรับ"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/vehicle_job_contractor.go:107-150",
+   "jo1-check/sa.md 7.3.3 แจ้งเตือนผล"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-26",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งผู้รับจ้างเมื่องานถูกส่งกลับแก้ไข",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "ตรวจรับ/ส่งกลับ",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]",
+  "feature": "แจ้งผู้รับจ้างพร้อมเหตุผลเมื่อเจ้าของส่งงานกลับ",
+  "gap": "missing-noti",
+  "actor": "ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ส่งกลับ → returned ไม่มีแจ้ง และผู้รับจ้างไม่มีบัญชีให้ส่งถึง",
+   "ต้องมี: แจ้ง + ลิงก์หน้าแก้งาน (ต้องมีบัญชีผู้รับจ้างก่อน)",
+   "ถ้าไม่มี: ผู้รับจ้างไม่รู้ต้องแก้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/vehicle_job_acceptance.go:74-112",
+   "be/domain/maintenance/usecase/travel_plan_service.go:557-558"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "MT-27",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ผลน้ำมันไฮดรอลิกไม่ผ่านแล้วต้องทำอะไรต่อ",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "บันทึกผลน้ำมัน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]",
+  "feature": "ผลไม่ผ่าน → กำหนดงานต่อ (เปลี่ยนน้ำมัน/แจ้งซ่อม/ห้ามใช้เครื่อง) และติดตามจนปิด",
+  "gap": "partial",
+  "actor": "ผู้ดูแลรถ · กรย. · กบค.",
+  "detail": [
+   "ตอนนี้แจ้งผู้ดูแล + กรย. ว่าไม่ผ่าน จบแค่นั้น",
+   "ต้องมี: งานต่อที่ติดตามได้ หรือลิงก์เปิดใบแจ้งซ่อม",
+   "ถ้าไม่มี: เครื่องที่ฉนวนไม่ผ่านอาจถูกใช้ต่อ"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/vehicle_job_service.go:429-440",
+   "JO1 7.3.3 คำแนะนำเพิ่มเติมกรณีผลตรวจไม่ผ่าน"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "could",
+  "question": "ผลน้ำมันไม่ผ่านต้องห้ามใช้เครื่อง/เปิดงานซ่อมอัตโนมัติไหม"
+ },
+ {
+  "id": "MT-28",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] เตือนผู้ดูแลรถที่ยังไม่รับทราบผล",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "รับทราบผล",
+  "scene": "/maintenance-utility-vehicle/acknowledgements",
+  "feature": "เตือนซ้ำเมื่อผู้ดูแลยังไม่รับทราบผลเกินกำหนด",
+  "gap": "missing-noti",
+  "actor": "ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้แจ้งครั้งเดียวตอนปิดงาน ไม่มีเตือนซ้ำ (การรับทราบไม่บล็อกแผน)",
+   "ต้องมี: เกณฑ์วัน + เตือนซ้ำ หรือสรุปค้างให้ กบค.",
+   "ถ้าไม่มี: ผลไม่ถึงเจ้าของรถ"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/vehicle_job_service.go:441-448",
+   "be: ไม่พบ scheduler"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องเตือนซ้ำไหม · กี่วัน"
+ },
+ {
+  "id": "MT-29",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ประเมินความพึงพอใจเมื่องานรายคันเสร็จ",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "รับทราบผล/ประเมิน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId] → /satisfaction-evaluation",
+  "feature": "สร้างแบบประเมินอัตโนมัติเมื่องานรายคันเสร็จ และเตือนจนกว่าจะประเมิน",
+  "gap": "partial",
+  "actor": "หน่วยงานเจ้าของรถ/ผู้ดูแล",
+  "detail": [
+   "ตอนนี้หน้างานลิงก์แบบประเมินได้ แต่การสร้างจากเหตุการณ์งานเสร็จและเตือนรายวันยังเป็น To do",
+   "ต้องมี: MTD-944 + MTD-938",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3 ประเมินคุณภาพ"
+  ],
+  "evidence": [
+   "MTD-944",
+   "MTD-865",
+   "MTD-938",
+   "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page-sections.tsx:55-64"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "MTD-944",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-30",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ประเมินผู้รับจ้างเมื่อแผนเดินทางจ้างเสร็จ",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "แผนเดินทางจ้างเสร็จ",
+  "scene": "/contractor-evaluation",
+  "feature": "เปิดแบบประเมินผู้รับจ้างเมื่อแผนเดินทางจ้างเสร็จ",
+  "gap": "partial",
+  "actor": "หน่วยงานเจ้าของแผน",
+  "detail": [
+   "ตอนนี้ยังไม่มี trigger (To do)",
+   "ต้องมี: รับเหตุการณ์เสร็จ → รายการรอประเมิน",
+   "ถ้าไม่มี: ไม่มีคะแนนผู้รับจ้างบำรุงรักษา"
+  ],
+  "evidence": [
+   "MTD-945",
+   "MTD-936"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-945",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-31",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] เอกสาร Safety Inspection จากงานบำรุงรักษาลงทะเบียน ปจ.2",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "หลังปิดงานรถเครน/กระเช้า",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId] → /maintenance-utility-vehicle/safety-inspection/registry",
+  "feature": "บันทึกผล ปจ.2 ที่แนบในงานบำรุงรักษาเข้าทะเบียน/ประวัติ ปจ.2 โดยไม่ต้องคีย์ซ้ำ",
+  "gap": "missing-integration",
+  "actor": "ช่าง/ผู้ดำเนินการ · กบค.",
+  "detail": [
+   "ตอนนี้ SaveSafetyInspection เก็บแค่ file key ในงานรถ ทะเบียนต้องบันทึกนอกแผนซ้ำเอง (source scheduled_maintenance)",
+   "ต้องมี: ส่งผล+วันที่+ไฟล์เข้าทะเบียน หรือปุ่มต่อไปหน้าบันทึกนอกแผนพร้อมข้อมูล",
+   "ถ้าไม่มี: ทะเบียน ปจ.2 ไม่ตรงความจริง วันครบกำหนดผิด"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/vehicle_job_service.go:390-406",
+   "be/domain/maintenance/domain/safety_registry.go:184-201"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "should",
+  "question": "ผล ปจ.2 จากงานบำรุงรักษาต้องผ่านหัวหน้าพิจารณาเหมือนในแผน ปจ.2 ไหม"
+ },
+ {
+  "id": "MT-32",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] อัปโหลดไฟล์งานรายคันล้มเหลวหรือช้า",
+  "journey": "งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน/ตรวจรับ → รับทราบ",
+  "step": "แนบไฟล์/ปิดงาน",
+  "scene": "/maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]/record",
+  "feature": "จอและการกู้คืนเมื่ออัปโหลดไฟล์ไป storage ไม่สำเร็จ ช้า หรือไม่ทราบผล",
+  "gap": "missing-integration",
+  "actor": "ช่าง/ผู้ดำเนินการ · ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ FE อัปโหลดก่อนเขียน key ถ้าจำนวนไม่ครบ throw 'upload failed' · ไม่มี retry รายไฟล์ ไม่กู้ key ที่ไม่ทราบผล",
+   "ต้องมี: 5 ผลลัพธ์ + ลองใหม่รายไฟล์ + ไม่ทิ้งค่าที่กรอก (เกี่ยว MTD-1011)",
+   "ถ้าไม่มี: หน้างานสัญญาณอ่อนแล้วข้อมูลหาย"
+  ],
+  "evidence": [
+   "fe/src/domains/maintenance/components/vehicle-job/vehicle-record-page.tsx:161-196",
+   "fe/src/services/fileService.ts:27-48",
+   "MTD-1011"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-33",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ผู้บังคับบัญชาตรวจความครบถ้วนรายแผน",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "หลังทำครบทุกคัน",
+  "scene": "/maintenance-utility-vehicle/[planId]",
+  "feature": "หัวหน้าตรวจผลการดำเนินงานของแผนหลังทำ และส่งกลับรายการที่ไม่ครบได้",
+  "gap": "missing-flow",
+  "actor": "ผู้บังคับบัญชา",
+  "detail": [
+   "ตอนนี้แผนเป็นเสร็จสิ้นเองเมื่อทุกคันจบ ไม่มีขั้นตรวจหลังทำ (MTD-229 คือก่อนทำ)",
+   "ต้องมี: หน้าตรวจรายแผน · ยืนยัน/ส่งกลับรายคัน · แจ้งเตือน",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3"
+  ],
+  "evidence": [
+   "JO1 7.3.3 ผู้บังคับบัญชาตรวจสอบความถูกต้องครบถ้วน",
+   "be/domain/maintenance/domain/plan_summary.go:355-362",
+   "maintenance-user-journey.md หมายเหตุ (ไม่มีปุ่มปิดงานแผน)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "ตรวจหลังทำเป็นการยืนยันปิดแผน หรือแค่ดูรายงาน"
+ },
+ {
+  "id": "MT-34",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] รายงานผลบำรุงรักษาตามแบบฟอร์ม กฟภ.",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "รายงาน",
+  "scene": "/maintenance-utility-vehicle/[planId] · /maintenance-utility-vehicle/travel-plans/[travelPlanId]/vehicles/[vehicleId]",
+  "feature": "พิมพ์ใบตรวจสภาพ/รายงานผลบำรุงรักษารายคันและรายแผนตามแบบ กฟภ. (PDF)",
+  "gap": "missing-screen",
+  "actor": "กบค. · หัวหน้า · หน่วยงานเจ้าของรถ",
+  "detail": [
+   "ตอนนี้ export ได้แผนเดินทาง (PDF/xlsx) ต้นทุน (xlsx) dashboard อะไหล่ แต่ไม่มีแบบฟอร์มผลบำรุงรักษา",
+   "ต้องมี: แบบฟอร์มจาก กฟภ. + ตัวสร้าง PDF กลาง",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3/7.6"
+  ],
+  "evidence": [
+   "JO1 7.3.3 รายงานผลในรูปแบบที่ กฟภ. กำหนด",
+   "JO1 7.6",
+   "be/domain/maintenance/adapter/http/handler_travel_export.go:32-67",
+   "MTD-443 ตัวแปลง PDF กลาง"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "ขอแบบฟอร์มจริงจาก กฟภ.: ใบตรวจสภาพ · รายงานผลรายคัน/รายแผน · ต้องลงนามกระดาษไหม"
+ },
+ {
+  "id": "MT-35",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] Dashboard งานบำรุงรักษาและติดตามรายคัน",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "ภาพรวม",
+  "scene": "/maintenance-utility-vehicle/approved-parts · /maintenance-utility-vehicle/vehicles",
+  "feature": "Dashboard ความคืบหน้าแผน อะไหล่ และติดตามรายคัน + ครั้งถัดไป",
+  "gap": "partial",
+  "actor": "กบค. · ผู้บริหาร",
+  "detail": [
+   "ตอนนี้มี dashboard อะไหล่อนุมัติ + รายการรอบรถ แต่การ์ด MTD-244/246 ยังไม่ขึ้นบอร์ด ตัวชี้วัดยังไม่ตกลง",
+   "ต้องมี: ตัวชี้วัดที่ตกลงกับ กฟภ.",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3 Dashboard"
+  ],
+  "evidence": [
+   "MTD-244",
+   "MTD-246",
+   "be/domain/maintenance/adapter/http/handler.go:90-93"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "MTD-244",
+  "priority": "should",
+  "question": "ผู้บริหารต้องเห็นตัวชี้วัดอะไร"
+ },
+ {
+  "id": "MT-36",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ค้นหาและกรองตามช่องที่ JO1 กำหนด",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "ค้นหา",
+  "scene": "/maintenance-utility-vehicle · /maintenance-utility-vehicle/vehicles",
+  "feature": "หน้ารายการแผน + กรองตามรหัสทรัพย์สิน เลขตัวถัง ประเภท/ยี่ห้อเครื่องมือกล ฯลฯ",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "ตอนนี้กรองได้บางช่อง · หน้ารายการแผน MTD-867 To do",
+   "ต้องมี: ช่องกรองครบตาม JO1 (ขึ้นกับข้อมูล 7.1)",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3"
+  ],
+  "evidence": [
+   "MTD-867",
+   "JO1 7.3.3 ค้นหาและกรอง",
+   "fe/src/domains/maintenance/components/vehicle-maintenance/vehicle-maintenance-filter-panel.tsx:49-53"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "MTD-867",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "MT-37",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งเตือนรอบบำรุงรักษาใกล้ถึงหรือเลยกำหนด",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "รอบถัดไป",
+  "scene": "/maintenance-utility-vehicle/vehicles",
+  "feature": "แจ้ง กบค./ผู้ดูแลเมื่อรถใกล้ถึงหรือเลยรอบบำรุงรักษา/ประกัน",
+  "gap": "missing-noti",
+  "actor": "กบค. · ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้คำนวณสถานะ near/overdue/never ให้ดูในหน้าเท่านั้น ไม่มีงานตั้งเวลาส่งแจ้ง",
+   "ต้องมี: งานตั้งเวลา + เกณฑ์วัน + ข้อความ",
+   "ถ้าไม่มี: ต้องเข้าไปเปิดดูเอง"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/maintenance_schedule.go:34-38,146-168",
+   "be: ไม่พบ scheduler"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": "ต้องแจ้งเตือนรอบอัตโนมัติไหม ถึงใคร ล่วงหน้ากี่วัน"
+ },
+ {
+  "id": "MT-38",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] รถเช่าและรถซื้อทั่วไป",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "จัดประเภทรถ",
+  "scene": "ยังไม่มี",
+  "feature": "รองรับบันทึก/เตือนรอบของรถเช่า (ผู้ให้เช่าทำ) และรถซื้อทั่วไป (เจ้าของพาไปอู่)",
+  "gap": "missing-flow",
+  "actor": "หน่วยงานเจ้าของรถ · ผู้บริหารสัญญา",
+  "detail": [
+   "ตอนนี้โมดูลครอบเฉพาะรถติดตั้งเครื่องมือกล",
+   "ต้องมี: ขอบเขตจาก กฟภ. ก่อน",
+   "ถ้าไม่มี: ข้อ 7.3.1 ตรวจรับไม่ผ่าน"
+  ],
+  "evidence": [
+   "JO1 7.3.1",
+   "jo1-check/sa.md 7.3.1"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.3.1",
+  "flo": "",
+  "priority": "should",
+  "question": "ระบบต้องทำอะไรให้รถเช่า/รถซื้อทั่วไป: บันทึกอย่างเดียว หรือเตือนรอบด้วย ใครเป็นผู้ใช้"
+ },
+ {
+  "id": "MT-39",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] ช่องทางแจ้งเตือนตาม JO1",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "ทุกขั้นที่แจ้งเตือน",
+  "scene": "ทุกหน้า (กระดิ่ง)",
+  "feature": "ส่งแจ้งเตือนผ่าน PEA Life · Work-D · SMS · Push ตาม JO1 หรือได้หนังสือยอมรับกระดิ่งอย่างเดียว",
+  "gap": "conflict",
+  "actor": "ทุกบทบาท",
+  "detail": [
+   "ตอนนี้ journey ใช้กระดิ่งในระบบ · MTD-857 OQ-09 'กระดิ่งอย่างเดียว'",
+   "JO1 ส่วนที่ 2 กำหนด 4 ช่องทาง",
+   "ถ้าไม่ตัดสิน: ตรวจรับอาจไม่ผ่าน (ใช้กับทุกโดเมน)"
+  ],
+  "evidence": [
+   "JO1 ส่วนที่ 2 แจ้งเตือน",
+   "jo1-check/ba.md D1",
+   "maintenance-user-journey.md ผู้เกี่ยวข้อง: แจ้งเตือน = กระดิ่งในระบบ"
+  ],
+  "label": "observed",
+  "jo": "JO1 ส่วนที่ 2",
+  "flo": "",
+  "priority": "should",
+  "question": "ยืนยัน OQ-09 กระดิ่งอย่างเดียว หรือทำตาม JO1"
+ },
+ {
+  "id": "MT-40",
+  "domain": "maintenance",
+  "title": "[บำรุงรักษา] แจ้งเตือนส่งไม่สำเร็จหรือไม่ทราบผล",
+  "journey": "ติดตาม · รายงาน · ปิดแผน",
+  "step": "ทุกขั้นที่แจ้งเตือน",
+  "scene": "ระบบ (VMS notify)",
+  "feature": "เก็บผลส่งแจ้งเตือน ลองใหม่อย่างปลอดภัย และให้เห็นว่าส่งไม่ถึง",
+  "gap": "missing-integration",
+  "actor": "ระบบ · ผู้ดูแลระบบ",
+  "detail": [
+   "ตอนนี้ส่ง background ครั้งเดียว มี circuit breaker แต่ไม่กู้ผลไม่ทราบ ข้ามผู้รับที่ไม่มี emp_id เงียบ ๆ",
+   "ต้องมี: บันทึกผลส่ง · retry ที่กันส่งซ้ำ · รายงานผู้รับที่หาไม่เจอ",
+   "ถ้าไม่มี: งานค้างเพราะแจ้งไม่ถึงโดยไม่มีใครรู้"
+  ],
+  "evidence": [
+   "be/adapter/vmsnotify/client.go:57-153",
+   "be/domain/shared/notify/service.go:33-50,212-237",
+   "be/domain/maintenance/adapter/notifier.go:148-166"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "SI-01",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งหัวหน้าเมื่อมีแผนหรือคำขอรออนุมัติ",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "ส่งแผน/ส่งใหม่/ขอเพิ่มรถ/แก้ผู้รับจ้าง",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/approvals",
+  "feature": "แจ้งหัวหน้าตามสายเมื่อแผนรออนุมัติ ส่งใหม่ ขอเพิ่มยานพาหนะ หรือแก้ไขผู้รับจ้าง",
+  "gap": "missing-noti",
+  "actor": "หัวหน้า กบค.",
+  "detail": [
+   "ตอนนี้ BE ส่งแจ้งเตือน ปจ.2 แค่ 2 แบบ (นัดตรวจ · ผลไม่ผ่าน/ระงับ) ไม่มีแจ้งผู้อนุมัติ",
+   "ต้องมี: 4 ข้อความตาม journey + ลิงก์หน้าอนุมัติ",
+   "ถ้าไม่มี: หัวหน้าไม่รู้ว่ามีงาน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_approval_service.go:24-37",
+   "be/domain/maintenance/usecase/safety_inspection_trip_notify.go",
+   "maintenance-user-journey.md Safety แจ้งเตือน (แผนรออนุมัติ · ขอเพิ่มยานพาหนะ · แก้ไขผู้รับจ้าง)",
+   "MTD-807 F14 แจ้งเตือนเพิ่ม (To do)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "MTD-807 ครอบข้อความชุดนี้หรือยัง"
+ },
+ {
+  "id": "SI-02",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งผู้สร้างผลพิจารณาแผนและคำขอ",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "อนุมัติ/ส่งกลับ",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]",
+  "feature": "แจ้งผู้สร้างเมื่อแผน/คำขอเพิ่มรถ/คำขอแก้ผู้รับจ้าง อนุมัติหรือถูกส่งกลับพร้อมเหตุผล",
+  "gap": "missing-noti",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ไม่มีแจ้ง ต้องเปิดดูเอง",
+   "ต้องมี: แจ้ง 3 กรณี × อนุมัติ/ส่งกลับ + ลิงก์",
+   "ถ้าไม่มี: แผนที่ถูกส่งกลับค้าง"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/safety_inspection_approval.go:138-208",
+   "maintenance-user-journey.md Safety แจ้งเตือน ผลการอนุมัติแผน"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-03",
+  "domain": "safety",
+  "title": "[ปจ.2] เลือกผู้อนุมัติแผน",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "สร้างแผน",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/new",
+  "feature": "ให้ผู้สร้างเลือกผู้อนุมัติแบบ Overhaul",
+  "gap": "conflict",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ใช้สายบังคับบัญชาจาก HR",
+   "MTD-1051 เปิดเป็น Bug ไม่มี AC ต้นทาง (ปัญหาเดียวกับ MT-05)",
+   "ถ้าไม่ตัดสิน: แต่ละโดเมนไม่เหมือนกัน · สายจาก HR ล่มก็ค้าง (ดู MT-06)"
+  ],
+  "evidence": [
+   "MTD-1051",
+   "jo1-check/ba.md D5",
+   "be/domain/maintenance/adapter/directories.go:33-56"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-1051",
+  "priority": "should",
+  "question": "ใช้การเลือกผู้อนุมัติแบบ Overhaul กับ ปจ.2 ไหม"
+ },
+ {
+  "id": "SI-04",
+  "domain": "safety",
+  "title": "[ปจ.2] ขั้นอนุมัติของแผนที่ กรย. สร้าง",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "ส่งแผน",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/approvals",
+  "feature": "กำหนดให้ชัดว่าแผน/แผนเดินทางของ กรย. เขต ใครอนุมัติ และใครได้แจ้งเตือน",
+  "gap": "conflict",
+  "actor": "กรย. เขต (ผู้สร้างแผน) · หัวหน้า",
+  "detail": [
+   "journey เขียนแจ้งหัวหน้า 'แผน กบค. เท่านั้น' แต่ไม่บอกว่าแผน กรย. ใครอนุมัติ",
+   "ต้องมี: กติกาเดียวทั้ง FE/BE/journey",
+   "ถ้าไม่มี: แผน กรย. ไม่มีผู้อนุมัติหรืออนุมัติโดยไม่มีใครรู้"
+  ],
+  "evidence": [
+   "maintenance-user-journey.md Safety ผู้เกี่ยวข้อง + แจ้งเตือน"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "แผนตรวจ ปจ.2 ของ กรย. ต้องผ่านอนุมัติไหม ใครเป็นผู้อนุมัติ"
+ },
+ {
+  "id": "SI-05",
+  "domain": "safety",
+  "title": "[ปจ.2] บัญชีผู้รับจ้างภายนอกเข้าระบบ",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "ผู้รับจ้างได้รับแผน",
+  "scene": "/docs",
+  "feature": "ผู้รับจ้างเข้าระบบด้วยบัญชีบุคคลภายนอก (เบอร์โทร + ThaID) ผูกกับบริษัท/สัญญา และปิดเมื่อหมดสัญญา (ใช้กับงานบำรุงรักษาจ้างด้วย)",
+  "gap": "missing-permission",
+  "actor": "ผู้รับจ้าง ปจ.2 · ผู้รับจ้างบำรุงรักษา",
+  "detail": [
+   "ตอนนี้สิทธิ์ผู้รับจ้างเทียบบริษัทของ actor · Vendor login MTD-830 To do · UAT ใช้บัญชีทดสอบ (MTD-973)",
+   "ต้องมี: สร้าง/ผูก/ปิดบัญชี + ล็อกอินตาม 7.9",
+   "ถ้าไม่มี: flow ผู้รับจ้างทั้งเส้นใช้จริงไม่ได้ และแจ้งเตือนผู้รับจ้างส่งไม่ได้"
+  ],
+  "evidence": [
+   "JO1 7.9 บุคคลภายนอก",
+   "MTD-830",
+   "be/domain/maintenance/domain/contractor_access.go:5-39",
+   "jo1-check/sa.md 7.9 · C4"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.9",
+  "flo": "MTD-830",
+  "priority": "must",
+  "question": "Overhaul ไม่ให้อู่เข้าระบบ แต่ ปจ.2 ให้ · เลือกแนวทางเดียว"
+ },
+ {
+  "id": "SI-06",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งผู้รับจ้างเมื่อได้รับแผนหรือถูกเปลี่ยนผู้รับจ้าง",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "แผนอนุมัติ/เปลี่ยนผู้รับจ้าง",
+  "scene": "/docs",
+  "feature": "แจ้งผู้รับจ้างรายใหม่ว่ามีแผน และแจ้งรายเดิมว่าถูกเปลี่ยน",
+  "gap": "missing-noti",
+  "actor": "ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ไม่มีแจ้งผู้รับจ้างใน ปจ.2 เลย",
+   "ต้องมี: ข้อความตาม journey (ไม่มีชื่อแผน/งบประมาณ) · ต้องมีบัญชีผู้รับจ้าง (SI-05)",
+   "ถ้าไม่มี: ผู้รับจ้างไม่รู้งาน"
+  ],
+  "evidence": [
+   "maintenance-user-journey.md Safety แจ้งเตือน ผู้รับจ้างมีแผน · เปลี่ยนผู้รับจ้าง",
+   "be/domain/maintenance/usecase/safety_inspection_trip_notify.go"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-07",
+  "domain": "safety",
+  "title": "[ปจ.2] หน้าเอกสาร ปจ.2 เมื่อโหลดไม่ได้หรือไม่ใช่ผู้รับจ้าง",
+  "journey": "แผนตรวจ ปจ.2 → อนุมัติ → คำขอหลังอนุมัติ",
+  "step": "เปิดรายการแผนของผู้รับจ้าง",
+  "scene": "/docs",
+  "feature": "แยกจอ 'ไม่มีสิทธิ์' · 'ยังไม่มีแผน' · 'โหลดไม่สำเร็จ ลองใหม่'",
+  "gap": "missing-state",
+  "actor": "ผู้รับจ้าง · พนักงานที่เปิดผิดหน้า",
+  "detail": [
+   "UAT 14/12 บัญชีพนักงานเปิด /docs ขึ้น 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง' ไม่มีปุ่มลองใหม่ และไม่บอกว่าไม่มีสิทธิ์",
+   "ต้องมี: จอแยกตามสาเหตุ + ปุ่มลองใหม่",
+   "ถ้าไม่มี: ผู้ใช้แจ้งว่าระบบเสีย"
+  ],
+  "evidence": [
+   "UAT https://vms-plus-uat.odds.team/maintain-d/docs (14/12)",
+   "fe/src/domains/maintenance/components/safety-inspection/contractor/contractor-plan-list-page.tsx"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "SI-08",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งหน่วยงานเมื่อผู้รับจ้างเสนอแผนเดินทาง",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "ผู้รับจ้างเสนอ/แก้แผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId]/edit",
+  "feature": "แจ้งผู้สร้างแผนให้ตรวจแผนเดินทางที่ผู้รับจ้างเสนอ",
+  "gap": "missing-noti",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ทริปผู้รับจ้างค้าง awaiting_unit_review ไม่มีแจ้ง หัวหน้าไม่เห็นจนหน่วยส่งต่อ",
+   "ต้องมี: แจ้ง + ลิงก์หน้าแก้แผนเดินทาง + ส่งซ้ำเมื่อผู้รับจ้างแก้",
+   "ถ้าไม่มี: ทริปค้างที่หน่วยงาน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/safety_inspection_contractor_trip.go:22-38",
+   "be/domain/maintenance/adapter/postgres_safety_inspection_trip_approval.go:16"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-09",
+  "domain": "safety",
+  "title": "[ปจ.2] หน่วยงานส่งกลับแผนเดินทางที่ผู้รับจ้างเสนอ",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "ตรวจแผนเดินทางที่ผู้รับจ้างเสนอ",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId]",
+  "feature": "หน่วยงานส่งกลับแผนเดินทางให้ผู้รับจ้างแก้พร้อมเหตุผล แทนการแก้เองหรือลบ",
+  "gap": "missing-flow",
+  "actor": "ผู้สร้างแผน · ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้หน่วยงานทำได้แค่แก้แล้วส่งต่อ หรือลบ",
+   "ต้องมี: ส่งกลับ + เหตุผล + แจ้งผู้รับจ้าง",
+   "ถ้าไม่มี: หน่วยงานต้องแก้แทนหรือลบทิ้ง"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/safety_inspection_contractor_trip.go:56-103",
+   "maintenance-user-journey.md Safety ขั้น 3"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องให้หน่วยงานส่งกลับแผนเดินทางที่ผู้รับจ้างเสนอได้ไหม"
+ },
+ {
+  "id": "SI-10",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งเตือนอนุมัติแผนเดินทาง (หัวหน้าและผู้สร้าง)",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "ส่ง/อนุมัติ/ส่งกลับแผนเดินทาง",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/approvals/trip/[planId]/[tripId]",
+  "feature": "แจ้งหัวหน้าเมื่อแผนเดินทางรออนุมัติ และแจ้งผู้สร้างเมื่ออนุมัติหรือถูกส่งกลับ",
+  "gap": "missing-noti",
+  "actor": "หัวหน้า กบค. · ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้อนุมัติแล้วแจ้งแค่ผู้ดูแล + กรย. (นัดตรวจ)",
+   "ต้องมี: 3 ข้อความตาม journey",
+   "ถ้าไม่มี: ทริปค้างอนุมัติ/ค้างแก้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_trip_approval_service.go:84",
+   "maintenance-user-journey.md Safety แจ้งเตือน แผนเดินทางรออนุมัติ/อนุมัติแล้ว/ถูกส่งกลับ"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-11",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งผู้รับจ้างว่าแผนเดินทางอนุมัติ บันทึกผลได้",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "อนุมัติแผนเดินทาง",
+  "scene": "/docs/[planId]/trips/[tripId]",
+  "feature": "แจ้งผู้รับจ้างให้เริ่มตรวจและบันทึกผล",
+  "gap": "missing-noti",
+  "actor": "ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ไม่ส่ง",
+   "ต้องมี: ข้อความตาม journey (ต้องมี SI-05)",
+   "ถ้าไม่มี: ผู้รับจ้างไม่รู้ว่าเริ่มได้"
+  ],
+  "evidence": [
+   "maintenance-user-journey.md Safety หมายเหตุ (ผู้รับจ้างได้แจ้งเตือนตอนอนุมัติแผนเดินทาง)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "requirements Flow 3 เขียนว่าไม่แจ้ง แต่ต้นแบบแจ้ง · ยึดแบบไหน"
+ },
+ {
+  "id": "SI-12",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งเปลี่ยนนัดและเปลี่ยนผู้ดูแล",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "แก้แผนเดินทางที่ดำเนินการอยู่",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId]/edit",
+  "feature": "แจ้งผู้ดูแล/กรย. เมื่อเปลี่ยนช่วงวัน เปลี่ยนผู้ดูแล หรือเอารถออกจากทริปที่ดำเนินการอยู่",
+  "gap": "partial",
+  "actor": "ผู้ดูแลรถ · กรย. เขต",
+  "detail": [
+   "ตอนนี้แก้ทริปแจ้งเฉพาะรถที่เพิ่มเข้ามาใหม่",
+   "ต้องมี: เปลี่ยนนัด · ยกเลิกนัดผู้ดูแลเดิม/นัดผู้ดูแลใหม่ · กรย. เขตละ 1 ข้อความ",
+   "ถ้าไม่มี: ผู้ดูแลเตรียมรถผิดวัน"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/safety_inspection_trip.go:77-78,140-143,254-272",
+   "maintenance-user-journey.md Safety แจ้งเตือน ส่งผล · นัดเปลี่ยน"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "MTD-807",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-13",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งยกเลิกนัดเมื่อปิด/ลบแผนเดินทางหรือยกเลิกแผน",
+  "journey": "แผนเดินทาง ปจ.2 → อนุมัติ → นัดตรวจ",
+  "step": "ปิด/ลบทริป · ยกเลิกแผน",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId]",
+  "feature": "แจ้งผู้ดูแล/กรย./ผู้รับจ้างว่ายกเลิกนัดของคันที่ยังไม่มีผล",
+  "gap": "missing-noti",
+  "actor": "ผู้ดูแลรถ · กรย. · ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้ CloseSafetyTrip · DeleteSafetyTrip · CancelSafetyPlan ไม่ส่งแจ้ง",
+   "ต้องมี: ข้อความยกเลิกนัดตาม journey",
+   "ถ้าไม่มี: ผู้ดูแลรอรถไว้เปล่า ๆ"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_result_service.go:87-93",
+   "be/domain/maintenance/usecase/safety_inspection_trip_service.go:33-45",
+   "be/domain/maintenance/usecase/safety_inspection_service.go:167-173"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-14",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งหน่วยงานเมื่อผู้รับจ้างส่งผลตรวจ",
+  "journey": "บันทึกผลรายเครื่อง → พิจารณาผล → ทะเบียน",
+  "step": "ผู้รับจ้างส่งผล",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId]",
+  "feature": "แจ้งผู้สร้างแผนว่ามีผลรอพิจารณา (1 ข้อความต่อการกดส่ง)",
+  "gap": "missing-noti",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้ SendSafetyResults เขียนสถานะ pending_approval ไม่แจ้ง",
+   "ต้องมี: แจ้ง + ลิงก์หน้าแผนเดินทาง",
+   "ถ้าไม่มี: ผลค้างพิจารณา"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_result_service.go:52-58"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-15",
+  "domain": "safety",
+  "title": "[ปจ.2] แจ้งผู้รับจ้างเมื่อผลถูกส่งกลับแก้ไข",
+  "journey": "บันทึกผลรายเครื่อง → พิจารณาผล → ทะเบียน",
+  "step": "พิจารณาผล",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]/trips/[tripId] → /docs/[planId]/trips/[tripId]",
+  "feature": "แจ้งผู้รับจ้างพร้อมเหตุผลเมื่อผลรายเครื่องถูกส่งกลับ",
+  "gap": "missing-noti",
+  "actor": "ผู้รับจ้าง",
+  "detail": [
+   "ตอนนี้แจ้งเฉพาะผลอนุมัติที่ไม่ผ่าน/ระงับถึงผู้ดูแล + กรย.",
+   "ต้องมี: แจ้งเครื่องละ 1 ข้อความ (ต้องมี SI-05)",
+   "ถ้าไม่มี: ผู้รับจ้างไม่รู้ต้องแก้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_result_notify.go:15-67"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "SI-16",
+  "domain": "safety",
+  "title": "[ปจ.2] ผลไม่ผ่านหรือระงับแล้วเปิดงานซ่อม",
+  "journey": "บันทึกผลรายเครื่อง → พิจารณาผล → ทะเบียน",
+  "step": "อนุมัติผลไม่ผ่าน/ระงับ",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/registry → /repair-utility-vehicle",
+  "feature": "เชื่อมผลไม่ผ่าน/ระงับไปเปิดใบแจ้งซ่อม หรือกำหนดสถานะห้ามใช้เครื่อง และตรวจซ้ำหลังซ่อม",
+  "gap": "missing-flow",
+  "actor": "ผู้ดูแลรถ · กรย. · กบค.",
+  "detail": [
+   "ตอนนี้แจ้งผู้ดูแล + กรย. แล้วจบ ทะเบียนคงวันครบกำหนดเดิม",
+   "ต้องมี: ลิงก์เปิดงานซ่อม · ติดตามจนตรวจซ้ำผ่าน · ผลตรวจซ้ำลงทะเบียน (source repair)",
+   "ถ้าไม่มี: รถไม่ผ่าน ปจ.2 ถูกใช้ต่อโดยไม่มีใครตาม"
+  ],
+  "evidence": [
+   "be/domain/maintenance/usecase/safety_inspection_result_notify.go:15-67",
+   "be/domain/maintenance/domain/safety_registry.go:193-201"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "should",
+  "question": "ผลไม่ผ่าน/ระงับต้องห้ามใช้รถหรือเครื่องในระบบไหม · ต้องเปิดงานซ่อมอัตโนมัติไหม"
+ },
+ {
+  "id": "SI-17",
+  "domain": "safety",
+  "title": "[ปจ.2] อัปโหลดเอกสารผลล้มเหลวหรือช้า",
+  "journey": "บันทึกผลรายเครื่อง → พิจารณาผล → ทะเบียน",
+  "step": "บันทึกผลพร้อมไฟล์",
+  "scene": "/docs/[planId]/trips/[tripId] · /maintenance-utility-vehicle/safety-inspection/registry",
+  "feature": "จอครบ 5 ผลลัพธ์ของการอัปโหลดและตรวจไฟล์",
+  "gap": "partial",
+  "actor": "ผู้รับจ้าง · หน่วยงาน",
+  "detail": [
+   "ตอนนี้ BE ตรวจซ้ำ 3 ครั้งเฉพาะ NoSuchKey/AccessDenied error อื่นคืนทันที ไม่กู้ key ที่ไม่ทราบผล · defect แถบอัปโหลด 100% ทันที (MTD-1001) ข้อความอยู่นอกจอ (MTD-989)",
+   "ต้องมี: ความคืบหน้าจริง · ลองใหม่รายไฟล์ · ไม่ทราบผลแล้วไม่สร้างไฟล์ซ้ำ",
+   "ถ้าไม่มี: หน้างานสัญญาณอ่อนบันทึกผลไม่ได้"
+  ],
+  "evidence": [
+   "be/domain/maintenance/adapter/safety_result_files.go:14-82",
+   "MTD-1001",
+   "MTD-989"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "SI-18",
+  "domain": "safety",
+  "title": "[ปจ.2] รายงานและแบบฟอร์ม ปจ.2 ตามแบบ กฟภ.",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "ส่งออก/พิมพ์",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId] · /maintenance-utility-vehicle/safety-inspection/registry",
+  "feature": "พิมพ์ PDF แผน/ผล ปจ.2 และรายงานทะเบียนตามแบบฟอร์ม กฟภ. จาก server",
+  "gap": "partial",
+  "actor": "กบค. · กรย. · ผู้บริหาร",
+  "detail": [
+   "ตอนนี้ส่งออกเป็น HTML iframe print() หรือ CSV ฝั่ง browser · ไม่มีแบบฟอร์ม กฟภ. · ทะเบียนไม่มีส่งออก",
+   "ต้องมี: แบบฟอร์มจาก กฟภ. + PDF/Excel จาก server",
+   "ถ้าไม่มี: ไม่ครบ JO1 7.3.3 Export / 7.6"
+  ],
+  "evidence": [
+   "fe/src/domains/maintenance/components/safety-inspection/safety-export-modal.tsx:15-63",
+   "JO1 7.3.3 Export Excel/PDF",
+   "JO1 7.6"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.6",
+  "flo": "",
+  "priority": "should",
+  "question": "แบบฟอร์ม ปจ.2 ที่ต้องพิมพ์มีแบบไหนบ้าง ต้องลงนามกระดาษไหม"
+ },
+ {
+  "id": "SI-19",
+  "domain": "safety",
+  "title": "[ปจ.2] เตือนใกล้ครบกำหนดตรวจ ปจ.2",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "ก่อนครบรอบปี",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/registry",
+  "feature": "แจ้ง กบค./กรย./ผู้ดูแลเมื่อเครื่องใกล้ครบหรือเลยกำหนดตรวจตามกฎหมาย",
+  "gap": "missing-noti",
+  "actor": "กบค. · กรย. · ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้ทะเบียนมีวันครบกำหนด แต่ไม่มีงานตั้งเวลาส่งเตือน",
+   "ต้องมี: เกณฑ์วัน + สรุปรายเขต + ลิงก์สร้างแผน",
+   "ถ้าไม่มี: เครื่องหมดอายุ ปจ.2 โดยไม่มีใครรู้ (เสี่ยงกฎหมาย)"
+  ],
+  "evidence": [
+   "JO1 7.3.3 Safety Inspection ตามรอบปีหรือตามที่กฎหมายกำหนด",
+   "be: ไม่พบ scheduler",
+   "be/domain/maintenance/domain/safety_registry.go"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "must",
+  "question": "เตือนล่วงหน้ากี่วัน ถึงใคร"
+ },
+ {
+  "id": "SI-20",
+  "domain": "safety",
+  "title": "[ปจ.2] หน้าของหัวหน้าและผู้ดูแลรถในหน้าแรก",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "เข้าเมนู ปจ.2",
+  "scene": "/maintenance-utility-vehicle (แท็บ ปจ.2)",
+  "feature": "แทน placeholder ของ APPROVAL_DEPARTMENT/GENERAL ด้วยหน้าที่ใช้งานได้ หรือพาไปหน้าที่ถูก",
+  "gap": "missing-screen",
+  "actor": "หัวหน้า กบค. · ผู้ดูแลรถ",
+  "detail": [
+   "ตอนนี้แท็บแสดง approval-placeholder / documents-placeholder · ผู้ดูแลไม่มีหน้าของตัวเอง กดแจ้งเตือนไปหน้าข้อมูลรถ (ต้นแบบตีความเอง รอยืนยัน)",
+   "ต้องมี: ทางเข้าคิวอนุมัติ + มุมผู้ดูแลเห็นนัด/ผลรถที่ดูแล",
+   "ถ้าไม่มี: ต้องจำ URL"
+  ],
+  "evidence": [
+   "fe/src/domains/maintenance/utils/safety-inspection-permissions.ts:16-23",
+   "maintenance-user-journey.md Safety หมายเหตุ ผู้ดูแลไม่มีหน้า"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.7",
+  "flo": "",
+  "priority": "should",
+  "question": "ผู้ดูแลรถต้องมีหน้าดูนัด/ผล ปจ.2 ของรถตัวเองไหม"
+ },
+ {
+  "id": "SI-21",
+  "domain": "safety",
+  "title": "[ปจ.2] ผล ปจ.2 หลัง Overhaul ลงทะเบียน",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "Overhaul แนบ Safety Inspection",
+  "scene": "/overhaul-utility-vehicle/** → /maintenance-utility-vehicle/safety-inspection/registry",
+  "feature": "เอกสาร/ผล Safety Inspection ที่แนบใน Overhaul ลงทะเบียนและประวัติ ปจ.2 ของเครื่อง",
+  "gap": "missing-integration",
+  "actor": "กบค. (Overhaul) · ระบบ",
+  "detail": [
+   "ตอนนี้ Overhaul เก็บไฟล์ตาม PO/รถ และเปลี่ยนสถานะ Overhaul เอง ไม่เขียนผล/วันตรวจลงทะเบียน · source ทะเบียนรับแค่ repair/scheduled_maintenance/other",
+   "ต้องมี: ผล + วันที่ + ไฟล์ จาก Overhaul ลงทะเบียน (source overhaul)",
+   "ถ้าไม่มี: วันครบกำหนด ปจ.2 ผิดหลัง Overhaul"
+  ],
+  "evidence": [
+   "be/domain/overhaul/usecase/service_safety_inspection.go:26-65",
+   "be/domain/maintenance/domain/safety_registry.go:193-201"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "",
+  "priority": "should",
+  "question": "เอกสาร Safety Inspection หลัง Overhaul นับเป็นผล ปจ.2 ประจำปีไหม"
+ },
+ {
+  "id": "SI-22",
+  "domain": "safety",
+  "title": "[ปจ.2] ประเมินผู้รับจ้างเมื่อแผนเดินทาง ปจ.2 เสร็จ",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "แผนเดินทางเสร็จ",
+  "scene": "/contractor-evaluation",
+  "feature": "สร้างรายการประเมินผู้รับจ้างอัตโนมัติเมื่อแผนเดินทาง ปจ.2 เสร็จ",
+  "gap": "partial",
+  "actor": "หน่วยงานเจ้าของแผน",
+  "detail": [
+   "ตอนนี้ยังไม่มี trigger (To do)",
+   "ต้องมี: MTD-946 + MTD-880",
+   "ถ้าไม่มี: ไม่มีคะแนนผู้รับจ้าง ปจ.2"
+  ],
+  "evidence": [
+   "MTD-946",
+   "MTD-880",
+   "MTD-936"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-946",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "SI-23",
+  "domain": "safety",
+  "title": "[ปจ.2] ปจ.2 ล่าสุดและเครื่องจักรกลในข้อมูลรถ",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "ดูข้อมูลรถ",
+  "scene": "ข้อมูลยานพาหนะ (VMS) แท็บเครื่องจักรกล",
+  "feature": "แสดงผล ปจ.2 ล่าสุดรายเครื่องและวันครบกำหนดในหน้าข้อมูลรถ (ปลายทางของแจ้งเตือนผู้ดูแล)",
+  "gap": "partial",
+  "actor": "ผู้ดูแลรถ · กรย.",
+  "detail": [
+   "ตอนนี้ MTD-712 ทำแล้ว แต่ F13 MTD-626 ยังไม่ขึ้นบอร์ด",
+   "ต้องมี: รายเครื่อง + ลิงก์ประวัติ",
+   "ถ้าไม่มี: กดแจ้งเตือนแล้วไม่เห็นผล"
+  ],
+  "evidence": [
+   "MTD-626",
+   "MTD-712"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.3.3",
+  "flo": "MTD-626",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "SI-24",
+  "domain": "safety",
+  "title": "[ปจ.2] ปิดแผนที่ยังมีรถค้างตรวจไม่ได้",
+  "journey": "ทะเบียน ปจ.2 · เอกสาร · เชื่อมโดเมนอื่น",
+  "step": "ปิดแผน",
+  "scene": "/maintenance-utility-vehicle/safety-inspection/[planId]",
+  "feature": "ปิดแผนเมื่อบางคันตรวจไม่ได้ทั้งปี (จำหน่าย/โอน/ไม่พบรถ) โดยมีเหตุผล",
+  "gap": "partial",
+  "actor": "ผู้สร้างแผน",
+  "detail": [
+   "ตอนนี้แผนเสร็จเองเมื่อทุกคันอยู่ในทริปเสร็จ หรือเอารถออก · ยกเลิกได้เฉพาะเมื่อยังไม่มีผล",
+   "ต้องมี: ปิดแผนพร้อมเหตุผลรายคัน หรือยืนยันว่าเอารถออกพอ",
+   "ถ้าไม่มี: แผนค้างดำเนินการข้ามปี"
+  ],
+  "evidence": [
+   "be/domain/maintenance/domain/safety_inspection_cancel.go:21-45",
+   "be/domain/maintenance/adapter/postgres_safety_inspection_vehicle_removal.go:68-76"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "เอารถออกจากแผนพอสำหรับกรณีนี้ไหม"
+ }
+]

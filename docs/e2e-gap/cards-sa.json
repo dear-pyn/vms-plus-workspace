@@ -1,0 +1,1997 @@
+[
+ {
+  "id": "OH-01",
+  "domain": "overhaul",
+  "title": "[Overhaul] เกณฑ์คัดเลือกและกันรถไม่พร้อมเข้าแผน",
+  "journey": "สร้างแผน → สร้าง Purchase Order",
+  "step": "เลือกยานพาหนะเข้าแผน",
+  "scene": "/overhaul-utility-vehicle/new · /[overhaulId]/edit",
+  "feature": "ระบบช่วยคัดรถตามเกณฑ์ JO1 และกันรถที่อยู่ในแผนอื่น/ระหว่างซ่อม/รอจำหน่าย",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "ปัจจุบันเลือกรถเข้าแผนได้ตามดุลยพินิจ ไม่มีเกณฑ์ในระบบ และไม่บอกว่ารถอยู่ในแผนอื่นหรือสถานะไม่พร้อม",
+   "ต้องมีป้าย/ปิด checkbox พร้อมเหตุผลเมื่อรถอยู่ในแผน Overhaul อื่นที่ยังไม่เสร็จ ระหว่างซ่อม รอจำหน่าย หรือกำลังโอนย้าย และแสดงข้อมูลช่วยคัด (อายุ สภาพโครงสร้าง ยี่ห้อ)",
+   "ตั้งงบ Overhaul ซ้ำคันเดียวกัน หรือส่งรถที่ไม่พร้อมเข้าอู่"
+  ],
+  "evidence": [
+   "JO1 7.4.1 (เลือกรถที่ผ่านการคัดเลือก)",
+   "EC-01 · EC-02 (pending)",
+   "jo1-check/sa.md 7.4.1"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.1",
+  "flo": "",
+  "priority": "should",
+  "question": "สถานะรถแบบไหนห้ามเข้าแผน Overhaul และเกณฑ์คัดเลือกต้องเก็บเป็นช่องในระบบหรือแค่เอกสารแนบ"
+ },
+ {
+  "id": "OH-02",
+  "domain": "overhaul",
+  "title": "[Overhaul] รายการตรวจและสิ่งที่ต้องทำรายคัน",
+  "journey": "สร้างแผน → สร้าง Purchase Order",
+  "step": "กำหนดรายการต่อคันในแผน",
+  "scene": "/overhaul-utility-vehicle/[overhaulId]",
+  "feature": "กำหนดรายการที่ต้องตรวจสอบหรือต้องดำเนินการของยานพาหนะแต่ละคันในแผน",
+  "gap": "missing-flow",
+  "actor": "กบค.",
+  "detail": [
+   "ไม่มีที่กำหนดรายการตรวจ/สิ่งที่ต้องทำต่อคัน มีเพียงรายการรับมอบ 13 ข้อในขั้น 2",
+   "ต้องมี checklist ต่อคัน (เพิ่ม/แก้/ลบ) ที่ใช้ต่อในขั้นติดตามงานและตรวจรับ",
+   "ตรวจไม่ได้ว่าอู่ทำครบตามที่ตั้งไว้ JO1 7.4.1 ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.4.1",
+   "jo1-check/sa.md 7.4.1 (ไม่มี · C17)",
+   "MTD-793 (รายการรับมอบ)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": "รายการตรวจมาจาก master ตามประเภทรถ/เครื่องมือกล หรือ กบค. พิมพ์เองต่อคัน"
+ },
+ {
+  "id": "OH-03",
+  "domain": "overhaul",
+  "title": "[Overhaul] ภาพ เอกสาร และข้อมูลเครื่องมือกลของรถในแผน",
+  "journey": "สร้างแผน → สร้าง Purchase Order",
+  "step": "ดูรายละเอียดรถในแผน",
+  "scene": "/overhaul-utility-vehicle/[overhaulId] · เมนูรถ ข้อมูลรถ",
+  "feature": "แสดงภาพ/เอกสารรถและเครื่องมือกล หมายเลขเครน Serial ชั่วโมงสะสม",
+  "gap": "partial",
+  "actor": "กบค. · ผู้บริหาร",
+  "detail": [
+   "ปัจจุบันแสดงข้อมูลรถบางส่วน ไม่มีภาพ/เอกสารรถและเครื่องมือกล ช่องเครื่องมือกลยังรอทะเบียน 7.1",
+   "ต้องดึงจากทะเบียนรถ+เครื่องมือกลชุดเดียวกับ 7.1 และแสดงภาพ/เอกสาร",
+   "JO1 7.4.1 ไม่ครบ และแต่ละโมดูลเก็บข้อมูลรถซ้ำซ้อน"
+  ],
+  "evidence": [
+   "JO1 7.4.1",
+   "jo1-check/sa.md 7.4.1 (บางส่วน/ไม่มี · C06)",
+   "EC-06 (VMMS ไม่มี API)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ทะเบียนเครื่องมือกล (7.1) เป็นของ epic ไหน และข้อมูลรถมาจาก VMMS หรือนำเข้าไฟล์"
+ },
+ {
+  "id": "OH-04",
+  "domain": "overhaul",
+  "title": "[Overhaul] ล็อกการแก้แผนและ PO หลังเริ่มงาน",
+  "journey": "สร้างแผน → สร้าง Purchase Order",
+  "step": "แก้ไขแผน/PO หลังส่งต่อ",
+  "scene": "/overhaul-utility-vehicle/[overhaulId]/edit · P/edit",
+  "feature": "กำหนดช่องที่แก้ได้หลังมี PO/หลังงานรายคันเริ่ม และเก็บประวัติการแก้",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "BE ปฏิเสธแก้/ลบเมื่อ PO completed แต่ระหว่างทาง (มี PO แล้ว · รถเริ่มนัด/ซ่อม) ยังแก้วงเงิน ปีงบ รายการรถได้",
+   "ต้องล็อกช่องที่กระทบ PO/งานรายคัน เตือนจำนวนคันที่กระทบเมื่อลบ PO และบันทึกประวัติการแก้",
+   "งบ/รายการรถในแผนไม่ตรงกับงานที่เดินอยู่"
+  ],
+  "evidence": [
+   "be/domain/overhaul/domain/purchase_order.go:163–168,219–225",
+   "EC-08 · EC-33 (pending)"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.1",
+  "flo": "",
+  "priority": "should",
+  "question": "หลังมี PO หรือหลังรถเริ่มนัดแล้ว แก้ช่องไหนได้บ้าง"
+ },
+ {
+  "id": "OH-05",
+  "domain": "overhaul",
+  "title": "[Overhaul] กันบันทึกซ้ำและแก้ทับกัน",
+  "journey": "สร้างแผน → สร้าง Purchase Order",
+  "step": "บันทึกแผน/PO/ความคืบหน้า/ตอบนัด",
+  "scene": "ทุกฟอร์ม Overhaul",
+  "feature": "server กันคำขอซ้ำ (idempotency) และตรวจเวอร์ชันข้อมูลก่อนบันทึก",
+  "gap": "missing-state",
+  "actor": "ระบบ",
+  "detail": [
+   "ไม่พบ idempotency key ใน POST /overhauls, /purchase-orders และไม่มีการตรวจเวอร์ชันตอนแก้แผน/ความคืบหน้า/ตอบนัด",
+   "ต้องมี idempotency ฝั่ง server + optimistic lock แจ้ง 'ข้อมูลถูกแก้โดยผู้อื่น'",
+   "ได้แผน/PO ซ้ำเมื่อเน็ตช้า และข้อมูลทับกันเงียบ"
+  ],
+  "evidence": [
+   "EC-04 · EC-10 · EC-38 · EC-44 (pending dev)",
+   "be/domain/overhaul/adapter/http/handler.go:75–100"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-06",
+  "domain": "overhaul",
+  "title": "[Overhaul] หน่วยงานเจ้าของรถตอบรับนัดด้วยสิทธิ์ของตนเอง",
+  "journey": "นัดนำรถเข้าอู่ → หน่วยงานตอบรับ/ปฏิเสธ",
+  "step": "หน่วยงานตอบรับ/ปฏิเสธนัดเข้าอู่และนัดคืน",
+  "scene": "/overhaul-utility-vehicle/appointment-response/[appointmentId]",
+  "feature": "ให้ผู้ที่ถูกเลือกในนัด (หน่วยงานเจ้าของรถ) ตอบรับ/ปฏิเสธได้ และคนอื่นทำแทนไม่ได้",
+  "gap": "missing-permission",
+  "actor": "หน่วยงานเจ้าของรถ",
+  "detail": [
+   "accept/reject/respond ใช้ requireAppointmentWriteAccess ซึ่งต้องมี role admin-super และ use case ไม่ตรวจว่าผู้กดคือผู้ประสานงานที่ถูกเลือก",
+   "ต้องอนุญาตผู้ใช้หน่วยงานเจ้าของรถที่ถูกเลือก และห้าม กบค./คนอื่นตอบแทน (หรือกำหนดชัดว่าใครแทนได้)",
+   "ใช้งานจริงหน่วยงานตอบนัดไม่ได้ หรือ กบค. ตอบแทนได้โดยไม่มีหลักฐาน"
+  ],
+  "evidence": [
+   "be/domain/appointment/adapter/http/handler.go:56–64",
+   "be/domain/appointment/adapter/http/handler_appointment.go:344–400",
+   "EC-09"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.7",
+  "flo": "",
+  "priority": "must",
+  "question": "ใครตอบนัดแทนหน่วยงานได้บ้าง (ผู้ถูกเลือกคนเดียว หรือใครก็ได้ในหน่วยงาน)"
+ },
+ {
+  "id": "OH-07",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้ง กบค. เมื่อหน่วยงานปฏิเสธนัด",
+  "journey": "นัดนำรถเข้าอู่ → หน่วยงานตอบรับ/ปฏิเสธ",
+  "step": "หน่วยงานปฏิเสธนัดเข้าอู่/นัดคืน",
+  "scene": "/overhaul-utility-vehicle/appointment-response/[appointmentId] → หน้างานรายคัน",
+  "feature": "ส่งแจ้งเตือนพร้อมเหตุผลถึง กบค. เมื่อหน่วยงานปฏิเสธนัด (ขั้น 1 และ 5)",
+  "gap": "missing-noti",
+  "actor": "ระบบ → กบค.",
+  "detail": [
+   "ตอบรับนัดส่ง notifyAppointmentAccepted แต่การปฏิเสธไม่ส่งแจ้งเตือน ทั้งที่ journey มีข้อความ 'ปฏิเสธนัด · ขั้น 1/5'",
+   "ต้องส่งข้อความ 'หน่วยงาน {สังกัด} ปฏิเสธนัดหมาย … เหตุผล: …' ลิงก์หน้างานรายคัน และส่งทุกรอบที่ส่งนัดใหม่",
+   "กบค. ไม่รู้ว่าต้องนัดใหม่ งานค้าง"
+  ],
+  "evidence": [
+   "be/domain/appointment/usecase/service.go:283–289,316",
+   "docs/journeys/overhaul-user-journey.md (แจ้งเตือน)",
+   "jo1-check/sa.md 7.4.2 (G-01)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-863",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "OH-08",
+  "domain": "overhaul",
+  "title": "[Overhaul] เตือนเมื่อหน่วยงานไม่ตอบนัดเกินกำหนด",
+  "journey": "นัดนำรถเข้าอู่ → หน่วยงานตอบรับ/ปฏิเสธ",
+  "step": "รอหน่วยงานตอบนัด",
+  "scene": "/overhaul-utility-vehicle/appointment-response · หน้างานรายคัน",
+  "feature": "เตือนซ้ำหน่วยงานและแจ้ง กบค. เมื่อนัดค้างไม่ตอบเกิน N วัน",
+  "gap": "missing-flow",
+  "actor": "ระบบ → หน่วยงาน · กบค.",
+  "detail": [
+   "ไม่มี job ตรวจนัดค้าง ไม่มีแจ้งเตือน N13",
+   "ต้องมีรอบตรวจนัด pending_response เกินกำหนด → เตือนผู้ถูกเลือก + แจ้ง กบค. และแสดงป้าย 'เลยกำหนดตอบ' ในรายการ",
+   "รถค้างที่ขั้น 1/5 โดยไม่มีใครรู้"
+  ],
+  "evidence": [
+   "EC-45 (pending เคาะ)",
+   "be/domain/appointment/domain/appointment.go:17–27"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "should",
+  "question": "นัดค้างกี่วันจึงเตือน และเตือนใคร"
+ },
+ {
+  "id": "OH-09",
+  "domain": "overhaul",
+  "title": "[Overhaul] ยกเลิกนัดหมาย",
+  "journey": "นัดนำรถเข้าอู่ → หน่วยงานตอบรับ/ปฏิเสธ",
+  "step": "กบค. ยกเลิกนัดที่ส่งไปแล้ว",
+  "scene": "A (intake/pickup appointment)",
+  "feature": "ปุ่มยกเลิกนัดพร้อมเหตุผลและแจ้งผู้ถูกเลือก",
+  "gap": "missing-flow",
+  "actor": "กบค.",
+  "detail": [
+   "มีสถานะ cancelled แต่เกิดได้เฉพาะเมื่อบันทึก arrived แทนนัดที่ค้าง ไม่มี route ยกเลิก",
+   "ต้องมียกเลิกนัด + เหตุผล + แจ้งหน่วยงาน และกลับไปสถานะรอนัด",
+   "หน่วยงานยังเห็นนัดเก่าในคิวตอบรับ"
+  ],
+  "evidence": [
+   "be/domain/appointment/adapter/postgres.go:309–326",
+   "be/domain/appointment/domain/appointment.go:17–27"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องการปุ่มยกเลิกนัดแยก หรือใช้แก้นัดอย่างเดียวพอ"
+ },
+ {
+  "id": "OH-10",
+  "domain": "overhaul",
+  "title": "[Overhaul] ประเมินสภาพและวิเคราะห์อาการก่อนดำเนินการ",
+  "journey": "ตรวจรับรถ → ลงนามส่งมอบ/รับมอบ",
+  "step": "ตรวจรับรถเข้าอู่",
+  "scene": "A/[appointmentId]/inspection",
+  "feature": "บันทึกผลประเมินสภาพ/วิเคราะห์อาการ/รายการตรวจก่อนเริ่ม Overhaul",
+  "gap": "missing-screen",
+  "actor": "กบค. · ผู้รับจ้าง",
+  "detail": [
+   "ขั้น 2 มีรายการรับมอบ+รูป+ลายเซ็น แต่ไม่มีผลประเมินสภาพหรือวิเคราะห์อาการ",
+   "ต้องมีส่วนบันทึกผลประเมินก่อนดำเนินการ (รายการตรวจ ผลวิเคราะห์ รูป) เชื่อมกับ OH-02",
+   "JO1 7.4.2 ข้อแรกไม่มี"
+  ],
+  "evidence": [
+   "JO1 7.4.2",
+   "jo1-check/sa.md 7.4.2 (ไม่มี · C18)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ใครบันทึกผลประเมินก่อน Overhaul (กบค. หรืออู่) และใช้แบบฟอร์มของ กฟภ. ไหม"
+ },
+ {
+  "id": "OH-11",
+  "domain": "overhaul",
+  "title": "[Overhaul] ผู้ลงนามไม่ตอบ เตือนซ้ำและเปลี่ยนผู้ลงนาม",
+  "journey": "ตรวจรับรถ → ลงนามส่งมอบ/รับมอบ",
+  "step": "รอผู้ส่งมอบ/ผู้รับมอบเซ็น",
+  "scene": "/overhaul-utility-vehicle/handover-sign · A/[appointmentId]/inspection",
+  "feature": "เตือนผู้ลงนามที่ค้าง และให้ กบค. ยกเลิกคำขอเพื่อเปลี่ยนคนได้ชัดเจน",
+  "gap": "partial",
+  "actor": "กบค. · ผู้ลงนาม",
+  "detail": [
+   "ส่งคำขอใหม่ของฝ่ายเดิมจะทำให้คำขอเก่าเป็น cancelled ได้ แต่ไม่มีปุ่ม/endpoint ยกเลิกตรง ๆ และไม่มีเตือนเมื่อค้าง",
+   "ต้องมี 'ยกเลิกคำขอ' + เตือนซ้ำเมื่อค้างเกินกำหนด + ข้อความแจ้งผู้ลงนามเดิมว่าคำขอถูกยกเลิก",
+   "งานค้างที่ขั้น 2 เมื่อผู้ลงนามย้าย/ลา"
+  ],
+  "evidence": [
+   "be/domain/appointment/domain/handover_sign_request.go:119–150",
+   "EC-35 · EC-36 (pending)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-858",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-12",
+  "domain": "overhaul",
+  "title": "[Overhaul] บันทึกรายการซ่อมยานพาหนะและเครื่องมือกล",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "ติดตามงานซ่อม",
+  "scene": "A/[appointmentId]/tracking · close-job",
+  "feature": "บันทึกรายการซ่อมแยกหมวดยานพาหนะ/เครื่องมือกล พร้อมอะไหล่ ค่าแรง ผู้ดำเนินการ วันเริ่ม–สิ้นสุด",
+  "gap": "partial",
+  "actor": "กบค. · ผู้รับจ้าง",
+  "detail": [
+   "ความคืบหน้าเป็น % + ข้อความ ส่วนปิดงานแยกอะไหล่ได้แค่หมวดตัวรถ/เครื่องยนต์ ค่าแรงเป็นก้อนเดียวต่อคัน ไม่มีผู้ดำเนินการและวันเริ่ม–สิ้นสุดรายรายการ",
+   "ต้องมีรายการซ่อม (ระบบไฮดรอลิก เครน ขับเคลื่อน ฯลฯ) แยกยานพาหนะ/เครื่องมือกล แต่ละรายการมีอะไหล่ ค่าแรง ผู้ดำเนินการ วันที่",
+   "JO1 7.4.2 ข้อ 2–3 ไม่ครบ รายงานต้นทุนแยกหมวดไม่ได้"
+  ],
+  "evidence": [
+   "JO1 7.4.2",
+   "jo1-check/sa.md 7.4.2 (ไม่มี/บางส่วน)",
+   "MTD-791"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "หมวดรายการซ่อมเครื่องมือกลที่ กฟภ. กำหนดมีอะไรบ้าง"
+ },
+ {
+  "id": "OH-13",
+  "domain": "overhaul",
+  "title": "[Overhaul] ติดตามสถานะใบจองอะไหล่ Smart Inventory",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "เบิกอะไหล่ระหว่างซ่อม",
+  "scene": "A/[appointmentId]/tracking (กล่องเบิกอะไหล่)",
+  "feature": "ดึงสถานะใบจองกลับจาก Smart Inventory และกระทบยอดเมื่อไม่ทราบผล ครบ 5 ผลลัพธ์",
+  "gap": "missing-integration",
+  "actor": "ระบบ · กบค.",
+  "detail": [
+   "POST /reservations มี retry + idempotency แต่ไม่ดึงสถานะกลับ (APPROVED/RETURNED/CANCELLED/COMPLETED) และไม่กระทบยอดเมื่อปลายทางอาจสร้างเอกสารแล้วแต่ผลไม่กลับมา",
+   "ต้องมี: สำเร็จ (เลขเอกสาร+สถานะ) · ลองใหม่ได้ (ปุ่มส่งอีกครั้ง) · ลองใหม่ไม่ได้ (ข้อความแก้ข้อมูล) · ช้า (กำลังส่ง) · ไม่ทราบผล (ตรวจด้วย idempotency key ก่อนส่งซ้ำ) และจอทุกผลใน prototype",
+   "เบิกซ้ำ/ยอดคงคลังเพี้ยน ปิดงานได้ทั้งที่ใบจองยังไม่จบ"
+  ],
+  "evidence": [
+   "be/domain/overhaul/usecase/service_part_requisition.go:19–102",
+   "be/adapter/spims/retry.go:35–75",
+   "be/domain/overhaul/domain/spims.go:110–144",
+   "jo1-check/sa.md 7.4.2 (GetReservationStatus)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-788",
+  "priority": "must",
+  "question": "ความหมายสถานะ RETURNED/CANCELLED ใน Smart Inventory และ API ดึงสถานะเปิดให้ใช้แล้วหรือยัง"
+ },
+ {
+  "id": "OH-14",
+  "domain": "overhaul",
+  "title": "[Overhaul] ยกเลิกหรือแก้ใบเบิกหลังจองแล้ว",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "แก้/ยกเลิกใบเบิกอะไหล่",
+  "scene": "A/[appointmentId]/tracking",
+  "feature": "ยกเลิก/แก้จำนวนใบเบิกแล้วส่งยอดคืนหรือแทนยอดใน Smart Inventory",
+  "gap": "missing-flow",
+  "actor": "กบค.",
+  "detail": [
+   "มีแต่สร้างใบเบิก (GET/POST part-requisition) ไม่มียกเลิกหรือแก้หลังจอง",
+   "ต้องมียกเลิก/แก้ + เรียก SI ยกเลิกใบจอง (5 ผลลัพธ์) + บันทึกประวัติ",
+   "ยอดใน Smart Inventory ค้างจอง"
+  ],
+  "evidence": [
+   "be/domain/overhaul/adapter/http/handler.go:105–117",
+   "jo1-check/sa.md C6"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "should",
+  "question": "Smart Inventory มี API ยกเลิก/แก้ใบจองไหม"
+ },
+ {
+  "id": "OH-15",
+  "domain": "overhaul",
+  "title": "[Overhaul] ตรวจความปลอดภัยไม่ผ่าน ส่งกลับไปซ่อมต่อ",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "ตรวจความปลอดภัยหลังซ่อม",
+  "scene": "A/[appointmentId]/safety-inspection",
+  "feature": "ทางย้อนจากขั้นตรวจความปลอดภัยกลับไปขั้นติดตามงานซ่อมพร้อมเหตุผล",
+  "gap": "missing-state",
+  "actor": "กบค.",
+  "detail": [
+   "under_safety_inspection ไปได้ทางเดียวคือ pending_return_appointment เมื่อแนบผลตรวจ ไม่มีทางตรวจไม่ผ่าน",
+   "ต้องมี 'ไม่ผ่าน · ส่งกลับซ่อม' → repairing + เหตุผล + แจ้งอู่/ผู้เกี่ยวข้อง และเก็บผลตรวจแต่ละรอบ",
+   "รถที่ตรวจไม่ผ่านต้องถูกบันทึกว่าผ่านจึงจะไปต่อได้"
+  ],
+  "evidence": [
+   "be/domain/shared/overhaulstatus/po_vehicle_status.go:62–64",
+   "EC-40 (pending เคาะ)"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ตรวจไม่ผ่านแล้วต้องส่งกลับอู่เดิมในขั้น 3 ใช่ไหม"
+ },
+ {
+  "id": "OH-16",
+  "domain": "overhaul",
+  "title": "[Overhaul] บันทึกผลตรวจความปลอดภัยและออกใบรับรอง",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "ตรวจความปลอดภัยหลัง Overhaul",
+  "scene": "A/[appointmentId]/safety-inspection → ปจ.2",
+  "feature": "บันทึกรายการตรวจตามมาตรฐาน ออกใบรับรองความปลอดภัย และส่งต่อข้อมูลไป ปจ.2",
+  "gap": "partial",
+  "actor": "กบค. · ผู้ตรวจ",
+  "detail": [
+   "ขั้น 4 ให้แนบไฟล์ Safety Inspection อย่างน้อย 1 ไฟล์เท่านั้น ไม่มีรายการตรวจ ไม่ออกใบรับรอง ไม่เชื่อมกับโมดูล ปจ.2",
+   "ต้องบันทึกผลตรวจรายข้อ (หรือใช้แบบ ปจ.2) ออกใบรับรอง PDF และให้ประวัติ ปจ.2 ของรถเห็นผลตรวจนี้",
+   "JO1 7.4.2 ไม่ครบ ผลตรวจกระจายสองที่"
+  ],
+  "evidence": [
+   "JO1 7.4.2",
+   "be/domain/overhaul/adapter/http/handler_safety_inspection.go:45–62",
+   "jo1-check/sa.md 7.4.2 (บางส่วน · MTD-93)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ตรวจหลัง Overhaul ใช้แบบ ปจ.2 เดียวกันไหม และใบรับรองความปลอดภัยใช้แบบของ กฟภ. แบบไหน"
+ },
+ {
+  "id": "OH-17",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งหน่วยงานเจ้าของรถเมื่อซ่อมเสร็จและตรวจผ่าน",
+  "journey": "ติดตามงานซ่อม → เบิกอะไหล่ → ตรวจความปลอดภัย",
+  "step": "ซ่อมสำเร็จ → ตรวจผ่าน",
+  "scene": "หน้างานรายคัน",
+  "feature": "ส่งแจ้งเตือนหน่วยงานเจ้าของรถเมื่อกดซ่อมสำเร็จและเมื่อตรวจความปลอดภัยผ่าน",
+  "gap": "missing-noti",
+  "actor": "ระบบ → หน่วยงานเจ้าของรถ",
+  "detail": [
+   "complete-repair และ safety-inspection ไม่ส่งแจ้งเตือน ผู้ใช้รถรู้อีกทีเมื่อได้นัดคืน",
+   "ต้องมีข้อความแจ้งสองจุดนี้ (ถ้าเจ้าของงานเห็นว่าต้องมี)",
+   "เจ้าของรถติดตามสถานะไม่ได้"
+  ],
+  "evidence": [
+   "be/domain/overhaul/adapter/http/handler.go:105–109",
+   "codex-overhaul-repair.md A.4 (ไม่มี trigger)"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องแจ้งหน่วยงานเมื่อซ่อมเสร็จ/ตรวจผ่านไหม หรือรอแจ้งตอนนัดคืนพอ"
+ },
+ {
+  "id": "OH-18",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งผู้รับมอบเมื่อคืนรถตามนัด",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "รับรถคืนตามนัด",
+  "scene": "A/[appointmentId]/pickup",
+  "feature": "ส่ง R-07 'ส่งมอบคืนแล้ว' ทั้งกรณีมีนัดและไม่มีนัด",
+  "gap": "partial",
+  "actor": "ระบบ → ผู้รับมอบ",
+  "detail": [
+   "notifyReturnHandedOver ส่งเฉพาะการบันทึกคืนรถแบบไม่มีนัด เมื่อหน่วยงานตอบรับนัดคืนแล้วไม่มีข้อความยืนยันการส่งมอบ",
+   "ต้องส่ง R-07 ทุกกรณีที่รถถูกส่งคืน",
+   "หน่วยงานไม่มีหลักฐานวันรับรถคืน"
+  ],
+  "evidence": [
+   "be/domain/appointment/usecase/service.go:134,275–281",
+   "docs/journeys/overhaul-user-journey.md R-07"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-863",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-19",
+  "domain": "overhaul",
+  "title": "[Overhaul] ประกันเริ่มต้น 180 วันและกัน 0 วัน",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "ปิดงาน ระบุการรับประกัน",
+  "scene": "A/[appointmentId]/close-job",
+  "feature": "ตั้งค่าเริ่มต้นระยะประกัน 180 วันตาม JO1 และกันค่า 0 วัน/วันเริ่มที่ผู้ใช้ไม่ได้ดู",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "ส่วนรับประกันให้กรอกจำนวนวันเอง ไม่มีค่าเริ่มต้น 180 และรับ 0 วันได้ ทำให้เตือน 30/15 วันเกิดทันที",
+   "ต้องตั้งค่าเริ่มต้น 180 วัน (แก้ได้) และตรวจค่าขั้นต่ำ",
+   "นับประกันผิดตั้งแต่ปิดงาน"
+  ],
+  "evidence": [
+   "JO1 7.4.2 (เริ่มนับ 180 วัน)",
+   "EC-53",
+   "fe/src/domains/overhaul/components/close-job/warranty-section.tsx:88–98"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-791",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-20",
+  "domain": "overhaul",
+  "title": "[Overhaul] ส่งกลับแก้ไขคำขอปิดงาน",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "ผู้อนุมัติส่งกลับ → กบค. แก้ → ส่งใหม่",
+  "scene": "/overhaul-utility-vehicle/approval/[poId]/[vehicleId] → close-job",
+  "feature": "เปิดปุ่มส่งกลับแก้ไข แสดงเหตุผลในขั้น 6 และให้ กบค. แก้แล้วส่งอนุมัติใหม่",
+  "gap": "partial",
+  "actor": "ผู้อนุมัติปิดงาน · กบค.",
+  "detail": [
+   "BE มี POST approval/return และแจ้งเตือนส่งกลับแล้ว แต่ FE ปิดปุ่มด้วย CLOSE_JOB_RETURN_ENABLED = false และหน้าปิดงานไม่แสดงเหตุผลที่ถูกส่งกลับ",
+   "ต้องเปิดปุ่ม + Modal เหตุผล · หน้าขั้น 6 แสดงแถบเหตุผล · ส่งใหม่ได้ · แจ้งเตือนผู้อนุมัติรอบใหม่",
+   "ผู้อนุมัติมีทางเดียวคืออนุมัติ แม้ราคาไม่ตรงใบเสนอราคา"
+  ],
+  "evidence": [
+   "fe/src/domains/overhaul/utils/pending-approval.ts:34",
+   "be/domain/overhaul/usecase/service_close_job_approval.go:86–157",
+   "EC-41",
+   "MTD-974 (ปิดปุ่มชั่วคราว)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-792",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "OH-21",
+  "domain": "overhaul",
+  "title": "[Overhaul] ถอนคำขออนุมัติและเปลี่ยนผู้อนุมัติ",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "รอผู้อนุมัติปิดงาน",
+  "scene": "A/[appointmentId]/finish-job · /approval",
+  "feature": "ให้ กบค. ถอนคำขอ/เปลี่ยนผู้อนุมัติ และเตือนเมื่อค้างเกินกำหนด",
+  "gap": "missing-flow",
+  "actor": "กบค. · ผู้อนุมัติ",
+  "detail": [
+   "pending_approval ไปได้แค่ approved หรือส่งกลับ ไม่มี route ถอนคำขอหรือเปลี่ยนผู้อนุมัติ ไม่มีเตือนค้าง",
+   "ต้องมีถอนคำขอ → closed_job แล้วเลือกผู้อนุมัติใหม่ + เตือนซ้ำเมื่อค้าง N วัน",
+   "งานค้างเมื่อผู้อนุมัติไม่อยู่"
+  ],
+  "evidence": [
+   "be/domain/overhaul/usecase/service_close_job_approval.go:30–41",
+   "EC-43 (pending เคาะ)",
+   "jo1-check/sa.md C5"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "ต้องมีผู้รักษาการ/มอบหมายแทน หรือแค่ให้ กบค. เปลี่ยนผู้อนุมัติได้"
+ },
+ {
+  "id": "OH-22",
+  "domain": "overhaul",
+  "title": "[Overhaul] ยกเลิกงานรายคันกลางทาง",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "รถในใบสั่งจ้างทำต่อไม่ได้",
+  "scene": "P (รายละเอียด PO) · หน้างานรายคัน",
+  "feature": "ยกเลิกงาน Overhaul ของรถคันเดียวพร้อมเหตุผล คืนอะไหล่ที่เบิก และปิดสถานะ",
+  "gap": "missing-state",
+  "actor": "กบค.",
+  "detail": [
+   "สถานะรถใน PO 12 ค่าไม่มี 'ยกเลิก' เอารถออกจาก PO ได้เฉพาะก่อนเริ่มงาน",
+   "ต้องมีสถานะยกเลิก + เหตุผล + จัดการอะไหล่ที่เบิก/ใบจอง SI + แจ้งหน่วยงาน",
+   "รถที่อู่ทำต่อไม่ได้ค้างในรายการตลอด"
+  ],
+  "evidence": [
+   "be/domain/shared/overhaulstatus/po_vehicle_status.go:15–26",
+   "EC-33"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.1 (ยกเลิก)",
+  "flo": "",
+  "priority": "should",
+  "question": "กรณีอู่ทิ้งงาน/รถเสียหายจนทำต่อไม่ได้ ต้องยกเลิกรายคันในระบบไหม"
+ },
+ {
+  "id": "OH-23",
+  "domain": "overhaul",
+  "title": "[Overhaul] ส่งต้นทุนปิดงานเข้า SAP",
+  "journey": "นัดรับรถคืน → ปิดงาน → อนุมัติปิดงาน",
+  "step": "ปิดต้นทุนหลังอนุมัติ",
+  "scene": "หลังอนุมัติปิดงาน",
+  "feature": "ส่งต้นทุนรายคัน (อะไหล่ ค่าแรง) เข้า SAP/ศูนย์ต้นทุน ครบ 5 ผลลัพธ์",
+  "gap": "missing-integration",
+  "actor": "ระบบ · บัญชี",
+  "detail": [
+   "ไม่พบการเรียก SAP โดยตรง ต้นทุนอยู่ใน VMS Plus อย่างเดียว",
+   "ถ้าต้องส่ง: ต้องมีจอสำเร็จ/ลองใหม่ได้/ลองใหม่ไม่ได้/กำลังส่ง/ไม่ทราบผล",
+   "บัญชีต้องคีย์ซ้ำ (pain point เดิม)"
+  ],
+  "evidence": [
+   "codex-overhaul-repair.md A.5 (SAP not handled)",
+   "CLAUDE.md To-Be ขั้น 7"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "งาน Overhaul ต้องส่งต้นทุนเข้า SAP ใน JO1 ไหม หรือเป็นงานรอบหลัง"
+ },
+ {
+  "id": "OH-24",
+  "domain": "overhaul",
+  "title": "[Overhaul] เปิดใช้แจ้งเตือนประกันใกล้หมด",
+  "journey": "หลังปิดงาน: ประกัน → ประเมิน → ติดตามการใช้งาน",
+  "step": "หลังปิดงาน · ประกัน 30/15 วัน",
+  "scene": "job ตามเวลา · กระดิ่ง",
+  "feature": "เปิดการส่ง R-11 เตือนประกันใกล้หมดบนระบบจริงและยืนยันผู้รับ",
+  "gap": "partial",
+  "actor": "ระบบ → กบค. · กรย. · เจ้าของรถ",
+  "detail": [
+   "RunWarrantyAlerts มีแล้วแต่ WARRANTY_ALERT_ENABLED ค่าเริ่มต้น false และ UAT ยังปิดตาม AC-09",
+   "ต้องตกลงวันเปิด ผู้รับ และทดสอบบน UAT",
+   "ประกันหมดโดยไม่มีใครเห็น"
+  ],
+  "evidence": [
+   "be/config/warranty_alert.go:5–8",
+   "be/cmd/server/router/router.go:164–168,271–287",
+   "docs/journeys/overhaul-user-journey.md R-11"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "should",
+  "question": "เปิดเตือนประกันบน UAT/Production เมื่อไร"
+ },
+ {
+  "id": "OH-25",
+  "domain": "overhaul",
+  "title": "[Overhaul] เคลมประกันส่งกลับอู่เดิม",
+  "journey": "หลังปิดงาน: ประกัน → ประเมิน → ติดตามการใช้งาน",
+  "step": "รถเสียซ้ำในช่วงประกัน",
+  "scene": "หน้างานรายคัน (หลังปิดงาน) → งานซ่อม",
+  "feature": "เปิดงานเคลมประกันจากรถที่ยังอยู่ในประกัน Overhaul ไปอู่เดิม",
+  "gap": "missing-flow",
+  "actor": "หน่วยงานเจ้าของรถ · กบค.",
+  "detail": [
+   "ระบบนับวันประกันและเตือนได้ แต่ไม่มีทางใช้สิทธิ์ประกัน และงานซ่อมไม่รู้ว่ารถอยู่ในประกัน Overhaul",
+   "ต้องมีป้าย 'อยู่ในประกัน Overhaul ถึง…' ตอนแจ้งซ่อม และทางเปิดงานเคลม (กลับอู่เดิม ไม่คิดค่าใช้จ่าย)",
+   "จ่ายค่าซ่อมซ้ำทั้งที่อยู่ในประกัน"
+  ],
+  "evidence": [
+   "jo1-check/sa.md C7",
+   "EC-R24 (ข้อเสนอ)"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "เคลมประกัน Overhaul ต้องทำในระบบไหม เปิดเป็นงานซ่อมหรือกลับไปงาน Overhaul เดิม"
+ },
+ {
+  "id": "OH-26",
+  "domain": "overhaul",
+  "title": "[Overhaul] ติดตามการใช้งานหลัง Overhaul",
+  "journey": "หลังปิดงาน: ประกัน → ประเมิน → ติดตามการใช้งาน",
+  "step": "หลังปิดงาน",
+  "scene": "/overhaul-utility-vehicle/dashboard · ข้อมูลรถ",
+  "feature": "แสดงการใช้งานรถหลัง Overhaul (ชั่วโมง/กม. หลังซ่อม · แจ้งซ่อมซ้ำ · ช่วงประกัน)",
+  "gap": "missing-screen",
+  "actor": "กบค. · ผู้บริหาร",
+  "detail": [
+   "มีแค่แจ้งเตือนประกัน 30/15 วัน ไม่มีหน้าติดตามการใช้งาน",
+   "ต้องนิยามตัวชี้วัดแล้วแสดงต่อคัน/ใน Dashboard",
+   "JO1 7.4.1 ข้อสุดท้ายไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.4.1",
+   "jo1-check/sa.md 7.4.1 (บางส่วน · MTD-91)"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": "'ติดตามการใช้งานหลัง Overhaul' หมายถึงติดตามอะไร"
+ },
+ {
+  "id": "OH-27",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งเตือนให้ประเมินผู้รับจ้างเมื่อ PO ปิด",
+  "journey": "หลังปิดงาน: ประกัน → ประเมิน → ติดตามการใช้งาน",
+  "step": "ประเมินผู้รับจ้าง",
+  "scene": "/contractor-evaluation",
+  "feature": "ส่งแจ้งเตือน กบค. ให้ประเมินผู้รับจ้างเมื่อรถทุกคันใน PO ปิดงาน และเตือนซ้ำจนกว่าจะประเมิน",
+  "gap": "missing-noti",
+  "actor": "ระบบ → กบค.",
+  "detail": [
+   "คิวรอประเมินมีแล้ว แต่ไม่มีแจ้งเตือนเมื่อ PO เข้าเกณฑ์และไม่มีเตือนรายวัน",
+   "ต้องมี trigger เมื่อ PO ปิด + เตือนซ้ำ (MTD-938)",
+   "ผู้รับจ้างไม่ถูกประเมิน คะแนนอู่ไม่มีข้อมูล"
+  ],
+  "evidence": [
+   "be/domain/evaluation/domain/contractor_list.go:18–20",
+   "MTD-938 (todo)"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-943",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-28",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งเตือนให้ประเมินความพึงพอใจรายคัน",
+  "journey": "หลังปิดงาน: ประกัน → ประเมิน → ติดตามการใช้งาน",
+  "step": "ประเมินความพึงพอใจ",
+  "scene": "/satisfaction-evaluation/OVERHAUL/[jobId]",
+  "feature": "แจ้งหน่วยงานเจ้าของรถให้ประเมินเมื่อรถปิดงาน และเตือนซ้ำ",
+  "gap": "missing-noti",
+  "actor": "ระบบ → หน่วยงานเจ้าของรถ",
+  "detail": [
+   "รถ closed_job/pending_approval/approved เข้าคิวประเมินได้ แต่ไม่มีแจ้งเตือนให้ประเมิน",
+   "ต้องส่งแจ้งเตือนพร้อมลิงก์แบบประเมิน + เตือนซ้ำ",
+   "หน่วยงานไม่รู้ว่ามีแบบประเมินรอ"
+  ],
+  "evidence": [
+   "be/domain/evaluation/domain/satisfaction_list.go:51–53",
+   "MTD-938 (todo)"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "MTD-942",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-29",
+  "domain": "overhaul",
+  "title": "[Overhaul] สิทธิ์และขอบเขตข้อมูลตามบทบาท",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "ทุกหน้า",
+  "scene": "/overhaul-utility-vehicle/**",
+  "feature": "แยกสิทธิ์ กบค. / กรย. / หน่วยงานเจ้าของรถ / ผู้ลงนาม / ผู้อนุมัติ และกรองข้อมูลตามหน่วยงานที่ server",
+  "gap": "missing-permission",
+  "actor": "ระบบ",
+  "detail": [
+   "ทุก write ใช้ admin-super เดียว (แผน PO นัด ตรวจรับ ความคืบหน้า ตรวจความปลอดภัย ปิดงาน) ไม่พบการกรองรายการตามหน่วยงานสำหรับ กรย./หน่วยงานเจ้าของรถ",
+   "ต้องมี matrix สิทธิ์ต่อปุ่ม/สถานะ และ scope ข้อมูลที่ server",
+   "หน่วยงานเห็นข้อมูลเกินขอบเขต หรือใช้งานไม่ได้เพราะไม่มี admin-super"
+  ],
+  "evidence": [
+   "be/domain/overhaul/adapter/http/handler.go:75–100",
+   "fe/src/domains/overhaul/utils/overhaul-permissions.ts:1–9",
+   "EC-09 (pending dev)",
+   "JO1 7.7"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.7",
+  "flo": "",
+  "priority": "must",
+  "question": "แต่ละบทบาทใน Overhaul ทำอะไรได้บ้าง (โดยเฉพาะ กรย. และหน่วยงานเจ้าของรถ)"
+ },
+ {
+  "id": "OH-30",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งเตือนส่งไม่สำเร็จ 5 ผลลัพธ์",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "ทุกจุดที่ส่งแจ้งเตือน",
+  "scene": "กระดิ่ง · VMS /api/notification/send",
+  "feature": "ครอบผลการส่งแจ้งเตือนผ่าน VMS ครบ 5 ผลลัพธ์ และมีทางส่งซ้ำ/ตรวจผล",
+  "gap": "missing-integration",
+  "actor": "ระบบ",
+  "detail": [
+   "vmsnotify มี circuit breaker + timeout 8 วินาที ส่งแบบ background แยกจากธุรกรรม แต่ไม่ยืนยันผลเมื่อ timeout หลัง VMS รับแล้ว ไม่มี retry/outbox และไม่มีจอใน prototype",
+   "ต้องมี outbox หรือบันทึกผลส่ง + retry ที่ไม่ส่งซ้ำ + จอสถานะสำหรับผู้ดูแลระบบ",
+   "ผู้รับพลาดแจ้งเตือนเงียบ ๆ งานค้าง"
+  ],
+  "evidence": [
+   "be/adapter/vmsnotify/client.go:57–152",
+   "be/domain/shared/notify/service.go:45–61,212–247",
+   "jo1-check/sa.md C3"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-863",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-31",
+  "domain": "overhaul",
+  "title": "[Overhaul] อัปโหลดไฟล์ 5 ผลลัพธ์และไฟล์ค้าง",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "แนบเอกสาร/รูป ทุกขั้น",
+  "scene": "แผน · PO · ขั้น 2 · ขั้น 4 · ประเมิน",
+  "feature": "ครอบผลอัปโหลด (ไฟล์ใหญ่ ชนิดผิด ค้าง ไม่ทราบผล) และลบไฟล์ที่ไม่ได้ผูกกับรายการ",
+  "gap": "partial",
+  "actor": "ระบบ · ผู้ใช้",
+  "detail": [
+   "storage ตอบ 400/404/500 และมี cleanup บางจุด แต่ไม่มี retry/reconcile กรณีไม่ทราบผล และไฟล์ที่อัปโหลดแล้วไม่กดบันทึกค้างบน server",
+   "ต้องมีจอ 5 ผลลัพธ์ แถบความคืบหน้า เพดานขนาด และรอบลบไฟล์กำพร้า",
+   "ไฟล์หาย/ค้าง และเสี่ยง PDPA"
+  ],
+  "evidence": [
+   "be/domain/shared/storage/http/handler.go:39–109,134–197",
+   "EC-28 · EC-37 (pending dev)"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "OH-32",
+  "domain": "overhaul",
+  "title": "[Overhaul] ค้นหาและกรองตามช่องที่ JO1 กำหนด",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "รายการรถ/แผน",
+  "scene": "/overhaul-utility-vehicle",
+  "feature": "เพิ่มตัวกรองรหัสทรัพย์สิน เลขตัวถัง สังกัด ประเภท/ยี่ห้อเครื่องมือกล",
+  "gap": "partial",
+  "actor": "กบค. · ผู้บริหาร",
+  "detail": [
+   "BE กรองได้ search · carType · brand · model · fiscalYear",
+   "ต้องเพิ่มช่องตาม JO1 7.4.2",
+   "JO1 ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.4.2",
+   "be overhaul_vehicle_list.go (jo1-check/sa.md 7.4.2)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "OH-33",
+  "domain": "overhaul",
+  "title": "[Overhaul] Export PDF",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "รายการแผน/รถ",
+  "scene": "/overhaul-utility-vehicle (เมนูส่งออก)",
+  "feature": "ส่งออก PDF ของรายการแผนและรายการรถ",
+  "gap": "partial",
+  "actor": "กบค. · ผู้บริหาร",
+  "detail": [
+   "มีเฉพาะ Excel (/overhaul/reports/plans/excel · /vehicles/excel)",
+   "ต้องมี PDF ตาม JO1",
+   "JO1 7.4.2 ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.4.2",
+   "be/domain/overhaul/adapter/http/handler.go:120–126"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "OH-34",
+  "domain": "overhaul",
+  "title": "[Overhaul] รายงานและแบบฟอร์มตามแบบ กฟภ.",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "รายงานผลการดำเนินการ",
+  "scene": "รายละเอียดแผน · หน้างานรายคัน",
+  "feature": "พิมพ์รายงานผล Overhaul ใบรับมอบ/ส่งคืน และใบรับรองความปลอดภัยตามแบบ กฟภ.",
+  "gap": "missing-screen",
+  "actor": "กบค.",
+  "detail": [
+   "ไม่มี PDF รายงานผล Overhaul ใบรับมอบหรือใบรับรอง มีแค่ PDF ประเมินผู้รับจ้าง",
+   "ต้องได้แบบฟอร์มจาก กฟภ. แล้วสร้าง PDF จากข้อมูลในระบบ",
+   "JO1 7.4.2 และ 7.6 ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.4.2 · 7.6",
+   "jo1-check/sa.md 7.4.2 (ไม่มี · C07)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "รายชื่อแบบฟอร์มที่ กฟภ. ต้องการสำหรับ Overhaul"
+ },
+ {
+  "id": "OH-35",
+  "domain": "overhaul",
+  "title": "[Overhaul] แจ้งเมื่อสัญญาใบสั่งจ้างเลยกำหนด",
+  "journey": "ทุกขั้น Overhaul (สิทธิ์ · แจ้งเตือน · ไฟล์ · รายงาน)",
+  "step": "ติดตาม PO",
+  "scene": "รายละเอียดแผน · PO",
+  "feature": "แสดงและเตือนเมื่อ PO เลยวันสิ้นสุดสัญญาแต่งานยังไม่เสร็จ",
+  "gap": "missing-noti",
+  "actor": "ระบบ → กบค.",
+  "detail": [
+   "ต้นแบบมีข้อความแดง 'ครบสัญญาแล้ว' แต่ยังไม่เคาะ ไม่มีแจ้งเตือน",
+   "ต้องมีป้ายเลยกำหนด + แจ้ง กบค. (ใช้ตอนคิดค่าปรับอู่)",
+   "ไม่รู้ว่าอู่ส่งงานช้า"
+  ],
+  "evidence": [
+   "EC-34 (pending เคาะ)"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องเตือนเมื่อสัญญาเลยกำหนดไหม"
+ },
+ {
+  "id": "RP-01",
+  "domain": "repair",
+  "title": "[งานซ่อม] ข้อมูลแจ้งซ่อมครบตาม JO1",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "ผู้แจ้งกรอกใบแจ้งซ่อม",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "ตรวจช่องพิกัดที่รถเสีย เลขไมล์ ชั่วโมงเครื่องจักร และปิดข้อ SIT Fail ของหน้าแจ้งซ่อม",
+  "gap": "partial",
+  "actor": "ผู้แจ้งซ่อม",
+  "detail": [
+   "ฟอร์ม 4 ขั้นส่ง POST /repair/requests ได้ แต่ SIT ยังมีข้อ Fail และต้องยืนยันว่าพิกัด/ชั่วโมงเครื่องจักรครบ",
+   "ต้องปิดข้อ Fail และเทียบช่องกับ JO1 7.2.2",
+   "เปิดเมนูแจ้งซ่อม (MTD-1005) ไม่ได้"
+  ],
+  "evidence": [
+   "JO1 7.2.2",
+   "sa-repair-gaps.md B (C05)",
+   "fe/src/domains/repair/components/repair-request-orchestrator.tsx:164–265"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-02",
+  "domain": "repair",
+  "title": "[งานซ่อม] แนบใบเสนอราคาและเอกสารในใบแจ้งซ่อม",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "แนบภาพ/เอกสาร",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "แนบใบประเมิน/ใบเสนอราคาของอู่และเอกสารอื่นตอนแจ้งซ่อม พร้อมราคาประเมิน",
+  "gap": "partial",
+  "actor": "ผู้แจ้งซ่อม",
+  "detail": [
+   "BE มีชนิดเอกสาร service_center_attachment และ FE อ่านแสดงได้ แต่ฟอร์มแจ้งซ่อมยังไม่มีส่วนแนบเอกสาร/ใบเสนอราคา (มีแค่รูปอาการ)",
+   "ต้องมีส่วนแนบเอกสาร + ราคาประเมิน + จอ 5 ผลลัพธ์อัปโหลด",
+   "JO1 7.2.2 และ 7.2.3.1 ข้อแรกไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.2 · 7.2.3.1",
+   "be/domain/repair/domain/repair_job.go:23–25",
+   "sa-repair-gaps.md F3 R-02"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ชนิดและขนาดไฟล์ที่รับ"
+ },
+ {
+  "id": "RP-03",
+  "domain": "repair",
+  "title": "[งานซ่อม] เตือนเมื่อรถมีใบแจ้งซ่อมค้าง",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "เลือกรถตอนแจ้งซ่อม",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "เตือนหรือบล็อกเมื่อรถคันเดียวกันมีใบแจ้งซ่อมที่ยังไม่ปิด",
+  "gap": "missing-state",
+  "actor": "ผู้แจ้งซ่อม",
+  "detail": [
+   "ไม่กันใบซ้ำของรถคันเดิม UAT มีหลายใบ 'รอหัวหน้าหน่วยงานอนุมัติ' ของคันเดียวกัน",
+   "ต้องแสดงใบที่ค้างและให้เลือกเปิดใบเดิมหรือยืนยันสร้างใหม่",
+   "งานซ้ำ ค่าซ่อมนับซ้ำ"
+  ],
+  "evidence": [
+   "EC-R09",
+   "dev-repair-audit.md B ขั้น 1"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "บล็อกหรือแค่เตือน"
+ },
+ {
+  "id": "RP-04",
+  "domain": "repair",
+  "title": "[งานซ่อม] แยกเส้นทางตามประเภทรถและส่วนที่เสีย",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "ระบุอาการ ตัวรถ/เครื่องมือกล",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "แยกเส้นทางรถเช่า · รถซื้อทั่วไป · รถติดตั้งเครื่องมือกล และอาการตัวรถ/เครื่องมือกล",
+  "gap": "missing-flow",
+  "actor": "ผู้แจ้งซ่อม · ระบบ",
+  "detail": [
+   "มีช่องอาการตัวรถ/เครื่องมือกล แต่เส้นทางหลังส่งเหมือนกันทุกประเภท ไม่มีเส้นรถเช่า",
+   "ต้องกำหนดเส้นทางตาม 7.2.1/7.2.3.2 (ใครซ่อม ใครอนุมัติ)",
+   "JO1 7.2.1 ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.1 · 7.2.3.2",
+   "sa-repair-gaps.md B 7.2.1"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.2.1",
+  "flo": "",
+  "priority": "must",
+  "question": "รถเช่าและรถซื้อทั่วไปต้องเดิน flow ในระบบ หรือแค่บันทึก ผู้ให้เช่าเข้าระบบไหม"
+ },
+ {
+  "id": "RP-05",
+  "domain": "repair",
+  "title": "[งานซ่อม] เลือกหรือเปลี่ยนผู้อนุมัติและผู้ดูแลรถเห็นชอบ",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "เลือกผู้อนุมัติ",
+  "scene": "/repair-utility-vehicle/new · /repair-utility-vehicle/[repairId]",
+  "feature": "เปลี่ยนผู้อนุมัติหลังส่ง แก้เบอร์ภายใน/โทร และขั้นผู้ดูแลรถยืนยันก่อนส่งผู้อนุมัติ",
+  "gap": "partial",
+  "actor": "ผู้แจ้งซ่อม · ผู้ดูแลรถ",
+  "detail": [
+   "เลือกผู้อนุมัติจาก HR ได้ตอนสร้าง แต่เปลี่ยนภายหลังไม่ได้ แก้เบอร์ไม่ได้ ไม่มีขั้นผู้ดูแลรถเห็นชอบ",
+   "ต้องมีทั้งสามส่วนตาม 7.2.3.1",
+   "งานค้างเมื่อผู้อนุมัติย้าย/ลา (EC-R23)"
+  ],
+  "evidence": [
+   "JO1 7.2.3.1",
+   "be/domain/repair/usecase/service.go:147–221",
+   "sa-repair-gaps.md F3 R-08"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ต้องมีขั้นผู้ดูแลรถเห็นชอบก่อนส่งผู้อนุมัติไหม"
+ },
+ {
+  "id": "RP-06",
+  "domain": "repair",
+  "title": "[งานซ่อม] รายชื่อผู้อนุมัติจาก HR ครบ 5 ผลลัพธ์",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "โหลดรายชื่อผู้อนุมัติ",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "จัดการผล HR GetEmpManager ครบ 5 ผลลัพธ์ และไม่ตกไปใช้ mock เงียบ ๆ",
+  "gap": "missing-integration",
+  "actor": "ระบบ",
+  "detail": [
+   "HR_API_USE_MOCK=true เป็นค่าเริ่มต้น timeout 3 วินาที ล้มแล้วกลับไป mock ไม่มี retry และไม่มีจอบอกผู้ใช้",
+   "ต้องมีจอ สำเร็จ · ลองใหม่ได้ · ลองใหม่ไม่ได้ (ไม่พบสายบังคับบัญชา) · ช้า · ไม่ทราบผล และห้าม fallback mock บน production",
+   "ส่งคำขอให้ผู้อนุมัติผิดคน"
+  ],
+  "evidence": [
+   "be/adapter/hr/client.go:31–56",
+   "be/config/hr.go:7–10",
+   "EC-R21"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.8",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-07",
+  "domain": "repair",
+  "title": "[งานซ่อม] หน้าหัวหน้าหน่วยงานอนุมัติหรือไม่อนุมัติ",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "หัวหน้าต้นทางพิจารณา",
+  "scene": "/repair-utility-vehicle/[repairId] · กล่องงานรวม",
+  "feature": "คิว 'รอฉันอนุมัติ' และปุ่มอนุมัติ/ไม่อนุมัติ/ให้ซ่อมเอง เฉพาะผู้อนุมัติที่ถูกเลือก",
+  "gap": "missing-screen",
+  "actor": "หัวหน้าหน่วยงานต้นทาง",
+  "detail": [
+   "สถานะ waiting_unit_head_approval มีใน matrix แต่ไม่มีหน้าหัวหน้า และ BE ไม่ตรวจว่าผู้กดคือผู้อนุมัติที่ถูกเลือก UAT ผู้แจ้งกดรับงานเองได้",
+   "ต้องมีหน้าหัวหน้า (มติ G3) + ตรวจตัวผู้อนุมัติที่ server + เหตุผลเมื่อไม่อนุมัติ",
+   "JO1 7.2.3.1 อนุมัติโดยผู้บังคับบัญชาไม่จริง"
+  ],
+  "evidence": [
+   "มติเจ้าของงาน G3 14/12",
+   "be/domain/repair/adapter/http/handler_repair_job_status.go:37–65",
+   "dev-repair-audit.md B ขั้น 2"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-08",
+  "domain": "repair",
+  "title": "[งานซ่อม] แก้ไขแล้วส่งใหม่หรือยกเลิกใบที่ถูกตีกลับ",
+  "journey": "แจ้งซ่อม → หัวหน้าหน่วยงานอนุมัติ",
+  "step": "ถูกตีกลับ/ไม่อนุมัติ",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ผู้แจ้งแก้ใบเดิมแล้วส่งใหม่ (เลขเดิม) หรือยกเลิกพร้อมเหตุผล",
+  "gap": "missing-flow",
+  "actor": "ผู้แจ้งซ่อม",
+  "detail": [
+   "route มีแค่สร้างและอ่าน ไม่มีแก้ทั้งใบ ยื่นซ้ำ หรือยกเลิก not_approved เป็นปลายทาง",
+   "ต้องมี: ตีกลับ → แก้และส่งใหม่/ยกเลิก · ไม่อนุมัติ → ยกเลิกแล้วสร้างใหม่ (มติ r4/r7)",
+   "JO1 7.2.2 'แก้ไข/ยกเลิก' ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.2",
+   "be/domain/repair/adapter/http/handler.go:31–59",
+   "EC-R16",
+   "sa-repair-gaps.md F1 M13"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-09",
+  "domain": "repair",
+  "title": "[งานซ่อม] กรย. พิจารณาคำขอซ่อม",
+  "journey": "กรย. พิจารณา → กบค. รับเรื่อง → หัวหน้า กบค. อนุมัติ",
+  "step": "กรย. พิจารณา 3 ทาง",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "หน้า กรย. เลือก ซ่อมโดย กรย. / ส่ง กบค. / อู่ภายนอก พร้อมประเมินราคา หรือส่งกลับ",
+  "gap": "missing-screen",
+  "actor": "กรย. (ผยค.)",
+  "detail": [
+   "สถานะ waiting_ecd_* มีใน matrix แต่ไม่มีหน้า กรย. ไม่มี role กรย. และ SkipECDProcess เป็นโค้ดที่ไม่มีใครเรียก",
+   "ต้องมีหน้า กรย. (มติ G4) และเลิกข้ามขั้น",
+   "ขั้น กรย. ตาม JO1 7.2.3.2 ไม่มี"
+  ],
+  "evidence": [
+   "มติเจ้าของงาน G4 14/12",
+   "be/domain/repair/domain/status_transitions.go:18–32",
+   "be/domain/repair/usecase/service.go:274–300"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ทาง 'ส่งกลับต้นทางซ่อมเอง' เป็นทางที่ 4 หรือรวมกับซ่อมโดย กรย."
+ },
+ {
+  "id": "RP-10",
+  "domain": "repair",
+  "title": "[งานซ่อม] ปุ่มตีกลับของ กบค. ใช้งานได้",
+  "journey": "กรย. พิจารณา → กบค. รับเรื่อง → หัวหน้า กบค. อนุมัติ",
+  "step": "กบค. รับเรื่อง/ตีกลับ",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "แก้ปุ่มตีกลับให้ใช้ทางที่ BE รับ ตรวจ matrix และตอบ 400 เมื่อไม่มีเหตุผล",
+  "gap": "conflict",
+  "actor": "กบค.",
+  "detail": [
+   "FE ส่ง waiting_ecd_action ไป /status แต่ BE ไม่มี edge เข้าสถานะนี้จึงปฏิเสธ ส่วน POST /repair/:id/reject ตั้ง returned_for_self_repair จากสถานะใดก็ได้ ข้าม matrix และเหตุผลว่างได้ 500",
+   "ต้องตกลงปลายทางการตีกลับ ใช้ endpoint เดียว ตรวจสถานะต้นทาง/บทบาท และแจ้งผู้แจ้ง",
+   "ตีกลับไม่ได้ หรือตีกลับข้ามขั้นได้"
+  ],
+  "evidence": [
+   "fe/src/domains/repair/components/repair-detail/repair-detail.tsx:280–290,354–365",
+   "be/domain/repair/adapter/http/handler.go:297–315",
+   "be/domain/repair/adapter/postgres_repository.go:289–296"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "กบค. ตีกลับแล้วงานไปที่ไหน (ผู้แจ้งแก้ / ต้นทางซ่อมเอง / กรย.)"
+ },
+ {
+  "id": "RP-11",
+  "domain": "repair",
+  "title": "[งานซ่อม] หัวหน้า กบค. อนุมัติหรือส่งคืนก่อนเริ่มซ่อม",
+  "journey": "กรย. พิจารณา → กบค. รับเรื่อง → หัวหน้า กบค. อนุมัติ",
+  "step": "หัวหน้า กบค. พิจารณา",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "เพิ่มทางส่งคืนจาก waiting_med_head_approval และหน้าหัวหน้า กบค.",
+  "gap": "missing-state",
+  "actor": "หัวหน้า กบค.",
+  "detail": [
+   "waiting_med_head_approval ไปได้แค่ waiting_med_receive ไม่มีส่งคืน และไม่แยก role หัวหน้า กบค.",
+   "ต้องมีอนุมัติ/ส่งคืน + เหตุผล + แจ้งเตือน (ต้นแบบ r5)",
+   "หัวหน้า กบค. คัดกรองงานไม่ได้"
+  ],
+  "evidence": [
+   "be/domain/repair/domain/status_transitions.go:33–35",
+   "sa-repair-gaps.md F1 M14"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": "แยก role หัวหน้า กบค. อย่างไร (G1)"
+ },
+ {
+  "id": "RP-12",
+  "domain": "repair",
+  "title": "[งานซ่อม] ค้นหาอู่และประเมินราคาตอน กบค. รับเรื่อง",
+  "journey": "กรย. พิจารณา → กบค. รับเรื่อง → หัวหน้า กบค. อนุมัติ",
+  "step": "กบค. เลือกวิธีซ่อม",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ค้นหาอู่จากทะเบียนอู่ (ชื่อ/จังหวัด) และบันทึกราคาประเมินตอนรับเรื่อง",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "มีตัวเลือกวิธีซ่อม แต่ยังไม่ค้นหาอู่และไม่บังคับราคาประเมิน",
+   "ต้องมีค้นหาอู่ (มติ M9 = ค้นหาเองแทนแนะนำตามระยะ) + ราคาประเมินบังคับ (ใช้กับเตือน 30%)",
+   "JO1 7.2.2 แนะนำอู่ใกล้เคียงไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.2",
+   "fe/src/domains/repair/components/repair-detail/repair-method-selector.tsx",
+   "sa-repair-gaps.md F1 M9 · M10"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.2",
+  "flo": "MTD-28",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-13",
+  "domain": "repair",
+  "title": "[งานซ่อม] ซ่อมเองแล้วบันทึกผลและปิดงาน",
+  "journey": "ซ่อมเอง (ต้นทาง/กรย./กบค.) · ส่งอู่ภายนอก",
+  "step": "ต้นทาง/กรย./กบค. ซ่อมเอง",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "หน้าบันทึกผลซ่อมเอง ค่าใช้จ่าย และปิดงาน สำหรับ 3 ฝ่าย",
+  "gap": "missing-flow",
+  "actor": "หน่วยงานต้นทาง · กรย. · กบค.",
+  "detail": [
+   "self_repair_in_progress ไม่มี edge ขาออกใน matrix และไม่มีหน้าจอ งานที่เลือกซ่อมเองจึงค้างถาวร",
+   "ต้องมีหน้าบันทึกผล/ค่าใช้จ่าย/ปิดงาน (มติ G5) และเพิ่ม transition ไปปิดงาน",
+   "งานซ่อมเองไม่มีประวัติและต้นทุน"
+  ],
+  "evidence": [
+   "มติเจ้าของงาน G5 14/12",
+   "be/domain/repair/domain/status_transitions.go:5–81"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "กบค. ซ่อมเองใช้ 3 ขั้นแบบอู่ หรือ 7 ขั้นเต็ม"
+ },
+ {
+  "id": "RP-14",
+  "domain": "repair",
+  "title": "[งานซ่อม] ส่งซ่อมอู่ภายนอก",
+  "journey": "ซ่อมเอง (ต้นทาง/กรย./กบค.) · ส่งอู่ภายนอก",
+  "step": "กบค./กรย./ต้นทาง ส่งอู่",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "เส้นส่งอู่ 3 ขั้น: นำรถเข้าอู่ → ความคืบหน้า → รับรถคืน ค่าใช้จ่าย ใบเสร็จ ประกันอู่",
+  "gap": "missing-flow",
+  "actor": "กบค. · หน่วยงานเจ้าของรถ",
+  "detail": [
+   "BE ไม่มีวิธีซ่อม 'อู่ภายนอก' (มีแค่ self/forward/repair_med/repair_ecd/forward_med) และใบงานไม่ผูกอู่",
+   "ต้องมีวิธีซ่อมอู่ + ผูก garage + 3 ขั้นตามต้นแบบ GarageSteps",
+   "JO1 7.2.3.2 ส่งอู่ไม่มีในระบบ"
+  ],
+  "evidence": [
+   "be/domain/repair/domain/repair_job.go:28–34",
+   "sa-repair-gaps.md F3 R-16"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ส่งอู่ต้องมี PO/จัดซื้อในระบบไหม และอู่เข้าระบบไหม (G6)"
+ },
+ {
+  "id": "RP-15",
+  "domain": "repair",
+  "title": "[งานซ่อม] ส่งใบจองอะไหล่ไป Smart Inventory",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "เตรียมอะไหล่",
+  "scene": "/repair-utility-vehicle/[repairId] (ขั้นเตรียมอะไหล่)",
+  "feature": "ยืนยันใบเบิกแล้วส่งใบจองไป Smart Inventory ครบ 5 ผลลัพธ์ และดึงสถานะกลับ",
+  "gap": "missing-integration",
+  "actor": "กบค.",
+  "detail": [
+   "ConfirmPartRequisition เปลี่ยนแค่ข้อมูลใน VMS Plus ไม่ส่งใบจอง ไม่มีเลขเอกสาร SI (Overhaul ส่งแล้ว)",
+   "ต้องใช้ adapter เดียวกับ Overhaul + ป้ายสถานะ 5 ผลลัพธ์ + ส่งอีกครั้ง + รองรับ RETURNED/CANCELLED",
+   "JO1 7.2.3.2 เชื่อม SI ไม่ครบ คลังไม่รู้ยอดจอง"
+  ],
+  "evidence": [
+   "be/domain/repair/usecase/service_part_requisition.go:125–169",
+   "EC-R19 · EC-R20 · EC-72"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ผู้ตรวจ/ผู้อนุมัติฝั่ง SI ของงานซ่อมเป็นใคร ใช้แบบ Overhaul ได้ไหม"
+ },
+ {
+  "id": "RP-16",
+  "domain": "repair",
+  "title": "[งานซ่อม] เช็กยอดคงคลัง 5 ผลลัพธ์",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "เลือกอะไหล่ · เช็กสต็อก",
+  "scene": "/repair-utility-vehicle/new · /repair-utility-vehicle/[repairId]",
+  "feature": "แสดงผลเช็กสต็อกครบ 5 ผลลัพธ์ พร้อมเวลาข้อมูลและปุ่มเช็กใหม่",
+  "gap": "partial",
+  "actor": "ผู้แจ้งซ่อม · กบค.",
+  "detail": [
+   "GetStock/GetAvailability รองรับ UNKNOWN แต่ไม่มี retry ใน client timeout 60 วินาที และไม่มีจอช้า/ลองใหม่ไม่ได้",
+   "ต้องมีจอแต่ละผล + เวลาข้อมูลล่าสุด + recheck",
+   "เลือกอะไหล่จากยอดที่ไม่จริง"
+  ],
+  "evidence": [
+   "be/domain/parts/adapter/spims_stock_provider.go:25–51",
+   "be/adapter/spims/http_client.go:49–100",
+   "EC-R03"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-17",
+  "domain": "repair",
+  "title": "[งานซ่อม] หน่วยงานต้นทางตอบรับหรือปฏิเสธนัดวันซ่อม",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "นัดวันซ่อม",
+  "scene": "/repair-utility-vehicle/[repairId] · กล่องงานรวม (ตอบรับนัดหมาย)",
+  "feature": "ต้นทางตอบรับ/ปฏิเสธนัดเองในกล่องงานรวมกับ Overhaul และ กบค. ยืนยันแทนไม่ได้",
+  "gap": "partial",
+  "actor": "หน่วยงานต้นทาง · กบค.",
+  "detail": [
+   "มีแค่ปุ่ม 'ต้นทางยืนยัน' ที่ กบค. กดแทนได้ (เกิดจริงบน UAT) ปุ่มปฏิเสธนัดถูก disable",
+   "ต้องมีหน้าต้นทาง + ปฏิเสธพร้อมเหตุผล/เสนอวันใหม่ + ตรวจผู้ยืนยันที่ server + แจ้ง กบค.",
+   "ไม่มีหลักฐานว่าต้นทางยอมรับนัดจริง"
+  ],
+  "evidence": [
+   "fe/src/domains/repair/components/internal-repair-process/step-2-appointment.tsx:100–115",
+   "EC-R01 · EC-R10 · EC-R17",
+   "sa-repair-gaps.md F1 M5"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-18",
+  "domain": "repair",
+  "title": "[งานซ่อม] ลงนามรับมอบและส่งคืนรถ",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "รับรถ/ตรวจก่อนซ่อม · ส่งคืน",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ส่งคำขอลงนามแบบ Overhaul (ตรวจครบก่อนเซ็น · ล็อกหลังส่ง · ยกเลิกคำขอ) แทนปุ่มที่เปิดผ่าน debug",
+  "gap": "partial",
+  "actor": "กบค. · หน่วยงานต้นทาง",
+  "detail": [
+   "ลายเซ็นเป็นข้อมูลในแบบตรวจ ไม่มี sign-request/reject endpoint และบางปุ่มเซ็นเปิดได้เฉพาะ isDebugMode()",
+   "ต้องใช้กลไกคำขอลงนามแบบ Overhaul + รูปก่อนซ่อมบังคับก่อนเซ็น (มติ M7 · M16)",
+   "บน production เซ็นไม่ได้ หรือไม่มีหลักฐานผู้ลงนาม"
+  ],
+  "evidence": [
+   "fe/src/domains/repair/components/repair-detail/repair-inspection-container.tsx:372–430,544–594",
+   "EC-R11",
+   "sa-repair-gaps.md F1 M16"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ต้องลงนามสองฝ่ายในระบบเหมือน Overhaul ใช่ไหม (เป็นขอบเขตเพิ่มจาก JO1)"
+ },
+ {
+  "id": "RP-19",
+  "domain": "repair",
+  "title": "[งานซ่อม] พบอาการเพิ่ม แจ้งเจ้าของรถและเบิกด่วน",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "ระหว่างซ่อม · พบอาการเพิ่ม",
+  "scene": "/repair-utility-vehicle/[repairId] (ขั้นซ่อม)",
+  "feature": "แจ้งหน่วยงานเจ้าของรถรับทราบก่อนดำเนินการ และขออนุมัติเบิกอะไหล่เพิ่ม/บันทึกโน้ตรอซ่อม",
+  "gap": "missing-flow",
+  "actor": "ช่าง กบค. · หัวหน้า กบค. · เจ้าของรถ",
+  "detail": [
+   "มีสถานะ found_additional_symptoms แต่ไม่แจ้งเจ้าของรถ ไม่มีเบิกรอบสอง ไม่มีโน้ตรอซ่อมรอบถัดไป",
+   "ต้องมีอย่างน้อยแจ้งเจ้าของรถรับทราบ (JO1 ข้อ 6) + หัวหน้า กบค. อนุมัติอาการเพิ่ม + เบิกเพิ่มผ่าน SI",
+   "ซ่อมเกินขอบเขตโดยเจ้าของรถไม่รู้"
+  ],
+  "evidence": [
+   "JO1 7.2.4.1 ข้อ 5–7",
+   "be/domain/repair/domain/status_transitions.go:53–60",
+   "sa-repair-gaps.md F1 M15 (ขัด JO1)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": "กฟภ. ยอมรับการตัดข้อ 7 (วิกฤต/โน้ตรอซ่อม) ตามต้นแบบ r6 ไหม และเจ้าของรถไม่ตอบภายในกี่ชั่วโมง"
+ },
+ {
+  "id": "RP-20",
+  "domain": "repair",
+  "title": "[งานซ่อม] แก้หรือลบบันทึกความคืบหน้า",
+  "journey": "เบิกอะไหล่ → นัดซ่อม → รับรถ/ตรวจก่อนซ่อม → ซ่อม",
+  "step": "บันทึกผลระหว่างซ่อม",
+  "scene": "/repair-utility-vehicle/[repairId] (ขั้นซ่อม)",
+  "feature": "แก้/ลบบันทึกความคืบหน้าได้จนกว่าซ่อมเสร็จ แบบ Overhaul",
+  "gap": "missing-flow",
+  "actor": "ช่าง กบค.",
+  "detail": [
+   "มีแค่ PATCH repairing-findings แบบทับ ไม่มีรายการบันทึกที่แก้/ลบได้",
+   "ต้องมีรายการบันทึก + แก้ (ไม่เปลี่ยนเวลา) + ลบก่อนซ่อมเสร็จ",
+   "ข้อมูลระหว่างซ่อมผิดแก้ไม่ได้"
+  ],
+  "evidence": [
+   "EC-R12 (pending)",
+   "be/domain/repair/adapter/http/handler.go:39–46"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.2.4.1",
+  "flo": "",
+  "priority": "could",
+  "question": ""
+ },
+ {
+  "id": "RP-21",
+  "domain": "repair",
+  "title": "[งานซ่อม] หน่วยงานขอนัดวันคืนรถใหม่",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "นัดคืนรถ",
+  "scene": "/repair-utility-vehicle/[repairId] (ขั้นคืนรถ)",
+  "feature": "ต้นทางขอนัดคืนใหม่ → กบค. นัดใหม่ ตามสถานะที่มีใน DB",
+  "gap": "missing-state",
+  "actor": "หน่วยงานต้นทาง · กบค.",
+  "detail": [
+   "waiting_med_reschedule_return และ waiting_reporter_confirm_return_date มีใน migration แต่ไม่มีใน Go/matrix FE อ้างถึงแล้วกดไม่ได้ และส่วนจำลองอยู่หลัง debug gate",
+   "ต้องเพิ่ม transition + หน้าต้นทางขอนัดใหม่ + แจ้ง กบค.",
+   "JO1 7.2.4.2 ข้อ 2 นัดรับรถคืนมีแค่ทางเดียว"
+  ],
+  "evidence": [
+   "dev-repair-audit.md B ขั้น 9",
+   "fe/src/domains/repair/components/repair-detail/repair-vehicle-return-container.tsx:45–72,235–245",
+   "EC-R17"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.4.2",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-22",
+  "domain": "repair",
+  "title": "[งานซ่อม] ค่าใช้จ่ายจริงในรายงานปิดงาน",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "รายงานปิดงาน",
+  "scene": "/repair-utility-vehicle/[repairId] (closing-report)",
+  "feature": "บันทึกค่าแรง ค่าเดินทาง ที่พัก ค่าอื่น ยอดรวม ศูนย์ต้นทุน ช่างผู้ซ่อม และวันเริ่ม–สิ้นสุด",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "closing-report มี checklist + อะไหล่ใช้/คืน/เก่า แต่ไม่มีค่าแรง/ค่าอื่น/ยอดรวม และราคาเป็น float64",
+   "ต้องเพิ่มช่องค่าใช้จ่ายตามมติ M11 ใช้ decimal และตรวจจำนวนใช้ ≤ เบิก",
+   "JO1 7.2.4.1 ข้อ 3 ไม่ครบ ต้นทุนงานซ่อมคำนวณไม่ได้"
+  ],
+  "evidence": [
+   "JO1 7.2.4.1 ข้อ 3",
+   "be/domain/repair/domain/closing_report.go:35",
+   "EC-R07",
+   "sa-repair-gaps.md F1 M11"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.4.1",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-23",
+  "domain": "repair",
+  "title": "[งานซ่อม] คืนอะไหล่เหลือเข้าคลังสำรอง",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "ปิดงาน · อะไหล่คืน",
+  "scene": "/repair-utility-vehicle/[repairId] → /spare-warehouse",
+  "feature": "อะไหล่คงเหลือที่เบิกจากคลังสำรองถูกคืนเข้าคลังสำรองเมื่อปิดงาน",
+  "gap": "missing-flow",
+  "actor": "กบค.",
+  "detail": [
+   "รายงานปิดงานบันทึกจำนวนคืนได้ แต่ไม่ไปเพิ่มยอดใน spare-warehouse (Overhaul ทำผ่าน SpareWarehouseService)",
+   "ต้องคืนเฉพาะอะไหล่จากคลังสำรอง (RETURN movement) ส่วนของ Smart Inventory ผู้ใช้เพิ่มเองในคลังสำรอง",
+   "ยอดคลังสำรองไม่ตรง"
+  ],
+  "evidence": [
+   "EC-R07",
+   "be/domain/overhaul/domain/spare_warehouse.go:31–35",
+   "มติเจ้าของงาน (SI leftovers ไม่คืนอัตโนมัติ)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.4.1",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-24",
+  "domain": "repair",
+  "title": "[งานซ่อม] เลือกผู้อนุมัติปิดงานและส่งกลับแก้",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "ส่งอนุมัติปิดงาน → อนุมัติ/ส่งกลับ",
+  "scene": "/repair-utility-vehicle/[repairId] · กล่องงานรวม (อนุมัติปิดงาน)",
+  "feature": "กล่อง 'ส่งอนุมัติ' เลือกผู้อนุมัติแบบ Overhaul คิวผู้อนุมัติ และทางส่งกลับแก้พร้อมเหตุผล",
+  "gap": "missing-flow",
+  "actor": "กบค. · ผู้อนุมัติปิดงาน",
+  "detail": [
+   "waiting_closing_approval ไปได้แค่ job_closed ปุ่มอนุมัติอยู่หน้าเดียวกับ กบค. ไม่มีตัวเลือกผู้อนุมัติ ไม่ตรวจสิทธิ์",
+   "ต้องมีเลือกผู้อนุมัติ (มติ G7) + ตรวจผู้อนุมัติที่ server + ส่งกลับ → waiting_med_closing_report + แจ้งเตือน",
+   "ใครก็กดปิดงานได้ ไม่มีการตรวจ"
+  ],
+  "evidence": [
+   "มติเจ้าของงาน G7 14/12",
+   "be/domain/repair/domain/status_transitions.go:75–80",
+   "fe/src/domains/repair/components/internal-repair-process/internal-repair-process.tsx:178–190",
+   "EC-R18"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": "รายชื่อผู้อนุมัติปิดงานดึงจากไหน"
+ },
+ {
+  "id": "RP-25",
+  "domain": "repair",
+  "title": "[งานซ่อม] วันปิดงานเท่ากับวันเจ้าของรถยืนยันรับรถ",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "ปิดงาน",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "เก็บวันปิดงาน (วันเซ็นรับรถ) แยกจากวันอนุมัติปิดงาน",
+  "gap": "partial",
+  "actor": "ระบบ",
+  "detail": [
+   "ปัจจุบันวันปิดงานผูกกับ job_closed หลังอนุมัติ",
+   "ต้องเก็บสองวันแยกกัน และรายงานใช้วันปิดงานตาม JO1",
+   "ระยะเวลาซ่อมในรายงานคลาดเคลื่อน"
+  ],
+  "evidence": [
+   "JO1 7.2.4.2 ข้อ 5",
+   "sa-repair-gaps.md F1 M12"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.4.2",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-26",
+  "domain": "repair",
+  "title": "[งานซ่อม] ยกเลิกงานกลางทางพร้อมเหตุผล",
+  "journey": "นัดคืนรถ → ตรวจหลังซ่อม → รายงานปิดงาน → อนุมัติปิดงาน",
+  "step": "ทุกขั้นก่อนปิดงาน",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ผู้แจ้ง/ผู้ดูแล/ผู้อนุมัติ/กบค. ยกเลิกงานพร้อมเหตุผล และจัดการอะไหล่ที่เบิก/ใบจอง SI",
+  "gap": "missing-flow",
+  "actor": "ผู้แจ้งซ่อม · ผู้อนุมัติ · กบค.",
+  "detail": [
+   "ไม่มี endpoint ยกเลิกใบงาน ไม่มีปุ่มปิดงานทันทีบน main",
+   "ต้องมียกเลิก + เหตุผลบังคับ + สิทธิ์ต่อขั้น + คืนอะไหล่/ยกเลิกใบจอง SI + แจ้งผู้เกี่ยวข้อง",
+   "JO1 7.2.3.1 ยกเลิก/ตีกลับไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.3.1 · 7.2.3.2",
+   "be/domain/repair/adapter/http/handler.go:31–59",
+   "EC-R08"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ใครยกเลิกได้ขั้นไหน และ กรย. ใช้ 'ปิดงานทันที' ได้ไหม (G2)"
+ },
+ {
+  "id": "RP-27",
+  "domain": "repair",
+  "title": "[งานซ่อม] ประเมินผู้รับจ้างเมื่อซ่อมอู่เสร็จ",
+  "journey": "หลังปิดงาน: ประเมิน → ประกัน → อู่/คลังสำรอง",
+  "step": "ประเมินคุณภาพงานซ่อม",
+  "scene": "/contractor-evaluation · /satisfaction-evaluation/REPAIR/[jobId]",
+  "feature": "เพิ่มคิวประเมินผู้รับจ้างสำหรับงานซ่อมอู่ และแจ้งเตือนให้ประเมินทั้งสองแบบ",
+  "gap": "partial",
+  "actor": "กบค. · หน่วยงานเจ้าของรถ",
+  "detail": [
+   "ความพึงพอใจรองรับ jobType REPAIR แล้ว แต่ประเมินผู้รับจ้างผูกกับ PO Overhaul เท่านั้น และไม่มีแจ้งเตือนให้ประเมิน",
+   "ต้องมีคิวประเมินอู่จากงานซ่อม + แจ้งเตือนหลังปิดงาน",
+   "JO1 7.2.4.2 ข้อ 3 และคะแนนอู่ 7.5 ไม่มีข้อมูล"
+  ],
+  "evidence": [
+   "JO1 7.2.4.2 ข้อ 3",
+   "be/domain/evaluation/domain/satisfaction_list.go:19–24",
+   "MTD-940 (todo)"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.4.2",
+  "flo": "MTD-941",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-28",
+  "domain": "repair",
+  "title": "[งานซ่อม] รับประกันงานซ่อมและเตือนก่อนหมด",
+  "journey": "หลังปิดงาน: ประเมิน → ประกัน → อู่/คลังสำรอง",
+  "step": "ปิดงาน · กำหนดประกัน",
+  "scene": "/repair-utility-vehicle/[repairId] (รายงานปิดงาน)",
+  "feature": "กำหนดประกันงานซ่อม (เช่น 180 วัน) แยก กบค./อู่ และเตือน 30/15 วันก่อนหมด",
+  "gap": "missing-flow",
+  "actor": "กบค. · อู่",
+  "detail": [
+   "โมดูลงานซ่อมไม่มีข้อมูลประกันเลย (ทั้ง BE และ FE)",
+   "ต้องมีส่วนประกันแบบ Overhaul + job เตือน",
+   "JO1 7.2.4.2 ข้อ 4 ไม่มี"
+  ],
+  "evidence": [
+   "JO1 7.2.4.2 ข้อ 4",
+   "grep warranty ใน be/domain/repair · fe/src/domains/repair = ไม่พบ",
+   "sa-repair-gaps.md F1 M8"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.4.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-29",
+  "domain": "repair",
+  "title": "[งานซ่อม] เคลมประกันงานซ่อม",
+  "journey": "หลังปิดงาน: ประเมิน → ประกัน → อู่/คลังสำรอง",
+  "step": "รถเสียซ้ำในประกัน",
+  "scene": "/repair-utility-vehicle/new",
+  "feature": "แจ้งซ่อมรถที่ยังอยู่ในประกัน (งานซ่อม/Overhaul) ให้เป็นงานเคลมกลับผู้ซ่อมเดิม",
+  "gap": "missing-flow",
+  "actor": "ผู้แจ้งซ่อม · กบค.",
+  "detail": [
+   "ไม่มีป้ายประกันตอนแจ้งซ่อม และไม่มีเส้นเคลม",
+   "ต้องแสดงประกันที่ยังเหลือ (ทุกโมดูล) และเลือกเปิดเป็นงานเคลม",
+   "จ่ายค่าซ่อมซ้ำในช่วงประกัน"
+  ],
+  "evidence": [
+   "EC-R24 (ข้อเสนอ)",
+   "jo1-check/sa.md C7"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "เสียซ้ำในประกันเปิดงานแบบไหน"
+ },
+ {
+  "id": "RP-30",
+  "domain": "repair",
+  "title": "[งานซ่อม] คะแนนเฉลี่ยอู่ นำทาง และอีเมลอู่",
+  "journey": "หลังปิดงาน: ประเมิน → ประกัน → อู่/คลังสำรอง",
+  "step": "ดูข้อมูลอู่",
+  "scene": "/garage-service-center/[garageId]",
+  "feature": "แสดงคะแนนเฉลี่ยจากการประเมิน เปิด Google Maps โหมดนำทาง และใช้อีเมลอู่ส่งใบนัด/ผลประเมินราคา",
+  "gap": "partial",
+  "actor": "กบค. · ผู้ใช้",
+  "detail": [
+   "หน้าอู่ไม่มีคะแนนเฉลี่ย ลิงก์แผนที่เป็น maps?q= (ไม่ใช่ directions) อีเมลเก็บอย่างเดียว",
+   "ต้องคำนวณคะแนนเฉลี่ยจากผลประเมิน เปลี่ยนลิงก์นำทาง และตกลงว่าจะส่งอีเมลจริงไหม",
+   "JO1 7.5 ไม่ครบ 2–3 ข้อ"
+  ],
+  "evidence": [
+   "JO1 7.5",
+   "jo1-check/sa.md 7.5",
+   "fe/src/domains/garage/components/garage-detail/garage-detail.tsx"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.5",
+  "flo": "MTD-28",
+  "priority": "should",
+  "question": "ต้องส่งอีเมลถึงอู่จริงในระบบไหม"
+ },
+ {
+  "id": "RP-31",
+  "domain": "repair",
+  "title": "[งานซ่อม] ประวัติเบิกและคืนคลังสำรอง",
+  "journey": "หลังปิดงาน: ประเมิน → ประกัน → อู่/คลังสำรอง",
+  "step": "คลังสำรอง",
+  "scene": "/spare-warehouse/[spareId]",
+  "feature": "แสดงประวัติ เบิก ยกเลิกเบิก รับคืน ต่อรายการพร้อมงานต้นทาง",
+  "gap": "partial",
+  "actor": "กบค.",
+  "detail": [
+   "มี movement RECEIVE/ADJUST/WITHDRAW/RETURN แต่หน้าประวัติยังไม่ครบ (MTD-827 To do)",
+   "ต้องแสดงประวัติพร้อมลิงก์งาน Overhaul/งานซ่อม",
+   "ตรวจยอดคลังย้อนหลังไม่ได้"
+  ],
+  "evidence": [
+   "be/domain/overhaul/domain/spare_warehouse.go:31–35",
+   "jo1-check/sa.md 7.4.2"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.4.2",
+  "flo": "MTD-827",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-32",
+  "domain": "repair",
+  "title": "[งานซ่อม] ตรวจสิทธิ์ตามบทบาทและสถานะที่ server",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ทุกปุ่มเปลี่ยนสถานะ",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ทุก transition ตรวจว่าผู้กดมีบทบาท/เป็นผู้ถูกเลือกของขั้นนั้น",
+  "gap": "missing-permission",
+  "actor": "ระบบ",
+  "detail": [
+   "ChangeRepairJobStatus resolve actor แต่ไม่ตรวจ role ราย transition ผู้แจ้งรับงานเองได้ กรย. กดขั้น กบค. ได้",
+   "ต้องมี matrix สิทธิ์ (บทบาท × สถานะ) ที่ server และ FE ซ่อนปุ่มตาม",
+   "JO1 7.7 ไม่ครบ ใครก็ข้ามขั้นได้"
+  ],
+  "evidence": [
+   "be/domain/repair/adapter/http/handler_repair_job_status.go:37–65",
+   "EC-R06",
+   "G1 · G2 · G8"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.7",
+  "flo": "MTD-565",
+  "priority": "must",
+  "question": "แยก ผยค. กรย. กับ กบค. และหัวหน้า กบค. อย่างไร (G1)"
+ },
+ {
+  "id": "RP-33",
+  "domain": "repair",
+  "title": "[งานซ่อม] กันกดซ้ำและสองคนทำขั้นเดียวกัน",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ทุกปุ่มเปลี่ยนสถานะ",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "ตรวจสถานะเดิม (optimistic lock) ทุกการเปลี่ยนสถานะและบันทึกฟอร์ม",
+  "gap": "missing-state",
+  "actor": "ระบบ",
+  "detail": [
+   "มี idempotency เฉพาะสร้างคำขอ ขั้นอื่นไม่กัน",
+   "ต้องส่งสถานะ/เวอร์ชันที่เห็นมาตรวจ และแจ้ง 'งานถูกดำเนินการแล้ว'",
+   "สถานะกระโดดหรือบันทึกทับกัน"
+  ],
+  "evidence": [
+   "EC-R05",
+   "dev-repair-audit.md B"
+  ],
+  "label": "observed",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": ""
+ },
+ {
+  "id": "RP-34",
+  "domain": "repair",
+  "title": "[งานซ่อม] แจ้งเตือนทุกขั้นงานซ่อม",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ทุกจุดส่งต่องาน",
+  "scene": "กระดิ่ง · PEA Life / Work-D ผ่าน VMS",
+  "feature": "ส่งแจ้งเตือน N1–N11 ตามบทบาททุกจุดส่งต่องาน รวมตีกลับ/ไม่อนุมัติ/ส่งกลับ",
+  "gap": "missing-noti",
+  "actor": "ระบบ",
+  "detail": [
+   "Repair service ไม่รับ notification sender ไม่ส่งแจ้งเตือนเลยทั้งสร้าง เปลี่ยนสถานะ และตีกลับ",
+   "ต้องต่อ notify service เดียวกับ Overhaul + ข้อความ N1–N11 + 5 ผลลัพธ์การส่ง",
+   "JO1 7.2.3.1 · 7.2.3.2 · 7.2.4.2 ข้อแจ้งเตือนไม่ครบทั้งหมด"
+  ],
+  "evidence": [
+   "be/cmd/server/router/router.go:119–130",
+   "be/domain/repair/usecase/service.go:325–331,392–413",
+   "sa-repair-gaps.md F3 R-11"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": "ข้อความและผู้รับ N1–N11"
+ },
+ {
+  "id": "RP-35",
+  "domain": "repair",
+  "title": "[งานซ่อม] SMS และ Push แจ้งเตือน",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ช่องทางแจ้งเตือน",
+  "scene": "PWA · SMS กฟภ.",
+  "feature": "ส่งแจ้งเตือนงานซ่อมทาง SMS และ Push บน PWA",
+  "gap": "missing-integration",
+  "actor": "ระบบ",
+  "detail": [
+   "VMS /send ไม่รวม SMS และ FE ไม่รับ Push",
+   "ต้องรู้ gateway SMS ของ กฟภ. และทำ service worker รับ Push + 5 ผลลัพธ์",
+   "JO1 ส่วนที่ 2 ช่องทางแจ้งเตือนไม่ครบ"
+  ],
+  "evidence": [
+   "sa-repair-gaps.md B (ส่วนที่ 2)",
+   "EC-R28 (ข้อเสนอ)"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ขั้นไหนต้องส่ง SMS และ กฟภ. มี SMS gateway ไหม"
+ },
+ {
+  "id": "RP-36",
+  "domain": "repair",
+  "title": "[งานซ่อม] เตือนเมื่องานค้างและผู้อนุมัติไม่อยู่",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ทุกขั้นที่รอคนตอบ",
+  "scene": "/repair-utility-vehicle/[repairId]",
+  "feature": "เตือนซ้ำเมื่อค้างเกินกำหนด และเปลี่ยน/มอบหมายผู้อนุมัติแทน",
+  "gap": "missing-flow",
+  "actor": "ระบบ · ผู้แจ้งซ่อม · กบค.",
+  "detail": [
+   "ไม่มี job ตรวจงานค้างและไม่มีผู้รักษาการ",
+   "ต้องมีรอบเตือน + ทางเปลี่ยนผู้อนุมัติหลังส่ง (EC-R23) + เจ้าของรถไม่ตอบอาการเพิ่ม (EC-R26)",
+   "งานค้างที่คนเดียว"
+  ],
+  "evidence": [
+   "jo1-check/sa.md C5",
+   "EC-R23 · EC-R26 (ข้อเสนอ)"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "ค้างกี่วันจึงเตือน และใครเป็นผู้อนุมัติแทน"
+ },
+ {
+  "id": "RP-37",
+  "domain": "repair",
+  "title": "[งานซ่อม] เตือนค่าซ่อมเกิน 30% ของมูลค่าทรัพย์สิน",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ประเมินราคา · อนุมัติ",
+  "scene": "/repair-utility-vehicle/[repairId] · /repair-utility-vehicle (แท็บเกิน 30%)",
+  "feature": "เตือน (ไม่บล็อก) เมื่อค่าซ่อมเกิน 30% ของราคาที่ได้มา และแสดง 'ตรวจเกณฑ์ไม่ได้' เมื่อไม่มีมูลค่า",
+  "gap": "missing-flow",
+  "actor": "ระบบ · ผู้อนุมัติ",
+  "detail": [
+   "ไม่มีในโค้ด มีแค่ต้นแบบ แหล่งมูลค่าทรัพย์สินยังไม่ชัด",
+   "ต้องมีราคาประเมินบังคับ + คำเตือนในหน้า/รายการ + 5 ผลลัพธ์ถ้าดึงมูลค่าจาก SAP",
+   "JO1 7.2.3.1 ไม่มี"
+  ],
+  "evidence": [
+   "JO1 7.2.3.1",
+   "EC-R13 · EC-R15 · EC-R27",
+   "sa-repair-gaps.md F1 M10"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.3.1",
+  "flo": "",
+  "priority": "must",
+  "question": "เทียบค่าซ่อมครั้งนี้หรือสะสม และราคาที่ได้มาดึงจาก SAP หรือกรอกเอง"
+ },
+ {
+  "id": "RP-38",
+  "domain": "repair",
+  "title": "[งานซ่อม] เสนอเข้าแผน Overhaul หรือจำหน่ายจากงานซ่อม",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ค่าซ่อมเกินเกณฑ์",
+  "scene": "/repair-utility-vehicle (เมนูรถเกิน 30%) → /overhaul-utility-vehicle",
+  "feature": "ส่งข้อเสนอรถเข้าแผน Overhaul/จำหน่ายไปยังผู้รับผิดชอบ และกำหนดว่างานซ่อมเดิมเดินต่อไหม",
+  "gap": "missing-flow",
+  "actor": "ผู้อนุมัติ · กบค.",
+  "detail": [
+   "ต้นแบบมีเมนูเสนอ Overhaul/จำหน่าย แต่ไม่มีปลายทางในระบบ",
+   "ต้องมีรายการข้อเสนอที่ กบค. เห็นตอนสร้างแผน Overhaul + สถานะงานซ่อมเดิม",
+   "ข้อเสนอหายไม่ถึงคนทำแผน"
+  ],
+  "evidence": [
+   "EC-R13 (pending)",
+   "sa-repair-gaps.md F2 R-10"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ข้อเสนอไปที่ใคร และงานซ่อมเดิมหยุดหรือเดินต่อ"
+ },
+ {
+  "id": "RP-39",
+  "domain": "repair",
+  "title": "[งานซ่อม] กันรถที่อยู่ในงานอื่นพร้อมกัน",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "แจ้งซ่อม · นัดซ่อม",
+  "scene": "/repair-utility-vehicle/new · /repair-utility-vehicle/[repairId]",
+  "feature": "เตือนเมื่อรถอยู่ระหว่าง Overhaul ปจ.2 บำรุงรักษา หรือโอนย้าย",
+  "gap": "missing-state",
+  "actor": "ระบบ",
+  "detail": [
+   "แต่ละโมดูลกันเฉพาะงานของตัวเอง",
+   "ต้องมีสถานะรถกลางหรือ query ข้ามโมดูลตอนแจ้งซ่อม/นัด",
+   "นัดรถคันเดียวกันชนกัน"
+  ],
+  "evidence": [
+   "jo1-check/sa.md C2",
+   "EC-R25 (ข้อเสนอ)"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "should",
+  "question": "รถที่อยู่ระหว่าง Overhaul แจ้งซ่อมได้ไหม"
+ },
+ {
+  "id": "RP-40",
+  "domain": "repair",
+  "title": "[งานซ่อม] ประวัติซ่อม ค้นหา กรอง และ Export รายการแจ้งซ่อม",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "รายการ/ประวัติ",
+  "scene": "/repair-utility-vehicle · /repair-utility-vehicle/[repairId] (แท็บประวัติการซ่อม)",
+  "feature": "ตัวกรองตามช่อง กฟภ. (รวมเครื่องมือกล) ใช้ได้จริง และ Export Excel/PDF ของรายการแจ้งซ่อม",
+  "gap": "partial",
+  "actor": "ผู้ใช้งาน · ผู้บริหาร",
+  "detail": [
+   "มี PDF/Excel เฉพาะประวัติซ่อม SIT ยังมีข้อ Fail และตัวกรองบางปุ่มกดไม่มีผล ประวัติเห็นเฉพาะงานซ่อม",
+   "ต้องเติมตัวกรอง + Export รายการแจ้งซ่อม + รวมประวัติข้ามโมดูล (Overhaul/บำรุงรักษา)",
+   "JO1 7.2.2 ค้นหา/Export ไม่ครบ"
+  ],
+  "evidence": [
+   "JO1 7.2.2",
+   "be/domain/repair/adapter/http/handler.go:58–59",
+   "sa-repair-gaps.md F2 R-26",
+   "jo1-check/sa.md C8"
+  ],
+  "label": "observed",
+  "jo": "JO1 7.2.2",
+  "flo": "",
+  "priority": "must",
+  "question": ""
+ },
+ {
+  "id": "RP-41",
+  "domain": "repair",
+  "title": "[งานซ่อม] Dashboard รถติดตั้งเครื่องมือกล",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ภาพรวม",
+  "scene": "/repair-utility-vehicle (dashboard)",
+  "feature": "Dashboard งานซ่อมรถติดตั้งเครื่องมือกล",
+  "gap": "missing-screen",
+  "actor": "ผู้บริหาร · กบค.",
+  "detail": [
+   "ไม่มี",
+   "ต้องกำหนดตัวชี้วัดแล้วทำหน้า Dashboard",
+   "JO1 7.2.2 ไม่มี"
+  ],
+  "evidence": [
+   "JO1 7.2.2",
+   "sa-repair-gaps.md B (C27)"
+  ],
+  "label": "confirmed",
+  "jo": "JO1 7.2.2",
+  "flo": "",
+  "priority": "must",
+  "question": "ตัวชี้วัดที่ผู้บริหารต้องการ"
+ },
+ {
+  "id": "RP-42",
+  "domain": "repair",
+  "title": "[งานซ่อม] พิมพ์ใบรับรถ ใบตรวจสภาพ และรายงานปิดงาน",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "เอกสาร",
+  "scene": "ทุกขั้นที่มีแบบฟอร์ม",
+  "feature": "สร้าง PDF ตามแบบ กฟภ. จากข้อมูลในระบบ",
+  "gap": "missing-screen",
+  "actor": "กบค. · ผู้ใช้งาน",
+  "detail": [
+   "ไม่มี PDF แบบฟอร์มงานซ่อม (มีแค่รายงานประวัติ)",
+   "ต้องได้แบบฟอร์มจาก กฟภ. แล้วสร้าง PDF",
+   "JO1 7.6 ไม่ครบ ต้องเขียนมือซ้ำ"
+  ],
+  "evidence": [
+   "JO1 7.6",
+   "sa-repair-gaps.md F3 R-28"
+  ],
+  "label": "pending",
+  "jo": "JO1 7.6",
+  "flo": "",
+  "priority": "should",
+  "question": "แบบฟอร์มจริงของ กฟภ. และต้องลงนามกระดาษไหม"
+ },
+ {
+  "id": "RP-43",
+  "domain": "repair",
+  "title": "[งานซ่อม] ส่งต้นทุนงานซ่อมเข้า SAP",
+  "journey": "ทุกขั้นงานซ่อม (สิทธิ์ · แจ้งเตือน · รายงาน · ข้ามโดเมน)",
+  "step": "ปิดต้นทุน",
+  "scene": "หลังปิดงาน",
+  "feature": "ส่งต้นทุนงานซ่อมตามศูนย์ต้นทุนเข้า SAP ครบ 5 ผลลัพธ์",
+  "gap": "missing-integration",
+  "actor": "ระบบ · บัญชี",
+  "detail": [
+   "มีดึงศูนย์ต้นทุน/ประเภทต้นทุน แต่ไม่ส่งต้นทุนเข้า SAP",
+   "ถ้าอยู่ในขอบเขต: ต้องมี interface + จอ 5 ผลลัพธ์",
+   "บัญชีคีย์ซ้ำ"
+  ],
+  "evidence": [
+   "be/domain/repair/adapter/http/handler.go:31–38 (cost-types · cost-centers)",
+   "codex-overhaul-repair.md A.5"
+  ],
+  "label": "pending",
+  "jo": "-",
+  "flo": "",
+  "priority": "could",
+  "question": "ต้องส่งต้นทุนงานซ่อมเข้า SAP ใน JO1 ไหม"
+ }
+]

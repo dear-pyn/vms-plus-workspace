@@ -1,0 +1,17 @@
+Role: Senior BA doing JO1 traceability for PEA Maintain-D. Write Thai. Do not modify any existing file; only create the two output files named below.
+
+Inputs (cwd = docs/e2e-gap):
+- jo1-official.txt = signed Job Order JO1 text (ใบสั่งงาน จ.136/2569_สง.1). This is the contract: every requirement clause must be covered.
+- cards-sa.json, cards-ba.json = 143 draft gap cards (id, domain, title, jo, feature, scene, detail...).
+- Optional context: ../../tools/hub/index.html contains <script id="jo1-check"> (JSON list of JO1 lines with status st: green/orange/red/black, linked FLO cards, notes) — use it to know which JO1 lines are ALREADY DONE in the system (green = done, so no new card needed).
+
+Task:
+1. Split JO1 into atomic requirement lines (ส่วนที่ 2 Discovery/tech/notification, ข้อ 7.1–7.9 functions, ส่วนที่ 3 deliverables/documents/training/warranty, ส่วนที่ 4 testing incl. Unit/SIT/Performance-Load/UAT/PVT/Fortify SCA/Black Duck/WebInspect). Keep the JO1 numbering (e.g. "7.4.2 (3)").
+2. For each line decide: "done" (jo1-check green / clearly built), "covered" (one or more gap cards cover the missing part → list ids), "uncovered" (missing and no gap card).
+3. For every uncovered line, create a new card. IDs JO-01.. . Domain one of overhaul|repair|maintenance|safety|platform|delivery (platform = cross-cutting system work like vehicle master 7.1, PWA, audit log, SMS; delivery = documents, tests, training, deployment). Title format "[Overhaul] …", "[งานซ่อม] …", "[บำรุงรักษา] …", "[ปจ.2] …", "[ระบบกลาง] …", "[ส่งมอบ] …".
+Card schema (same as cards-sa.json): {"id","domain","title","journey","step","scene","feature","gap","actor","detail":[...],"evidence":[...],"label":"confirmed","jo":"exact JO1 clause number","flo":"","priority":"must|should|could","question"}. JO1 contract lines are priority "must" unless the clause is optional wording.
+
+Outputs:
+- jo1-coverage.json: array of {"ref":"7.4.2 (3)","text":"ข้อความ JO1 ย่อ ≤ 160 ตัวอักษร","status":"done|covered|uncovered","cards":["OH-10","JO-03"],"note":""}
+- cards-jo1-extra.json: array of the new JO-xx cards.
+Both valid JSON UTF-8. Be exhaustive: no JO1 line may be missing from jo1-coverage.json.

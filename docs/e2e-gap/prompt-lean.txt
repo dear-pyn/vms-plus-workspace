@@ -1,0 +1,19 @@
+Role: Senior Dev + Senior BA doing a LEAN pass for PEA Maintain-D JO1 delivery. Write Thai. Do not modify existing files; only create lean.json in the current directory.
+
+Owner decision (14/12): keep every card TITLE and JO1 coverage the same, but make each card lean so JO1 can finish sooner. Team: Dev 8, QA 2, BA 2 (BA also does all design), PM 1.
+
+Inputs: schedule.json (rows: id, tier, md per role), cards-full-sa.json / cards-full-ba.json / cards-full-jo.json (body with AC/EC/TC), cards-sa.json / cards-ba.json / cards-jo1-extra.json (jo clause, priority), estimates.json / estimates-jo.json, overrides.json (TECH-05 merged into MT-06 — skip TECH-05), jo1-official.txt (contract wording). Code: FE /private/tmp/claude-501/s/553122820307/scratchpad/src/fe , BE /private/tmp/claude-501/s/553122820307/scratchpad/src/be (check existing components/patterns to reuse: packages/ui-like shared components, existing approval/reject flows, error states).
+
+For every card with tier P0 or P1 in schedule.json, define the LEAN version:
+- keep_ac: the minimum AC needed to satisfy the JO1 clause wording + happy path + main reject/return path (list AC ids or short Thai lines)
+- defer: AC/EC that move to a follow-up CR card (Thai short lines)
+- reuse: which existing component/flow/pattern to reuse instead of new design (file paths)
+- ux_new: true only if a genuinely new screen is needed
+- External calls: use ONE shared error/retry pattern (assume a shared component exists after TECH-01/TECH-03), not per-card screens
+- QA: risk-based (happy + reject + external call points), not every EC
+- lean md: be, fe, qa, ba, ux, doc in 0.5 steps; must be <= current md; be honest (if it cannot shrink, keep it)
+- note: 1 Thai sentence why
+
+Rules: never drop something the JO1 clause text explicitly requires; delivery documents (domain delivery) can be lean in format (reuse existing docs/prototype/Hub content) but must still be delivered.
+
+Output lean.json: {"cards":{"<id>":{"keep_ac":[...],"defer":[...],"reuse":[...],"ux_new":bool,"md":{"be":n,"fe":n,"qa":n,"ba":n,"ux":n,"doc":n},"note":""}}, "totals":{"P0_before":n,"P0_after":n,"P1_before":n,"P1_after":n,"by_role_after":{"be":n,"fe":n,"qa":n,"ba":n,"ux":n,"doc":n}}, "shared":["shared components/patterns assumed, with which TECH card builds them"]}. Valid JSON.

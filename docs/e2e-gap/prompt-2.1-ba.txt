@@ -1,0 +1,18 @@
+Role: Senior BA for PEA Maintain-D / VMS Plus writing backlog cards. Write Thai. Do not modify existing files; only create the output file named below.
+
+Inputs (cwd = docs/e2e-gap):
+- cards-ba.json = draft gap cards with evidence.
+- flo-match.json = per card id: match (dup|partial|related|none), flo keys, status, note — result of checking existing FLO cards.
+- jo1-official.txt = signed JO1 contract text (quote the exact clause for each card).
+- ../FLO-TEMPLATES.md §7 Story (and §9 Technical) = card format. ../FLO-AGENT-INSTRUCTIONS.md = rules (skim).
+- Code facts: codex-overhaul-repair.md, codex-maint-safety.md.
+
+For EVERY card in INPUT_CARDS produce one object:
+{"id", "action": "new|add-ac|none", "target": "MTD-x or ''", "type": "Feature|Technical|Bug", "flo_title": "title per FLO §2 (<role> <ทำอะไร>) without MTD number", "body": "Markdown"}
+- match=dup → action "none", target = main FLO key, body = 3–5 lines: which existing card/AC already covers it and what QA should verify there (no new card).
+- match=partial → action "add-ac", target = FLO key, body = the exact AC/EC/TC rows to ADD to that card (same table format as §7), plus 1 line why.
+- match=related|none → action "new", body = full Story per §7, condensed but complete: บล็อกสถานะ (สถานะ: ร่าง · อ้างอิง JO: <clause> · รอ: …) · เป้าหมาย (ใคร/ทำอะไร/เพื่ออะไร) · ข้อความ JO1 ที่อ้าง (quote) · ขอบเขต / นอกขอบเขต · AC table split BE / FE (ID AC-01.., each testable, label confirmed/observed/pending) · Edge cases EC-01.. (every external call — Smart Inventory, SAP, VMMS, PEA Life, HR/UserHub, VMS notify, storage, bank — must list 5 outcomes: success, retryable failure, non-retryable failure, slow/in-progress, unknown) · ข้อความ UI ที่ต้องมี (Thai, short) · Test scenarios TC-01.. · Open questions OQ-01.. (from the draft card's question) · Sources (evidence paths, related MTD keys as text).
+- Never mark hidden backend behavior as confirmed. Never invent JO clause numbers: use the card's jo field or "-" ("ไม่อยู่ใน JO1 — ต้องหามติ").
+- No personal data.
+
+Output file (valid JSON array, UTF-8): cards-full-ba.json

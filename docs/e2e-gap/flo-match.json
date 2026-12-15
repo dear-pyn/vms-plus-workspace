@@ -1,0 +1,1157 @@
+{
+ "OH-01": {
+  "match": "related",
+  "flo": [
+   "MTD-24"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ (MTD-24 Done ไม่มีเกณฑ์คัดรถ/กันรถในแผนอื่น)"
+ },
+ "OH-02": {
+  "match": "related",
+  "flo": [
+   "MTD-793"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ · MTD-793 มีแค่รายการรับมอบขั้น 2"
+ },
+ "OH-03": {
+  "match": "related",
+  "flo": [
+   "MTD-711",
+   "MTD-626"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ ดึงข้อมูลเครื่องจักรกลจาก MTD-711 (ทะเบียน 7.1)"
+ },
+ "OH-04": {
+  "match": "related",
+  "flo": [
+   "MTD-794",
+   "MTD-90",
+   "MTD-708"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (ล็อกช่องหลังมี PO/เริ่มงาน + ประวัติแก้)"
+ },
+ "OH-05": {
+  "match": "related",
+  "flo": [
+   "MTD-796",
+   "MTD-857"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ด technical ใหม่ · MTD-857 EC-02 ครอบแค่แจ้งเตือนเดียวเมื่อกดซ้ำ"
+ },
+ "OH-06": {
+  "match": "partial",
+  "flo": [
+   "MTD-863",
+   "MTD-27",
+   "MTD-1087"
+  ],
+  "status": "Ready to test",
+  "note": "เพิ่ม AC ตรวจผู้ตอบนัด = คนที่ถูกเลือกที่ server ลง MTD-863 (R-01 กำหนดผู้รับแล้ว) · MTD-27 Done"
+ },
+ "OH-07": {
+  "match": "dup",
+  "flo": [
+   "MTD-863",
+   "MTD-857"
+  ],
+  "status": "Ready to test",
+  "note": "ไม่สร้าง: MTD-863 R-12/AC-12 + MTD-857 AC-04 ครอบแล้ว (ถ้าระบบจริงยังไม่ส่ง = ค้างใน MTD-863)"
+ },
+ "OH-08": {
+  "match": "related",
+  "flo": [
+   "MTD-857"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "มติ MTD-857 OQ-05 ไม่เตือนซ้ำเมื่อหน่วยงานไม่ตอบนัด · ไม่สร้าง เว้นเจ้าของงานเปลี่ยนมติ"
+ },
+ "OH-09": {
+  "match": "partial",
+  "flo": [
+   "MTD-857",
+   "MTD-27"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "MTD-857 AC-10/G-05 ครอบแค่ลิงก์นัดเก่า · เพิ่ม AC ปุ่มยกเลิกนัด+เหตุผล (MTD-27 Done ต้องการ์ดใหม่หรือเพิ่มใน 857)"
+ },
+ "OH-10": {
+  "match": "related",
+  "flo": [
+   "MTD-793"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (ประเมินสภาพก่อนดำเนินการ ต่อจากขั้น 2)"
+ },
+ "OH-11": {
+  "match": "partial",
+  "flo": [
+   "MTD-858",
+   "MTD-1083"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ยกเลิกคำขอลงนาม + เตือนค้างลง MTD-858"
+ },
+ "OH-12": {
+  "match": "related",
+  "flo": [
+   "MTD-91",
+   "MTD-791"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ (รายการซ่อมแยกระบบ ผู้ดำเนินการ วันเริ่ม–สิ้นสุด)"
+ },
+ "OH-13": {
+  "match": "partial",
+  "flo": [
+   "MTD-788",
+   "MTD-857"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม EC ดึงสถานะใบจอง/กระทบยอด 5 ผลลัพธ์ลง MTD-788 (MTD-857 OQ-11 มติไม่แจ้งเตือนเมื่อสถานะ SI เปลี่ยน)"
+ },
+ "OH-14": {
+  "match": "partial",
+  "flo": [
+   "MTD-788",
+   "MTD-827"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ยกเลิก/แก้ใบเบิกหลังจองลง MTD-788 · ประวัติยกเลิกเบิกอยู่ MTD-827"
+ },
+ "OH-15": {
+  "match": "related",
+  "flo": [
+   "MTD-93"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ (MTD-93 Done มีแค่อัปโหลดเอกสารความปลอดภัย)"
+ },
+ "OH-16": {
+  "match": "related",
+  "flo": [
+   "MTD-93",
+   "MTD-624"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ ผูกผลตรวจกับทะเบียน ปจ.2 (MTD-624)"
+ },
+ "OH-17": {
+  "match": "partial",
+  "flo": [
+   "MTD-857"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "เพิ่มแถวแจ้งเตือนซ่อมเสร็จ/ตรวจผ่านใน MTD-857 (ตอนนี้มีมติ 'ตรวจไม่ผ่านไม่ส่ง' อย่างเดียว)"
+ },
+ "OH-18": {
+  "match": "partial",
+  "flo": [
+   "MTD-863"
+  ],
+  "status": "Ready to test",
+  "note": "MTD-863 R-07 ครอบเฉพาะส่งคืนแบบไม่มีนัด · เพิ่ม AC แจ้งเมื่อส่งมอบคืนตามนัดลง MTD-863"
+ },
+ "OH-19": {
+  "match": "partial",
+  "flo": [
+   "MTD-791"
+  ],
+  "status": "Ready to test",
+  "note": "เพิ่ม AC ค่าเริ่มต้น 180 วัน + ห้าม 0 วันลง MTD-791 (AC-07 บังคับกรอกแต่ไม่มีค่าเริ่มต้น)"
+ },
+ "OH-20": {
+  "match": "dup",
+  "flo": [
+   "MTD-792",
+   "MTD-974",
+   "MTD-863"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-792 ครอบส่งกลับแก้ไข+เหตุผล · MTD-974 ปิดปุ่มไว้ชั่วคราว · แจ้งเตือนอยู่ MTD-863 R-10"
+ },
+ "OH-21": {
+  "match": "partial",
+  "flo": [
+   "MTD-857",
+   "MTD-26"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "เปลี่ยนผู้อนุมัติด้วยการส่งซ้ำมีแล้ว (857 G-03/OQ-08) · เตือนค้างมติไม่ทำ (ข้อ 36) · เพิ่ม AC ถอนคำขอถ้าต้องการ"
+ },
+ "OH-22": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (ยกเลิกงานรายคันกลางทาง)"
+ },
+ "OH-23": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ถ้า SAP อยู่ในขอบเขต (ยืนยันกับเจ้าของงานก่อน · เกี่ยว RP-43)"
+ },
+ "OH-24": {
+  "match": "partial",
+  "flo": [
+   "MTD-863",
+   "MTD-208"
+  ],
+  "status": "Ready to test",
+  "note": "MTD-863 AC-09 มีผู้รับแล้วแต่คงปิดบน UAT · เพิ่ม AC วันเปิด/ทดสอบใน MTD-863 · MTD-208 Done"
+ },
+ "OH-25": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (ป้ายประกัน + เคลมกลับอู่เดิม · คู่กับ RP-29)"
+ },
+ "OH-26": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่หลังนิยามตัวชี้วัดการใช้งานหลัง Overhaul"
+ },
+ "OH-27": {
+  "match": "dup",
+  "flo": [
+   "MTD-943",
+   "MTD-938"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-943 (trigger เมื่อ PO ปิด) + MTD-938 (เตือนรายวัน)"
+ },
+ "OH-28": {
+  "match": "dup",
+  "flo": [
+   "MTD-942",
+   "MTD-938"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-942 + MTD-938 ครอบแล้ว"
+ },
+ "OH-29": {
+  "match": "partial",
+  "flo": [
+   "MTD-92",
+   "MTD-805",
+   "MTD-564"
+  ],
+  "status": "done",
+  "note": "MTD-92 Done (scope แผนตาม role) · เพิ่ม matrix สิทธิ์ต่อปุ่ม/สถานะเป็น AC หรือการ์ดใหม่ต่อ MTD-805"
+ },
+ "OH-30": {
+  "match": "partial",
+  "flo": [
+   "MTD-863",
+   "MTD-857"
+  ],
+  "status": "Ready to test",
+  "note": "MTD-863 EC-06/857 EC-01 มติไม่ส่งซ้ำ · ถ้าต้องการบันทึกผลส่ง/จอสถานะ เพิ่ม EC ใน MTD-857"
+ },
+ "OH-31": {
+  "match": "related",
+  "flo": [
+   "MTD-93",
+   "MTD-992"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ด technical ใหม่ (5 ผลลัพธ์อัปโหลด + ลบไฟล์กำพร้า)"
+ },
+ "OH-32": {
+  "match": "related",
+  "flo": [
+   "MTD-265",
+   "MTD-340"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่เติมช่องกรองตาม JO1 7.4.2 (ของเดิม Done)"
+ },
+ "OH-33": {
+  "match": "related",
+  "flo": [
+   "MTD-17"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ Export PDF (MTD-17 Done มีแค่ Excel)"
+ },
+ "OH-34": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (รอแบบฟอร์ม กฟภ.)"
+ },
+ "OH-35": {
+  "match": "related",
+  "flo": [
+   "MTD-446",
+   "MTD-90"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (ป้ายเลยสัญญา + แจ้ง กบค.)"
+ },
+ "RP-01": {
+  "match": "related",
+  "flo": [
+   "MTD-1005"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ปิดข้อ Fail SIT ฟอร์มแจ้งซ่อม · MTD-1005 คือ flag ปิดเมนู"
+ },
+ "RP-02": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-03": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-04": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-05": {
+  "match": "related",
+  "flo": [
+   "MTD-1085"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (แบบเดียวกับ CR MTD-1085 ของบำรุงรักษา)"
+ },
+ "RP-06": {
+  "match": "related",
+  "flo": [
+   "MTD-1014"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (5 ผลลัพธ์ HR · ห้าม fallback mock)"
+ },
+ "RP-07": {
+  "match": "partial",
+  "flo": [
+   "MTD-565"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "MTD-565 ครอบตรวจ role ที่ server ขั้นหัวหน้า · หน้าหัวหน้า+เหตุผลไม่อนุมัติ สร้างการ์ดใหม่"
+ },
+ "RP-08": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-09": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-10": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-11": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-12": {
+  "match": "related",
+  "flo": [
+   "MTD-28"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ · MTD-28 (Done) คือข้อมูลหลักอู่ ไม่ใช่ค้นหาอู่ตอนรับเรื่อง"
+ },
+ "RP-13": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-14": {
+  "match": "related",
+  "flo": [
+   "MTD-28"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ (ผูก garage จาก MTD-28)"
+ },
+ "RP-15": {
+  "match": "related",
+  "flo": [
+   "MTD-788"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ ใช้ adapter SPIMS เดียวกับ MTD-788"
+ },
+ "RP-16": {
+  "match": "related",
+  "flo": [
+   "MTD-788"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (จอผลเช็กยอด 5 แบบ)"
+ },
+ "RP-17": {
+  "match": "related",
+  "flo": [
+   "MTD-863",
+   "MTD-27"
+  ],
+  "status": "Ready to test",
+  "note": "สร้างการ์ดใหม่ (แบบเดียวกับนัดหมาย Overhaul)"
+ },
+ "RP-18": {
+  "match": "related",
+  "flo": [
+   "MTD-858"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ ใช้กลไกคำขอลงนามแบบ MTD-858"
+ },
+ "RP-19": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-20": {
+  "match": "related",
+  "flo": [
+   "MTD-91"
+  ],
+  "status": "done",
+  "note": "สร้างการ์ดใหม่ (แบบบันทึกความคืบหน้า Overhaul)"
+ },
+ "RP-21": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-22": {
+  "match": "related",
+  "flo": [
+   "MTD-791"
+  ],
+  "status": "Ready to test",
+  "note": "สร้างการ์ดใหม่ (ค่าใช้จ่ายแบบ MTD-791)"
+ },
+ "RP-23": {
+  "match": "related",
+  "flo": [
+   "MTD-909",
+   "MTD-789"
+  ],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ ใช้ RETURN movement แบบ MTD-909"
+ },
+ "RP-24": {
+  "match": "related",
+  "flo": [
+   "MTD-1085",
+   "MTD-250"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (เลือกผู้อนุมัติปิดงานตามมติ G7)"
+ },
+ "RP-25": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-26": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-27": {
+  "match": "dup",
+  "flo": [
+   "MTD-941",
+   "MTD-876",
+   "MTD-938"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-941 (trigger งานซ่อมส่งอู่เสร็จ) + MTD-876 (กรย. ประเมิน) + MTD-938 เตือน"
+ },
+ "RP-28": {
+  "match": "related",
+  "flo": [
+   "MTD-791",
+   "MTD-208"
+  ],
+  "status": "Ready to test",
+  "note": "สร้างการ์ดใหม่ (ประกันแบบ Overhaul)"
+ },
+ "RP-29": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (คู่กับ OH-25)"
+ },
+ "RP-30": {
+  "match": "partial",
+  "flo": [
+   "MTD-28",
+   "MTD-874"
+  ],
+  "status": "done",
+  "note": "MTD-28 Done · เปิดการ์ดใหม่ต่อยอดหน้าอู่ (คะแนนเฉลี่ย นำทาง อีเมล) · คะแนนอ้าง MTD-874"
+ },
+ "RP-31": {
+  "match": "partial",
+  "flo": [
+   "MTD-827"
+  ],
+  "status": "todo",
+  "note": "เพิ่ม AC อ้างอิงงานซ่อมในประวัติคลังสำรองลง MTD-827 (ตอนนี้เฉพาะ Overhaul)"
+ },
+ "RP-32": {
+  "match": "partial",
+  "flo": [
+   "MTD-565"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "MTD-565 (ไม่อยู่บนบอร์ด) ครอบ matrix role×สถานะที่ server · เพิ่ม AC FE ซ่อนปุ่ม แล้วดึงขึ้นบอร์ด"
+ },
+ "RP-33": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-34": {
+  "match": "related",
+  "flo": [
+   "MTD-863"
+  ],
+  "status": "Ready to test",
+  "note": "สร้างการ์ดใหม่ (ต่อ notify service แบบ MTD-863)"
+ },
+ "RP-35": {
+  "match": "related",
+  "flo": [
+   "MTD-857"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ต้องตัดสินก่อน: MTD-857 OQ-09 มติกระดิ่งอย่างเดียว ขัดกับ JO1 4 ช่องทาง"
+ },
+ "RP-36": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-37": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-38": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-39": {
+  "match": "related",
+  "flo": [
+   "MTD-1035",
+   "MTD-629"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ข้ามโมดูล (คู่ MT-41)"
+ },
+ "RP-40": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "RP-41": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่หลังตกลงตัวชี้วัด"
+ },
+ "RP-42": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (รอแบบฟอร์ม กฟภ.)"
+ },
+ "RP-43": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ถ้า SAP อยู่ในขอบเขต"
+ },
+ "MT-01": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "MT-02": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (ยืนยันขอบเขต 2 ปีกับ กฟภ.)"
+ },
+ "MT-03": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่"
+ },
+ "MT-04": {
+  "match": "related",
+  "flo": [
+   "MTD-246"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (ประวัติข้ามโมดูล) หรือเพิ่มใน MTD-246"
+ },
+ "MT-05": {
+  "match": "dup",
+  "flo": [
+   "MTD-1085",
+   "MTD-1050"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ไม่สร้าง: CR MTD-1085 คือ AC ต้นทางของ bug MTD-1050 (ยังไม่ขึ้นบอร์ด)"
+ },
+ "MT-06": {
+  "match": "related",
+  "flo": [
+   "MTD-1014",
+   "MTD-1085"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (HR ล่ม/ไม่พบหัวหน้า 5 ผลลัพธ์)"
+ },
+ "MT-07": {
+  "match": "partial",
+  "flo": [
+   "MTD-1007",
+   "MTD-227"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ถอด/ขีด AC เดิมใน MTD-227 ให้ตรง CR MTD-1007"
+ },
+ "MT-08": {
+  "match": "partial",
+  "flo": [
+   "MTD-929",
+   "MTD-939"
+  ],
+  "status": "in_progress",
+  "note": "flow เปลี่ยน 9 ธ.ค. จองตอนอนุมัติแผนเดินทาง (MTD-939) · ยืนยันว่ายังต้องส่งยอดทั้งปีไหม แล้วแก้ AC ใน MTD-929"
+ },
+ "MT-09": {
+  "match": "partial",
+  "flo": [
+   "MTD-929",
+   "MTD-939"
+  ],
+  "status": "in_progress",
+  "note": "ตาม flow ใหม่ยังไม่จองตอนแผน · ยืนยันแล้วเพิ่ม EC คืนยอด/ยกเลิกใบจองใน MTD-939"
+ },
+ "MT-10": {
+  "match": "related",
+  "flo": [
+   "MTD-1085",
+   "MTD-870"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (เตือนค้าง + มอบหมายแทน)"
+ },
+ "MT-11": {
+  "match": "partial",
+  "flo": [
+   "MTD-231",
+   "MTD-870"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้อนุมัติเมื่อส่งแผนเดินทางลง MTD-231 (MTD-870 ครอบแค่แผนรายปี)"
+ },
+ "MT-12": {
+  "match": "partial",
+  "flo": [
+   "MTD-231",
+   "MTD-232",
+   "MTD-233"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้สร้างผลอนุมัติ/ส่งกลับแผนเดินทางลง MTD-231 (MTD-233 แจ้งเฉพาะ กรย./ผู้ดูแล/ผู้รับจ้าง)"
+ },
+ "MT-13": {
+  "match": "dup",
+  "flo": [
+   "MTD-233",
+   "MTD-830"
+  ],
+  "status": "Ready for test (UAT)",
+  "note": "ไม่สร้าง: MTD-233 G.7 แจ้งผู้รับจ้างแล้ว · ติดบัญชีผู้รับจ้าง MTD-830"
+ },
+ "MT-14": {
+  "match": "related",
+  "flo": [
+   "MTD-1010",
+   "MTD-238"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (ยกเลิกแผนเดินทางทั้งใบ)"
+ },
+ "MT-15": {
+  "match": "dup",
+  "flo": [
+   "MTD-1010"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ไม่สร้าง: CR MTD-1010 ครอบ (ยังไม่ขึ้นบอร์ด)"
+ },
+ "MT-16": {
+  "match": "partial",
+  "flo": [
+   "MTD-939"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม EC 5 ผลลัพธ์ + จอใน prototype ลง MTD-939 ถ้ายังไม่ครบ"
+ },
+ "MT-17": {
+  "match": "partial",
+  "flo": [
+   "MTD-932"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม EC สถานะเมื่อดึงยอดคลังไม่ได้ลง MTD-932"
+ },
+ "MT-41": {
+  "match": "related",
+  "flo": [
+   "MTD-1035",
+   "MTD-1015"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ข้ามโมดูล (คู่ RP-39)"
+ },
+ "MT-18": {
+  "match": "partial",
+  "flo": [
+   "MTD-237",
+   "MTD-1013"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ภาพก่อน/หลังแยกลง MTD-237 · บั๊กบันทึกภาพอยู่ MTD-1013"
+ },
+ "MT-19": {
+  "match": "related",
+  "flo": [
+   "MTD-237",
+   "MTD-267"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่หลังได้ข้อมูลมิเตอร์ 7.1"
+ },
+ "MT-20": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (ต่อกับงานซ่อม)"
+ },
+ "MT-21": {
+  "match": "related",
+  "flo": [
+   "MTD-237",
+   "MTD-239"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (ขอแก้/ยกเลิกหลังปิดงาน)"
+ },
+ "MT-22": {
+  "match": "related",
+  "flo": [
+   "MTD-909"
+  ],
+  "status": "",
+  "note": "สร้างการ์ดใหม่ (คืนอะไหล่หลังกลับ)"
+ },
+ "MT-23": {
+  "match": "partial",
+  "flo": [
+   "MTD-237"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้ลงนามลง MTD-237 (หรือ MTD-869)"
+ },
+ "MT-24": {
+  "match": "partial",
+  "flo": [
+   "MTD-237"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้ส่งเมื่อปฏิเสธ + ถอน/เปลี่ยนผู้ลงนามลง MTD-237"
+ },
+ "MT-25": {
+  "match": "partial",
+  "flo": [
+   "MTD-240",
+   "MTD-275"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้ตรวจรับเมื่อส่งตรวจลง MTD-240"
+ },
+ "MT-26": {
+  "match": "partial",
+  "flo": [
+   "MTD-275",
+   "MTD-830"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แจ้งผู้รับจ้างเมื่อส่งกลับลง MTD-275 (ต้องมี MTD-830)"
+ },
+ "MT-27": {
+  "match": "partial",
+  "flo": [
+   "MTD-241"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC งานต่อเมื่อผลไม่ผ่านลง MTD-241"
+ },
+ "MT-28": {
+  "match": "partial",
+  "flo": [
+   "MTD-242"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC เตือนซ้ำผู้ดูแลที่ยังไม่รับทราบลง MTD-242"
+ },
+ "MT-29": {
+  "match": "dup",
+  "flo": [
+   "MTD-944",
+   "MTD-938"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-944 + MTD-938 ครอบแล้ว"
+ },
+ "MT-30": {
+  "match": "dup",
+  "flo": [
+   "MTD-945",
+   "MTD-877",
+   "MTD-938"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-945 (trigger) + MTD-877 ครอบแล้ว"
+ },
+ "MT-31": {
+  "match": "related",
+  "flo": [
+   "MTD-624",
+   "MTD-237"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ หรือเพิ่ม source scheduled_maintenance ใน MTD-624"
+ },
+ "MT-32": {
+  "match": "related",
+  "flo": [
+   "MTD-1011",
+   "MTD-237"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (5 ผลลัพธ์อัปโหลด) · เกี่ยวบั๊ก MTD-1011"
+ },
+ "MT-33": {
+  "match": "related",
+  "flo": [
+   "MTD-229"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (MTD-229 คืออนุมัติก่อนทำ)"
+ },
+ "MT-34": {
+  "match": "related",
+  "flo": [
+   "MTD-238",
+   "MTD-245"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (รอแบบฟอร์ม กฟภ.)"
+ },
+ "MT-35": {
+  "match": "partial",
+  "flo": [
+   "MTD-244",
+   "MTD-246"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "MTD-244/246 ยังไม่ขึ้นบอร์ด · ตกลงตัวชี้วัดแล้วเพิ่ม AC"
+ },
+ "MT-36": {
+  "match": "partial",
+  "flo": [
+   "MTD-867"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ช่องกรองตาม JO1 ลง MTD-867"
+ },
+ "MT-37": {
+  "match": "related",
+  "flo": [
+   "MTD-246"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "สร้างการ์ดใหม่ (งานตั้งเวลาแจ้งรอบบำรุงรักษา)"
+ },
+ "MT-38": {
+  "match": "none",
+  "flo": [],
+  "status": "",
+  "note": "ต้องได้ขอบเขตจาก กฟภ. ก่อนสร้างการ์ด"
+ },
+ "MT-39": {
+  "match": "related",
+  "flo": [
+   "MTD-857",
+   "MTD-233"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ต้องตัดสินก่อน: MTD-857 OQ-09 กระดิ่งอย่างเดียว · MTD-233 ยังไม่เคาะ e-mail/push"
+ },
+ "MT-40": {
+  "match": "related",
+  "flo": [
+   "MTD-863",
+   "MTD-857"
+  ],
+  "status": "Ready to test",
+  "note": "สร้างการ์ดใหม่ หรือใช้มติไม่ส่งซ้ำของ MTD-857 EC-01"
+ },
+ "SI-01": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-3 แจ้งหัวหน้า 4 กรณีครบ"
+ },
+ "SI-02": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-4 แจ้งคนสร้างแผนอนุมัติ/ส่งกลับ"
+ },
+ "SI-03": {
+  "match": "dup",
+  "flo": [
+   "MTD-1086",
+   "MTD-1051"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ไม่สร้าง: CR MTD-1086 คือ AC ต้นทางของ bug MTD-1051"
+ },
+ "SI-04": {
+  "match": "partial",
+  "flo": [
+   "MTD-617",
+   "MTD-807"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ผู้อนุมัติแผน กรย. ลง MTD-617 (MTD-807 ระบุว่าต้นแบบไม่มีหัวหน้า กรย.)"
+ },
+ "SI-05": {
+  "match": "dup",
+  "flo": [
+   "MTD-830",
+   "MTD-973"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-830 Vendor login ครอบแล้ว"
+ },
+ "SI-06": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-2 แจ้งผู้รับจ้าง (ได้แผน/เปลี่ยนผู้รับจ้าง)"
+ },
+ "SI-07": {
+  "match": "related",
+  "flo": [
+   "MTD-622",
+   "MTD-955"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม EC จอแยกตามสาเหตุ + ลองใหม่ลง MTD-622 หรือเปิดบั๊ก"
+ },
+ "SI-08": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-4 'ผู้รับจ้างส่งแผนเดินทางให้ตรวจ'"
+ },
+ "SI-09": {
+  "match": "partial",
+  "flo": [
+   "MTD-619",
+   "MTD-807"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC หน่วยงานส่งกลับแผนเดินทางผู้รับจ้าง + แจ้งผู้รับจ้างลง MTD-619"
+ },
+ "SI-10": {
+  "match": "dup",
+  "flo": [
+   "MTD-807",
+   "MTD-625"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-3/AC-4 + MTD-625"
+ },
+ "SI-11": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-2 'แผนเดินทางอนุมัติแล้ว บันทึกผลตรวจได้'"
+ },
+ "SI-12": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-5"
+ },
+ "SI-13": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-5 (ยกเลิกนัดเมื่อลบ/ปิด/ยกเลิก)"
+ },
+ "SI-14": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-4 'ผู้รับจ้างส่งผลตรวจ'"
+ },
+ "SI-15": {
+  "match": "dup",
+  "flo": [
+   "MTD-807"
+  ],
+  "status": "To do (คอลัมน์ Overhaul V2)",
+  "note": "ไม่สร้าง: MTD-807 AC-2 (1 ข้อความต่อเครื่อง)"
+ },
+ "SI-16": {
+  "match": "partial",
+  "flo": [
+   "MTD-625",
+   "MTD-624"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ลิงก์เปิดงานซ่อม + ติดตามตรวจซ้ำลง MTD-625/MTD-624"
+ },
+ "SI-17": {
+  "match": "related",
+  "flo": [
+   "MTD-1001",
+   "MTD-989",
+   "MTD-622"
+  ],
+  "status": "in_progress",
+  "note": "บั๊กเปิดอยู่แล้วบางส่วน · เพิ่ม EC 5 ผลลัพธ์อัปโหลดลง MTD-622"
+ },
+ "SI-18": {
+  "match": "partial",
+  "flo": [
+   "MTD-621",
+   "MTD-624"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC แบบฟอร์ม กฟภ./ส่งออกทะเบียนลง MTD-621 และ MTD-624"
+ },
+ "SI-19": {
+  "match": "related",
+  "flo": [
+   "MTD-624",
+   "MTD-625"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (งานตั้งเวลาเตือนใกล้ครบกำหนด)"
+ },
+ "SI-20": {
+  "match": "related",
+  "flo": [
+   "MTD-625",
+   "MTD-615"
+  ],
+  "status": "in_progress",
+  "note": "สร้างการ์ดใหม่ (หน้าแรกหัวหน้า/ผู้ดูแล)"
+ },
+ "SI-21": {
+  "match": "partial",
+  "flo": [
+   "MTD-624"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม source overhaul ในทะเบียนลง MTD-624"
+ },
+ "SI-22": {
+  "match": "dup",
+  "flo": [
+   "MTD-946",
+   "MTD-880"
+  ],
+  "status": "in_progress",
+  "note": "ไม่สร้าง: MTD-946 + MTD-880 ครอบแล้ว"
+ },
+ "SI-23": {
+  "match": "dup",
+  "flo": [
+   "MTD-626",
+   "MTD-712"
+  ],
+  "status": "ไม่อยู่บนบอร์ด",
+  "note": "ไม่สร้าง: MTD-626 + MTD-712 · ดึง MTD-626 ขึ้นบอร์ด"
+ },
+ "SI-24": {
+  "match": "partial",
+  "flo": [
+   "MTD-616"
+  ],
+  "status": "in_progress",
+  "note": "เพิ่ม AC ปิดแผนพร้อมเหตุผลรายคันลง MTD-616"
+ }
+}

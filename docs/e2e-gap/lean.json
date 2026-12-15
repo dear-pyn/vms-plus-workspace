@@ -1,0 +1,3971 @@
+{
+  "cards": {
+    "OH-02": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02 ผูกข้อมูลกับรถและให้หน้าติดตามกับตรวจรับอ่านชุดเดียวกัน",
+        "AC-03 เพิ่ม แก้ ลบในหน้าแผนและเปิดอ่านจากขั้นติดตามกับตรวจรับ",
+        "EC-01 · สองคันในแผนเดียวกันต้องเห็นคนละชุด"
+      ],
+      "defer": [
+        "AC-02/03 การทำตัวแก้รายการซ้ำในหน้าติดตามและตรวจรับ ให้เปิดอ่านชุดเดิมแทน"
+      ],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ตารางรายการรายคันเดิม เพิ่มแก้ลบในที่เดียว"
+    },
+    "OH-03": {
+      "keep_ac": [
+        "แสดงทะเบียน อายุ ประเภทรถ สังกัด ยี่ห้อและหมายเลขเครื่องมือกล Serial เลขไมล์ ชั่วโมงสะสม ภาพและเอกสารจากทะเบียนกลางตาม 7.4.1",
+        "AC-01",
+        "AC-02",
+        "เปิดไฟล์ (GET) จาก Object Storage และอ่านข้อมูลจาก VMMS เฉพาะเมื่อเลือกใช้ VMMS ตามมติ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ไม่มีทะเบียนเครื่องมือกลที่สัมพันธ์หรือเอกสารอ่านไม่ได้"
+      ],
+      "defer": [
+        "EC การอ่าน VMMS เพิ่มเฉพาะบัตรนี้ หากทะเบียนกลางให้ข้อมูลที่ JO1 ต้องการครบ"
+      ],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 2.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "อ่านทะเบียนและไฟล์ในแผงรายละเอียดเดิม"
+    },
+    "OH-06": {
+      "keep_ac": [
+        "AC-21",
+        "EC-07 · ลิงก์นัดเก่าหรือผู้ใช้อื่นในหน่วยงานเดียวกันส่งคำตอบโดยตรง"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาทดสอบสิทธิ์และผลตอบนัดทั้งเข้าอู่และคืนรถ"
+    },
+    "OH-10": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "อัปโหลด (POST) และเปิดไฟล์ (GET) จาก Object Storage แยกผลต่อจุด",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แนบภาพล้มเหลวแล้วข้อมูลประเมินยังอยู่"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/domains/overhaul/components/safety-inspection-page.tsx",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "เพิ่มผลประเมินก่อนทำงานบนรายละเอียดรถและใช้การแนบไฟล์เดิม"
+    },
+    "OH-12": {
+      "keep_ac": [
+        "คงรายการอะไหล่ ค่าแรง ค่าอะไหล่ ผู้ดำเนินการ และวันเริ่ม–สิ้นสุดทั้งหมวดตัวรถและเครื่องมือกลตาม 7.4.2",
+        "AC-01",
+        "AC-02",
+        "EC-01 · วันสิ้นสุดก่อนวันเริ่ม หรือรายการไม่มีอะไหล่"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/domains/overhaul/components/tracking/modals/add-progression-modal.tsx",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 3.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "เพิ่มหมวดและต้นทุนในตารางรายการดำเนินงานเดิม"
+    },
+    "OH-13": {
+      "keep_ac": [
+        "คง AC-20/21/25 และ EC-12 ของงานต้นทาง รวมรอบอ่านไม่น้อยกว่า 5 นาทีต่อใบและผล 404 ต่อเนื่อง 3 รอบตามร่างที่อ้าง",
+        "AC-29",
+        "AC-30",
+        "อ่านสถานะและกระทบยอดใบจอง Smart Inventory ตามเลขอ้างอิงเดิม",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-107 · ผลไม่ตรงใบจองเดิมต้องรอตรวจสอบก่อนเปลี่ยนสถานะ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "แสดงผลกระทบยอดในใบเดิมและใช้ตัวติดตามธุรกรรมร่วม"
+    },
+    "OH-14": {
+      "keep_ac": [
+        "AC-31",
+        "AC-32",
+        "ยกเลิก แก้ยอด และอ่านกลับจาก Smart Inventory แยกผลแต่ละธุรกรรม",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-109 · ยกเลิกสำเร็จแต่จองยอดใหม่ไม่สำเร็จ ต้องเห็นว่าค้างจองใหม่"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 2.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้แบบยืนยันในใบเดิมและคงเวลาสำหรับสัญญาแก้ยอดและยกเลิก"
+    },
+    "OH-15": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ส่งกลับซ้ำจากรอบเก่าต้องไม่ลบผลตรวจหรือสร้างรอบใหม่ซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/safety-inspection-page.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/return-job-modal.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้กล่องส่งกลับเดิมและอ่านประวัติจากรายการผลตรวจเดียวกัน"
+    },
+    "OH-16": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · ตรวจไม่ผ่านหรือข้อมูลไม่ครบต้องออกใบรับรองไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/safety-inspection-page.tsx",
+        "fe/src/domains/maintenance/components/safety-inspection/registry/registry-upload-modal.tsx",
+        "be/domain/platform/pdfprint/pdfprint.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.5,
+        "fe": 4.0,
+        "qa": 2.5,
+        "ba": 2.0,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ต่อจอตรวจเดิมและแม่แบบกลางสำหรับใบรับรองตามแบบ กฟภ."
+    },
+    "OH-18": {
+      "keep_ac": [
+        "AC-22",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-08 · ตอบรับนัดอย่างเดียวยังไม่ถือว่าส่งมอบคืนแล้ว"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาเช็กเหตุการณ์คืนรถจริงและผู้รับผ่านระบบแจ้งเตือนกลาง"
+    },
+    "OH-19": {
+      "keep_ac": [
+        "เริ่มรับประกัน 180 วันตาม 7.4.2 และปฏิเสธ 0 วัน โดยให้เจ้าของยืนยันจุดเริ่มนับและกติกาการแก้ระยะ",
+        "AC-09",
+        "AC-10",
+        "EC-03 · กรอก 0 วันหรือไม่ระบุวันเริ่ม ต้องแสดงจุดแก้ก่อนส่ง"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/close-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มค่าตั้งต้นและตรวจวันในขั้นปิดงานเดิม"
+    },
+    "OH-26": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · เลขไมล์ลดลงเพราะเปลี่ยนมาตรวัดหรือไม่มีค่าฐาน ให้ระบุว่าเปรียบเทียบไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/components/ui/dashboard/blocks.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 3.0,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มตัวชี้วัดใน Dashboard เดิมพร้อมแสดงแหล่งข้อมูลเมื่อมีค่า"
+    },
+    "OH-29": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · ส่งคำขอโดยแก้รหัสงานให้เป็นของหน่วยงานอื่น ต้องไม่เปิดเผยงาน"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 2.0,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้กฎกลาง TECH-04 และคงเวลาตรวจสิทธิ์เฉพาะขั้น"
+    },
+    "OH-32": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "EC-01 · ไม่มีเครื่องมือกลหรือไม่พบรายการตามตัวกรองร่วม"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/overhaul/components/overhaul-list/overhaul-vehicle-filter.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.5,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อชุดตัวกรองเดิมและตรวจผลกับข้อมูลทั้งชุดก่อนแบ่งหน้า"
+    },
+    "OH-34": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02 เลือกแบบ ดาวน์โหลดและเปิดพิมพ์ PDF ของงานที่มีสิทธิ์",
+        "EC-01 · ข้อมูลหรือผลตรวจที่จำเป็นยังไม่ครบ ให้ระบุเอกสารที่ยังออกไม่ได้"
+      ],
+      "defer": [
+        "AC-02 หน้าตัวอย่างเอกสารเฉพาะงาน ใช้ตัวอ่าน PDF เดิม"
+      ],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_report.go",
+        "be/domain/platform/pdfprint/pdfprint.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 1.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "รวมทางเลือกเอกสารและใช้ PDF ที่เปิดพิมพ์จากโปรแกรมอ่านไฟล์ได้"
+    },
+    "RP-01": {
+      "keep_ac": [
+        "คงวันแจ้ง ทะเบียน ประเภท สังกัด อาการ ผู้แจ้ง สถานที่หรือพิกัด เลขไมล์และชั่วโมงสะสมตาม 7.2.2",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ไม่อนุญาตพิกัดหรือพิกัดนอกช่วง ให้ทดสอบวิธีกรอกสถานที่และข้อความตรวจค่า"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/repair/components/malfunction-step/repair-malfunction.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มช่องตามประเภทรถในฟอร์มแจ้งซ่อมเดิม"
+    },
+    "RP-02": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แนบหลายไฟล์โดยหนึ่งไฟล์ล้มเหลว ให้คงไฟล์ที่สำเร็จและร่างราคา"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "packages/rules/currency.mjs",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 2.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "แยกหมวดไฟล์และราคาในฟอร์มเดิมด้วยตัวอัปโหลดร่วม"
+    },
+    "RP-04": {
+      "keep_ac": [
+        "คงเส้นทางรถเช่า รถซื้อทั่วไป และรถติดเครื่องมือกล โดยแยกอาการตัวรถและเครื่องมือกลตาม 7.2.1 และ 7.2.3.2",
+        "AC-01",
+        "AC-02",
+        "EC-01 · รถติดตั้งเครื่องมือกลเสียทั้งตัวรถและเครื่องมือกล ให้ใช้มติการแยกงาน"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/repair/components/malfunction-step/repair-malfunction.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.5,
+        "fe": 4.0,
+        "qa": 2.5,
+        "ba": 2.0,
+        "ux": 1.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ฟอร์มเดิมแยกตัวเลือกตามตารางเส้นทางที่ยืนยัน"
+    },
+    "RP-05": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ผู้อนุมัติเดิมเปิดใบหลังถูกเปลี่ยน ต้องกดอนุมัติไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "fe/src/domains/shared/components/employee-search-dropdown.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 2.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ต่อช่องผู้อนุมัติและเบอร์ในฟอร์มเดิมพร้อมตรวจสิทธิ์คำขอฉบับล่าสุด"
+    },
+    "RP-06": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ดึงสายอนุมัติจาก HR และดึงผู้ดูแลจาก UserHub แยกผลต่อแหล่ง",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · HR ล้มเหลวแต่ UserHub สำเร็จ ต้องแสดงว่าสายบังคับบัญชายังไม่ครบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/adapter/hr/client.go",
+        "fe/src/domains/shared/components/employee-search-dropdown.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ HR จาก MT-06 ต่อและตรวจผล UserHub แยกที่จุดใช้งานจริง"
+    },
+    "RP-07": {
+      "keep_ac": [
+        "ผู้บังคับบัญชาหน่วยครอบครองหรือหน่วยพื้นที่ที่รถไปปฏิบัติงานพิจารณาตามสิทธิ์ รวมยกเลิกหรือตีกลับพร้อมเหตุผลตาม 7.2.3.1",
+        "AC-01",
+        "AC-02",
+        "EC-01 · หัวหน้าบทบาทเดียวกันแต่ไม่ใช่ผู้ถูกเลือกต้องเปิดคำขอตรงแล้วพิจารณาไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้รูปแบบคิวและกล่องอนุมัติเดิมสำหรับผู้ถูกเลือก"
+    },
+    "RP-08": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · กดส่งใหม่จากใบไม่อนุมัติต้องไม่เปลี่ยนสถานะ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 2.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "เปิดข้อมูลใบเดิมในฟอร์มเดียวตามสถานะตีกลับหรือไม่อนุมัติ"
+    },
+    "RP-09": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · เลือกราคาไม่ผ่านกฎหรือส่งกลับโดยยังไม่มีปลายทางที่อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "fe/src/domains/garage/services/garage.ts",
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 3.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้รูปแบบคิวพิจารณาและทะเบียนอู่เดิม คงทุกทางที่ กรย. ตัดสินใจได้"
+    },
+    "RP-10": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · คำขอจากสถานะที่ไม่มี transition ต้องไม่แก้งาน"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/return-job-modal.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อปุ่มตีกลับกับ transition เดิมและคงเวลาตรวจปลายทาง"
+    },
+    "RP-12": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · อู่ถูกลบหลังเลือกหรือไม่มีผลค้นหา"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้บริการค้นอู่เดิมและช่องราคาที่มีในฟอร์ม"
+    },
+    "RP-13": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · ผู้ใช้อีกฝ่ายหรือบันทึกไม่ครบต้องปิดงานไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/repair/components/internal-repair-process/step-4-repairing.tsx",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 3.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ประกอบฟอร์มผลและค่าใช้จ่ายจากขั้นกำลังซ่อมเดิม"
+    },
+    "RP-14": {
+      "keep_ac": [
+        "คงทางจ้างอู่ของตัวรถและเครื่องมือกลตามบทบาท พร้อมสืบราคาและแนบเอกสารเพิ่มเติมตาม 7.2.3.2",
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · อู่ถูกปิดใช้งานระหว่างซ่อม ให้เปิดดูอู่เดิมจากประวัติได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/repair/components/internal-repair-process/step-4-repairing.tsx",
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 6.0,
+        "fe": 5.5,
+        "qa": 3.5,
+        "ba": 2.0,
+        "ux": 2.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ทะเบียนอู่ ตัวนัดหมาย และตารางความคืบหน้าร่วมกับทางซ่อมอู่เดิม"
+    },
+    "RP-15": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ส่งใบจองและอ่านสถานะกลับจาก Smart Inventory",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · หมดเวลาขณะส่งใบจอง ให้ตรวจผลก่อนส่งซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/repair/usecase/service_part_requisition.go",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 2.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ TECH-03 จัดการใบจอง เหลืองานผูกสถานะกับใบซ่อม"
+    },
+    "RP-17": {
+      "keep_ac": [
+        "คงทั้งนัดซ่อมที่หน้างานและนัดให้นำรถมาซ่อม พร้อมตอบรับหรือปฏิเสธและแจ้ง กบค.",
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · เปิดลิงก์ของนัดที่ถูกแทนด้วยฉบับใหม่ต้องตอบไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "be/domain/shared/notify/service.go",
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 3.0,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "เปิดตอบนัดจากกล่องงานเดิมด้วยคอมโพเนนต์นัดและเหตุผลปฏิเสธ"
+    },
+    "RP-18": {
+      "keep_ac": [
+        "คงใบตรวจก่อนซ่อมของ ผยค. กรย./กบค. และใบรับรถกรณีสำนักงานใหญ่ กบค. พร้อมผลสภาพและจุดชำรุดตาม 7.2.4.1",
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · คำขอเดิมถูกยกเลิกระหว่างลงนาม ต้องปฏิเสธการบันทึก"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-detail/repair-vehicle-return-container.tsx",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 3.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ TECH-08 กับตารางรับมอบและคืนรถเดิม"
+    },
+    "RP-19": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ส่งเตือนเจ้าของรถและส่งเบิกเพิ่มไป Smart Inventory เมื่ออนุมัติ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · เจ้าของยังไม่ตอบหรือ Smart Inventory ยังไม่ยืนยันใบจองรอบเพิ่ม"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/internal-repair-process/step-4-repairing.tsx",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 2.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มรายการอาการในขั้นกำลังซ่อมที่มีอยู่และใช้ใบเบิกร่วม"
+    },
+    "RP-21": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · กดตอบลิงก์นัดเดิมหลังส่งนัดใหม่ต้องไม่เปลี่ยนงาน"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-detail/repair-vehicle-return-container.tsx",
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้กล่องเลือกวันเดิมสำหรับนัดแทนโดยคงประวัติ"
+    },
+    "RP-22": {
+      "keep_ac": [
+        "คงข้อมูลผลซ่อมตาม 7.2.4.1(3) รวมเลขไมล์ ชั่วโมง รายละเอียด รายการใช้/คืนอะไหล่ ผู้ดำเนินการ วันเริ่ม–สิ้นสุด ค่าแรง ค่าอะไหล่ ยอดรวม และศูนย์ต้นทุนหรือหมายเลขงาน",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ผลรวมรายการย่อยมีทศนิยม และยอดใช้เกินเบิกหนึ่งรายการ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/repair/adapter/http/pdf_report.go",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 3.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ต่อรายงานปิดงานเดิมและใช้กติกาเงินกลาง"
+    },
+    "RP-24": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "แจ้งส่งกลับและอ่าน HR/UserHub เมื่อยืนยันให้ใช้แหล่งดังกล่าว",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ผู้อนุมัติเดิมกดจากคำขอเก่าหลังส่งรอบใหม่ต้องไม่มีผล"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx",
+        "fe/src/domains/shared/components/employee-search-dropdown.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 3.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ช่องเลือกคนและรูปแบบส่งกลับเดิมร่วมกับปลายทางปิดงาน"
+    },
+    "RP-25": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "EC-01 · ยืนยันรับก่อนอนุมัติข้ามวัน และข้อมูลเดิมไม่มีวันรับจริง"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-detail/repair-vehicle-return-container.tsx",
+        "be/domain/repair/adapter/http/pdf_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงงานตรวจวันรับจริงข้ามวันและความหมายข้อมูลเก่า"
+    },
+    "RP-28": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ไม่มีประกันหรือเปลี่ยนวันหมดประกันก่อนถึงรอบเตือน"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_warranty_alert.go",
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/overhaul/components/close-job-page.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 2.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ TECH-02 และระบบแจ้งเตือนกลางกับข้อมูลประกันในหน้าปิดงาน"
+    },
+    "RP-30": {
+      "keep_ac": [
+        "AC-10",
+        "AC-11",
+        "เปิด Google Maps ตามพิกัดและส่งอีเมลอู่เมื่อมติอนุมัติ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-10 · ไม่มีผลประเมิน พิกัดไม่ครบ หรืออีเมลถูกปฏิเสธ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/garage/components/garage-detail/garage-detail.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 2.0,
+        "qa": 2.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "เพิ่มคะแนนและลิงก์นำทางในรายละเอียดอู่เดิมโดยคงงานอีเมลตามมติ"
+    },
+    "RP-32": {
+      "keep_ac": [
+        "AC-03",
+        "AC-04",
+        "EC-02 · เรียก endpoint โดยตรงจากบัญชีไม่ตรงบทบาทหรือไม่ใช่ผู้ถูกเลือก"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 1.5,
+        "qa": 2.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ผูกการแสดงปุ่มกับกฎสิทธิ์เดิมและคงทดสอบคำขอโดยตรง"
+    },
+    "RP-34": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · บันทึกสถานะสำเร็จแต่ notify ล้มเหลว ต้องติดตามแยกได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 1.5,
+        "qa": 3.0,
+        "ba": 2.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ผูกเหตุการณ์ทุกจุดกับ gateway กลางและใช้ผลทดสอบสถานะกลางร่วมกัน"
+    },
+    "RP-37": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ทดสอบต่ำกว่า เท่ากับ และเกิน 30% รวมกรณีฐานไม่มีค่า"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "packages/rules/currency.mjs",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ข้อความเตือนในหน้าเดิมและทดสอบค่าเกณฑ์ครบสามช่วง"
+    },
+    "RP-40": {
+      "keep_ac": [
+        "ประวัติแสดงวันแจ้ง เลขงาน วันซ่อมเสร็จ อาการ รายละเอียด อะไหล่ รหัส/ชื่อ จำนวนเงิน และผู้ซ่อมตาม 7.2.2",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ส่งออกผลหลังเปลี่ยนตัวกรอง ต้องตรงกับผลทุกหน้าที่มีสิทธิ์เห็น"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-list/repair-list-filter.tsx",
+        "be/domain/repair/adapter/http/pdf_report.go",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "be/domain/repair/adapter/http/excel_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวกรองประวัติเดิมและแบบส่งออกรายงานร่วม"
+    },
+    "RP-41": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "EC-01 · ช่วงเวลาไม่มีงาน และผู้ใช้มีสิทธิ์เฉพาะหน่วยงานเดียว"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/components/ui/dashboard/blocks.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/repair/components/repair-list/repair-list-filter.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 4.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้มุมมอง Dashboard รถติดเครื่องมือกลจาก JO-25 และคงตัวชี้วัดงานซ่อมในส่วนเดิม"
+    },
+    "RP-42": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02 เลือกแบบจากใบงาน ดาวน์โหลดและเปิดพิมพ์ PDF",
+        "EC-01 · ข้อมูลบังคับขาดหรือผู้ใช้ขอแบบฟอร์มที่ยังไม่อนุมัติ"
+      ],
+      "defer": [
+        "AC-02 หน้าตัวอย่างก่อนพิมพ์เฉพาะงาน ใช้ตัวอ่าน PDF เดิม"
+      ],
+      "reuse": [
+        "be/domain/repair/adapter/http/pdf_report.go",
+        "be/domain/platform/pdfprint/pdfprint.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้แม่แบบร่วมและให้เปิด PDF จากใบงานโดยตรง"
+    },
+    "MT-01": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ผู้ใช้นอกพื้นที่ส่งผลให้รถของอีกหน่วย"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/maintenance/components/travel-plan/travel-approval-modals.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 5.5,
+        "fe": 5.0,
+        "qa": 3.5,
+        "ba": 2.5,
+        "ux": 1.5,
+        "doc": 0.0
+      },
+      "note": "เพิ่มผลยืนยันและขอเลื่อนในตารางไตรมาสพร้อมใช้ตัวตั้งเวลากลาง"
+    },
+    "MT-02": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · เพิ่มหรือเอารถออกแล้วตรวจยอดรวมใหม่"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.5,
+        "fe": 3.0,
+        "qa": 2.5,
+        "ba": 2.0,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "นำหน้าแผนเดิมมาแสดงแยกปีและเพิ่มยอดรวมสองปี"
+    },
+    "MT-03": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · แก้รายการขณะมีงานเดิม แล้วตรวจตามมติเรื่องรุ่นที่ใช้อ้างอิง"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 3.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ประกอบฟอร์มตั้งค่าจากรายการตรวจเดิมและคงชุดที่งานเก่าใช้อยู่"
+    },
+    "MT-04": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · รถมีหลายเครื่องมือหรือไม่มีประวัติบางประเภท"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/repair/components/repair-detail/vehicle-repair-history/repair-history-filter-drawer.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.5,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตารางประวัติและลิงก์ต้นทางชุดเดียวกับรายละเอียดรถ"
+    },
+    "MT-06": {
+      "keep_ac": [
+        "ขอบเขตรวม TECH-05 ใช้กับแผนบำรุงรักษา ปจ.2 และ RP-06 โดยปิด HR mock และ fallback ใน UAT/Production และคงโหมดทดสอบแยก",
+        "AC-01",
+        "AC-02",
+        "อ่านสายอนุมัติจาก HR บนแผนบำรุงรักษา ปจ.2 และงานซ่อม",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · HR ตอบสำเร็จแต่รายการหัวหน้าว่าง"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/adapter/hr/client.go",
+        "fe/src/domains/shared/components/employee-search-dropdown.tsx",
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx",
+        "be/config/hr.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 2.0,
+        "qa": 2.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "คงฐาน MT-06 และส่งงาน HR ที่รวมมาในช่องเลือกผู้อนุมัติร่วมโดยต้องตรวจค่า UAT และ Production"
+    },
+    "MT-07": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · แก้ผ่าน API โดยตรงและแก้พร้อมกันสองคน"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx",
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 1.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้กล่องอนุมัติเดิมและคงงานตรวจทุกช่องทางแก้แผนตามมติ"
+    },
+    "MT-08": {
+      "keep_ac": [
+        "คงยอดฉบับรายปีที่ตรวจสอบได้และเปิดจุดส่งเมื่อยืนยัน contract โดยอนุมัติแผนรายปีแล้วต้องไม่สร้างใบจองตามมติ 9 ธ.ค.",
+        "AC-01",
+        "AC-02",
+        "ส่งยอดอะไหล่รายปีตามช่องทางคู่ระบบที่ยืนยัน",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ทดสอบแผนรายปีได้อนุมัติแล้วและยังไม่มีแผนเดินทาง ต้องไม่เกิดใบจองจากเหตุการณ์นี้ตามมติ 9 ธ.ค."
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 1.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "แสดงผลยอดคาดการณ์บนแผนเดิมโดยแยกจากใบจองของแผนเดินทาง"
+    },
+    "MT-11": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ผู้รับคนเดิมเปิดลิงก์หลังมีการเปลี่ยนผู้อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/travel-plan/travel-approval-modals.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจผู้รับและลิงก์กับผู้อนุมัติฉบับล่าสุด"
+    },
+    "MT-12": {
+      "keep_ac": [
+        "AC-03",
+        "AC-04",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-07 · ส่งกลับแล้วผู้สร้างเข้าถึงเหตุผลโดยผู้ไม่มีสิทธิ์เปิดไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/travel-plan/travel-approval-modals.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจผลทั้งอนุมัติและส่งกลับพร้อมเหตุผล"
+    },
+    "MT-16": {
+      "keep_ac": [
+        "คงมติอนุมัติแผนทันที จอง Smart เบื้องหลังหนึ่งใบต่อรถและใช้ key เดิมเมื่อย้ายทริป คงรอบลองใหม่ 2/5/15/60 วินาทีและผลอ่าน 5 นาทีตาม AC เดิม",
+        "AC-03",
+        "AC-04",
+        "ส่งจองหลังอนุมัติและอ่านผลจาก Smart Inventory",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-12 · กดอนุมัติซ้ำและคู่ระบบรับใบจองแล้วแต่คำตอบไม่ถึง VMS"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "fe/src/domains/maintenance/components/travel-plan/travel-approval-modals.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.5,
+        "qa": 2.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวติดตามใบจองร่วมและคงกติกาอนุมัติทันทีพร้อมส่งเบื้องหลัง"
+    },
+    "MT-18": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แนบหลายไฟล์แล้วหนึ่งไฟล์ล้มเหลวและกลับมาเปิดงานใหม่"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "be/domain/shared/storage/minio_adapter.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้พื้นที่แนบไฟล์ร่วมในจอบันทึกงานและเพิ่มหมวดภาพ"
+    },
+    "MT-19": {
+      "keep_ac": [
+        "คงข้อมูลตรวจสภาพตาม 7.3.3 รวมวันตรวจ ทะเบียน ประเภท สังกัด ยี่ห้อ หมายเลขเครื่องมือกล Serial เลขไมล์ ชั่วโมง รายการและผลตรวจ ผู้ดำเนินการ",
+        "AC-01",
+        "AC-02",
+        "EC-01 · รถเปลี่ยนมิเตอร์ก่อนตรวจครั้งถัดไป"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มข้อมูลชั่วโมงรายมิเตอร์ในฟอร์มเดิมและคงการตรวจค่าลดลง"
+    },
+    "MT-20": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · กดสร้างซ้ำจากรายการที่มีใบแจ้งซ่อมแล้ว"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 2.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เปิดฟอร์มแจ้งซ่อมเดิมด้วยอาการและเลขอ้างอิงต้นทาง"
+    },
+    "MT-21": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · งานมีลายเซ็นและการรับทราบแล้วเมื่อยื่นคำขอ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/return-job-modal.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 2.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้รูปแบบคำขอส่งกลับที่มีอยู่และคงงานตรวจผลต่อลายเซ็น"
+    },
+    "MT-22": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ส่งคืนคลังและตรวจสถานะที่ Smart Inventory ตามยอดจริง",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · รายการเดียวกันคืนบางส่วนแล้วมีการกดส่งคืนซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "be/domain/maintenance/usecase/quarter_return_service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 2.5,
+        "qa": 2.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ชุดคืนคลังและตัวติดตามธุรกรรมร่วมพร้อมตรวจยอดคืนจริง"
+    },
+    "MT-23": {
+      "keep_ac": [
+        "AC-03",
+        "AC-04",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-12 · เปิดลิงก์หลังคำขอไม่อยู่ในสถานะรอลงนาม"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจผู้ลงนามที่ถูกเลือกและคำขอฉบับล่าสุด"
+    },
+    "MT-25": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ส่งตรวจหลายคันพร้อมกันและกดส่งเหตุการณ์เดิมซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจผู้ตรวจรับและรายการรถของชุดส่ง"
+    },
+    "MT-26": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · บัญชีผู้รับจ้างหมดสิทธิ์ก่อนเปิดลิงก์"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/vehicle-job/return-job-modal.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้หลักฐานส่งซ้ำจากระบบกลางและทดสอบผู้รับจ้างกับเหตุผลของงานนี้"
+    },
+    "MT-33": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แผนมีทั้งรถที่ครบและรถที่ยังไม่ครบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "fe/src/domains/maintenance/components/plan-detail/plan-approval-modals.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 3.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ใช้สรุปรายคันเดิมสำหรับตรวจความครบและกล่องส่งกลับร่วม"
+    },
+    "MT-34": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02 เลือกแบบ ดาวน์โหลด PDF ที่ตรงกับรถหรือแผน และเปิดตรวจในตัวอ่าน PDF",
+        "EC-01 · รายงานหลายหน้าและรถไม่มีผลบางช่อง"
+      ],
+      "defer": [
+        "AC-02 หน้าตัวอย่างเฉพาะรายงาน ใช้ตัวอ่าน PDF เดิม"
+      ],
+      "reuse": [
+        "fe/src/domains/maintenance/components/plan-dashboard/export-report-modal.tsx",
+        "be/domain/platform/pdfprint/pdfprint.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ชุดส่งออกเดิมและ PDF แม่แบบกลางตามแบบ กฟภ."
+    },
+    "MT-35": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · รถไม่มีวันครบกำหนดต้องแยกจากรถเลยกำหนด"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/plan-dashboard/plan-dashboard-page.tsx",
+        "fe/src/components/ui/dashboard/blocks.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 3.0,
+        "qa": 1.5,
+        "ba": 1.5,
+        "ux": 1.0,
+        "doc": 0.0
+      },
+      "note": "ต่อ Dashboard เดิมและใช้รายการรถเดิมเป็นรายละเอียดประกอบ"
+    },
+    "MT-36": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · กรองหลายเงื่อนไขและรถไม่มีข้อมูลเครื่องมือกล"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/repair/components/repair-list/repair-list-filter.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.5,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อชุดตัวกรองที่หน้ารายการเดิมและใช้กรณีผลว่างร่วม"
+    },
+    "MT-37": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ปรับวันรอบหลังตั้งรายการส่งแล้ว"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_warranty_alert.go",
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวตั้งเวลาและผลแจ้งเตือนร่วมโดยทดสอบวันที่รอบเปลี่ยน"
+    },
+    "MT-38": {
+      "keep_ac": [
+        "คงผู้ให้เช่าดำเนินการและประสานผู้บริหารสัญญากับเจ้าของรถ ส่วนรถซื้อทั่วไปให้หน่วยเจ้าของนำเข้าอู่ตามวันหรือระยะทางตาม 7.3.1",
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · สิ้นสุดสัญญาเช่าหรือเปลี่ยนผู้รับผิดชอบระหว่างรอบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx",
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.5,
+        "fe": 4.0,
+        "qa": 2.5,
+        "ba": 2.5,
+        "ux": 1.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ฟอร์มแผนเดิมและแยกกติกาตามสัญญาเช่ากับรถซื้อ"
+    },
+    "MT-39": {
+      "keep_ac": [
+        "รองรับ PEA Life, PEA Work-D, SMS และ Push PWA ตามขั้นที่ กฟภ. กำหนด โดยใช้ TECH-14 ร่วมกับ JO-14",
+        "AC-01",
+        "AC-02",
+        "ตรวจผลแยกต่อ PEA Life, PEA Work-D, SMS, Push PWA และกระดิ่งตามมติ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ช่องทางหนึ่งสำเร็จแต่อีกช่องทางช้าหรือใช้ไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 2.0,
+        "ba": 2.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ผูกเหตุการณ์กับ TECH-14 และคงช่องทางทั้งหมดที่สัญญาระบุ"
+    },
+    "SI-18": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "EC-01 · ส่งออกข้อมูลข้ามเขตโดยผู้ไม่มีสิทธิ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/safety-inspection/registry/registry-upload-modal.tsx",
+        "be/domain/platform/pdfprint/pdfprint.go",
+        "fe/src/domains/maintenance/components/plan-dashboard/export-report-modal.tsx",
+        "be/domain/repair/adapter/http/excel_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 2.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวกรองทะเบียนเดิมกับแม่แบบส่งออกร่วมตามชนิดไฟล์ที่กำหนด"
+    },
+    "SI-19": {
+      "keep_ac": [
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ทะเบียนเปลี่ยนวันครบกำหนดหลังมีผลตรวจใหม่"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/safety-inspection/registry/registry-upload-modal.tsx",
+        "be/domain/overhaul/usecase/service_warranty_alert.go",
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้วันครบกำหนดจากทะเบียนกับตัวตั้งเวลาและแจ้งเตือนกลาง"
+    },
+    "JO-01": {
+      "keep_ac": [
+        "หมายเหตุ (1) · หมายเหตุ : - ก่อนดำเนินการตามใบสั่งงาน (Job Order) จะต้องได้รับความเห็นชอบ จาก กฟภ. ก่อนทุกครั้ง",
+        "เกณฑ์ตรวจเอกสาร: บันทึกการอนุมัติของ กฟภ. ต้องลงวันที่ก่อนเริ่มดำเนินการและอ้างถึงใบสั่งงานฉบับเดียวกัน"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-official.txt"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ทะเบียนหลักฐานของ PM ผูกความเห็นชอบกับใบสั่งงานก่อนเริ่ม"
+    },
+    "JO-02": {
+      "keep_ac": [
+        "หมายเหตุ (2) · บริษัทกรอกรายละเอียดเฉพาะส่วนของบริษัทเท่านั้น",
+        "เกณฑ์ตรวจเอกสาร: ตรวจว่าแก้เฉพาะส่วนบริษัท จากนั้นส่งให้ผู้ประสานงาน กฟภ. ตรวจเอกสาร"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-official.txt"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ใบสั่งงานฉบับเดียวและตรวจเฉพาะช่องของบริษัท"
+    },
+    "JO-03": {
+      "keep_ac": [
+        "หมายเหตุ (3) · วันเริ่มและสิ้นสุดดำเนินการในแต่ละใบสั่งงาน (Job Order) ให้ยึดตามวันที่ กฟภ. อนุมัติ",
+        "เกณฑ์ตรวจเอกสาร: เทียบวันเริ่มและสิ้นสุดในแผนกับใบสั่งงานที่ กฟภ. อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-official.txt",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้วันที่อนุมัติจากใบสั่งงานเป็นต้นทางของแผนเดียว"
+    },
+    "JO-04": {
+      "keep_ac": [
+        "ส่วนที่ 2 · ดำเนินการเก็บข้อมูล ออกแบบ ปรับปรุง และพัฒนาระบบร่วมกับบุคลากรของ กฟภ. ในรูปแบบ Hybrid Co-delivery โดยมีขอบเขตของงานดังนี้",
+        "เกณฑ์ตรวจเอกสาร: เก็บผลทบทวนร่วมและหลักฐานรับทราบจาก กฟภ. ครอบคลุมเก็บข้อมูล ออกแบบ พัฒนา"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-official.txt",
+        "docs/e2e-gap/cards-full-jo.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "บันทึกการร่วมทำงานกับ กฟภ. ในหลักฐานงานแต่ละช่วงที่ใช้อยู่"
+    },
+    "JO-05": {
+      "keep_ac": [
+        "ส่วนที่ 2 (1) · วิเคราะห์และออกแบบกระบวนงานของระบบบริหารจัดการยานพาหนะ VMS Plus โดยการค้นคว้า ค้นหา ออกแบบและเก็บรวมรวมความต้องการจากผู้ใช้งาน (User Experience) ที่เป็นบุคลากรของ กฟภ.",
+        "เก็บความต้องการและผังกระบวนงาน"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/cards-full-jo.json",
+        "docs/e2e-gap/jo1-coverage.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ตารางความต้องการเดียวกับ JO-57 และเก็บมติผู้ใช้จากรอบทำงานร่วม"
+    },
+    "JO-06": {
+      "keep_ac": [
+        "ส่วนที่ 2 (2) · วิเคราะห์และออกแบบ UX/UI ของระบบ โดยใช้ Design System และ Component ของหน้าจอตามที่ กฟภ.จัดเตรียมไว้ และทำงานร่วมกับทีมพัฒนาของ กฟภ.",
+        "ทบทวน UI และบันทึก Design System กับ Component ที่ใช้"
+      ],
+      "defer": [],
+      "reuse": [
+        "design/current-library.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้คอมโพเนนต์ กฟภ. ในไฟล์เดียวกับงาน Figma ที่ส่งตรวจ"
+    },
+    "JO-07": {
+      "keep_ac": [
+        "ส่วนที่ 2 (3) · ศึกษา วิเคราะห์ และออกแบบโครงสร้างฐานข้อมูล (Database Design) เพิ่มเติม ประกอบด้วย ER Diagram และ Data Dictionary โดยทำงานร่วมกับทีมพัฒนาของ กฟภ.",
+        "ทบทวน ER Diagram และ Data Dictionary ร่วมกับทีม กฟภ."
+      ],
+      "defer": [],
+      "reuse": [
+        "be/migrations/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ส่งผลออกแบบร่วมผ่าน ER Diagram และ Data Dictionary ชุดเดียวกับ JO-60/61"
+    },
+    "JO-08": {
+      "keep_ac": [
+        "ส่วนที่ 2 (6) · กำหนด Backend Framework ให้เป็น GO Lang เวอร์ชันล่าสุดที่มีสถานะเสถียรแล้ว (Latest Stable Version)"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/go.mod",
+        "be/Dockerfile"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจ toolchain ของรุ่นส่งจริงกับเกณฑ์เวอร์ชันสัญญา"
+    },
+    "JO-09": {
+      "keep_ac": [
+        "ส่วนที่ 2 (7) · ใช้ PostgreSQL 17 ขึ้นไป หรือเวอร์ชันเสถียรล่าสุด"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/e2e/",
+        "be/migrations/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เก็บหลักฐานเวอร์ชันฐานข้อมูลจากสภาพแวดล้อมที่ส่งจริง"
+    },
+    "JO-10": {
+      "keep_ac": [
+        "ส่วนที่ 2 (7) · ย้ายข้อมูลระบบเดิมร่วมกับทีมพัฒนา กฟภ. พร้อมตรวจยอดและแถวที่ผิดก่อนยืนยัน",
+        "AC-01",
+        "EC-01 · พบรหัสอ้างอิงต้นทางซ้ำหรือเชื่อมทะเบียนไม่ได้ — แยกแถวผิดออกในรายงานกระทบยอดและให้ กฟภ. อนุมัติวิธีแก้ก่อนนำเข้าซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/migrations/",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 5.0,
+        "fe": 0.0,
+        "qa": 2.5,
+        "ba": 2.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ migration และตัวทดสอบเดิมกับรอบซ้อมนำเข้าพร้อมกระทบยอดร่วมกับ กฟภ."
+    },
+    "JO-11": {
+      "keep_ac": [
+        "ส่วนที่ 2 (8) · กำหนดให้ใช้ Object Storage สำหรับเก็บข้อมูลแบบสื่อ (ไฟล์เอกสาร รูปภาพ เสียง วีดีโอและ อื่นๆ) โดยใช้ Object Storage ที่ กฟภ. จัดเตรียมไว้ให้แล้ว",
+        "EC-01/02 อัปโหลดและเปิด/ดาวน์โหลดจาก Object Storage ตามสิทธิ์",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ตรวจ key และรายการไฟล์ก่อนส่งใหม่ ไม่ประกาศว่าแนบเสร็จ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/storage/minio_adapter.go",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ storage adapter เดิมและตรวจการอัปโหลดกับ bucket ที่ กฟภ. จัดให้"
+    },
+    "JO-12": {
+      "keep_ac": [
+        "ส่วนที่ 2 (10) · ติดตั้งและใช้งาน PWA บนอุปกรณ์ตามขอบเขตทั้งหมด พร้อมรับและส่ง Push Notification และแสดงผลเมื่อผู้ใช้ปฏิเสธ permission",
+        "AC-01",
+        "AC-02",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · อุปกรณ์ปฏิเสธสิทธิ์หรือไม่มีการรองรับ push — แสดงสถานะการตั้งค่าสิทธิ์ตามอุปกรณ์และทดสอบเปิดรายการแจ้งเตือนในแอป"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/app/manifest.ts",
+        "fe/next.config.ts",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 2.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อ manifest และ shell เดิม ทดสอบติดตั้งและ Push ตามกลุ่มอุปกรณ์ที่รองรับ"
+    },
+    "JO-13": {
+      "keep_ac": [
+        "ส่วนที่ 2 (10) · บันทึกผลประเมิน Offline Cache Content ใน Service Worker ตามความเหมาะสม และตรวจการออกจากระบบหรือสลับบัญชี",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ผู้ใช้สลับบัญชีหลังเคยเปิดงาน — ตรวจ cache หลังออกจากระบบไม่ให้บัญชีถัดไปเห็นข้อมูลของบัญชีเดิม"
+      ],
+      "defer": [
+        "การเพิ่มเนื้อหา Offline Cache นอกขอบเขตผลประเมินที่อนุมัติ"
+      ],
+      "reuse": [
+        "fe/next.config.ts",
+        "fe/src/app/manifest.ts"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 1.5,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ผลประเมิน cache กับจุดลงทะเบียน service worker และคงทดสอบข้ามบัญชี"
+    },
+    "JO-14": {
+      "keep_ac": [
+        "ส่วนที่ 2 (11) · ระบบต้องรองรับการส่งแจ้งเตือน (Notification) ในขั้นตอนกระบวนการที่ กฟภ. กำหนดได้ โดยส่งผ่านช่องทาง ดังนี้ ระบบการแจ้งเตือนผ่าน PEA Life Platform ของ กฟภ. ระบบการแจ้งเตือนผ่าน PEA Work-D Platform ของ กฟภ. ระบบการแจ้งเตือนผ่าน SMS ของ กฟภ. ระบบการแจ้งเตือนผ่าน Push Notification สำหรับใช้ใน PWA",
+        "แจ้งเตือนทุกจุดที่ กฟภ. กำหนดในโมดูลขอบเขตผ่าน PEA Life, PEA Work-D, SMS และ Push PWA",
+        "AC-01",
+        "AC-02",
+        "ตรวจที่ PEA Life, PEA Work-D, SMS และ Push PWA แยกตามช่องทางและจุดแจ้งที่กำหนด",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · เหตุการณ์เดิมถูกส่งซ้ำหรือไม่มีผู้รับที่ตรงสิทธิ์ — แสดงผลส่งรายช่องทางให้ติดตามได้และทดสอบการแจ้งซ้ำกับผู้รับที่ได้รับอนุญาต"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 5.0,
+        "fe": 1.0,
+        "qa": 3.5,
+        "ba": 2.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตารางเหตุการณ์เดียวต่อโมดูลและให้ TECH-01/14 รับผิดชอบผลส่งร่วม"
+    },
+    "JO-15": {
+      "keep_ac": [
+        "7.1 · 7.1 สร้าง/แก้ไข/แสดง รายละเอียดของเครื่องมือกลหรือเครื่องจักรที่ติดตั้งไว้กับยานพาหนะ เพื่อให้ระบบรองรับการบริหารจัดการเครื่องมือกล ดังนี้",
+        "AC-70",
+        "AC-71",
+        "EC-70 · ผู้ใช้สองคนแก้เครื่องมือเดียวกัน — ตรวจว่าผลบันทึกเป็นไปตามกติกาแก้พร้อมกันที่อนุมัติและระบุสถานะให้ผู้ใช้ทราบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": true,
+      "md": {
+        "be": 3.0,
+        "fe": 1.5,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ repository ทะเบียนรถและรูปแบบฟอร์มทะเบียนเดิม โดยต้องสร้างมุมมองใหม่จากโครงเดิม"
+    },
+    "JO-16": {
+      "keep_ac": [
+        "7.1 (1) · ข้อมูลยานพาหนะที่ติดตั้ง : เลขทะเบียน, รหัสยานพาหนะ, ยี่ห้อ-รุ่น, สังกัดหน่วยงาน, ประเภทยานพาหนะ, ประเภทเชื้อเพลิง, หมายเลขตัวถัง, หมายเลขเครื่องยนต์, น้ำหนัก บรรทุก, วันที่จดทะเบียน, อายุยานพาหนะ, สถานะการใช้งานยานพาหนะ, รหัสทรัพย์สิน, รหัสทรัพย์สินย่อย, ประเภททรัพย์สิน, มูลค่าที่ได้มา เป็นต้น",
+        "AC-72",
+        "AC-73",
+        "EC-72 · ยานพาหนะไม่มีข้อมูลทรัพย์สินหรืออยู่ต่างหน่วย — แยกสถานะไม่มีข้อมูลจากการไม่มีสิทธิ์และไม่แสดงค่าต่างหน่วย"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มข้อมูลทะเบียนรถในแบบฟอร์มเดียวกับ JO-15"
+    },
+    "JO-17": {
+      "keep_ac": [
+        "7.1 (2) · ข้อมูลเครื่องมือกล : ประเภทเครื่องมือกล (เช่น เครน, กระเช้า, ปั้นจั่น, ขุดเจาะ, เครื่อง ฉีดน้ำแรงดันสูง เป็นต้น), ประเภทย่อยเครื่องมือกล (ถ้ามี) (เช่น เครนพับ, เครนแข็ง เป็นต้น), ยี่ห้อ-รุ่น, Serial Number, หมายเลขเครน/เครื่องมือกล, วันที่ติดตั้ง, สภาพหรือ สถานะการใช้งาน, รหัสทรัพย์สิน, รหัสทรัพย์สินย่อย, ประเภททรัพย์สิน, มูลค่าที่ได้มา เป็นต้น",
+        "AC-74",
+        "AC-75",
+        "EC-74 · ทะเบียนเก่าไม่มีชนิดย่อย — เปิดดูและแก้ข้อมูลที่ระบบอนุญาตโดยรักษาค่าเดิมของช่องอื่น"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ส่วนแก้ทะเบียนร่วมกับ JO-15 และเปิดข้อมูลเดิมได้"
+    },
+    "JO-18": {
+      "keep_ac": [
+        "7.1 (3) · ข้อมูลทางเทคนิคที่สำคัญ : เช่น น้ำหนักยกสูงสุด, ช่วงการยกสูงสุด, ระยะเอื้อมไฮดรอลิก สูงสุด น้ำหนักของเครื่องมือกล เป็นต้น",
+        "AC-76",
+        "AC-77",
+        "EC-76 · ส่งค่าติดลบหรือใช้หน่วยผิด — แจ้งฟิลด์ที่ต้องแก้และไม่บันทึกค่าที่ผิดกติกา"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้กลุ่มช่องข้อมูลเทคนิคในฟอร์มทะเบียนเดียวและตรวจหน่วย"
+    },
+    "JO-19": {
+      "keep_ac": [
+        "7.1 (4) · ข้อมูลภาพและเอกสาร : ภาพยานพาหนะและเครื่องมือกล หรือเอกสารที่เกี่ยวข้อง",
+        "AC-78",
+        "AC-79",
+        "อัปโหลดและเปิดไฟล์ทะเบียนจาก Object Storage",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-78 · อัปโหลดสำเร็จแล้วปิดหน้าก่อนผูกไฟล์ — ตรวจไฟล์กำพร้าตามกติกาการเก็บและการล้างที่อนุมัติ"
+      ],
+      "defer": [
+        "EC-01 การกู้ไฟล์กำพร้าผ่านเครื่องมือเฉพาะ โดยคงกติกาไม่ผูกไฟล์ซ้ำและการล้างไฟล์ไว้ในงานกลาง"
+      ],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "be/domain/shared/storage/minio_adapter.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้พื้นที่แนบไฟล์ร่วมแยกประเภทและใช้ตัวจัดเก็บเดิม"
+    },
+    "JO-20": {
+      "keep_ac": [
+        "7.1 (5) · รองรับการบันทึกชั่วโมงการทำงาน : บันทึกค่ามิเตอร์แยกส่วน เช่น ชั่วโมงเครื่องจักร, ชั่วโมงเครน เป็นต้น",
+        "AC-82",
+        "AC-83",
+        "EC-82 · ค่ามิเตอร์ใหม่ต่ำกว่าค่าก่อนหน้า — แสดงรายการและหน่วยที่ผิดเงื่อนไขหรือใช้เส้นทางรีเซ็ตที่อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้รูปแบบช่องมิเตอร์จากงานบำรุงรักษาและแยกค่ารายเครื่อง"
+    },
+    "JO-21": {
+      "keep_ac": [
+        "7.1 (6) · รองรับการบันทึกเครื่องมือกลหรือเครื่องจักรได้มากกว่า 1 รายการ ที่ติดตั้งไว้กับ ยานพาหนะ",
+        "AC-84",
+        "AC-85",
+        "EC-84 · เครื่องมือถูกผูกอยู่กับยานพาหนะอื่น — แจ้งผู้ใช้และตรวจผลตามกติกาการย้ายที่ได้รับอนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาเขียนและอ่านความสัมพันธ์หลายเครื่องต่อรถ"
+    },
+    "JO-22": {
+      "keep_ac": [
+        "7.1 (7) · รองรับการกำหนดรหัสทรัพย์สินและรหัสทรัพย์สินย่อยของเครื่องมือกลหรือเครื่องจักร (รถยนต์บรรทุกและเครื่องจักรกลหนัก) เพื่อให้เกิดความยืดหยุ่นสำหรับการจัดการทรัพย์สิน ในอนาคต",
+        "AC-86",
+        "AC-87",
+        "EC-86 · รหัสย่อยชนกันในขอบเขตที่กำหนดให้ไม่ซ้ำ — แจ้งฟิลด์ที่ขัดกันและคงค่ารายการที่มีอยู่"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/shared/components/vehicle-picker/vehicle-table.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจรหัสหลักและย่อยในขอบเขตที่กติกากำหนด"
+    },
+    "JO-23": {
+      "keep_ac": [
+        "7.1 (8) · รองรับการกำหนดตารางบำรุงรักษา เช่น มาตรฐานการวัดวาระบำรุงรักษา: วัดด้วย Odometer (กม.) หรือ Hour Meter (ชั่วโมงทำงาน) หรือ ระยะเวลา (เดือน,วัน) หรือใช้เกณฑ์มาตรฐานเทียบเคียง 1 ชั่วโมงทำงาน = 30 กิโลเมตร เพื่อคำนวณวาระ การบำรุงรักษาที่ครอบคลุมทั้งตัวรถและอุปกรณ์พิเศษ",
+        "AC-01",
+        "AC-02",
+        "EC-01 · เวลาและค่ามิเตอร์ถึงเกณฑ์คนละวัน — ตรวจผลตามลำดับเกณฑ์ที่อนุมัติและแสดงหน่วยของเกณฑ์ที่ใช้"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ส่วนตั้งรอบเดิมและคงการทดสอบ กม. ชั่วโมง เวลา และอัตราแปลง"
+    },
+    "JO-24": {
+      "keep_ac": [
+        "7.1 (9) · รองรับการสร้างข้อมูลแบบปริมาณมากผ่าน Template หรือรูปแบบการบันทึกข้อมูลตามที่ กฟภ. กำหนด",
+        "AC-01",
+        "AC-02",
+        "EC-01 · นำเข้าไฟล์มีทั้งแถวผิดและแถวถูก — ตรวจผลตามนโยบาย partial หรือ atomic ที่อนุมัติ และนับแถวทุกสถานะได้ครบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/safety-inspection/registry/registry-upload-modal.tsx",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 2.0,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้แบบอัปโหลดทะเบียน ปจ.2 เป็นต้นแบบและคงยอดแถวผิดถูกสำหรับกระทบยอด"
+    },
+    "JO-25": {
+      "keep_ac": [
+        "7.1 (10) · สามารถแสดงภาพรวมหรือ Dashboard ยานพาหนะที่ติดตั้งเครื่องมือกลหรือเครื่องจักรได้",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ตัวกรองได้ผลว่างและมีข้อมูลต่างหน่วย — แสดงผลว่างตามตัวกรองและไม่รวมยอดต่างหน่วยที่ไม่มีสิทธิ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/components/ui/dashboard/blocks.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go"
+      ],
+      "ux_new": true,
+      "md": {
+        "be": 2.5,
+        "fe": 2.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้โครง Dashboard และนิยามทะเบียนเดียวกับรายการรถ โดยต้องสร้างมุมมองใหม่จากโครงเดิม"
+    },
+    "JO-26": {
+      "keep_ac": [
+        "7.1 (11) · ค้นหาและกรอง (filter) ข้อมูลยานพาหนะได้ ตามที่ กฟภ.กำหนด เช่น เลขทะเบียน, รหัส ยานพาหนะ, รหัสยานทรัพย์สิน, ยี่ห้อ-รุ่น, ประเภทของยานพาหนะ, สังกัดหน่วยงาน, หมายเลขตัวถัง, ประเภทเครื่องมือกลหรือเครื่องจักร, ยี่ห้อ-รุ่นเครื่องมือกลหรือเครื่องจักร เป็นต้น",
+        "AC-88",
+        "AC-89",
+        "EC-88 · เปลี่ยนตัวกรองจากหน้าท้าย — คืนหน้าที่ใช้ได้ของผลชุดใหม่และแสดงจำนวนตามสิทธิ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/repair/components/repair-list/repair-list-filter.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวกรองตารางเดิมและค้นในขอบเขตสิทธิ์ก่อนแบ่งหน้า"
+    },
+    "JO-27": {
+      "keep_ac": [
+        "7.1 (12) · สามารถ Export ข้อมูลในรูปแบบไฟล์ Excel หรือ PDF ได้",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ผลตามตัวกรองมีจำนวนมากหรือว่าง — ตรวจพฤติกรรมดาวน์โหลดตามเพดานที่ตกลงและไม่ปะปนข้อมูลที่ผู้ใช้เข้าไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "be/domain/repair/adapter/http/pdf_report.go",
+        "be/domain/platform/pdfprint/pdfprint.go",
+        "be/domain/repair/adapter/http/excel_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้รูปแบบ Excel/PDF ที่มีและส่งข้อมูลตามชุดตัวกรองเดียวกัน"
+    },
+    "JO-28": {
+      "keep_ac": [
+        "7.2.2 (2) · การวิเคราะห์อาการชำรุด : สรุปปัญหาที่แจ้งอาการเสีย, รายการอะไหล่แนะนำ ที่ต้องใช้ (ถ้ามี), แนะนำศูนย์บริการหรืออู่ภายนอกที่อยู่ในพื้นที่ใกล้เคียง (ถ้ามี)",
+        "ใช้รายการแนะนำเดิมเมื่อมีข้อมูล และคงสรุปอาการกับทางแนะนำอู่ใกล้เคียงเมื่อมีข้อมูลร่วมกับ RP-12"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/recommended-parts-step/recommended-parts.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ชุดแนะนำอะไหล่เดิมและตรวจยืนยันเมื่อมีหรือไม่มีข้อมูล"
+    },
+    "JO-29": {
+      "keep_ac": [
+        "7.2.3.1 (3) · สามารถแก้ไขข้อมูลของผู้มีอำนาจอนุมัติ เฉพาะ เบอร์ภายใน และ เบอร์โทรศัพท์",
+        "AC-01",
+        "AC-02",
+        "EC-01 · ส่งข้อมูลผู้อนุมัติหรือเบอร์ผิดรูปแบบ — ปฏิเสธช่องที่ไม่อนุญาตและตรวจว่าข้อมูลผู้อนุมัติเดิมยังอยู่ครบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/shared/components/employee-search-dropdown.tsx",
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มเบอร์สองประเภทในช่องผู้อนุมัติเดิมต่อจาก RP-05"
+    },
+    "JO-30": {
+      "keep_ac": [
+        "7.2.4.1 (4) · 4) ข้อมูลภาพและเอกสาร : ภาพยานพาหนะและเครื่องมือกล หรือเอกสาร ที่เกี่ยวข้อง",
+        "AC-01",
+        "AC-02",
+        "อัปโหลดและเปิดภาพหรือเอกสารระหว่างซ่อม",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แนบไฟล์เมื่อสถานะงานเปลี่ยนระหว่างเปิดหน้า — ตรวจสถานะล่าสุดก่อนผูกไฟล์และระบุเหตุผลเมื่อผูกไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "fe/src/domains/repair/components/internal-repair-process/step-4-repairing.tsx",
+        "be/domain/shared/storage/minio_adapter.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตัวแนบไฟล์กลางในจอซ่อมเดิมและทดสอบสิทธิ์ขั้นงาน"
+    },
+    "JO-31": {
+      "keep_ac": [
+        "7.3.1 (3) · ยานพาหนะ(ซื้อ) ติดตั้งเครื่องมือกล : ในส่วนของยานพาหนะสามารถดำเนินการได้ เหมือนกรณียานพาหนะ(ซื้อ) ทั่วไป ส่วนของเครื่องมือกล กองบริหารจัดการงาน เครื่องกล (กบค.) เป็นผู้ดำเนินการวางแผนการบำรุงรักษาให้ โดยกำหนดรอบ - การบำรุงรักษาและสามารถดำเนินการเองหรือจ้างผู้ให้บริการภายนอก(Outsource) ดำเนินการตามแผนที่กำหนดไว้ได้",
+        "AC-70",
+        "AC-71",
+        "EC-70 · ยานพาหนะมีทั้งงานตัวรถและงานเครื่องมือในรอบเดียว — ตรวจเจ้าของและผู้ดำเนินการแยกตามขอบเขตที่อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/maintenance/components/plan-form/plan-form-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.5,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาเทียบผู้รับผิดชอบและรอบตัวรถกับเครื่องมือกล"
+    },
+    "JO-32": {
+      "keep_ac": [
+        "7.3.2 (2) · สามารถระบุ/เพิ่ม/แก้ไข/ลบ หรือตรวจสอบรายการยานพาหนะที่ต้องบำรุงรักษา ในแต่ละรอบได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจเพิ่มแก้ลบและตรวจสอบรถบนหน้ารอบเดิม"
+    },
+    "JO-33": {
+      "keep_ac": [
+        "7.3.2 (3) · สามารถแสดงหน้าจอรายละเอียดยานพาหนะที่ต้องการได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจรายละเอียดรถตามรายการในแผนและขอบเขตสิทธิ์"
+    },
+    "JO-34": {
+      "keep_ac": [
+        "7.3.2 (4) · สามารถระบุสิ่งที่ต้องดำเนินการตามรอบหรือตามที่ต้องการของยานพาหนะ แต่ละรายการได้ รวมทั้งสามารถแสดงประวัติการซ่อมบำรุงก่อนหน้าของ ยานพาหนะได้",
+        "ระบุสิ่งที่ต้องทำรายคันทั้งตามรอบและตามต้องการ พร้อมเปิดประวัติซ่อมบำรุงร่วมกับ MT-04",
+        "AC-70",
+        "AC-71",
+        "EC-70 · เพิ่มรายการกับยานพาหนะที่ถูกเอาออกจากรอบแล้ว — แจ้งว่ารายการยานพาหนะเปลี่ยนและไม่เขียนทับคันอื่น"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 0.5,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มรายการรายคันในตารางรอบเดิม"
+    },
+    "JO-35": {
+      "keep_ac": [
+        "7.3.2 (6) · สามารถกำหนดหรือระบุอะไหล่หรือวัสดุที่ต้องใช้ของยานพาหนะแต่ละคันได้ ตามรอบการบำรุงรักษา",
+        "EC-01/02 ซิงก์รายการแผนและยกเลิกยอดตามแผนกับ Smart Inventory",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · แสดงยังยืนยันผลไม่ได้ ตรวจสถานะกับต้นทางหรือปลายทางก่อนดำเนินการซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/travel-plan/quarter-plan-page.tsx",
+        "fe/src/domains/shared/components/parts-requisition/parts-requisition-section.tsx",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจว่ากำหนดวัสดุและอะไหล่รายคันตามรอบได้จริง"
+    },
+    "JO-36": {
+      "keep_ac": [
+        "7.3.3 (2) · ข้อมูลการบำรุงรักษา : วันที่บำรุงรักษา, ข้อมูลยานพาหนะ , สังกัดหน่วยงาน, อะไหล่ที่ใช้ (รหัส/ชื่อพัสดุ), ค่าแรง, ค่าอะไหล่, จำนวนเงินรวม, ผู้ดำเนินการซ่อม, อาการชำรุดเพิ่มเติม"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจข้อมูลดำเนินงานและยอดรวมบนจอบันทึกเดิม"
+    },
+    "JO-37": {
+      "keep_ac": [
+        "7.3.3 (4) · การตรวจค่าความเป็นฉนวนของน้ำมันไฮดรอลิก : ผลการตรวจ, คำเนะนำเพิ่มเติม กรณีผลตรวจไม่ผ่าน, วันที่ตรวจ/วันที่บันทึกผล เป็นต้น",
+        "AC-70",
+        "AC-71",
+        "EC-70 · วันที่ตรวจหลังวันที่บันทึกหรือไม่มีคำแนะนำเมื่อผลไม่ผ่าน — ทดสอบ validation ตามมติและรักษาข้อมูลผลที่ผู้ใช้กรอกไว้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "fe/src/domains/overhaul/components/safety-inspection-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้จอผลตรวจเดิมและคงเวลากรณีผลไม่ผ่านพร้อมคำแนะนำ"
+    },
+    "JO-38": {
+      "keep_ac": [
+        "7.3.3 (5) · สามารถแจ้งเตือน (Notification) ผลการบำรุงรักษาหรือผลการตรวจค่าความเป็น ฉนวนของน้ำมันไฮดรอลิก ไปยังผู้เกี่ยวข้องเพื่อรับทราบหรือยืนยันหรือดำเนินการ ในส่วนที่เกี่ยวข้อง",
+        "AC-70",
+        "AC-71",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-70 · ผู้รับกดจากลิงก์เก่าหรือได้รับซ้ำ — ตรวจสิทธิ์และสถานะล่าสุดก่อนรับทราบเพื่อลดการบันทึกซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/domains/maintenance/components/vehicle-job/vehicle-job-page.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 0.5,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ผลทดสอบแจ้งเตือนกลางและตรวจการรับทราบหรือทำต่อจากผลตรวจจริง"
+    },
+    "JO-39": {
+      "keep_ac": [
+        "7.4.1 (1) · สามารถสร้าง/แก้ไข/ยกเลิก/แสดง แผน Overhaul ตามรอบปีหรือรอบที่กำหนดได้ โดยประกอบด้วยชื่อแผนงาน, ปีแผนงาน, งบประมาณ",
+        "AC-70",
+        "AC-71",
+        "EC-70 · แผนมี PO เพิ่มระหว่างเปิดกล่องยืนยัน — ตรวจสถานะปัจจุบันก่อนเปลี่ยนแผนและแจ้งเหตุผลหากยกเลิกไม่ได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/overhaul-form/overhaul-plan-form.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้จอแผน Overhaul เดิมและคงการตรวจสถานะที่แก้ไขได้"
+    },
+    "JO-40": {
+      "keep_ac": [
+        "7.4.1 (5) · สามารถแสดงประวัติการซ่อมบำรุงของยานพาหนะได้",
+        "AC-72",
+        "AC-73",
+        "EC-72 · ไม่มีประวัติหรือผู้ใช้มีสิทธิ์เฉพาะงานบางประเภท — แสดงเฉพาะประวัติที่มีสิทธิ์และแสดงสถานะว่างเมื่อไม่มีข้อมูลที่เปิดได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-detail/vehicle-repair-history/repair-history-filter-drawer.tsx",
+        "be/domain/shared/vehicle/adapter/postgres_repository.go",
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ตารางประวัติเดิมเพื่อประกอบแผนและคงตรวจสิทธิ์ข้ามโมดูล"
+    },
+    "JO-41": {
+      "keep_ac": [
+        "7.4.2 (5) · ข้อมูลภาพและเอกสาร : ภาพยานพาหนะหรือเครื่องมือกล (ก่อน/หลัง) การทำ Overhaul , เอกสารที่เกี่ยวข้อง",
+        "AC-70",
+        "AC-71",
+        "อัปโหลดและเปิดภาพและเอกสารก่อน/หลังจาก Object Storage",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-70 · ภาพหลังถูกเลือกผิดช่วงหรือสถานะงานเปลี่ยน — แสดงช่วงของแต่ละไฟล์ก่อนบันทึกและตรวจสิทธิ์ผูกไฟล์ตามสถานะล่าสุด"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/domains/shared/components/attachment-upload-zone.tsx",
+        "be/domain/shared/storage/minio_adapter.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มหมวดก่อนและหลังในพื้นที่แนบไฟล์ร่วมของงาน Overhaul"
+    },
+    "JO-42": {
+      "keep_ac": [
+        "7.4.2 (6) · สามารถแสดงค่าใช้จ่ายในการดำเนินการเปรียบเทียบกับราคาของยานพาหนะแต่ละ รายการได้",
+        "AC-70",
+        "AC-71",
+        "EC-70 · ไม่พบราคาฐานหรือราคาเป็นศูนย์ — ทดสอบข้อความสำหรับค่าที่ขาดและไม่คำนวณสัดส่วนเมื่อฐานหารเป็นศูนย์"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "packages/rules/currency.mjs"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 1.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "เพิ่มผลเปรียบเทียบรายคันในรายละเอียดเดิมและคงตรวจฐานว่างหรือศูนย์"
+    },
+    "JO-43": {
+      "keep_ac": [
+        "7.4.2 (11) · สามารถแสดงภาพรวมหรือ Dashboard งาน Overhaul ยานพาหนะและเครื่องมือกล ได้",
+        "AC-70",
+        "AC-71",
+        "EC-70 · ยานพาหนะเดียวมีหลายเครื่องมือ — เทียบยอดกลุ่มและผลรวมตามนิยามตัวชี้วัดที่อนุมัติ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/purchase-order/purchase-order-detail-page.tsx",
+        "fe/src/components/ui/dashboard/blocks.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อ Dashboard Overhaul เดิมให้แสดงทั้งรถและเครื่องมือกล"
+    },
+    "JO-44": {
+      "keep_ac": [
+        "7.5 · 7.5 การสร้าง/แก้ไข/แสดง ข้อมูลศูนย์บริการหรืออู่ สำหรับที่ติดตั้งเครื่องมือกล มีรายละเอียดดังนี้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/garage/components/garage-detail/garage-detail.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจสร้างแก้ไขและเปิดทะเบียนอู่เดิมทั้งที่มีและไม่มีสิทธิ์"
+    },
+    "JO-45": {
+      "keep_ac": [
+        "7.5 (1) · ชื่ออู่/ศูนย์บริการ : ชื่อทางการค้าหรือชื่อจดทะเบียน"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจชื่อการค้าและชื่อจดทะเบียนในฟอร์มเดิม"
+    },
+    "JO-46": {
+      "keep_ac": [
+        "7.5 (2) · ประเภทตัวเลือกการซ่อมที่รองรับ : ประเภทหรือยี่ห้อรถ, ประเภทหรือยี่ห้อเครื่องมือกล เป็นต้น",
+        "AC-70",
+        "AC-71",
+        "EC-70 · รายการอู่เดิมมีประเภทที่ master ปิดใช้ — เปิดดูข้อมูลเดิมได้และแจ้งเตือนตามกติกาเมื่อแก้ไข"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/garage/components/garage-detail/garage-detail.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 1.0,
+        "qa": 1.0,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ฟอร์มอู่เดิมและคงตรวจประเภทหรือยี่ห้อที่ master เลิกใช้"
+    },
+    "JO-47": {
+      "keep_ac": [
+        "7.5 (3) · ที่ตั้ง : เลขที่, ซอย, ถนน, แขวง/ตำบล, เขต/อำเภอ, จังหวัด, และรหัสไปรษณีย์"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/garage/components/garage-detail/garage-detail.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจที่อยู่และรหัสไปรษณีย์ในฟอร์มและรายละเอียดเดิม"
+    },
+    "JO-48": {
+      "keep_ac": [
+        "7.5 (5) · เบอร์โทรศัพท์ติดต่อ : เบอร์หลักของอู่หรือศูนย์บริการ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/garage/components/garage-list/garage-form.tsx",
+        "fe/src/domains/garage/components/garage-detail/garage-detail.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจเบอร์หลักที่บันทึกและแสดงในทะเบียนเดิม"
+    },
+    "JO-49": {
+      "keep_ac": [
+        "7.6 · 7.6 สามารถบริหารจัดการรายงาน แบบฟอร์ม และเอกสารต่าง ๆ ตามรูปแบบที่ กฟภ.กำหนดได้",
+        "AC-01",
+        "AC-02",
+        "EC-01 · แม่แบบถูกเปลี่ยนฉบับหลังออกรายงาน — เปิดตรวจรายงานย้อนหลังเทียบกับฉบับที่ถูกใช้สร้างไฟล์"
+      ],
+      "defer": [
+        "หน้าจอออกแบบแม่แบบรายงานด้วยตัวเองแบบลากวาง หาก กฟภ. ยืนยันว่าการเลือกแบบที่อนุมัติเพียงพอ"
+      ],
+      "reuse": [
+        "be/domain/platform/pdfprint/pdfprint.go",
+        "be/domain/overhaul/usecase/service_report.go",
+        "be/domain/repair/adapter/http/pdf_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.5,
+        "fe": 1.5,
+        "qa": 1.5,
+        "ba": 2.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้ทะเบียนแบบฟอร์มฉบับที่อนุมัติและแม่แบบกลางสำหรับรายงานทุกโดเมน"
+    },
+    "JO-50": {
+      "keep_ac": [
+        "7.8 · รับส่งข้อมูลจริงกับ PEA Life ตามสัญญาที่ กฟภ. ยืนยันและป้องกันข้อความซ้ำหรือผิดลำดับ",
+        "AC-01",
+        "AC-02",
+        "ส่งและรับข้อมูลธุรกิจ PEA Life แยกผลทั้งสองทิศทาง",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ข้อความจากปลายทางส่งซ้ำหรือเรียงลำดับผิด — ตรวจข้อมูลอ้างอิงกับเจ้าของข้อมูลก่อนเปลี่ยนสถานะรายการ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 0.5,
+        "qa": 2.0,
+        "ba": 1.5,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาสำหรับสัญญาข้อมูล PEA Life และทดสอบผลจริงของระบบคู่เชื่อม"
+    },
+    "JO-51": {
+      "keep_ac": [
+        "7.8 · เชื่อมระบบอื่นที่จำเป็นตามที่ กฟภ. กำหนด โดยยืนยันระบบ ข้อมูล และวิธีรับส่งก่อนทดสอบจริง",
+        "AC-01",
+        "ส่งและรับข้อมูลของแต่ละระบบที่ กฟภ. ระบุ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · กฟภ. ยังไม่อนุมัติระบบเพิ่มเติม — เก็บรายการเป็นรออนุมัติและใช้ข้อมูลจำลองสำหรับทดสอบสัญญา"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 0.0,
+        "qa": 1.5,
+        "ba": 2.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาประสานขอบเขตระบบที่ กฟภ. ระบุและตรวจสัญญาต่อระบบ"
+    },
+    "JO-52": {
+      "keep_ac": [
+        "7.9 (1) · ยืนยันพนักงานและลูกจ้างเข้าใช้ผ่าน PEA SSO (Keycloak) ตามมาตรฐาน กฟภ. และปฏิเสธเมื่อยืนยันตัวตนไม่ผ่าน",
+        "เริ่มและรับผลยืนยันจาก PEA SSO (Keycloak)",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-01 · ตรวจผลกับผู้ให้บริการตามสัญญาหรือให้เริ่มใหม่จากเซสชันสะอาด"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "be/domain/platform/auth/adapter/http/handler.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ตรวจการเข้าสู่ระบบ PEA SSO บนรุ่นส่งมอบด้วยบัญชีทดสอบ"
+    },
+    "JO-53": {
+      "keep_ac": [
+        "7.9 (1) · ยืนยันพนักงานและลูกจ้างเข้าใช้ด้วย ThaID ตามมาตรฐาน กฟภ. โดยการยกเลิกหรือผลจากเซสชันเก่าต้องไม่สร้างเซสชัน",
+        "AC-70",
+        "AC-71",
+        "เริ่มและรับผลยืนยันจาก ThaID",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ",
+        "EC-70 · ผู้ใช้ยกเลิก ThaID หรือผลลัพธ์อ้างถึงเซสชันเดิม — ให้เริ่มขั้นยืนยันใหม่ตามนโยบายและไม่เปิดเซสชันจากผลเก่า"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "be/domain/platform/auth/adapter/http/handler.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.5,
+        "fe": 1.0,
+        "qa": 1.5,
+        "ba": 1.0,
+        "ux": 0.5,
+        "doc": 0.0
+      },
+      "note": "ใช้หน้าเข้าใช้เดิมและคงเวลาตรวจข้อกำหนด ThaID กับเจ้าของระบบ"
+    },
+    "JO-54": {
+      "keep_ac": [
+        "ส่งแอปพร้อมใช้งานตามส่วนที่ 2 พร้อม Source Code และระบุรุ่นที่ตรวจรับได้"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/README.md",
+        "be/README.md",
+        "docs/e2e-gap/jo1-coverage.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ manifest รุ่นส่งมอบผูกแอปพร้อมใช้กับ source และข้อในส่วนที่ 2"
+    },
+    "JO-55": {
+      "keep_ac": [
+        "ฝึกอบรมผู้พัฒนาจริง อธิบาย Source Code รุ่นส่งมอบและบันทึกหลักฐานการถ่ายทอด"
+      ],
+      "defer": [
+        "เอกสารประกอบอบรมอีกชุดที่ซ้ำกับคู่มือและเอกสาร Knowledge Transfer"
+      ],
+      "reuse": [
+        "be/README.md",
+        "fe/README.md",
+        "be/docs/swagger.yaml"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.5
+      },
+      "note": "ใช้งานสาธิตติดตั้งและอธิบาย source รุ่นเดียวกับที่ส่งมอบ"
+    },
+    "JO-56": {
+      "keep_ac": [
+        "ส่งเอกสารออกแบบ ปรับปรุง และพัฒนาเป็นไฟล์ต้นฉบับและ PDF ที่เปิดตรวจได้"
+      ],
+      "defer": [
+        "การจัดหน้าเฉพาะทุกเอกสารนอกแม่แบบที่ กฟภ. รับรอง"
+      ],
+      "reuse": [
+        "docs/e2e-gap/cards-full-jo.json",
+        "public/content/overhaul-baseline/business-flow.md"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "จัดสารบัญเอกสารควบคุมรุ่นหนึ่งชุดและส่งทั้งต้นฉบับและ PDF"
+    },
+    "JO-57": {
+      "keep_ac": [
+        "ส่ง Requirement Specification ครบตามความต้องการพนักงาน กฟภ. และจัดลำดับตามความพร้อมและความเหมาะสม",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/cards-full-jo.json",
+        "docs/e2e-gap/jo1-coverage.json",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 2.5
+      },
+      "note": "นำข้อมูลจากตารางข้อสัญญา บัตร และลำดับพัฒนามาสร้าง Requirement Specification ฉบับเดียว"
+    },
+    "JO-58": {
+      "keep_ac": [
+        "ส่ง Business Flow ครบทุกกระบวนงาน ระบุบทบาท ทางสำเร็จและทางส่งกลับที่มีผล",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "public/content/overhaul-baseline/business-flow.md",
+        "docs/e2e-gap/cards-full-jo.json",
+        "public/content/maintenance-baseline/business-flow.md",
+        "public/content/repair-uat-baseline/review.md"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.5
+      },
+      "note": "ใช้ผังเดิมและปรับตามมติให้ครบทุกกระบวนงาน"
+    },
+    "JO-59": {
+      "keep_ac": [
+        "ส่งไฟล์ Figma Hi-Fi ที่แก้ไขได้ ตรงกับรุ่นตรวจรับและขอบเขตหน้าจอ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "design/current-library.json",
+        "public/prototypes/overhaul-dashboard-reference/r1/index.html",
+        "design/figma-dump/figma-overhaul-refinement-09/import-2026-11-13/index.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 4.0
+      },
+      "note": "ส่ง Figma Hi-Fi จริงด้วย component กฟภ. และคงเวลาทบทวน flow กับรุ่นส่ง"
+    },
+    "JO-60": {
+      "keep_ac": [
+        "ส่ง ER Diagram ตรงกับ schema รุ่นส่ง รวมความสัมพันธ์และคีย์",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/migrations/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "ใช้ schema รุ่นส่งจริงสร้าง ER Diagram และตรวจความสัมพันธ์"
+    },
+    "JO-61": {
+      "keep_ac": [
+        "ส่ง Data Dictionary ตรงกับ schema รุ่นส่ง ระบุความหมาย ชนิด คีย์และข้อจำกัด",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/migrations/",
+        "be/docs/swagger.yaml"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "สร้างตารางจาก schema และเติมความหมายธุรกิจใน Data Dictionary"
+    },
+    "JO-62": {
+      "keep_ac": [
+        "ส่งแผนงานและระยะเวลาที่ตรงวันตามใบสั่งงานที่ กฟภ. อนุมัติ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/schedule.json",
+        "docs/e2e-gap/jo1-official.txt"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้แผนเดียวกับการติดตาม JO และอ้างวันที่ได้รับอนุมัติ"
+    },
+    "JO-63": {
+      "keep_ac": [
+        "ส่งแผนทดสอบ ระบุขอบเขต วิธีทดสอบ ผู้รับผิดชอบและเกณฑ์เข้าออก",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้แผนทดสอบชุดเดียวกับ matrix เพื่อกำหนดเกณฑ์และเจ้าของการทดสอบ"
+    },
+    "JO-64": {
+      "keep_ac": [
+        "ส่ง Deployment Plan และ/หรือ Full Launch/Phasing Plan ของแต่ละระบบ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/schedule.json",
+        "be/Dockerfile"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ timeline และขั้นติดตั้งเดิมเป็นฐานสำหรับ Deployment หรือ Full Launch/Phasing"
+    },
+    "JO-65": {
+      "keep_ac": [
+        "ส่ง Implementation Plan รายฟังก์ชันที่ทดสอบผ่านและพร้อมใช้จริง",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "อ้างผลทดสอบและสถานะพร้อมใช้รายฟังก์ชันจากตารางเดียว"
+    },
+    "JO-66": {
+      "keep_ac": [
+        "ส่ง Test Case Matrix เชื่อมข้อกำหนด กรณีทดสอบ เกณฑ์ผ่าน และรายละเอียดเบื้องต้น",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ matrix เดียวเชื่อมข้อสัญญาและผลทดสอบที่นำกลับมาอ้างได้"
+    },
+    "JO-67": {
+      "keep_ac": [
+        "ส่งรายละเอียดบุคลากร ตำแหน่ง จำนวนคน และ Man-day",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ตารางทีมและประมาณการเดียวเพื่อแสดงตำแหน่ง จำนวนคน และ MD"
+    },
+    "JO-68": {
+      "keep_ac": [
+        "ส่ง System Architecture ของรุ่นส่งมอบ ครอบคลุมส่วนประกอบ เส้นทางข้อมูลและระบบที่เชื่อม",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/docs/architecture/standards.md",
+        "be/docs/go-backend-structure.md"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "ปรับ architecture และ ADR เดิมให้ตรงกับรุ่นส่งมอบ"
+    },
+    "JO-69": {
+      "keep_ac": [
+        "ส่ง API Specification ของรุ่นส่ง ระบุคำขอ ผลตอบ สิทธิ์และข้อผิดพลาด",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/docs/swagger.yaml",
+        "fe/src/contracts/maintain-d-swagger.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ OpenAPI รุ่นส่งจริงเป็น API Specification แล้วเติมสัญญาจุดที่ขาด"
+    },
+    "JO-70": {
+      "keep_ac": [
+        "ส่งรายงาน Functional Test ตามใบสั่งงานพร้อมผลจริงและรายการที่ต้องตรวจซ้ำ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "สร้างรายงาน Functional จากผลรันใน matrix เดียวและแยกผลตาม JO"
+    },
+    "JO-71": {
+      "keep_ac": [
+        "ส่งรายงาน Unit Test ตามใบสั่งงานพร้อมผลรันและรุ่นอ้างอิง",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/e2e/",
+        "be/go.mod",
+        "fe/package.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "แนบผล Unit Test รุ่นส่งจริงโดยใช้แบบรายงานร่วม"
+    },
+    "JO-72": {
+      "keep_ac": [
+        "ส่งรายงาน SIT ตามใบสั่งงานพร้อมผลจริง จุดเชื่อม ผลแก้ และผลตรวจซ้ำ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "แนบผล SIT และรายการแก้ไขจากรอบทดสอบเดียวกับ JO-83"
+    },
+    "JO-73": {
+      "keep_ac": [
+        "ส่งรายงาน UAT ตามใบสั่งงานพร้อมหลักฐานผู้ใช้และผลตรวจรับ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "แนบหลักฐาน UAT และผลยืนยันจากรอบทดสอบ JO-84"
+    },
+    "JO-74": {
+      "keep_ac": [
+        "ส่ง Installation Plan ระบุลำดับ สิ่งที่ต้องเตรียม เกณฑ์ตรวจ และทางย้อนกลับ",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/Dockerfile",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้รายการตรวจติดตั้งตาม environment และอ้างทางย้อนกลับจากแผนเดียว"
+    },
+    "JO-75": {
+      "keep_ac": [
+        "ส่ง Installation Manual ที่ติดตั้งและตรวจผลตามได้ รวมการตั้งค่า migration และ rollback",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/Dockerfile",
+        "be/README.md",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "ทำคู่มือจากขั้นติดตั้งที่ทดสอบจริงและอ้างอิงชุดคำสั่งที่มี"
+    },
+    "JO-76": {
+      "keep_ac": [
+        "ส่งเอกสาร Knowledge Transfer ที่อ้าง source และแนวทางปฏิบัติของรุ่นเดียวกับที่อบรม",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/README.md",
+        "be/docs/swagger.yaml",
+        "fe/docs/architecture/standards.md"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "นำคู่มือติดตั้งและเอกสารระบบมาประกอบเอกสารถ่ายทอดพร้อมแบบฝึก"
+    },
+    "JO-77": {
+      "keep_ac": [
+        "ส่ง User Manual ครบตามบทบาทและกระบวนงานของรุ่นส่งจริง",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "public/prototypes/overhaul-dashboard-reference/r1/index.html",
+        "public/content/overhaul-baseline/business-flow.md",
+        "docs/e2e-gap/cards-full-jo.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 3.5
+      },
+      "note": "ทำคู่มือจาก flow และภาพหน้าจอรุ่นส่งจริงแล้วตรวจว่าครบตามบทบาท"
+    },
+    "JO-78": {
+      "keep_ac": [
+        "ส่ง API Collection ที่นำเข้าและเรียกได้พร้อมค่า environment ตัวอย่าง",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/docs/swagger.yaml",
+        "fe/src/contracts/maintain-d-swagger.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "สร้าง API Collection จาก OpenAPI และทดสอบชุดคำขอของรุ่นส่ง"
+    },
+    "JO-79": {
+      "keep_ac": [
+        "ส่ง Server Environment Configuration เมื่อมี ระบุแหล่งค่าและวิธีตั้งค่าโดยไม่เปิดเผย secret",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/Dockerfile",
+        "fe/next.config.ts"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้รายการตั้งค่ารุ่นส่งจริงและอ้างวิธีจัดการ secret โดยไม่เก็บค่าจริงในเอกสาร"
+    },
+    "JO-80": {
+      "keep_ac": [
+        "ส่งเอกสารรับประกันระบบ 365 วัน นับจากวันถัดจาก Go-Live บน Production",
+        "แนบไฟล์ต้นฉบับและ PDF ตามส่วนที่ 3 (3) ในชุดส่งมอบ JO-56"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-official.txt",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้วัน Go-Live ที่มีหลักฐานเป็นฐานของเอกสารรับประกัน 365 วัน"
+    },
+    "JO-81": {
+      "keep_ac": [
+        "ดำเนินการตาม STLC ตั้งแต่แผน กรณีทดสอบ รัน บันทึก defect จนสรุปและปิดรอบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ matrix เดียวเก็บแผน ผลทดสอบ และการปิด defect ตาม STLC"
+    },
+    "JO-82": {
+      "keep_ac": [
+        "รัน Unit Test ตามขอบเขต JO1 และบันทึกผลบนรุ่นส่งมอบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/go.mod",
+        "fe/package.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ชุด Unit Test ของ FE และ BE บน commit ส่งมอบและเก็บผลจริง"
+    },
+    "JO-83": {
+      "keep_ac": [
+        "รัน SIT ตามขอบเขต JO1 ครอบคลุมจุดเชื่อมและการเปลี่ยนสถานะข้ามระบบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/e2e/",
+        "docs/e2e-gap/jo1-coverage.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 4.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "ใช้ E2E ที่มีและทดสอบห้าสถานะของ integration ร่วมควบคู่กับ smoke ที่จุดเรียกจริง"
+    },
+    "JO-84": {
+      "keep_ac": [
+        "รัน UAT กับ กฟภ. ตามกระบวนงาน JO1 พร้อมผลผ่านและหลักฐานตรวจรับ"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 4.0,
+        "ba": 3.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลานัด กฟภ. ทดสอบทางหลักและลงผลตรวจรับแต่ละกระบวนงาน"
+    },
+    "JO-85": {
+      "keep_ac": [
+        "ทำ Non-Functional Test รวม Performance/Load และเกณฑ์ที่ กฟภ. กำหนดพร้อมผลจริง"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/e2e/",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 0.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "คงเวลาทดสอบโหลดและ non-functional ตามเกณฑ์ กฟภ. ที่ต้องยืนยัน"
+    },
+    "JO-86": {
+      "keep_ac": [
+        "ยืนยันขอบเขต PVT กับ กฟภ. และทำพร้อมบันทึกผลเมื่อ กฟภ. กำหนด"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/e2e/",
+        "docs/e2e-gap/schedule.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.5,
+        "ba": 0.5,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "คงเวลายืนยันขอบเขตและทดสอบ PVT เมื่อ กฟภ. กำหนด"
+    },
+    "JO-87": {
+      "keep_ac": [
+        "ระบบผ่านเกณฑ์ความมั่นคงปลอดภัยของ กฟภ. ด้วยผล Fortify SCA, Black Duck และ Fortify WebInspect ของรุ่นส่งมอบ"
+      ],
+      "defer": [],
+      "reuse": [
+        "docs/e2e-gap/jo1-coverage.json",
+        "be/docs/security/secrets.md"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.0,
+        "fe": 0.0,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 1.0
+      },
+      "note": "รวมผลสแกนของรุ่นเดียวและเก็บหลักฐานแก้ไขกับผลตรวจซ้ำ"
+    },
+    "JO-88": {
+      "keep_ac": [
+        "ตรวจ Source Code รุ่นส่งด้วย Fortify Static Code Analyzer (SCA) และเก็บผลแก้กับผลตรวจซ้ำตามเกณฑ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/go.mod",
+        "fe/package.json"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 1.0,
+        "fe": 1.0,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "คง Fortify SCA และงานแก้ตามเกณฑ์ กฟภ. บน source รุ่นส่งมอบ"
+    },
+    "JO-89": {
+      "keep_ac": [
+        "ตรวจ Software Composition รุ่นส่งด้วย Black Duck และเก็บผลแก้กับผลตรวจซ้ำตามเกณฑ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/go.mod",
+        "be/go.sum",
+        "fe/package.json",
+        "fe/pnpm-lock.yaml"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.5,
+        "fe": 0.5,
+        "qa": 0.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "คง Black Duck และใช้ manifest กับ lockfile ของรุ่นส่ง"
+    },
+    "JO-90": {
+      "keep_ac": [
+        "ตรวจ Web Application รุ่นส่งด้วย Fortify WebInspect (WI) และเก็บผลแก้กับผลตรวจซ้ำตามเกณฑ์"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/docs/security/secrets.md",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 0.5,
+        "fe": 0.5,
+        "qa": 1.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.5
+      },
+      "note": "คง Fortify WebInspect บนสภาพแวดล้อมที่อนุมัติและเก็บผลตรวจซ้ำ"
+    },
+    "TECH-01": {
+      "keep_ac": [
+        "บันทึกผลส่งรายเหตุการณ์และผู้รับผ่าน gateway กลาง รองรับห้าผลลัพธ์และตรวจผลเดิมก่อนส่งซ้ำ โดยผลแจ้งเตือนแยกจากสถานะธุรกิจ",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx",
+        "be/domain/shared/notify/adapter/gateway.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 6.0,
+        "fe": 3.0,
+        "qa": 3.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาสร้างสัญญาผลลัพธ์กลางและตรวจการส่งซ้ำต่อผู้รับ"
+    },
+    "TECH-02": {
+      "keep_ac": [
+        "ตั้งรอบตรวจครบกำหนดและงานค้าง ใช้คีย์ต่อรอบกันแจ้งซ้ำและคำนวณใหม่เมื่อวันกำหนดเปลี่ยน"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_warranty_alert.go",
+        "be/domain/shared/notify/service.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.0,
+        "fe": 0.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อกลไกกำหนดรอบจากงานประกันและใช้ gateway แจ้งเตือนกลาง"
+    },
+    "TECH-03": {
+      "keep_ac": [
+        "รองรับจอง เบิก แก้จำนวน ยกเลิก และคืนผ่านรหัสธุรกรรมเดิม กระทบยอดผลไม่ทราบก่อนลองใหม่ และคงยอดที่ยืนยันแล้วแยกจากรอบตรวจ",
+        "ส่งจอง เบิก แก้ยอด ยกเลิก คืน และอ่านสถานะจาก Smart Inventory แยกตามธุรกรรม",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/overhaul/usecase/service_part_requisition.go",
+        "be/domain/repair/usecase/service_part_requisition.go",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 7.0,
+        "fe": 3.0,
+        "qa": 4.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาสร้างตัวกระทบยอดและสถานะร่วมสำหรับจองแก้ยอดยกเลิกและคืน"
+    },
+    "TECH-04": {
+      "keep_ac": [
+        "บังคับสิทธิ์บน server ตามรายการ หน่วยงาน บทบาท ผู้ถูกเลือก และสถานะ รวมอนุมัติ ตอบรับ ปฏิเสธและส่งกลับ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/domains/repair/components/confirm-approval-modal.tsx",
+        "fe/src/domains/maintenance/components/travel-plan/travel-approval-modals.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 4.0,
+        "fe": 1.5,
+        "qa": 2.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ใช้ middleware และตัวแก้สิทธิ์เดิมพร้อมทดสอบสิทธิ์ระดับรายการและขั้นงาน"
+    },
+    "TECH-06": {
+      "keep_ac": [
+        "คำขอเดิมส่งซ้ำได้ผลเดิมและการแก้ด้วยข้อมูลเก่าถูกปฏิเสธพร้อมเปิดข้อมูลล่าสุดโดยไม่เขียนทับ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/close-job-page.tsx",
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "be/e2e/"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 1.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจพฤติกรรมพร้อมกันและป้องกันการเขียนข้อมูลทับ"
+    },
+    "TECH-08": {
+      "keep_ac": [
+        "ส่ง ถอน และเปลี่ยนผู้ลงนามในคำขอเดียวกันตามสิทธิ์ ลิงก์เดิมใช้ไม่ได้และคงหลักฐานฉบับเดิม"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/repair/components/repair-detail/repair-vehicle-return-container.tsx",
+        "fe/src/domains/appointment/components/appointment-response/appointment-response-detail.tsx",
+        "be/domain/platform/auth/adapter/http/middleware.go",
+        "fe/src/domains/maintenance/components/vehicle-job/sign-request-page.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 1.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อรูปแบบคำขอเดิมสำหรับส่งถอนเปลี่ยนผู้ลงนามและยกเลิกสิทธิ์ของลิงก์เก่า"
+    },
+    "TECH-11": {
+      "keep_ac": [
+        "ลงทะเบียนผลตรวจจาก Overhaul และบำรุงรักษาใน ปจ.2 และเปิดใบซ่อมจากผลไม่ผ่านหรือระงับด้วยลิงก์ต้นทางและการกันซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "fe/src/domains/overhaul/components/safety-inspection-page.tsx",
+        "fe/src/domains/maintenance/components/safety-inspection/registry/registry-upload-modal.tsx",
+        "fe/src/domains/repair/components/repair-request-orchestrator.tsx"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 3.5,
+        "fe": 1.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาตรวจการลงทะเบียน ปจ.2 และการส่งต่องานซ่อมโดยไม่สร้างซ้ำ"
+    },
+    "TECH-12": {
+      "keep_ac": [
+        "ใช้หัวท้าย ฟอนต์ไทยและทางดาวน์โหลด PDF ร่วมกัน โดยเอกสารแต่ละชนิดยังใช้แบบที่ กฟภ. กำหนด"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/platform/pdfprint/pdfprint.go",
+        "be/domain/repair/adapter/http/pdf_report.go",
+        "be/domain/overhaul/usecase/service_report.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 2.0,
+        "fe": 1.0,
+        "qa": 2.0,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "ต่อเครื่องมือสร้าง PDF และชุดฟอนต์ไทยเดิมให้ใช้แม่แบบ กฟภ. ร่วมกัน"
+    },
+    "TECH-14": {
+      "keep_ac": [
+        "ต่อ PEA Life, PEA Work-D, SMS และ Push PWA ทาง adapter แยกช่อง เก็บผลรายผู้รับและช่องทาง และรอ contract ของ กฟภ.",
+        "ใช้สถานะร่วม TECH-01/TECH-03 ที่จุดเรียกเดิมครบห้าผลลัพธ์ สำเร็จ / ล้มแล้วลองใหม่ได้ / ล้มแล้วต้องแก้ก่อน / กำลังดำเนินการ / ยังยืนยันผลไม่ได้ และตรวจผลเดิมก่อนส่งธุรกรรมซ้ำ"
+      ],
+      "defer": [],
+      "reuse": [
+        "be/domain/shared/notify/service.go",
+        "fe/src/app/manifest.ts",
+        "fe/src/utils/httpError.ts",
+        "fe/src/domains/overhaul/components/dashboard/shared.tsx",
+        "be/domain/shared/notify/adapter/gateway.go"
+      ],
+      "ux_new": false,
+      "md": {
+        "be": 6.0,
+        "fe": 3.0,
+        "qa": 3.5,
+        "ba": 0.0,
+        "ux": 0.0,
+        "doc": 0.0
+      },
+      "note": "คงเวลาต่อ adapter PEA Life Work-D SMS และ Push ตามสัญญาของแต่ละช่องทาง"
+    }
+  },
+  "totals": {
+    "P0_before": 237.0,
+    "P0_after": 216.0,
+    "P1_before": 786.0,
+    "P1_after": 678.0,
+    "by_role_after": {
+      "be": 288.0,
+      "fe": 193.5,
+      "qa": 224.0,
+      "ba": 122.0,
+      "ux": 34.0,
+      "doc": 32.5
+    }
+  },
+  "shared": [
+    "ฐานประมาณการ 14/12 ใช้ MD รายบทบาทจาก schedule.json ทั้งก่อนและหลังสำหรับ P0/P1 ชุดเดียวกัน 169 บัตร ตัด TECH-05 ทั้งสองยอดและให้ MT-06 ส่งขอบเขตรวมตาม overrides.json โดย BA 2 คนรับทั้ง BA และ UX, Dev 8 คนใช้ร่วมระหว่าง BE/FE, QA 2 คน, PM 1 คน โดย MD ยังไม่ใช่วันส่งมอบ",
+    "ชื่อและขอบเขตตามบัตรปัจจุบันและ overrides.json ยังใช้เดิม โดย AC/EC อ้างเลขภายในบัตรตาม snapshot cards-full และบรรทัด defer เป็นข้อเสนอ CR ที่ต้องยืนยันกับเจ้าของก่อนตัดจาก AC ที่ใช้งาน และ [] คือไม่มีรายการย้ายที่เสนอ โดย OQ/มติค้างและเงื่อนไขคู่ระบบยังมีผล",
+    "TECH-01 สร้างสัญญาสถานะภายนอกและส่วนแสดงผล/ลองใหม่ร่วมที่ต่อจาก be/domain/shared/notify/service.go, fe/src/utils/httpError.ts และ fe/src/domains/overhaul/components/dashboard/shared.tsx ส่วน TECH-03 ใช้และต่อยอดเป็นการติดตามธุรกรรม Smart Inventory ในส่วนเดียวกัน โดยฝังในจอเดิมและจำลองครบห้าผลลัพธ์ด้วย Mock · Prototype ที่จุดเรียกจริง",
+    "TECH-01 รับผิดชอบสถานะส่งต่อผู้รับ, TECH-02 รับผิดชอบงานตามเวลา, TECH-03 รับผิดชอบเลขอ้างอิงและกระทบยอด, TECH-14 รับผิดชอบ adapter ของ PEA Life, PEA Work-D, SMS และ Push PWA และ MT-06 ใช้สัญญากลางกับ HR และ RP-06 ใช้ซ้ำพร้อมผล UserHub แยก",
+    "จัดส่งสัญญาสถานะ/ส่วนแสดงผลพื้นฐานกับ TECH-01 ใน P0 และจัดลำดับงาน TECH-03 ก่อนบัตรที่ต้องใช้การกระทบยอดจริง โดยประเมินวันรวมใหม่เมื่อยืนยันคิวและสัญญาคู่ระบบ",
+    "TECH-04 ต่อยอดสิทธิ์ระดับรายการและขั้นงานจาก middleware เดิม ส่วน TECH-06 รับผิดชอบกันคำขอซ้ำและข้อมูลเก่า ส่วน TECH-08 ใช้รูปแบบส่ง ถอน เปลี่ยนผู้ลงนามเดียวกัน และ TECH-11 ใช้รหัสต้นทางเดียวสำหรับส่งผลเข้า ปจ.2 และเปิดงานซ่อม",
+    "TECH-12 ต่อยอดแม่แบบ PDF หัวท้ายและฟอนต์ไทยตามแบบ กฟภ. จาก be/domain/platform/pdfprint/pdfprint.go ส่วนแบบอนุมัติ/ส่งกลับและแนบไฟล์ใช้คอมโพเนนต์เดิม และจำนวนเงินใช้ packages/rules/currency.mjs",
+    "QA ใช้ Test Case Matrix เดียว ทดสอบทางสำเร็จ ทางปฏิเสธ/ส่งกลับ และแต่ละจุดเชื่อมที่เกี่ยวข้อง พร้อมทดสอบห้าผลลัพธ์ครบที่คอมโพเนนต์และ adapter กลาง แล้วตรวจสัญญาและความเสี่ยงเฉพาะของจุดเรียกแต่ละบัตร รวมสิทธิ์และการกันเขียนซ้ำเมื่อกระทบข้อมูล",
+    "เอกสารส่งมอบใช้ทะเบียนข้อกำหนด Flow และหลักฐานเดิมของ Hub/ต้นแบบที่ผ่านการตรวจรุ่นกับข้อมูลส่งจริง ใช้แม่แบบ กฟภ. และส่งเอกสารภาษาไทยตามรูปแบบที่กำหนด รวมต้นฉบับและ PDF ของส่วนที่ 3 และ Figma Hi-Fi ฉบับแก้ไขได้ตาม JO-59 โดยผลทดสอบและหลักฐานตรวจรับใช้รุ่นเดียวกับที่ส่งจริง",
+    "พาธ fe/ และ be/ อ้างราก snapshot ที่ให้มา ส่วนพาธอื่นอ้างราก vms-plus-workspace โดยการอ้างไฟล์เป็นจุดนำโค้ดหรือรูปแบบกลับมาใช้และต้องตรวจ component/variant กับ Figma ล่าสุดก่อนออกแบบ"
+  ]
+}
