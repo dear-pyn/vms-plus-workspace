@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปยานพาหนะจากแจ้งเตือน · ต้นแบบ</title>
+<!--
+  ต้นแบบ (draft r1 · 15/12/2569) — ลิงก์แจ้งเตือน Overhaul สำหรับผู้เกี่ยวข้องที่ไม่มีสิทธิ์เห็นแผน
+  สถานะ: pending (ยังไม่ผ่านการยืนยันของเจ้าของงาน) · ข้อมูลทั้งหมดเป็นข้อมูลสมมติ ไม่ใช่ข้อมูลจริง
+  หลักฐานโค้ด: maintain-d-be origin/main fe995c3 domain/shared/notify/links.go · maintain-d-fe origin/main 85751243
+  finish-job-detail-view.tsx (ส่วนแสดงผลที่นำกลับมาใช้) · vehicles/[vehicleId]/layout.tsx (KobkOnlyGuard)
+  เงินในไฟล์นี้จัดรูปแบบตาม packages/rules/currency.mjs (1,000.00) — ไฟล์เปิดแบบ file:// จึงเขียนฟังก์ชันสั้นในไฟล์แทน import
+-->
+<style>
+:root{--brand:#a80689;--brand2:#cf07aa;--tint:#fff5fd;--tint2:#fed8f6;--line:#eaecf0;--text:#161b26;--muted:#475467;--soft:#667085;--ok:#067647;--ok-bg:#ecfdf3;--warn:#93370d;--warn-bg:#fffaeb;--bad:#b42318;--bad-bg:#fef3f2;--info:#175cd3;--info-bg:#eff8ff}
+*{box-sizing:border-box}body{margin:0;background:#f9fafb;color:var(--text);font:15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.top{background:white;border-bottom:1px solid var(--line)}.top div{max-width:1320px;margin:auto;padding:14px 24px;display:flex;gap:12px;align-items:center}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--brand);color:white;display:grid;place-items:center;font-weight:800}
+.wrap{max-width:1320px;margin:auto;padding:22px 24px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:16px;border-left:4px solid var(--brand);padding-left:9px;margin-bottom:10px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.notices{display:grid;gap:8px}
+.notice{text-align:left;border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px;color:var(--text)}
+.notice[aria-pressed=true]{border-color:var(--brand);background:var(--tint)}
+.notice b{display:block}.notice .who{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.t-new{background:var(--tint2);color:var(--brand)}.t-old{background:var(--ok-bg);color:var(--ok)}.t-kobk{background:#f2f4f7;color:var(--muted)}
+.ctl{display:grid;gap:8px;margin-top:6px}.ctl label{display:flex;gap:8px;align-items:center}.ctl input{accent-color:var(--brand);width:17px;height:17px}
+.seg{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;flex-wrap:wrap}.seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:14px}.seg [aria-pressed=true]{background:var(--tint);color:var(--brand);font-weight:700}
+.map{width:100%;border-collapse:collapse;font-size:13px}.map td,.map th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.count{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.count div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.count b{font-size:22px;display:block}
+.screen{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f2f4f7;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.bar code{background:white;border:1px solid var(--line);border-radius:6px;padding:2px 8px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.page{padding:24px 28px 32px;display:flex;flex-direction:column;gap:18px}
+.crumb{font-size:14px;color:var(--soft)}.crumb a{color:var(--soft);text-decoration:none}
+.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.title h1{font-size:26px}
+.badge{display:inline-flex;align-items:center;border:1px solid var(--tint2);background:var(--tint);color:#74045f;border-radius:7px;padding:2px 9px;font-size:14px;font-weight:600}
+.why{display:flex;gap:10px;background:var(--info-bg);color:#1849a9;border-radius:10px;padding:10px 14px;font-size:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.steps span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}.steps .done{background:var(--ok-bg);border-color:#abefc6;color:var(--ok)}.steps .cur{background:var(--tint);border-color:var(--brand);color:var(--brand);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.sec h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:14px}.kv dt{color:var(--soft)}.kv dd{margin:0}
+.empty{color:var(--soft);font-size:14px;background:#f9fafb;border-radius:8px;padding:10px 12px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
+.bar100{height:8px;background:#f2f4f7;border-radius:9px;overflow:hidden;margin:6px 0 10px}.bar100 i{display:block;height:100%;background:var(--brand2)}
+.doc{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;margin-bottom:6px}.doc a{color:var(--brand);text-decoration:none;font-weight:600}
+.new{font-size:11px;font-weight:700;color:var(--brand);background:var(--tint2);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.pend{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 20px}
+.btn{border:1px solid #d0d5dd;background:white;border-radius:8px;padding:8px 14px;font-weight:600;color:var(--text)}.btn.pri{background:var(--brand);border-color:var(--brand);color:white}
+.skel{background:linear-gradient(90deg,#f2f4f7,#eaecf0,#f2f4f7);border-radius:10px;height:120px}
+.old{border:1px dashed #d0d5dd;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.note{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+@media (max-width:960px){.wrap{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.kv{grid-template-columns:120px 1fr}}
+</style>
+
+<div class="top"><div><span class="logo">V+</span><div><b>สรุปยานพาหนะจากแจ้งเตือน Overhaul</b><div class="muted small">ต้นแบบ r1 · 15/12/2569 · ร่าง ยังไม่ยืนยัน · ข้อมูลสมมติทั้งหมด</div></div></div></div>
+
+<div class="wrap">
+  <aside style="display:grid;gap:16px">
+    <section class="panel">
+      <h2>ต้องมีกี่หน้า</h2>
+      <div class="count">
+        <div><b>1</b><span class="small">หน้าใหม่ "สรุปยานพาหนะ"</span></div>
+        <div><b>2</b><span class="small">หน้าเดิมที่ใช้ได้แล้ว (ตอบนัด · ลงนาม)</span></div>
+      </div>
+      <p class="small muted">หน้า step ของ กบค. ใช้ต่อตามเดิมสำหรับ กบค. เท่านั้น</p>
+    </section>
+
+    <section class="panel">
+      <h2>กดแจ้งเตือนเพื่อดูปลายทาง</h2>
+      <div class="notices" id="notices"></div>
+    </section>
+
+    <section class="panel">
+      <h2>จำลองสถานะ</h2>
+      <div class="ctl">
+        <div class="seg" id="mode" role="group" aria-label="สถานะการโหลด">
+          <button data-m="ok" aria-pressed="true">โหลดสำเร็จ</button>
+          <button data-m="loading">กำลังโหลด</button>
+          <button data-m="error">โหลดไม่สำเร็จ</button>
+          <button data-m="denied">ไม่ใช่ผู้เกี่ยวข้อง</button>
+        </div>
+        <label><input type="checkbox" id="price" checked> แสดงราคาอะไหล่ให้ผู้เกี่ยวข้อง <span class="pend">รอมติ</span></label>
+      </div>
+    </section>
+  </aside>
+
+  <main class="screen">
+    <div class="bar"><span>ลิงก์</span><code id="url"></code></div>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<script>
+const money = n => n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const STEPS = ["นัดรับยานพาหนะ","ส่งมอบ","เบิกอะไหล่","ติดตามงาน","ตรวจสภาพ","นัดคืน/รับคืน","ปิดงาน"];
+
+const VEHICLE = {plate:"1กข 2345 นครราชสีมา", brand:"ISUZU NPR", type:"รถกระเช้า 12 เมตร", owner:"กฟส.ตัวอย่าง 1", mileage:"84,210 กม.", hours:"3,120 ชม."};
+const VENDOR = {name:"อู่ตัวอย่าง จำกัด", phone:"0-4400-0000", contract:"01/12/2569 – 28/02/2570"};
+const LOGS = [
+  {d:"05/12/2569",p:20,t:"ถอดเครื่องยนต์ ตรวจสภาพ"},
+  {d:"15/12/2569",p:60,t:"เปลี่ยนชุดคลัตช์ ซ่อมระบบไฮดรอลิก"},
+  {d:"10/01/2570",p:100,t:"ประกอบและทดสอบเสร็จ"}];
+const PARTS = [{n:"ชุดคลัตช์",q:1,u:6400},{n:"ซีลไฮดรอลิก",q:4,u:350},{n:"น้ำมันไฮดรอลิก 20 ลิตร",q:2,u:1850}];
+
+// stage = ขั้นปัจจุบัน (1–7) · data ที่มีจริง ณ ตอนที่แจ้งเตือนถูกส่ง
+const NOTICES = [
+  {id:"r01", code:"R-01 / R-02", name:"นัดรับ/คืนยานพาหนะ", who:"ผู้ประสานงานนัด", kind:"old-appt", url:"/overhaul-utility-vehicle/appointment-response/<นัด>"},
+  {id:"hsr", code:"ลงนามส่งมอบ", name:"ขอให้ลงนามใบส่งมอบ", who:"ผู้ลงนาม (ผู้ส่งมอบ/ผู้รับมอบ)", kind:"old-sign", url:"/overhaul-utility-vehicle/handover-sign/<คำขอลงนาม>"},
+  {id:"r01n", code:"R-01 ไม่มีนัด", name:"รับยานพาหนะเข้าอู่โดยไม่มีนัด", who:"ผู้ประสานงานรับยานพาหนะ", kind:"new", stage:1, role:"ผู้ประสานงานรับยานพาหนะ", intake:"02/12/2569"},
+  {id:"r06", code:"R-06", name:"อู่รับยานพาหนะแล้ว", who:"ผู้ส่งมอบ · ผู้รับมอบ", kind:"new", stage:3, role:"ผู้ส่งมอบยานพาหนะ", intake:"02/12/2569", handover:true},
+  {id:"r07", code:"R-07 ไม่มีนัด", name:"รับยานพาหนะคืนโดยไม่มีนัด", who:"ผู้ประสานงานคืนยานพาหนะ", kind:"new", stage:7, role:"ผู้ประสานงานคืนยานพาหนะ", intake:"02/12/2569", handover:true, logs:3, docs:true, ret:"12/01/2570"},
+  {id:"r09", code:"R-09", name:"อนุมัติปิดงานแล้ว", who:"ผู้เกี่ยวข้องในหน่วยงาน", kind:"new", stage:8, role:"ผู้รับมอบยานพาหนะ", intake:"02/12/2569", handover:true, logs:3, docs:true, ret:"12/01/2570", done:true},
+  {id:"kobk", code:"R-03 · R-09 · R-10", name:"แจ้ง กบค. / ผู้ดูแลเขต", who:"กบค. · ผู้ดูแลเขต", kind:"kobk", url:"/overhaul-utility-vehicle/<แผน>/... (เดิม)"},
+];
+
+let cur = "r06", mode = "ok";
+const $ = s => document.querySelector(s);
+
+function renderNotices(){
+  $("#notices").innerHTML = NOTICES.map(n=>{
+    const tag = n.kind==="new" ? '<span class="tag t-new">หน้าใหม่</span>' : n.kind==="kobk" ? '<span class="tag t-kobk">เดิม</span>' : '<span class="tag t-old">ใช้ได้แล้ว</span>';
+    return `<button class="notice" data-id="${n.id}" aria-pressed="${n.id===cur}">${tag}<b>${n.code} · ${n.name}</b><span class="who">ผู้รับ: ${n.who}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".notice").forEach(b=>b.onclick=()=>{cur=b.dataset.id;render();});
+}
+
+function sec(title, body, extra=""){return `<section class="sec"><h3><span>${title}</span>${extra}</h3>${body}</section>`;}
+const empty = t => `<div class="empty">${t}</div>`;
+
+function summaryPage(n){
+  const showPrice = $("#price").checked;
+  const url = "/overhaul-utility-vehicle/vehicles/&lt;รถใน Purchase Order&gt;/summary";
+  $("#url").innerHTML = url;
+  const crumb = `<div class="crumb"><a href="#">หน้าแรก</a> / สรุปยานพาหนะ</div>`;
+  if(mode==="loading") return crumb + `<div class="skel"></div><div class="grid"><div class="skel"></div><div class="skel"></div></div>`;
+  if(mode==="error") return crumb + `<div class="center"><h2>โหลดข้อมูลยานพาหนะไม่สำเร็จ</h2><p class="muted">ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง</p><button class="btn pri">ลองใหม่</button></div>`;
+  if(mode==="denied") return crumb + `<div class="center"><h2>ไม่พบข้อมูลยานพาหนะ</h2><p class="muted">คุณไม่ได้เป็นผู้เกี่ยวข้องกับยานพาหนะคันนี้ หรือยานพาหนะถูกนำออกจากงานแล้ว</p><button class="btn">กลับหน้าแรก</button></div><p class="note">ใช้ข้อความเดียวกันทั้ง "ไม่มีสิทธิ์" และ "ไม่มีข้อมูล" (BE ตอบ 404) เพื่อไม่บอกว่ายานพาหนะคันนี้มีอยู่</p>`;
+
+  const stage = n.stage;
+  const status = n.done ? "ปิดงานแล้ว" : `ขั้น ${stage} จาก 7 · ${STEPS[stage-1]}`;
+  const steps = STEPS.map((s,i)=>{const k=i+1; const c = (n.done||k<stage)?"done":k===stage?"cur":""; return `<span class="${c}">${k}. ${s}</span>`;}).join("");
+  const logs = LOGS.slice(0, n.logs||0);
+  const pct = logs.length ? logs[logs.length-1].p : 0;
+
+  const vehicle = sec("ข้อมูลยานพาหนะ", `<dl class="kv"><dt>ทะเบียน</dt><dd>${VEHICLE.plate}</dd><dt>ยี่ห้อ/รุ่น</dt><dd>${VEHICLE.brand}</dd><dt>ประเภท</dt><dd>${VEHICLE.type}</dd><dt>หน่วยงานเจ้าของ</dt><dd>${VEHICLE.owner}</dd><dt>เลขไมล์</dt><dd>${VEHICLE.mileage}</dd><dt>ชั่วโมงทำงาน</dt><dd>${VEHICLE.hours}</dd></dl>`);
+  const vendor = sec("ศูนย์บริการ", `<dl class="kv"><dt>ชื่อ</dt><dd>${VENDOR.name}</dd><dt>โทร</dt><dd>${VENDOR.phone}</dd><dt>ระยะสัญญา</dt><dd>${VENDOR.contract}</dd></dl>`);
+  const dates = sec("วันรับ–คืนยานพาหนะ", `<dl class="kv"><dt>วันที่อู่รับยานพาหนะ</dt><dd>${n.intake||"-"}</dd><dt>วันที่รับยานพาหนะคืน</dt><dd>${n.ret||"ยังไม่คืน"}</dd></dl>`);
+  const people = sec("ผู้เกี่ยวข้อง", `<dl class="kv"><dt>ผู้ประสานงานรับ</dt><dd>ผู้ประสานงาน ก</dd><dt>ผู้ส่งมอบ</dt><dd>${n.handover?"ผู้ส่งมอบ ข":"-"}</dd><dt>ผู้รับมอบ</dt><dd>${n.handover?"ผู้รับมอบ ค":"-"}</dd><dt>ผู้ประสานงานคืน</dt><dd>${n.ret?"ผู้ประสานงาน ก":"-"}</dd></dl>`, '<span class="new">เพิ่มใหม่ · รอมติ</span>');
+  const progress = sec("ความคืบหน้างานซ่อม", logs.length ? `<div class="small muted">ล่าสุด ${pct.toFixed(1)}%</div><div class="bar100"><i style="width:${pct}%"></i></div><table class="t"><tr><th>วันที่</th><th class="n">%</th><th>รายละเอียด</th></tr>${logs.map(l=>`<tr><td>${l.d}</td><td class="n">${l.p.toFixed(1)}%</td><td>${l.t}</td></tr>`).join("")}</table>` : empty("ยังไม่มีบันทึกความคืบหน้า"));
+  const docs = sec("เอกสารตรวจสภาพ", n.docs ? `<div class="doc"><span>ผลตรวจสภาพก่อนส่งคืน.pdf</span><a href="#">ดู</a></div><div class="doc"><span>ภาพสภาพยานพาหนะ (6 ภาพ)</span><a href="#">ดู</a></div>` : empty("ยังไม่มีเอกสารตรวจสภาพ"));
+  const work = sec("งานที่ดำเนินการและการรับประกัน", n.done ? `<p style="margin-bottom:8px">เปลี่ยนชุดคลัตช์ ซ่อมระบบไฮดรอลิกบูม ทดสอบยกครบรอบ</p><dl class="kv"><dt>รับประกัน</dt><dd>6 เดือน หรือ 10,000 กม.</dd><dt>หมายเหตุ</dt><dd>-</dd></dl>` : empty("ยังไม่ปิดงาน"));
+  const total = PARTS.reduce((s,p)=>s+p.q*p.u,0);
+  const parts = sec("อะไหล่ที่ใช้", n.done ? `<table class="t"><tr><th>รายการ</th><th class="n">จำนวน</th>${showPrice?'<th class="n">ราคาต่อหน่วย</th><th class="n">รวม (บาท)</th>':""}</tr>${PARTS.map(p=>`<tr><td>${p.n}</td><td class="n">${p.q}</td>${showPrice?`<td class="n">${money(p.u)}</td><td class="n">${money(p.q*p.u)}</td>`:""}</tr>`).join("")}${showPrice?`<tr><td colspan="3"><b>รวม</b></td><td class="n"><b>${money(total)}</b></td></tr>`:""}</table>` : empty("ยังไม่มีรายการอะไหล่"), '<span class="pend">ราคา: รอมติ</span>');
+
+  return crumb +
+    `<div class="title"><h1>${VEHICLE.plate}</h1><span class="badge">${status}</span><span class="new">สถานะ: เพิ่มใหม่</span></div>` +
+    `<div class="why">คุณเห็นหน้านี้เพราะเป็น${n.role}ของยานพาหนะคันนี้ หน้านี้ใช้ดูข้อมูลอย่างเดียว</div>` +
+    `<div class="steps" aria-label="ขั้นตอน (ดูอย่างเดียว กดไม่ได้)">${steps}</div>` +
+    `<div class="grid"><div class="col">${work}${vendor}${dates}${progress}${parts}</div><div class="col">${vehicle}${people}${docs}</div></div>` +
+    `<p class="note">ไม่มี: เลขแผน · เลข Purchase Order · ยานพาหนะคันอื่น · ปุ่มใด ๆ · การกดย้อนไปขั้นก่อนหน้า · ส่วนที่ติด "เพิ่มใหม่" ไม่มีใน FinishJobDetailView ตอนนี้ (BE ต้องส่งเพิ่ม)</p>`;
+}
+
+function oldPage(n){
+  $("#url").textContent = n.url;
+  if(n.kind==="old-appt") return `<div class="old"><span class="tag t-old">หน้าเดิม · ไม่ต้องแก้</span><h2>รายละเอียดนัดหมาย</h2><p class="muted">ผู้ประสานงานของนัดเปิดดูและกดตอบรับหรือปฏิเสธได้แล้ว (BE 51825b6 · เทสบน UAT 15/12/2569 TC-01–03)</p><div style="display:flex;gap:8px"><button class="btn">ปฏิเสธ</button><button class="btn pri">ตอบรับ</button></div><p class="note">ข้อสังเกต: หน้านี้ยังแสดงเลขแผนและชื่อแผน ถ้าไม่ต้องการให้เห็นแผนเลย ต้องแก้เพิ่ม (รอมติ)</p></div>`;
+  if(n.kind==="old-sign") return `<div class="old"><span class="tag t-old">หน้าเดิม · ไม่ต้องแก้</span><h2>ลงนามใบส่งมอบยานพาหนะ</h2><p class="muted">ผู้ลงนามเปิดและลงนามได้แล้ว (เทสบน UAT 15/12/2569 TC-08)</p><div><button class="btn pri">ลงนาม</button></div></div>`;
+  return `<div class="old"><span class="tag t-kobk">หน้าเดิม · ไม่ต้องแก้</span><h2>หน้าแผน / หน้า step ของยานพาหนะ</h2><p class="muted">กบค. เปิดได้ทุกแผน · ผู้ดูแลเขตเปิดได้เมื่อยานพาหนะอยู่ในเขตตัวเอง (ยังไม่ได้เทสกับ R-09)</p><p class="note">หน้า step 1–7 อยู่หลังด่าน KobkOnlyGuard เปิดได้เฉพาะ กบค. จึงใช้เป็นปลายทางของผู้เกี่ยวข้องไม่ได้</p></div>`;
+}
+
+function render(){
+  renderNotices();
+  const n = NOTICES.find(x=>x.id===cur);
+  $("#page").innerHTML = n.kind==="new" ? summaryPage(n) : oldPage(n);
+}
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+$("#price").onchange = render;
+render();
+</script>
+</html>
