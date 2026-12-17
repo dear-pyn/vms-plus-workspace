@@ -74,6 +74,8 @@
 .gp-row-m{display:flex;flex-direction:column;min-width:0}
 .gp-row-s{font-size:12px}
 .gp-row-w{font-size:12px;color:var(--warning-700)}
+.gp-row-j{font-size:12px;color:var(--gray-700);display:flex;flex-direction:column;gap:1px}
+.gp-row-j b{font-weight:600;color:var(--brand-900)}
 .gp-toc{display:flex;flex-wrap:wrap;gap:6px}
 .gp-toc button{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--gray-300);background:var(--white);color:var(--gray-700);cursor:pointer;min-height:32px}
 .gp-toc button:hover{border-color:var(--brand-900);color:var(--brand-900)}
@@ -128,7 +130,7 @@
     const dl = el('dl',{},[
       el('dt',{text:'ทำอะไรกับ FLO'}), el('dd',{},[ACT[c.action]||'-', c.target?' · ':'', c.target?el('a',{href:FLO(c.target),target:'_blank',rel:'noopener',text:c.target}):null]),
       el('dt',{text:'ชื่อใน FLO'}), el('dd',{text:(c.type?c.type+' · ':'')+(c.flo_title||'-')}),
-      el('dt',{text:'อ้างอิง JO1'}), el('dd',{text:c.jo&&c.jo!=='-'?c.jo:'ไม่อยู่ใน JO1 (ต้องหามติ)'}),
+      el('dt',{text:'อ้างอิง JO1'}), el('dd',{},(c.joItems||[]).length ? c.joItems.map(j=>el('div',{},[el('b',{text:j.ref+' '}),j.text])) : [c.jo&&c.jo!=='-'?c.jo:'ไม่อยู่ใน JO1 (ต้องหามติ)']),
       el('dt',{text:'ต้องทำไหม'}), el('dd',{},[el('b',{text:bucketLabel(r.tier)})]),
       el('dt',{text:'เหตุผล'}), el('dd',{text:r.why||'-'}),
       el('dt',{text:'MD'}), el('dd',{text:'BE '+(mdx.be||0)+' · FE '+(mdx.fe||0)+' · QA '+(mdx.qa||0)+' · BA '+(mdx.ba||0)+' · Design '+(mdx.ux||0)+' · เอกสาร '+(mdx.doc||0)+' = '+tot+(mdx.risk?' · เสี่ยง '+mdx.risk:'')}),
@@ -162,6 +164,13 @@
   const mdTot = r => { const m=r.md||(byId[r.id]||{}).md||{}; return Math.round(['be','fe','qa','ba','ux','doc'].reduce((a,k)=>a+(+m[k]||0),0)*10)/10; };
   const OPEN = {};
   function go(id){ const n=document.getElementById(id); if(!n) return; if(n.tagName==='DETAILS'){ n.open=true; OPEN[id]=true; } n.scrollIntoView({behavior:'smooth',block:'start'}); }
+  function joLine(c){
+    const it=c.joItems||[];
+    if(!it.length) return el('span',{class:'gp-row-j'},[el('span',{text:c.jo&&c.jo!=='-'?'ใบสั่งงาน '+c.jo:'ไม่อยู่ในใบสั่งงาน JO1'})]);
+    const k=it.slice(0,3).map(j=>el('span',{},[el('b',{text:'ใบสั่งงาน '+j.ref+' '}),j.text]));
+    if(it.length>3) k.push(el('span',{class:'muted',text:'และอีก '+(it.length-3)+' ข้อ'}));
+    return el('span',{class:'gp-row-j'},k);
+  }
   function row(r){
     const c=byId[r.id], f=floAct(c), dm=DOM[c.domain]||['-','#64748b'], bl=r.baseline||{};
     const when = r.start ? th(r.start)+' – '+th(r.qaEnd||r.end) : (bl.start ? 'แผนเดิม '+th(bl.start)+' – '+th(bl.qaEnd||bl.end) : '');
@@ -169,7 +178,7 @@
     const why = ['P3','none','other','P2'].includes(r.tier) && r.why ? r.why.split(' · ')[0] : '';
     const b=el('button',{class:'gc-row gp-row',type:'button',style:'--dc:'+dm[1],title:'กดเพื่อดูเนื้อการ์ดเต็ม'},[
       el('span',{class:'mono',text:c.id}),
-      el('span',{class:'gp-row-m'},[el('span',{text:c.title.replace(/^\[[^\]]+\]\s*/,'')}),el('span',{class:'muted gp-row-s',text:meta}),why?el('span',{class:'gp-row-w',text:'ทำไม: '+why}):null]),
+      el('span',{class:'gp-row-m'},[el('span',{text:c.title.replace(/^\[[^\]]+\]\s*/,'')}),el('span',{class:'muted gp-row-s',text:meta}),joLine(c),why?el('span',{class:'gp-row-w',text:'ทำไม: '+why}):null]),
       el('span',{class:'pill '+f[0],text:f[1]})]);
     b.addEventListener('click',()=>open(r.id)); return b;
   }

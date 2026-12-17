@@ -51,6 +51,26 @@ for m in ov.get('merge', []):
     bm['note'] = (bm.get('note', '') + ' · รวม ' + m['from'] + ': ' + am.get('note', '')).strip(' ·')
     if a.get('jo') and a['jo'] != '-' and (b.get('jo') or '-') == '-': b['jo'] = a['jo']
 cards = [c for c in cards if c['id'] not in merged]
+# ข้อความในใบสั่งงาน JO1 ต่อการ์ด (เจ้าของงานสั่ง 17/12: ไม่ต้องกดเข้าไปดู)
+cov0 = J('jo1-coverage.json', [])
+head = {}
+for ln in open(os.path.join(D, 'jo1-official.txt')).read().splitlines():
+    r = re.match(r'^\s*(7(?:\.\d+)+)\s+(.+?)\s*$', ln)
+    if r and r.group(1) not in head:
+        head[r.group(1)] = re.sub(r'\s*(มีรายละเอียด|ดังนี้|ดังต่อไปนี้).*$', '', r.group(2)).strip(' ,')
+covtext = {x['ref']: x['text'] for x in cov0}
+for c in cards:
+    ids = {c['id']} | {f for f, t in merged.items() if t == c['id']}
+    it = [{'ref': x['ref'], 'text': x['text']} for x in cov0 if ids & set(x['cards'])]
+    if not it and (c.get('jo') or '-') != '-':
+        refs = list(dict.fromkeys(re.findall(r'7(?:\.\d+)+', c['jo'])))
+        it = [{'ref': r, 'text': head[r]} for r in refs if r in head]
+        if not refs:
+            k = re.sub(r'^JO1\s*', '', c['jo']).strip()
+            if k in covtext: it = [{'ref': k, 'text': covtext[k]}]
+            elif k in head: it = [{'ref': k, 'text': head[k]}]
+        if 'ยกเลิก' in c['jo']: it = [dict(x, text=x['text'] + ' (ยกเลิก)') for x in it]
+    c['joItems'] = it
 for c in cards:
     if 'md' in c: c['md']['deps'] = sorted({merged.get(d, d) for d in c['md'].get('deps', [])} - {c['id']})
 # การ์ดที่ไม่อยู่ใน JO1 → กลุ่ม "การ์ดอื่น ๆ" (เจ้าของงาน 14/12) · TECH รับเลข JO1 จากการ์ดที่ใช้มัน
@@ -87,7 +107,7 @@ for ln in open(os.path.join(D, 'sa-summary.md')).read().splitlines():
 for ln in open(os.path.join(D, 'ba-summary.md')).read().splitlines():
     r = re.match(r'\*\*(.+?):\*\*\s*(.+)', ln)
     if r: P['safety' if r.group(1).startswith(('ปจ.2', 'B')) else 'maintenance'].append(r.group(1) + ': ' + r.group(2))
-data = {'updated': sys.argv[1] if len(sys.argv) > 1 else '2026-12-14', 'cards': cards,
+data = {'updated': sys.argv[1] if len(sys.argv) > 1 else '2026-12-17', 'cards': cards,
         'paths': [{'domain': k, 'lines': v} for k, v in P.items() if v],
         'schedule': sch, 'coverage': J('jo1-coverage.json', [])}
 from february import february_plan
@@ -151,7 +171,7 @@ paths_js = r"""
             const why = strip((c.detail||[])[2],'ถ้าไม่มี');
             const b = E('button','ep-card'); b.type='button';
             const l1 = E('span','ep-c1'); l1.append(E('span','mono',id), E('span','',' ต้องมี: '+need));
-            const l2 = E('span','ep-c2'); l2.append(E('b','','เพราะ: '), (c.jo&&c.jo!=='-' ? 'ใบสั่งงาน '+c.jo+' กำหนดไว้' : 'ไม่อยู่ในใบสั่งงาน JO1')+(why?' · ถ้าไม่มี: '+why:''));
+            const l2 = E('span','ep-c2'); l2.append(E('b','','เพราะ: '), ((c.joItems||[]).length ? 'ใบสั่งงาน '+c.joItems.slice(0,2).map(j=>j.ref+' “'+j.text+'”').join(' · ')+(c.joItems.length>2?' และอีก '+(c.joItems.length-2)+' ข้อ':'') : c.jo&&c.jo!=='-' ? 'ใบสั่งงาน '+c.jo+' กำหนดไว้' : 'ไม่อยู่ในใบสั่งงาน JO1')+(why?' · ถ้าไม่มี: '+why:''));
             const bk = window.gpBucket?window.gpBucket(id):''; const l3 = E('span','pill '+(/^ต้องทำ/.test(bk)?'success':/^รอตัดสิน/.test(bk)?'warning':'gray'), bk);
             b.append(l1,l2,l3); if (window.gpOpen) b.addEventListener('click',()=>window.gpOpen(id)); r.appendChild(b); });
           ul.appendChild(r);
