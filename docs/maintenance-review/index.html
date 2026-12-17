@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วาระรีวิวบำรุงรักษา</title>
+<meta name="claude:search" content="วาระประชุมรีวิว 90 นาทีของงานบำรุงรักษาตามวาระและตรวจความปลอดภัย ปจ.2 เรียงตามเส้นทางงานตั้งแต่วางแผนจนปิดงาน แต่ละเส้นมีเรื่องเล่า ขั้นตอนพร้อมลิงก์ไปหน้าจริง ต้องเข้าระบบเป็นใคร checklist ข้อกำหนด และคำถามให้ติ๊กคำตอบ คล้ายบทเดโม่หรือ run sheet ของการประชุม">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141018);--ink:light-dark(#1b1320,#f1ecf4);--mute:light-dark(#5f5566,#b8aebf);--line:light-dark(#e6dfea,#352c3b);--soft:light-dark(#f6f1f8,#1e1823);--brand:#5c1670;--brand2:light-dark(#efe3f4,#2a1d31);--g:#1f8a4c;--y:#c98a00;--r:#d0312d;--acc:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+a{color:light-dark(#6a1b82,#e0a8f0)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--brand);color:#fff}
+header a{color:#fff}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;margin:0 0 10px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0}
+h3{font-size:17px;margin:22px 0 8px}
+.sub{color:#e9d6f0;max-width:70ch;margin:0}
+.tl{display:flex;gap:4px;margin-top:28px}
+.seg{flex:var(--m) 1 0;background:#ffffff14;border-radius:10px;padding:10px 10px 12px;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:6px}
+.seg:hover,.seg:focus-visible{background:#ffffff26;outline:2px solid var(--acc)}
+.seg b{font-size:15px;line-height:1.25}
+.seg small{color:#e9d6f0;font-size:13px}
+.mix{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#ffffff22}
+.mix i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:14px;color:#e9d6f0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{padding:8px 12px;border-radius:999px;background:var(--soft);text-decoration:none;font-size:14px;color:var(--ink);flex:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--soft)}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:baseline}
+.time{font-weight:700;color:var(--brand);background:var(--brand2);padding:4px 10px;border-radius:8px;font-size:15px}
+:root[data-theme=dark] .time{color:#e0a8f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .time{color:#e0a8f0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:16px 0 4px}
+.chip{border-radius:8px;padding:5px 10px;font-size:14px;border:1.5px solid;line-height:1.35}
+.chip.g{border-color:var(--g);background:light-dark(#e7f5ec,#13271b)}
+.chip.y{border-color:var(--y);background:light-dark(#fdf3dc,#2b2210)}
+.chip.r{border-color:var(--r);background:light-dark(#fde8e7,#2e1514)}
+.chip code{font-size:12px;color:var(--mute);margin-left:4px}
+.arr{color:var(--mute)}
+.story{border-left:4px solid var(--acc);padding:4px 0 4px 16px;margin:16px 0;max-width:75ch;font-size:16.5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+ol.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.st{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.who{flex:none;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff;margin-top:2px}
+.st p{margin:0}
+.st small{display:block;color:var(--mute);font-size:13px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--brand)}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.jo{display:flex;flex-direction:column}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.q > p{margin:0 0 4px;font-weight:600}
+.q code{font-size:12px;color:var(--mute);font-weight:400}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.warn{background:light-dark(#fde8e7,#2e1514);border:1.5px solid var(--r);border-radius:10px;padding:10px 14px;margin:14px 0}
+.note{color:var(--mute);font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans Thai",sans-serif}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>รีวิวบำรุงรักษาตามวาระ + ปจ.2 กับ กฟภ.</h1>
+  <p class="sub">ประชุม 90 นาที · เล่นบน UAT ตามลำดับงานจริง 5 เส้น · แต่ละเส้นมีเรื่องเล่า ต้องเข้าระบบเป็นใคร ลิงก์ไปหน้าจริง ข้อ JO1 ให้ติ๊ก และคำถามให้ลูกค้าเลือก · ติ๊กแล้วจำไว้ในเบราว์เซอร์เครื่องนี้</p>
+  <div class="tl" id="tl"></div>
+  <div class="legend">
+   <span><i class="dot" style="background:var(--g)"></i>มีในระบบแล้ว (เล่นสด)</span>
+   <span><i class="dot" style="background:var(--y)"></i>มีบางส่วน (เล่นแล้วบอกส่วนที่ขาด)</span>
+   <span><i class="dot" style="background:var(--r)"></i>ยังไม่มี (ถามลูกค้าอย่างเดียว)</span>
+  </div>
+  <p class="legend" style="margin-top:8px">สีมาจากการอ่านโค้ด main ช่วง 9–17/12/2569 ยังไม่ใช่ผลทดสอบ · ยังไม่มีต้นแบบของบำรุงรักษา ทุกลิงก์จึงไปหน้า UAT</p>
+ </div>
+</header>
+<nav class="scroll" id="nav"><a href="#prep">ก่อนเริ่ม</a></nav>
+
+<section class="band" id="prep">
+ <div class="wrap">
+  <div class="head"><span class="time">ก่อนประชุม 15 นาที</span><h2>เตรียมคนและข้อมูลให้พร้อม</h2></div>
+  <h3>เข้าระบบเป็นใคร</h3>
+  <p class="note">วิธีเข้า: เปิด <a href="https://vms-plus-uat.odds.team/maintain-d/identity">หน้าเลือกตัวตน UAT</a> → เลือก persona ที่มีป้ายตามตาราง → ระบบพาไปหน้าแรก แล้วกดลิงก์ในขั้นนั้น · แนะนำเปิดหน้าต่างแยก (โปรไฟล์ Chrome หรือหน้าต่างไม่ระบุตัวตน) ต่อ 1 บทบาท จะได้ไม่ต้องสลับกลางเดโม่ · กรอกชื่อ persona ที่ใช้จริงไว้ในช่อง (จำในเครื่องนี้เท่านั้น)</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>บทบาท</th><th>ป้ายในหน้าเลือกตัวตน</th><th>ทำอะไรในเดโม่</th><th>persona ที่ใช้</th></tr></thead><tbody id="roles"></tbody></table></div>
+  <h3>ข้อมูลเดโม่ (กรอกแล้วลิงก์ในแต่ละขั้นจะพาไปหน้านั้นตรง ๆ)</h3>
+  <div class="grid" id="ids"></div>
+  <h3>Checklist ก่อนเริ่ม</h3>
+  <div class="jo" id="prepck"></div>
+  <div class="warn"><b>ห้ามทำบน UAT</b> · อย่าอนุมัติแผนเดินทางสดถ้า MTD-939 ขึ้น UAT แล้ว เพราะจะส่งเบิกอะไหล่เข้า Smart Inventory จริง ให้ใช้แผนเดินทางที่อนุมัติไว้แล้ว · อย่าเปิดดูชื่อหรือรหัสพนักงานจริงบนจอที่แชร์นานเกินจำเป็น</div>
+ </div>
+</section>
+
+<div id="lines"></div>
+
+<section class="band" id="wrap">
+ <div class="wrap">
+  <div class="head"><span class="time">1:25–1:30</span><h2>สรุปมติก่อนปิดประชุม</h2></div>
+  <p class="note">อ่านทวนคำตอบที่ติ๊กไว้ให้ลูกค้ายืนยัน แล้วกดคัดลอกไปวางในบันทึกประชุม ข้อที่ยังไม่ได้ตอบจะขึ้นว่า "ยังไม่ตอบ"</p>
+  <pre id="sum"></pre>
+  <button id="copy" type="button">คัดลอกสรุป</button> <span class="note" id="copied"></span>
+ </div>
+</section>
+
+<script>
+{
+const B='https://vms-plus-uat.odds.team/maintain-d';
+const M=B+'/maintenance-utility-vehicle';
+const C={k:'#5c1670',a:'#2b6cb0',s:'#8a4b08',o:'#1f7a6d',r:'#7a3e9d',v:'#b03060'};
+const ROLES=[
+ ['k','กบค. (ผู้สร้างแผน)','admin-super · ตำแหน่ง พนักงาน กบค.','สร้างแผน · แผนเดินทาง · เริ่มงานรายคัน · ปิดงาน · แผน ปจ.2 · พิจารณาผล'],
+ ['a','ผู้อนุมัติ','approval-department (หัวหน้าตามสาย HR ของผู้สร้าง ดูชื่อในหน้าแผนช่องผู้อนุมัติ)','อนุมัติ/ส่งกลับ แผนประจำปี แผนเดินทาง แผน ปจ.2'],
+ ['s','ผู้ลงนาม','คนที่ กบค. เลือกตอนส่งขอลงนาม','ลงนาม/ปฏิเสธ ใบตรวจสภาพ'],
+ ['o','ผู้ดูแลรถ','vehicle-user · ตำแหน่ง ผู้ดูแลยานพาหนะ (ต้องตรงกับที่ระบุในแผนเดินทาง)','ดูนัดในปฏิทิน · รับทราบผล · ประเมินงาน'],
+ ['r','กรย. เขต','admin-region หรือ vehicle-user ตำแหน่ง พนักงาน กรย.','ดูแผนเดินทางและผล ปจ.2 ของรถในเขต (อ่านอย่างเดียว)'],
+ ['v','ผู้รับจ้าง ปจ.2','ไม่มีป้ายบทบาท · ตำแหน่ง ผู้รับจ้าง (เข้าแล้วไปหน้าเอกสาร ปจ.2 เอง)','เสนอแผนเดินทาง · บันทึกผลรายเครื่องพร้อมไฟล์']
+];
+const IDS=[['plan','เลขแผนบำรุงรักษาที่อนุมัติแล้ว (planId ใน URL)'],['q','ไตรมาส (เช่น 1)'],['trip','เลขแผนเดินทางที่อนุมัติแล้ว (travelPlanId)'],['veh','รถที่ยังไม่เริ่มงานในแผนเดินทางนั้น (vehicleId)'],['si','เลขแผน ปจ.2 (planId)'],['sitrip','ทริป ปจ.2 (tripId)']];
+const PREP=[
+ 'ครบ 6 บทบาทในตาราง และเปิดหน้าต่างแยกไว้แล้ว',
+ 'มีแผนบำรุงรักษาที่อนุมัติแล้ว 1 แผน มีรถอย่างน้อย 3 คันในไตรมาสเดียวกัน',
+ 'มีแผนเดินทางที่อนุมัติแล้ว 1 แผน: รถ 1 คันยังไม่เริ่ม (เล่นสด) · 1 คันปิดงานแล้ว (ให้ผู้ดูแลรับทราบ)',
+ 'มีแผน ปจ.2 ที่อนุมัติแล้ว + ทริปที่ผู้รับจ้างบันทึกผลแล้วรอพิจารณา',
+ 'build UAT ตรงกับ main ล่าสุด (เช็กเมนูบำรุงรักษาเปิดได้ทุกหน้า)',
+ 'เปิด journey บำรุงรักษาฉบับเต็มไว้อีกแท็บเผื่อลูกค้าถามภาพรวม'
+];
+const u=(p,fb)=>({p,fb});
+const LINES=[
+{id:'m1',t:'0:05–0:20',m:15,code:'M1',name:'แผนประจำปี → อนุมัติ',
+ chips:[['g','สร้างแผน เพิ่มรถ จัดไตรมาส'],['g','อะไหล่รายคันลงตะกร้า (ยังไม่ส่ง Smart Inventory ตามข้อตกลง 09/12)'],['y','ประวัติซ่อมข้ามโมดูล','MT-04'],['y','รายการตรวจตามประเภทรถ','MT-03'],['g','ส่งอนุมัติ + แจ้งผู้อนุมัติ'],['y','เลือกผู้อนุมัติเอง / HR ล่ม','MT-05 MT-06'],['g','อนุมัติ / ส่งกลับ + แจ้งผู้สร้าง'],['y','แก้แผนหลังอนุมัติ','MT-07'],['r','แผนล่วงหน้า 2 ปี','MT-02'],['r','ทบทวนแผน + ยืนยันกับหน่วยงานพื้นที่','MT-01']],
+ story:'ต้นปีงบประมาณ กบค. ต้องวางว่ารถเครนและกระเช้าแต่ละคันจะเข้าบำรุงรักษาไตรมาสไหน และต้องใช้อะไหล่อะไร เดิมทำใน Excel แล้วส่งกระดาษให้หัวหน้าเซ็น วันนี้ กบค. สร้างแผนในระบบ ใส่รถทีละคัน จัดไตรมาส ระบุอะไหล่ แล้วส่งให้หัวหน้าตามสาย ถ้าหัวหน้าส่งกลับ กบค. เห็นเหตุผลในระบบและแก้ส่งใหม่ได้ทันที',
+ steps:[
+  ['k','เปิดรายการแผน แท็บแผนบำรุงรักษา',u(M,M)],
+  ['k','สร้างแผน: เพิ่มยานพาหนะ จัดไตรมาส กำหนดอะไหล่ ลองเว้นช่องบังคับ ปุ่มส่งต้องกดไม่ได้ แล้วกรอกให้ครบและบันทึกส่งอนุมัติ',u(M+'/new',M+'/new')],
+  ['k','เปิดแผนที่เพิ่งส่ง ดูสถานะรออนุมัติ จดชื่อในช่องผู้อนุมัติ',u(M,M),'เลือกแผนจากรายการ'],
+  ['a','คิวรออนุมัติ เปิดแผน กดส่งกลับแก้ไขพร้อมเหตุผล',u(M+'/approval',M+'/approval')],
+  ['k','กระดิ่งขึ้นผลส่งกลับ เปิดแผน แก้แล้วส่งใหม่',u(M,M),'เปิดแผนจากกระดิ่งหรือรายการ'],
+  ['a','อนุมัติแผน',u(M+'/approval',M+'/approval')],
+  ['k','เปิดรถในแผน ดูอะไหล่รายคัน และเปิดข้อมูลรถ VMS',u(M+'/{plan}',M),'ใช้แผนที่อนุมัติไว้แล้ว']
+ ],
+ jo:[['g','7.3.2 สร้าง/แก้ไข/ยกเลิก/แสดงแผน (ยกเลิก = ถอนการส่งอนุมัติหรือลบแผน)'],['g','7.3.2 ระบุ/เพิ่ม/แก้/ลบ รถในแต่ละรอบ'],['g','7.3.2 แสดงรายละเอียดยานพาหนะ'],['y','7.3.2 สิ่งที่ต้องทำตามรอบ + ประวัติซ่อมก่อนหน้า (ประวัติยังไม่รวมงานซ่อม/Overhaul)'],['y','7.3.2 รายการตรวจสภาพแยกตามประเภทรถ (ยังตั้งค่าเองไม่ได้)'],['g','7.3.2 อะไหล่/วัสดุรายคันตามรอบ'],['r','7.3.2 แผนล่วงหน้า 2 ปี'],['r','7.3.2 ทบทวนแผนก่อนถึงกำหนด + ยืนยันกับหน่วยงานพื้นที่']],
+ qs:[
+  ['ก่อนถึงรอบ ใครต้องยืนยันว่ารถพร้อมเข้าบำรุงรักษา','MT-01 · JO1 7.3.2',['ผู้ดูแลรถยืนยันรายคัน ขอเลื่อนได้ กบค. อนุมัติการเลื่อน','กรย. เขตยืนยันทั้งรอบแทนทุกคัน','ไม่ต้องยืนยันในระบบ (ขอตัดข้อนี้ออกจาก JO1)'],'เตือนล่วงหน้ากี่วัน'],
+  ['แผนล่วงหน้า 2 ปี หน้าตาแบบไหน','MT-02 · JO1 7.3.2',['แผนเดียวครอบ 2 ปีงบ','สร้างแผนปีถัดไปล่วงหน้าได้ (แผนรายปี 2 ฉบับ) ปีที่ 2 ทบทวนก่อนเริ่ม','ยังไม่ต้องใน JO1 นี้']],
+  ['แก้แผนที่อนุมัติแล้ว ต้องส่งอนุมัติใหม่ไหม','MT-07',['ต้องส่งอนุมัติใหม่ทุกครั้ง','แก้ได้เลย ระบบเก็บประวัติและแจ้งผู้อนุมัติ','ให้แก้เฉพาะเพิ่ม/ย้ายรถ ส่วนอะไหล่ต้องอนุมัติใหม่']]
+ ]},
+{id:'m2',t:'0:20–0:35',m:15,code:'M2',name:'แผนเดินทางรายไตรมาส → อนุมัติ → เบิกอะไหล่',
+ chips:[['g','หน้าไตรมาส รถ + อะไหล่รวม'],['g','สร้างแผนเดินทาง ทำเอง/จ้าง: รถ ช่วงวัน พนักงาน ผู้ดูแล สถานที่'],['r','แจ้งผู้อนุมัติเมื่อส่ง','MT-11'],['g','อนุมัติ / ส่งกลับ'],['r','แจ้งผลให้ผู้สร้าง','MT-12'],['g','แจ้งผู้ดูแลรถ + กรย. เมื่ออนุมัติ'],['r','แจ้งผู้รับจ้าง','MT-13'],['y','เบิกอะไหล่เข้า Smart Inventory ตอนอนุมัติ','MT-16 MTD-939'],['y','ยอดคลัง/เบิกจริงในตาราง','MT-17'],['g','ปฏิทินแผนเดินทาง'],['y','แก้/เลื่อนหลังอนุมัติ','MT-15'],['r','ยกเลิกหลังอนุมัติ','MT-14']],
+ story:'ใกล้ถึงไตรมาส กบค. จัดทริปออกหน้างาน: รถคันไหน วันไหน ใครไป ทำเองหรือจ้าง พอหัวหน้าอนุมัติ ผู้ดูแลรถและ กรย. เขตเห็นในปฏิทินว่าช่างจะมาวันไหน ไม่ต้องโทรตามกันเอง และอะไหล่ถูกส่งเบิกก่อนออกเดินทาง',
+ steps:[
+  ['k','เปิดไตรมาสของแผนที่อนุมัติ ดูรถของไตรมาสและอะไหล่รวม',u(M+'/{plan}/quarters/{q}',M),'เปิดแผน → เลือกไตรมาส'],
+  ['k','สร้างแผนเดินทางแบบทำเอง: เพิ่มพนักงาน เพิ่มรถ ใส่ผู้ดูแล สถานที่ วันรายคัน แล้วส่ง',u(M+'/{plan}/quarters/{q}/travel-plans/new',M),'ชี้ให้เห็นว่าผู้อนุมัติยังไม่ได้รับแจ้งเตือน'],
+  ['a','คิวแผนเดินทางรออนุมัติ เปิดดู แล้วส่งกลับหรือถอนให้ดู (อย่าอนุมัติสด)',u(M+'/travel-approval',M+'/travel-approval')],
+  ['k','เปิดแผนเดินทางที่อนุมัติไว้แล้ว ดูอะไหล่ของแต่ละคัน และปุ่มส่งออก',u(M+'/travel-plans/{trip}',M),'ใช้แผนเดินทางจากข้อมูลเดโม่'],
+  ['o','ปฏิทิน: เห็นเฉพาะรถที่ตัวเองดูแล ไม่ต้องตอบรับ',u(M+'/calendar',M+'/calendar')],
+  ['r','ปฏิทิน: เห็นรถทั้งเขต อ่านอย่างเดียว',u(M+'/calendar',M+'/calendar')]
+ ],
+ jo:[['g','7.3.2 วางแผนเดินทาง: ผู้ดำเนินการ (พนักงาน/ผู้รับจ้าง) ช่วงวัน รถ สถานที่'],['y','7.3.2 แจ้งเตือนผู้เกี่ยวข้อง (อนุมัติแล้วแจ้งผู้ดูแล+กรย. ได้ · ส่ง/ผลอนุมัติ/ผู้รับจ้าง ยังไม่แจ้ง)'],['y','7.3.2 เบิกอะไหล่จากคลังก่อนเดินทาง (MTD-939 กำลังทำ)'],['y','7.3.2 เชื่อม Smart Inventory']],
+ qs:[
+  ['อนุมัติแผนเดินทางแล้วส่งเบิกอะไหล่เข้า Smart Inventory ไม่สำเร็จ','MT-16 · MTD-939 ขัดกับ MTD-929',['อนุมัติได้ ระบบเบิกซ้ำเบื้องหลังและแจ้งผู้สร้าง','ไม่ให้อนุมัติจนกว่าเบิกสำเร็จ']],
+  ['แผนเดินทางที่อนุมัติแล้ว ถ้าต้องเลื่อนวันหรือยกเลิก','MT-14 MT-15',['ต้องอนุมัติใหม่ + แจ้งเปลี่ยนนัดผู้ดูแลและ กรย.','แก้ได้เลย ระบบแจ้งผู้ดูแลและ กรย.','ห้ามแก้ ให้ยกเลิกแล้วสร้างใหม่']]
+ ]},
+{id:'m3',t:'0:35–0:55',m:20,code:'M3',name:'งานรายคัน → ตรวจสภาพ → ลงนาม → ปิดงาน → รับทราบ',
+ chips:[['g','เริ่มงานทีละคัน'],['y','ตรวจสภาพ (ยังไม่มีเลขไมล์/ชั่วโมงสะสม)','MT-19'],['y','ภาพก่อน/หลัง','MT-18'],['g','ส่งขอลงนาม'],['r','แจ้งผู้ลงนาม','MT-23'],['y','ลงนาม / ปฏิเสธ','MT-24'],['g','สรุปงาน: อะไหล่ใช้จริง ค่าแรง ค่าอะไหล่'],['g','ผลน้ำมันไฮดรอลิก + แจ้งเมื่อไม่ผ่าน'],['r','พบชำรุด → เปิดใบแจ้งซ่อม','MT-20'],['g','ปิดงาน / บำรุงรักษาไม่ได้'],['r','คืนอะไหล่เหลือเข้าคลัง','MT-22'],['r','งานจ้าง: แจ้งผู้ตรวจรับ / ส่งกลับ','MT-25 MT-26'],['g','ผู้ดูแลรถรับทราบ'],['y','ประเมินความพึงพอใจ','MT-29'],['r','แก้/ยกเลิกหลังปิดงาน','MT-21']],
+ story:'ถึงหน้างาน ช่างเริ่มงานทีละคัน ตรวจสภาพ ให้ผู้ดูแลรถลงนาม ทำงาน แล้วบันทึกอะไหล่ที่ใช้จริง ค่าใช้จ่าย และผลตรวจน้ำมันไฮดรอลิก ถ้าน้ำมันไม่ผ่าน ระบบแจ้งผู้ดูแลทันที พอปิดงาน ผู้ดูแลรถกดรับทราบและให้คะแนนงานได้เลย ไม่ต้องรอใบสรุปกระดาษ',
+ steps:[
+  ['k','เปิดรถคันที่ยังไม่เริ่มในแผนเดินทาง กดเริ่มงาน',u(M+'/travel-plans/{trip}/vehicles/{veh}',M),'แผนเดินทาง → รถ'],
+  ['k','ขั้นตรวจสภาพ: กรอกรายการ แนบเอกสาร เลือกผู้ลงนาม แล้วส่งขอลงนาม',u(M+'/travel-plans/{trip}/vehicles/{veh}/record',M),'บอกลูกค้าว่ายังไม่มีช่องเลขไมล์/ชั่วโมงสะสม'],
+  ['s','กล่องคำขอลงนาม: ปฏิเสธพร้อมเหตุผล 1 ครั้ง (ผู้ลงนามยังไม่ได้รับแจ้งเตือน ต้องเปิดเอง)',u(M+'/sign-requests',M+'/sign-requests')],
+  ['k','ส่งขอลงนามใหม่',u(M+'/travel-plans/{trip}/vehicles/{veh}/record',M)],
+  ['s','ลงนาม',u(M+'/sign-requests',M+'/sign-requests')],
+  ['k','ขั้นสรุปงาน: อะไหล่ใช้จริง ค่าใช้จ่าย ผลน้ำมัน "ไม่ผ่าน" แล้วปิดงาน',u(M+'/travel-plans/{trip}/vehicles/{veh}/record',M)],
+  ['o','กระดิ่งผลน้ำมันไม่ผ่าน → รายการรอรับทราบ → รับทราบ → ประเมินความพึงพอใจ',u(M+'/acknowledgements',M+'/acknowledgements')],
+  ['k','อีกคัน: กดบำรุงรักษาไม่ได้ ระบุสาเหตุ ยืนยันอะไหล่ส่งคืน',u(M+'/travel-plans/{trip}',M),'เลือกคันอื่นในแผนเดินทาง']
+ ],
+ jo:[['y','7.3.3 ข้อมูลตรวจสภาพ (ขาดเลขไมล์ ชั่วโมงสะสมเครื่องจักร)'],['g','7.3.3 ข้อมูลบำรุงรักษา: อะไหล่ ค่าแรง ค่าอะไหล่ รวม ผู้ดำเนินการ อาการชำรุดเพิ่มเติม'],['y','7.3.3 ภาพก่อน/หลังและเอกสาร (แนบได้ ยังไม่แยกก่อน/หลัง)'],['g','7.3.3 ตรวจค่าฉนวนน้ำมันไฮดรอลิก'],['g','7.3.3 แจ้งเตือนผลบำรุงรักษาและผลน้ำมัน'],['r','7.3.3 แก้ไข/ยกเลิกบันทึกงาน'],['r','7.3.3 คืนอะไหล่เข้าคลังหลังกลับ (ไม่มีรหัสพัสดุ → คลังสำรอง)'],['y','7.3.3 หน่วยงานเจ้าของรถตรวจผลและประเมินคุณภาพงาน']],
+ qs:[
+  ['พบชำรุดระหว่างบำรุงรักษา ใครเปิดใบแจ้งซ่อม','MT-20',['ช่างเปิดจากหน้างานรายคันได้ทันที','ผู้ดูแลรถเปิดหลังรับทราบผล','จดในช่องอาการชำรุดเพิ่มเติมพอ ไม่ต้องเปิดงานซ่อม']],
+  ['อะไหล่เหลือหลังกลับจากหน้างาน','MT-22',['ใช้กติกาเดียวกับงานซ่อม: คืนอัตโนมัติเฉพาะคลังสำรอง ของ Smart Inventory ผู้ใช้เพิ่มเองในคลังสำรอง','คืนเข้า Smart Inventory อัตโนมัติทุกรายการ']],
+  ['แก้หรือยกเลิกงานที่ปิดแล้ว','MT-21',['ต้องผ่านหัวหน้า และลงนาม/รับทราบใหม่','แก้ได้ ระบบเก็บประวัติ ไม่ต้องลงนามใหม่','ห้ามแก้ ให้บันทึกหมายเหตุเพิ่ม']]
+ ]},
+{id:'m4',t:'0:55–1:05',m:10,code:'M4',name:'ติดตาม · รายงาน · ปิดแผน',
+ chips:[['y','Dashboard อะไหล่อนุมัติ','MT-35'],['y','รายการรอบบำรุงรักษา/ประกัน + ตัวกรอง','MT-36'],['g','ส่งออก Excel/PDF'],['r','ผู้บังคับบัญชาตรวจความครบรายแผน','MT-33'],['r','รายงานตามแบบฟอร์ม กฟภ.','MT-34'],['r','เตือนรอบใกล้ถึง/เลยกำหนด','MT-37'],['r','รถเช่า/รถซื้อทั่วไป','MT-38']],
+ story:'สิ้นไตรมาส ผู้บริหารอยากรู้ว่าแผนไปถึงไหน ใช้อะไหล่ไปเท่าไร รถคันไหนเลยรอบ วันนี้เปิด Dashboard และรายการรอบบำรุงรักษาได้เลย ส่วนรายงานตามแบบฟอร์ม กฟภ. ยังรอแบบฟอร์มจริงจากลูกค้า',
+ steps:[
+  ['k','Dashboard อะไหล่อนุมัติ: เลือกปี หน่วยงาน แผน แล้วส่งออก PDF/Excel',u(M+'/approved-parts',M+'/approved-parts')],
+  ['k','รายการรอบบำรุงรักษาและประกันของรถ ลองตัวกรอง (ใกล้ถึง/เลยกำหนด)',u(M+'/vehicles',M+'/vehicles')],
+  ['k','หน้าแผน: ส่งออกค่าใช้จ่ายของแผนเป็น Excel',u(M+'/{plan}',M)]
+ ],
+ jo:[['y','7.3.3 Dashboard งานบำรุงรักษา (มีของอะไหล่ ยังไม่มีภาพรวมงาน)'],['y','7.3.3 ค้นหาและกรองตามช่องที่ กฟภ. กำหนด'],['g','7.3.3 Export Excel หรือ PDF'],['r','7.3.3 ผู้บังคับบัญชาตรวจความครบถ้วนรายแผน'],['r','7.3.3 รายงาน/แบบฟอร์มตามที่ กฟภ. กำหนด'],['r','7.3.1 จัดประเภทรถเช่า / รถซื้อทั่วไป / รถติดตั้งเครื่องมือกล']],
+ qs:[
+  ['ผู้บังคับบัญชาตรวจความครบถ้วนรายแผน หมายถึงอะไร','MT-33',['กดยืนยันปิดแผน (มีปุ่ม มีสถานะ)','ดูรายงานรายแผนอย่างเดียว']],
+  ['รายงานตามแบบ กฟภ.','MT-34',['กฟภ. ส่งแบบฟอร์มจริง (ใบตรวจสภาพ รายงานรายคัน รายแผน) ภายในวันที่ตกลง','ใช้รูปแบบที่ระบบส่งออกได้ตอนนี้'],'ต้องลงนามกระดาษไหม'],
+  ['รถเช่าและรถซื้อทั่วไป ระบบต้องทำอะไร','MT-38 · JO1 7.3.1',['บันทึกผลบำรุงรักษาอย่างเดียว','บันทึก + เตือนรอบตามระยะทาง/เวลา','ไม่ทำใน JO1 นี้'],'ถ้าเตือนรอบ: ล่วงหน้ากี่วัน ถึงใคร']
+ ]},
+{id:'s',t:'1:05–1:25',m:20,code:'S',name:'ตรวจความปลอดภัย ปจ.2: แผน → นัด → ผล → ทะเบียน',
+ chips:[['g','สร้างแผนตรวจ เลือกผู้รับจ้าง'],['r','แจ้งหัวหน้าเมื่อรออนุมัติ','SI-01'],['g','อนุมัติ / ส่งกลับ'],['r','แจ้งผลให้ผู้สร้าง','SI-02'],['y','ผู้รับจ้างเข้าระบบ (ยังเป็นบัญชีจำลอง)','SI-05'],['r','แจ้งผู้รับจ้าง','SI-06'],['g','ผู้รับจ้างเสนอแผนเดินทาง'],['r','แจ้งหน่วยงานเมื่อเสนอ','SI-08'],['g','อนุมัติทริป → แจ้งนัดผู้ดูแล + กรย.'],['y','เปลี่ยนนัด','SI-12'],['r','ยกเลิกนัด','SI-13'],['g','ผู้รับจ้างบันทึกผลรายเครื่อง + ไฟล์'],['r','แจ้งหน่วยงานเมื่อส่งผล','SI-14'],['g','พิจารณาผล / ส่งกลับ'],['g','ผลไม่ผ่าน/ระงับ → แจ้งผู้ดูแล + กรย.'],['r','ไม่ผ่าน → เปิดงานซ่อม','SI-16'],['g','ทะเบียน + ประวัติ + บันทึกผลนอกแผน'],['r','เตือนใกล้ครบรอบตรวจ','SI-19'],['y','แบบฟอร์ม ปจ.2 ตามแบบ กฟภ.','SI-18']],
+ story:'รถเครนและกระเช้าต้องตรวจความปลอดภัยทุกปีตามกฎหมาย กบค. ทำแผนตรวจและเลือกผู้รับจ้าง หัวหน้าอนุมัติ ผู้รับจ้างเข้าระบบมาเสนอวันตรวจ แล้วบันทึกผลรายเครื่องพร้อมเอกสาร กบค. พิจารณาผล ถ้าไม่ผ่านหรือถูกระงับ ผู้ดูแลรถและ กรย. รู้ทันที ผลทั้งหมดเก็บในทะเบียนเครื่องมือกล ดูย้อนหลังได้',
+ steps:[
+  ['k','แท็บ ปจ.2 → สร้างแผนตรวจ: เพิ่มรถ รอบ ค่าจ้าง ผู้รับจ้าง แล้วบันทึกส่งอนุมัติ',u(M+'/safety-inspection/new',M+'/safety-inspection/new')],
+  ['a','คิวอนุมัติ ปจ.2 แยกแผน/ทริป อนุมัติแผน',u(M+'/safety-inspection/approvals',M+'/safety-inspection/approvals')],
+  ['v','หน้าเอกสาร ปจ.2 ของผู้รับจ้าง เปิดแผน → สร้างแผนเดินทาง (เสนอวันตรวจ)',u(B+'/docs/{si}',B+'/docs')],
+  ['k','เปิดทริปที่ผู้รับจ้างเสนอ ตรวจแล้วส่งต่อให้หัวหน้า',u(M+'/safety-inspection/{si}',M),'เปิดแผน ปจ.2 → ทริป'],
+  ['a','อนุมัติทริป → ผู้ดูแลรถและ กรย. ได้รับแจ้งนัด',u(M+'/safety-inspection/approvals',M+'/safety-inspection/approvals')],
+  ['v','บันทึกผลรายเครื่องพร้อมไฟล์ แล้วส่ง',u(B+'/docs/{si}/trips/{sitrip}',B+'/docs')],
+  ['k','พิจารณาผล: ส่งกลับ 1 รายการ อนุมัติ 1 รายการเป็น "ไม่ผ่าน"',u(M+'/safety-inspection/{si}/trips/{sitrip}',M)],
+  ['o','กระดิ่งผล ปจ.2 ไม่ผ่านของรถที่ดูแล',u(M,M),'ดูที่กระดิ่ง'],
+  ['k','ทะเบียน ปจ.2: ประวัติรายเครื่อง และบันทึกผลนอกแผน',u(M+'/safety-inspection/registry',M+'/safety-inspection/registry')]
+ ],
+ jo:[['g','7.3.3 บันทึก Safety Inspection รถเครน/กระเช้าตามรอบปีหรือตามกฎหมาย'],['y','7.3.2 แจ้งเตือนผู้เกี่ยวข้อง (นัดและผลไม่ผ่านแจ้งได้ · ขั้นอนุมัติ/ส่งผล/ส่งกลับยังไม่แจ้ง)'],['y','รายงานและแบบฟอร์ม ปจ.2 ตามแบบ กฟภ.']],
+ qs:[
+  ['แผน ปจ.2 ที่ กรย. สร้าง ต้องผ่านอนุมัติไหม','SI-04',['ต้อง ผ่านหัวหน้าตามสายของผู้สร้าง','ไม่ต้อง กรย. สร้างแล้วใช้ได้เลย']],
+  ['ผลไม่ผ่านหรือถูกระงับ ระบบต้องทำอะไรต่อ','SI-16 · ใช้กับผลน้ำมันไม่ผ่านด้วย',['แจ้งเตือนพอ (มีแล้ว)','เปิดงานซ่อมให้อัตโนมัติ','ห้ามใช้รถ/เครื่องในระบบจนแก้เสร็จ']],
+  ['ผู้รับจ้างเข้าระบบไหม (Overhaul ไม่ให้อู่เข้า แต่ ปจ.2 ให้)','SI-05 · MT-13',['ผู้รับจ้างเข้าระบบเอง ทั้ง ปจ.2 และงานบำรุงรักษาแบบจ้าง','หน่วยงานบันทึกแทนผู้รับจ้างทั้งหมด']],
+  ['เตือนใกล้ครบรอบตรวจ ปจ.2','SI-19',['ล่วงหน้า 30 วัน','ล่วงหน้า 60 วัน','ล่วงหน้า 90 วัน'],'แจ้งถึงใคร (ผู้ดูแลรถ / กรย. / กบค.)']
+ ]}
+];
+const AG=[{id:'prep',t:'0:00–0:05',m:5,code:'',name:'เปิดประชุม: เป้าหมาย + วิธีอ่านสี'}].concat(LINES).concat([{id:'wrap',t:'1:25–1:30',m:5,code:'',name:'สรุปมติ'}]);
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};
+try{S=JSON.parse(localStorage.getItem('mt-review-v1')||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem('mt-review-v1',JSON.stringify(S))}catch(e){}};
+const who=k=>ROLES.find(r=>r[0]===k);
+const tag=k=>`<span class="who" style="background:${C[k]}">${esc(who(k)[1].split(' (')[0])}</span>`;
+const link=x=>{let ok=true;const h=x.p.replace(/\{(\w+)\}/g,(_,n)=>{const v=(S['id-'+n]||'').trim();if(!v)ok=false;return encodeURIComponent(v)});return ok?h:x.fb};
+const mix=l=>{const n={g:0,y:0,r:0};(l.chips||[]).forEach(c=>n[c[0]]++);const t=n.g+n.y+n.r;return t?`<div class="mix" aria-label="เขียว ${n.g} เหลือง ${n.y} แดง ${n.r}">${['g','y','r'].map(k=>`<i style="width:${n[k]/t*100}%;background:var(--${k})"></i>`).join('')}</div><small>เขียว ${n.g} · เหลือง ${n.y} · แดง ${n.r}</small>`:''};
+
+document.getElementById('tl').innerHTML=AG.map(a=>`<a class="seg" href="#${a.id}" style="--m:${a.m}"><small>${a.t} · ${a.m} นาที</small><b>${a.code?esc(a.code)+' ':''}${esc(a.name)}</b>${mix(a)}</a>`).join('');
+document.getElementById('nav').innerHTML+=LINES.map(l=>`<a href="#${l.id}">${esc(l.code)} ${esc(l.name.split(' →')[0].split(':')[0])}</a>`).join('')+'<a href="#wrap">สรุปมติ</a>';
+document.getElementById('roles').innerHTML=ROLES.map(r=>`<tr><td>${tag(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><input type="text" id="p-${r[0]}" aria-label="persona ${esc(r[1])}"></td></tr>`).join('');
+document.getElementById('ids').innerHTML=IDS.map(i=>`<label>${esc(i[1])}<input type="text" id="id-${i[0]}"></label>`).join('');
+document.getElementById('prepck').innerHTML=PREP.map((p,i)=>`<label class="ck"><input type="checkbox" id="prep-${i}"><span>${esc(p)}</span></label>`).join('');
+
+const sec=(l,i)=>`<section class="band" id="${l.id}"><div class="wrap">
+ <div class="head"><span class="time">${l.t} · ${l.m} นาที</span><h2>${esc(l.code)} ${esc(l.name)}</h2></div>
+ <div class="chips">${l.chips.map((c,j)=>`${j?'<span class="arr">→</span>':''}<span class="chip ${c[0]}">${esc(c[1])}${c[2]?`<code>${esc(c[2])}</code>`:''}</span>`).join('')}</div>
+ <p class="story">${esc(l.story)}</p>
+ <div class="grid"><div>
+  <h3>เล่นบน UAT ตามลำดับ (ป้ายสี = ต้องเข้าระบบเป็นใคร)</h3>
+  <ol class="steps">${l.steps.map((s,j)=>`<li class="st"><input type="checkbox" id="${l.id}-s${j}" aria-label="ทำแล้ว"><div>${tag(s[0])}</div><p><a class="go" data-p="${esc(s[2].p)}" data-fb="${esc(s[2].fb)}" href="${esc(link(s[2]))}">${esc(s[1])}</a>${s[3]?`<small>${esc(s[3])}</small>`:''}</p></li>`).join('')}</ol>
+ </div><div>
+  <h3>ตอบโจทย์ JO1 ไหม (ติ๊กเมื่อลูกค้ายอมรับ)</h3>
+  <div class="jo">${l.jo.map((j,k)=>`<label class="ck"><input type="checkbox" id="${l.id}-j${k}"><span><i class="dot" style="background:var(--${j[0]})"></i>${esc(j[1])}</span></label>`).join('')}</div>
+  <label>โน้ตข้อที่ลูกค้ายังไม่ยอมรับ<textarea id="${l.id}-note" rows="2"></textarea></label>
+ </div></div>
+ <h3>ถามตรงนี้</h3>
+ ${l.qs.map((q,k)=>`<div class="q"><p>${k+1}. ${esc(q[0])} <code>${esc(q[1])}</code></p>${q[2].map((o,n)=>`<label class="ck"><input type="radio" name="${l.id}-q${k}" id="${l.id}-q${k}-${n}" value="${n}"><span>${'กขคง'[n]}. ${esc(o)}</span></label>`).join('')}<input type="text" id="${l.id}-q${k}-t" placeholder="${esc(q[3]||'โน้ต')}" aria-label="โน้ตคำถาม ${k+1}"></div>`).join('')}
+</div></section>`;
+document.getElementById('lines').innerHTML=LINES.map(sec).join('');
+
+const summary=()=>{const L=['สรุปมติรีวิวบำรุงรักษา + ปจ.2'];LINES.forEach(l=>{L.push('',l.code+' '+l.name);l.qs.forEach((q,k)=>{const n=S[l.id+'-q'+k];const t=(S[l.id+'-q'+k+'-t']||'').trim();L.push(`- ${q[0]}: ${n!=null&&n!==''?'กขคง'[n]+'. '+q[2][n]:'ยังไม่ตอบ'}${t?' · '+t:''}`)});const no=(S[l.id+'-note']||'').trim();const acc=l.jo.filter((j,k)=>S[l.id+'-j'+k]).length;L.push(`- JO1 ลูกค้ายอมรับ ${acc}/${l.jo.length} ข้อ${no?' · '+no:''}`)});return L.join('\n')};
+const relink=()=>document.querySelectorAll('a.go').forEach(a=>{a.href=link({p:a.dataset.p,fb:a.dataset.fb})});
+const paint=()=>{document.querySelectorAll('input,textarea').forEach(e=>{const k=e.type==='radio'?e.name:e.id;if(!(k in S))return;if(e.type==='checkbox')e.checked=!!S[k];else if(e.type==='radio')e.checked=String(S[k])===e.value;else e.value=S[k]});relink();document.getElementById('sum').textContent=summary()};
+document.addEventListener('input',e=>{const x=e.target;if(!x.matches('input,textarea'))return;if(x.type==='checkbox')S[x.id]=x.checked;else if(x.type==='radio')S[x.name]=x.value;else S[x.id]=x.value;save();window.claude?.hot?.snapshot?.(()=>S);relink();document.getElementById('sum').textContent=summary()});
+document.getElementById('copy').addEventListener('click',async()=>{const o=document.getElementById('copied');try{await navigator.clipboard.writeText(summary());o.textContent='คัดลอกแล้ว'}catch(e){o.textContent='คัดลอกไม่ได้ ให้เลือกข้อความในกล่องแล้วคัดลอกเอง'}});
+const start=d=>{if(d&&typeof d==='object'&&Object.keys(d).length)S=Object.assign(S,d);paint()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

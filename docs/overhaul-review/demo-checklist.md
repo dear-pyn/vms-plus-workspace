@@ -92,7 +92,7 @@
 
 ▶ **เล่นบน UAT**
 
-- [ ] หน้ารายละเอียดแผน ORZ6900036 → **สร้าง Purchase Order** เลือกอู่ เลือกคันที่ 4 แนบใบสั่งจ้าง (สร้างสด)
+- [ ] หน้ารายละเอียดแผน ORZ6900036 → **เพิ่ม Purchase Order** เลือกอู่ เลือกคันที่ 4 แนบใบสั่งจ้าง (สร้างสด)
 - [ ] เปิด PO ORZ6900036-01 ดูรถทุกสถานะในตารางเดียว
 
 🧪 **เปิดต้นแบบ (ขั้นเหลือง/แดง)**
@@ -210,7 +210,7 @@
 
 - [ ] 🟢 อัปเดตความคืบหน้า · [ต้นแบบ 45%](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/job/PO-699999/72-9015%20%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95) · [ต้นแบบ 100%](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/job/PO-699999/81-3356%20%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5)
 - [ ] 🟡 รายการซ่อมแยกรถ/เครื่องมือกล (OH-12) · [ต้นแบบ แท็บตารางบำรุงรักษา](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/vehicle/72-9015%20%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95/maintenance) มีรายการซ่อมเครื่องจักรพร้อมผู้ดำเนินการและวันที่ (ข้อมูลไม่บันทึก รีเฟรชแล้วหาย) แต่ขั้นปิดงานยังรวมค่าแรงเป็นก้อนเดียว · [ดูตัวอย่าง](https://claude.ai/artifact/77yorZZWAsuQWdwdRwFMrb#OH-12)
-- [ ] 🟡 Smart Inventory 5 ผล (OH-13) · [ต้นแบบ](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/job/PO-699999/72-9015%20%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95) เปิดกล่องเบิกอะไหล่ แล้วสลับ Mock · Prototype › Smart Inventory: ปกติ · ดึงยอดไม่ได้ · ส่งไม่สำเร็จแบบส่งซ้ำได้ · ข้อมูลไม่ถูกต้อง · กำลังส่ง · ไม่ทราบสถานะ (ยังไม่มีการดึงสถานะกลับจาก SI) · [ดูตัวอย่าง](https://claude.ai/artifact/77yorZZWAsuQWdwdRwFMrb#OH-13)
+- [ ] 🟡 Smart Inventory 5 ผล (OH-13) · [ต้นแบบ](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/job/PO-699999/72-9015%20%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95) เปิดกล่องเบิกอะไหล่ แล้วสลับ Mock · Prototype › Smart Inventory: ปกติ · ดึงยอดไม่ได้ · ส่งไม่สำเร็จแบบส่งซ้ำได้ · ข้อมูลไม่ถูกต้อง · กำลังส่ง · ไม่ทราบสถานะ (ยังไม่มีการดึงสถานะกลับจาก SI · ⚠️ ผล "ส่งไม่สำเร็จ" ต้นแบบขึ้นแค่ toast ใบเบิกไม่ถูกบันทึก ไม่มีปุ่มส่งซ้ำ · "กำลังส่ง/ไม่ทราบ" กล่องไม่ปิดตามมติ 08/12 — เล่าตามนี้ ไม่ต้องหาปุ่มส่งซ้ำ · ขั้นข้อมูลส่วนหัว พิมพ์ 2 ช่องบังคับเองก่อนกดยืนยัน) · [ดูตัวอย่าง](https://claude.ai/artifact/77yorZZWAsuQWdwdRwFMrb#OH-13)
 - [ ] 🟢 คลังสำรอง · [ต้นแบบ](https://dear-pyn.github.io/vms-plus-workspace/preview/overhaul-v2/prototypes/overhaul/#/reserve)
 
 ✅ **ตอบโจทย์ JO1 ไหม**
