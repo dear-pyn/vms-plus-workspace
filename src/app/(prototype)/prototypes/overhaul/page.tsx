@@ -22,7 +22,7 @@ import { Toast, type ToastTone } from "@ui/Toast";
 import { NotificationBell, type NotificationItem } from "@ui/NotificationPanel";
 import { warrantyEnd } from "@overhaul/features/job/close";
 import { warrantyAlert } from "@overhaul/features/job/warranty-alert.mjs";
-import { PlanDetail } from "@overhaul/features/plan/PlanDetail";
+import { PlanDetail, type PlanViewer } from "@overhaul/features/plan/PlanDetail";
 import { PlanForm } from "@overhaul/features/plan/PlanForm";
 import { blockHashLeave } from "@overhaul/features/shared/leaveGuard";
 import { PlanList } from "@overhaul/features/plan/PlanList";
@@ -68,6 +68,8 @@ type Route =
   | { view: "new" }
   | { view: "detail"; id: string }
   | { view: "edit"; id: string }
+  /** CR [Overhaul] หน้าแผนดูอย่างเดียว (ร่าง 16/12/2569): คนที่ไม่ใช่ กบค. · as = ผู้เปิดที่จำลอง (p:<รหัสพนักงาน> · region · dept · none) */
+  | { view: "planView"; id: string; as?: string }
   | { view: "vehicle"; plate: string; tab: VehicleTab; from?: string }
   | { view: "poNew"; id: string }
   | { view: "po"; id: string; po: string }
@@ -126,6 +128,8 @@ function parse(hash: string): Route {
   if (h === "/pending-sign") return { view: "pendingSign" };
   const ap = h.match(/^\/approve\/([^/]+)\/([^/]+)\/([^/]+)$/);
   if (ap) return { view: "approve", po: decodeURIComponent(ap[1]), plate: decodeURIComponent(ap[2]), staff: decodeURIComponent(ap[3]) };
+  const pv = h.match(/^\/plan\/([^/]+)\/view(?:\?as=(.+))?$/);
+  if (pv) return { view: "planView", id: decodeURIComponent(pv[1]), as: pv[2] ? decodeURIComponent(pv[2]) : undefined };
   const jb = h.match(/^\/job\/([^/]+)\/(.+)$/);
   if (jb) return { view: "job", po: decodeURIComponent(jb[1]), plate: decodeURIComponent(jb[2]) };
   const m = h.match(/^\/plan\/([^/]+)(\/edit)?$/);
@@ -141,6 +145,7 @@ function href(r: Route): string {
     case "vehicle": return `/vehicle/${encodeURIComponent(r.plate)}/${r.tab}${r.from ? `?from=${encodeURIComponent(r.from)}` : ""}`;
     case "detail": return `/plan/${r.id}`;
     case "edit": return `/plan/${r.id}/edit`;
+    case "planView": return `/plan/${r.id}/view${r.as ? `?as=${encodeURIComponent(r.as)}` : ""}`;
     case "poNew": return `/plan/${r.id}/po/new`;
     case "po": return `/plan/${r.id}/po/${r.po}`;
     case "poEdit": return `/plan/${r.id}/po/${r.po}/edit${r.from ? `?from=${r.from}` : ""}`;
@@ -239,6 +244,8 @@ export default function OverhaulPrototype() {
   /** MTD-863 AC-11 (เจ้าของงาน 08/12/2569): ต้นแบบจำลองคนหน่วยงานอื่นเปิดลิงก์หน้างานรายคันมุมหน่วยงาน · "" = หน่วยงานเจ้าของยานพาหนะ */
   const [agencyJobViewer, setAgencyJobViewer] = useState("");
   const [approverMe, setApproverMe] = useState("");
+  /** CR หน้าแผนดูอย่างเดียว: ผู้เปิดที่จำลองจากแถบต้นแบบ ("" = ตาม ?as= หรือคนแรกที่ถูกเลือก) */
+  const [planViewer, setPlanViewer] = useState("");
   const [signerMe, setSignerMe] = useState("");
   /** Q แจ้งเตือน (กระดิ่ง): อ่านแล้ว / ลบทั้งหมด — เก็บในหน่วยความจำ */
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -255,6 +262,7 @@ export default function OverhaulPrototype() {
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
+    setPlanViewer("");
     setAgencyJobViewer(""); // เปลี่ยนหน้า → กลับเป็นหน่วยงานเจ้าของยานพาหนะ (MTD-863 AC-11)
   }, [route]);
 
@@ -271,7 +279,7 @@ export default function OverhaulPrototype() {
   const say = (t: ToastMsg) => notify(t.msg, t.tone ?? "success", t.description);
   const notInScope = (what: string) => notify(`"${what}" ยังไม่อยู่ในต้นแบบรอบนี้`, "info");
   const closeToast = useCallback(() => setToast(null), []);
-  const plan = route.view === "detail" || route.view === "edit" || route.view === "poNew" || route.view === "po" || route.view === "poEdit" ? plans.find((p) => p.id === route.id) : undefined;
+  const plan = route.view === "detail" || route.view === "planView" || route.view === "edit" || route.view === "poNew" || route.view === "po" || route.view === "poEdit" ? plans.find((p) => p.id === route.id) : undefined;
   /* ชีต OH-Toast แถว 6 · 12: เปิดฟอร์มแก้ไขแผน / ฟอร์ม PO ของแผนที่ถูกลบไปแล้ว → toast ไม่พบแผน แล้วกลับหน้ารายการ */
   const missingPlanId = (route.view === "edit" || route.view === "poNew" || route.view === "poEdit") && !plan ? route.id : null;
   useEffect(() => {
@@ -452,6 +460,35 @@ export default function OverhaulPrototype() {
     window.open(window.location.pathname + `#${href({ view: "vehicle", plate, tab, from })}`, "_blank", "noopener");
   };
   const formProps = { fleet, ownCostCenter: OWN_COST_CENTER, costCenters: COST_CENTERS, onNotify: notify, onNotInScope: notInScope, onOpenVehicle: openVehicle(route.view === "edit" ? `plan:${route.id}` : "new") };
+  /** CR หน้าแผนดูอย่างเดียว: คนที่ กบค. เลือกในแผนนี้ (ขั้น 1 ผู้ส่งมอบ · ขั้น 2 ผู้ส่งมอบที่ลงนาม · ขั้น 5 ผู้รับมอบ) = แหล่งเดียวกับ RelatedEmpIDs */
+  function planParticipants(p: Plan) {
+    const out = new Map<string, { name: string; vehicles: { plate: string; role: string }[] }>();
+    const add = (id: string | undefined, plate: string, role: string) => {
+      const person = id ? staff.find((m) => m.id === id) : undefined;
+      if (!person) return;
+      const row = out.get(person.id) ?? { name: person.name, vehicles: [] };
+      if (!row.vehicles.some((x) => x.plate === plate && x.role === role)) row.vehicles.push({ plate, role });
+      out.set(person.id, row);
+    };
+    for (const j of jobs) {
+      if (pos.find((po) => po.id === j.poId)?.planId !== p.id) continue;
+      add(j.appt1?.coordinatorId ?? j.direct1?.coordinatorId, j.plate, "ผู้ส่งมอบยานพาหนะ");
+      add(j.intake?.delivererId, j.plate, "ผู้ส่งมอบยานพาหนะ");
+      add(j.appt5?.coordinatorId ?? j.direct5?.coordinatorId, j.plate, "ผู้รับมอบยานพาหนะ");
+    }
+    return out;
+  }
+  function planViewerOf(p: Plan, as?: string): { as: string; viewer?: PlanViewer } {
+    const people = planParticipants(p);
+    const key = planViewer || as || ""; // แถบต้นแบบชนะ ?as= จากแจ้งเตือน
+    const pick = key || (people.size ? `p:${[...people.keys()][0]}` : "dept");
+    if (pick.startsWith("p:")) {
+      const person = people.get(pick.slice(2));
+      if (person) return { as: pick, viewer: { access: "participant", vehicles: person.vehicles } };
+    }
+    if (pick === "region" || pick === "dept") return { as: pick, viewer: { access: "scope" } };
+    return { as: "none" };
+  }
   let body;
   const vInfo = route.view === "vehicle" ? vehicleOf(route.plate) : undefined;
   if (route.view === "vehicle" && vInfo) {
@@ -481,6 +518,30 @@ export default function OverhaulPrototype() {
           setAskEdit(false);
           return ok ? persist(d, plan.id) : true;
         }}
+      />
+    );
+  } else if (route.view === "planView" && plan) {
+    const v = planViewerOf(plan, route.as);
+    body = v.as === "none" ? (
+      /* คนนอกขอบเขตที่ไม่ได้ถูกเลือก — เหมือนระบบจริง (404) */
+      <EmptyState kind="search-not-found" title="ไม่พบแผน" description="แผนนี้อาจถูกลบ หรือคุณไม่มีสิทธิ์ดูแผนนี้" />
+    ) : (
+      <PlanDetail
+        plan={plan}
+        viewer={v.viewer}
+        onBack={() => undefined}
+        onEdit={() => undefined}
+        onDelete={() => undefined}
+        onNotInScope={notInScope}
+        onOpenVehicle={() => undefined}
+        onSavePrice={() => undefined}
+        pos={planPOs(plan.id)}
+        jobs={jobs}
+        garages={garages}
+        onAddPO={() => undefined}
+        onOpenPO={() => undefined}
+        onEditPO={() => undefined}
+        onDeletePO={() => undefined}
       />
     );
   } else if (route.view === "detail" && plan) {
@@ -759,6 +820,21 @@ export default function OverhaulPrototype() {
     return approverMe || items.find((x) => x.job.code === "V10.3")?.job.close?.approval?.approverId || approversOf(staff)[0]?.id || "";
   }
   let prototypeBar: ReactNode = null;
+  if (route.view === "planView" && plan) {
+    const people = planParticipants(plan);
+    const current = planViewerOf(plan, route.as).as;
+    const unit = plan.vehicles[0]?.affiliation ?? "";
+    prototypeBar = (
+      <SelectField aria-label="ต้นแบบ: login เป็น" className="w-96 max-md:w-48" icon="science" value={current}
+        onChange={(e) => setPlanViewer(e.target.value)}
+        options={[
+          ...[...people].map(([id, x]) => ({ value: `p:${id}`, label: `ต้นแบบ · ${x.name} (คนที่ กบค. เลือก · นอกขอบเขต)` })),
+          { value: "region", label: "ต้นแบบ · ผู้ดูแลเขต (ในขอบเขต)" },
+          { value: "dept", label: `ต้นแบบ · ผู้ใช้หน่วยงาน ${unit} (ในขอบเขต)` },
+          { value: "none", label: "ต้นแบบ · ผู้ใช้นอกขอบเขต ไม่ได้ถูกเลือก" },
+        ]} />
+    );
+  }
   if (route.view === "agency" || route.view === "agencyJob" || route.view === "approval" || route.view === "approvalJob") {
     const items = agencyItems();
     const onJob = route.view === "agencyJob" || route.view === "approvalJob";
@@ -788,12 +864,12 @@ export default function OverhaulPrototype() {
     const endDate = j.code === "V11" && w?.on ? parseThaiDate(warrantyEnd(w.start, w.days)) : null;
     const alert = endDate ? warrantyAlert(endDate, new Date(), parseThaiDate(j.close?.approval?.at?.slice(0, 10) ?? "")) : null;
     if (alert && w)
-      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${warrantyRecipients.join(" · ")}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), ...(plan ? { go: { view: "detail" as const, id: plan.id } } : {}) });
+      out.push({ id: `w-${j.poId}-${j.plate}-${alert.round}`, status: alert.round === 15 ? "error" : "warning", time: `วันนี้ 09:00 · ถึง ${warrantyRecipients.join(" · ")}`, text: N.warrantyEnd(warrantyEnd(w.start, w.days), jobKey(j.poId, j.plate), alert.left, alert.round, alert.combined), ...(plan ? { go: { view: "planView" as const, id: plan.id, as: "dept" } } : {}) }); // CR หน้าแผนดูอย่างเดียว: ผู้รับ R-11 ในขอบเขต
     /* เจ้าของงาน 16 พ.ย. 2569: ขั้น 5 "ไม่มีการนัดหมาย" ต้องแจ้งเตือนหน่วยงานว่าส่งมอบยานพาหนะคืนแล้ว (แทนแจ้งเตือนนัดรับยานพาหนะ) */
     if (j.direct5) {
       const d5 = j.direct5;
       const rcv = staff.find((s) => s.id === d5.coordinatorId)?.name;
-      out.push({ id: `r-${j.poId}-${j.plate}`, status: "info", time: `${j.direct5.date} · ถึง ${rcv ? `${rcv} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`}`, text: N.returned(unit, jobKey(j.poId, j.plate), j.direct5.date), go: { view: "agencyJob", po: j.poId, plate: j.plate } });
+      out.push({ id: `r-${j.poId}-${j.plate}`, status: "info", time: `${j.direct5.date} · ถึง ${rcv ? `${rcv} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`}`, text: N.returned(unit, jobKey(j.poId, j.plate), j.direct5.date), go: plan ? { view: "planView", id: plan.id, as: `p:${d5.coordinatorId}` } : { view: "agencyJob", po: j.poId, plate: j.plate } }); // CR: R-07 → หน้าแผนดูอย่างเดียว (เดิม MTD-863 AC-11 หน้ามุมหน่วยงาน)
     }
     /* ชีต OH-Toast (17 พ.ย. 2569) — notification ตามเหตุการณ์ · ปลายทางแสดงในบรรทัดเวลา ("ถึง …") เพราะต้นแบบไม่มี login แยกคน
        แสดงเฉพาะเหตุการณ์ 3 วันล่าสุด (= ที่กดในต้นแบบ) ไม่ให้ข้อมูลตั้งต้นหลายร้อยงานล้นกระดิ่ง */
@@ -824,7 +900,7 @@ export default function OverhaulPrototype() {
       else if (a.result === "rejected") ev(`sr-${a.staffId}-${a.requestId ?? a.at}`, a.at, "กบค.", N.signRejected(nm, k, a.reason ?? "—"), "error", jobGo); // MTD-858 ปฏิเสธ → กบค.
       else ev(`sd-${a.staffId}`, a.at, "กบค.", N.signed(nm, k), "success", jobGo);
     });
-    ev("n17", j.intake?.confirmedAt, delivererName ? `${delivererName} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`, N.intakeConfirmed(), "success", agencyGo);
+    ev("n17", j.intake?.confirmedAt, delivererName ? `${delivererName} (หน่วยงาน ${unit})` : `หน่วยงาน ${unit}`, N.intakeConfirmed(), "success", plan && j.intake?.delivererId ? { view: "planView", id: plan.id, as: `p:${j.intake.delivererId}` } : agencyGo); // CR: R-06 ผู้ส่งมอบ → หน้าแผนดูอย่างเดียว
     const intakeReceiver = staff.find((member) => member.id === j.intake?.receiverId);
     if (intakeReceiver) ev("n17-kbc", j.intake?.confirmedAt, intakeReceiver.name, N.intakeConfirmed(), "success", jobGo);
     const requisitions = plan?.vehicles.find((vehicle) => vehicle.plate === j.plate)?.requisitions ?? [];
@@ -855,7 +931,7 @@ export default function OverhaulPrototype() {
         return person ? [person.name] : [];
       })]);
       /* แถว 27 → เปิดหน้าแผนรวม ตามระบบจริง (เจ้าของงาน 03/12/2569 · MTD-863 R-09) · กรย./หน่วยงาน เจอหน้าไม่มีสิทธิ์ไปก่อน (AC-10 ตัดออก 08/12/2569) */
-      ev("n27", ap.at, [...recipients].join(" · "), N.approved(oh), "success", plan ? { view: "detail", id: plan.id } : jobGo);
+      ev("n27", ap.at, [...recipients].join(" · "), N.approved(oh), "success", plan ? { view: "planView", id: plan.id } : jobGo); // CR: ผู้รับที่ไม่ใช่ กบค. → หน้าแผนดูอย่างเดียว (กบค. เปิดหน้าแผนปกติจากเมนู)
     }
     if (ap?.result === "returned") ev(`n29-${ap.at}`, ap.at, "กบค.", N.notApproved(oh, ap.reason ?? "—"), "error", jobGo); // แถว 29 → กบค.
     return out;

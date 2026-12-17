@@ -5,6 +5,7 @@
  *  คงตาม Figma ที่เคาะแล้ว: ความคืบหน้า % + แถบ · วันเริ่ม/สิ้นสุดสัญญาแยกคอลัมน์ · คำว่า "Purchase Order" (มติ FigJam Section 10) · "ยานพาหนะ" แทน "รถ"
  *  component: Page header · Badge outline (Gray) · Pill outline · Section header · Secondary danger button · Secondary button · File upload item (แสดงอย่างเดียว) */
 import { useState, type ReactNode } from "react";
+import { Alert } from "@ui/Alert";
 import { Button } from "@ui/Button";
 import { EmptyState } from "@ui/EmptyState";
 import { OutlineBadge } from "@ui/Badge";
@@ -37,6 +38,15 @@ export interface PlanDetailProps {
   onEditPO: (id: string) => void;
   onDeletePO: (id: string) => void;
   /* ลูกค้าเลือกทาง B (29 พ.ย. 2569): เบิกอะไหล่ที่ขั้น 3 อย่างเดียว — หน้าแผนไม่มีปุ่มเบิกอะไหล่ */
+  /** ผู้เปิดที่ไม่ใช่ กบค. (CR [Overhaul] หน้าแผนดูอย่างเดียว · ร่าง 16/12/2569) — ไม่ส่ง = กบค. (จัดการได้ตามเดิม)
+   *  scope = คนในขอบเขต (ผู้ดูแลเขต · ผู้ใช้ทั่วไป) · participant = คนที่ กบค. เลือก แต่อยู่นอกขอบเขต (มีแถบบอกเหตุผล · ไม่ไฮไลต์แถว เจ้าของงาน 16/12/2569) */
+  viewer?: PlanViewer;
+}
+
+export interface PlanViewer {
+  access: "scope" | "participant";
+  /** ยานพาหนะที่ผู้เปิดถูกเลือก (participant) — role เช่น "ผู้ส่งมอบยานพาหนะ" */
+  vehicles?: { plate: string; role: string }[];
 }
 
 
@@ -112,26 +122,39 @@ export function PlanDocs({ plan }: { plan: Plan }) {
  *  รอเลข Purchase Order = Gray · G.1 Brand "รอดำเนินการ" · เสร็จสิ้น = Success */
 const BADGE_TONE = { "รอเลข Purchase Order": "gray", รอดำเนินการ: "brand", เสร็จสิ้น: "success" } as const;
 
-export function PlanDetail({ plan, onBack, onEdit, onDelete, onOpenVehicle, onSavePrice, pos, jobs, garages, onAddPO, onOpenPO, onEditPO, onDeletePO }: PlanDetailProps) {
+export function PlanDetail({ plan, onBack, onEdit, onDelete, onOpenVehicle, onSavePrice, pos, jobs, garages, onAddPO, onOpenPO, onEditPO, onDeletePO, viewer }: PlanDetailProps) {
   const [priceFor, setPriceFor] = useState<PlanVehicle | null>(null);
+  /* CR หน้าแผนดูอย่างเดียว: ทุกคนที่ไม่ใช่ กบค. เห็นข้อมูลครบ (OQ-01) · ไม่มีปุ่มแก้ไข · เมนู ⋯ · กด Purchase Order ไม่ได้ (OQ-03) · เปิดเอกสารได้ (OQ-09) */
+  const readOnly = !!viewer;
+  const mine = new Map((viewer?.access === "participant" ? viewer.vehicles ?? [] : []).map((v) => [v.plate, v.role]));
+  const roles = [...new Set(mine.values())];
   return (
     <div className="flex flex-col gap-8 p-8 max-md:px-4">
       <PageHeader
-        crumbs={[{ label: "จัดการงาน Overhaul", onClick: onBack }, { label: `หมายเลขแผน ${plan.id}` }]}
+        crumbs={readOnly ? undefined /* คนที่ไม่ใช่ กบค. ไม่มีเมนู Overhaul — ไม่มีทางกลับไปรายการแผน */ : [{ label: "จัดการงาน Overhaul", onClick: onBack }, { label: `หมายเลขแผน ${plan.id}` }]}
         title={`หมายเลขแผน ${plan.id}`}
         /* เจ้าของงาน 16 พ.ย. 2569: ป้ายบนหัว = สถานะแผนเสมอ (ยังไม่มี PO = "รอเลข Purchase Order") ไม่ใช้ข้อความ "ยังไม่มี Purchase Order" ของจอ E.1 */
         badge={<OutlineBadge tone={BADGE_TONE[plan.status]}>{plan.status}</OutlineBadge>}
         actions={
-          <>
-            <Button variant="secondaryDanger" size="lg" iconLeft="delete" onClick={onDelete}>
-              ลบแผน
-            </Button>
-            <Button variant="secondary" size="lg" iconLeft="stylus" onClick={onEdit}>
-              แก้ไขแผน
-            </Button>
-          </>
+          readOnly ? undefined : (
+            <>
+              <Button variant="secondaryDanger" size="lg" iconLeft="delete" onClick={onDelete}>
+                ลบแผน
+              </Button>
+              <Button variant="secondary" size="lg" iconLeft="stylus" onClick={onEdit}>
+                แก้ไขแผน
+              </Button>
+            </>
+          )
         }
       />
+
+      {/* CR AC-04: แถบบอกเหตุผล เฉพาะคนที่ กบค. เลือกแต่อยู่นอกขอบเขต (คนในขอบเขตไม่มีแถบ) · ข้อความร่าง รอ senior-ux-writing ในการ์ด */}
+      {mine.size > 0 && (
+        <Alert tone="info" title="ดูแผนนี้ได้อย่างเดียว">
+          {`คุณเป็น${roles.join(" และ ")}ของยานพาหนะ ${[...mine.keys()].join(" · ")} ในแผนนี้`}
+        </Alert>
+      )}
 
       <section className="flex flex-col gap-5">
         <SectionLabel /* Section label (หน้าดูรายละเอียด) */ title="รายละเอียดแผน" />
@@ -152,7 +175,7 @@ export function PlanDetail({ plan, onBack, onEdit, onDelete, onOpenVehicle, onSa
               rows={plan.vehicles}
               label="ยานพาหนะในแผน"
               hideProgress /* เจ้าของงาน 16 พ.ย. 2569 */
-              action={(v) => (
+              action={readOnly ? undefined : (v) => (
                 <RowMenu
                   label={`จัดการ ${v.plate}`}
                   items={[
@@ -173,22 +196,24 @@ export function PlanDetail({ plan, onBack, onEdit, onDelete, onOpenVehicle, onSa
           <EmptyState
             kind="data-empty"
             title="ยังไม่มี Purchase Order"
-            description="เพิ่ม Purchase Order เพื่อเลือกยานพาหนะที่จะเข้า Overhaul และเริ่มงานรายคัน"
+            description={readOnly ? undefined : "เพิ่ม Purchase Order เพื่อเลือกยานพาหนะที่จะเข้า Overhaul และเริ่มงานรายคัน"}
             action={
-              <Button iconLeft="add" onClick={onAddPO}>
-                เพิ่ม Purchase Order
-              </Button>
+              readOnly ? undefined : (
+                <Button iconLeft="add" onClick={onAddPO}>
+                  เพิ่ม Purchase Order
+                </Button>
+              )
             }
           />
         ) : (
           <>
-            <POList pos={pos} jobs={jobs} garages={garages} onOpen={onOpenPO} onEdit={onEditPO} onDelete={onDeletePO} />
+            <POList pos={pos} jobs={jobs} garages={garages} onOpen={onOpenPO} onEdit={onEditPO} onDelete={onDeletePO} readOnly={readOnly} />
             {/* UAT: ปุ่มเพิ่มอยู่ใต้ตาราง ชิดซ้าย (Secondary lg) แทน Tertiary brand ที่หัว section ของจอ F.1.1 */}
-            <div>
+            {!readOnly && <div>
               <Button variant="secondary" size="lg" iconLeft="add" onClick={onAddPO}>
                 เพิ่ม Purchase Order
               </Button>
-            </div>
+            </div>}
           </>
         )}
       </section>

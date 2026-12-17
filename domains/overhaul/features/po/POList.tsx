@@ -8,7 +8,8 @@ import { DataTable, Td, Th } from "@ui/Table";
 import type { Garage, PurchaseOrder, VehicleJob } from "./types";
 import { contractNote, poProgress } from "./view";
 
-export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete }: { pos: PurchaseOrder[]; jobs: VehicleJob[]; garages: Garage[]; onOpen: (id: string) => void; onEdit: (id: string) => void; onDelete: (id: string) => void }) {
+/** readOnly = ทุกคนที่ไม่ใช่ กบค. (CR หน้าแผนดูอย่างเดียว · OQ-03 เจ้าของงาน 16/12/2569): แถวกดไม่ได้ · ไม่มีเมนู ⋯ · ไม่มีลักษณะลิงก์ */
+export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete, readOnly }: { pos: PurchaseOrder[]; jobs: VehicleJob[]; garages: Garage[]; onOpen: (id: string) => void; onEdit: (id: string) => void; onDelete: (id: string) => void; readOnly?: boolean }) {
   return (
     <DataTable label="Purchase Order" striped>
       <thead>
@@ -20,9 +21,11 @@ export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete }: { pos: 
           <Th>ความคืบหน้า</Th>
           <Th>วันเริ่มสัญญา</Th>
           <Th>วันสิ้นสุดสัญญา</Th>
-          <Th className="w-14">
-            <span className="sr-only">จัดการ</span>
-          </Th>
+          {!readOnly && (
+            <Th className="w-14">
+              <span className="sr-only">จัดการ</span>
+            </Th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -30,7 +33,7 @@ export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete }: { pos: 
           const pr = poProgress(po, jobs);
           const note = contractNote(po.contractEnd, pr >= 100);
           return (
-            <tr key={po.id} className="cursor-pointer hover:bg-gray-50" onClick={() => onOpen(po.id)}>
+            <tr key={po.id} className={readOnly ? undefined : "cursor-pointer hover:bg-gray-50"} onClick={readOnly ? undefined : () => onOpen(po.id)}>
               <Td className="font-semibold text-black" /* UAT: หมายเลขสีดำ ตัวหนา */>{po.id}</Td>
               <Td>{po.name}</Td>
               <Td>{garages.find((g) => g.id === po.garageId)?.name ?? "-"}</Td>
@@ -45,7 +48,7 @@ export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete }: { pos: 
                   {note && <span className="text-xs text-error-600">{note}</span>}
                 </div>
               </Td>
-              <Td onClick={(e) => e.stopPropagation()}>
+              {!readOnly && <Td onClick={(e) => e.stopPropagation()}>
                 <RowMenu
                   label={`จัดการ ${po.id}`}
                   items={[
@@ -54,7 +57,7 @@ export function POList({ pos, jobs, garages, onOpen, onEdit, onDelete }: { pos: 
                     { label: "ลบ Purchase Order", icon: "delete", danger: true, onSelect: () => onDelete(po.id) },
                   ]}
                 />
-              </Td>
+              </Td>}
             </tr>
           );
         })}
