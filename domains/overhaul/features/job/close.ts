@@ -2,6 +2,8 @@
 import { formatThaiDate, parseThaiDate } from "@ui/DateField";
 import type { CloseOut, PartUsed, StockReturn, WarrantyDays } from "../po/types";
 
+export { estimateCompare, type EstimateCompare } from "./close-compare";
+
 /** ระยะรับประกันสูงสุดที่รับ (วัน) — กันพิมพ์ผิดหลักมาก (ยังไม่เคาะเพดานจริง) */
 export const WARRANTY_MAX_DAYS = 3650;
 /** หน่วยตามตารางหน่วยในระบบ (เจ้าของงาน 03/12/2569 · MTD-789 AC-03) — ใช้ทั้งคลังสำรองและเพิ่มอะไหล่ขั้น 6 */

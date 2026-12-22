@@ -22,6 +22,8 @@ export interface GarageDraft {
   addr: GarageAddress;
   phone: string;
   email: string;
+  /** Vendor ID (ไม่บังคับ · ว่าง = ไม่ระบุ) */
+  vendorId: string;
   /** ข้อความตามที่พิมพ์ (ว่าง = ไม่ระบุ) */
   lat: string;
   lng: string;
@@ -29,7 +31,7 @@ export interface GarageDraft {
 }
 
 export const EMPTY_ADDRESS: GarageAddress = { houseNo: "", street: "", subdistrict: "", district: "", province: "", zip: "" };
-export const emptyGarage = (): GarageDraft => ({ name: "", vehicleTypes: [], brands: [], addr: { ...EMPTY_ADDRESS }, phone: "", email: "", lat: "", lng: "", docs: [] });
+export const emptyGarage = (): GarageDraft => ({ name: "", vehicleTypes: [], brands: [], addr: { ...EMPTY_ADDRESS }, phone: "", email: "", vendorId: "", lat: "", lng: "", docs: [] });
 
 /** ที่อยู่บรรทัดเดียว — ใช้ทุกที่ที่เคยแสดง garage.address (PO · งานรายคัน · ใบสรุป) */
 export function formatAddress(a?: GarageAddress): string {
@@ -44,6 +46,7 @@ export const draftOf = (g: Garage): GarageDraft => ({
   addr: { ...EMPTY_ADDRESS, ...g.addr },
   phone: g.phone,
   email: g.email ?? "",
+  vendorId: g.vendorId ?? "",
   lat: g.lat ?? "",
   lng: g.lng ?? "",
   docs: g.docs ?? [],

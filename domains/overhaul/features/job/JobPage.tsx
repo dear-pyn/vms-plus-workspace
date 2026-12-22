@@ -2,7 +2,7 @@
 /** หน้างานรายคัน — จอ OH2 / H–P (S7–S15) : Page header (breadcrumb 4 ชั้น + Badge outline สถานะ) · ข้อมูลยานพาหนะ · Progress steps · เนื้อหาขั้น
  *  ขั้นที่ผ่านแล้วกดดูย้อนหลังได้ (S17 "ดูย้อนหลัง") · ขั้นยังไม่ถึงกดไม่ได้
  *  ขั้น: 1/5 StepAppointment · 2 StepIntake · 3 StepProgress · 4 StepInspection · 6 StepClose · 7 StepSendApproval · viewOnly = มุมหน่วยงานเจ้าของ (S17) */
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OutlineBadge } from "@ui/Badge";
 import { PageHeader, SectionHeader } from "@ui/PageHeader";
 import { EmptyState } from "@ui/EmptyState";
@@ -18,12 +18,15 @@ import { PartsRequisition } from "./PartsRequisition";
 import { canRequisition, closeParts, requisitionsOf, sentToSpims, withNewRequisition, withSpimsResult } from "./requisition";
 import { usePrototypeStock } from "../../prototype/PrototypeStock";
 import { siSendResult } from "../../prototype/siMode";
+import { useIntakeTemplates } from "../../prototype/intakeTemplates";
+import { selectTemplate, takeSnapshot } from "./checklist-template";
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine } from "../po/types";
 import { StepInspection } from "./StepInspection";
 import type { Inspection, ProgressEntry } from "../po/types";
 import { StepClose, type CloseDraft } from "./StepClose";
 import { StepSendApproval } from "./StepSendApproval";
-import { emptyChecks, intakeLocked, validateIntakeForSign } from "./intake";
+import { displayPhone } from "../shared/phone";
+import { defaultGiverId, emptyChecks, intakeLocked, signaturesReset, validateIntakeForSign } from "./intake";
 import { todayThai } from "../shared/time";
 import { nowStamp } from "../shared/time";
 import { T, jobKey, type ToastMsg } from "../shared/messages";
@@ -72,6 +75,21 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   const [selection, setSelection] = useState({ code: job.code, step: landing });
   const view = selection.code === job.code ? Math.min(selection.step, current) : landing;
   const setViewing = (step: number) => setSelection({ code: job.code, step });
+  /* A6 (มติ 21/12/2569): เปิดขั้น 2 ครั้งแรก → หาแม่แบบตามประเภท/ยี่ห้อ/รุ่นของยานพาหนะ แล้วคัดลอกรายการเป็น snapshot ลงงานคันนี้ (แก้/ลบแม่แบบทีหลังไม่เปลี่ยนงานนี้)
+     งานเก่าที่มีข้อมูลตรวจรับแล้ว/ไม่มี snapshot ใช้ 13 ข้อเดิม (resolveChecks) · มุมหน่วยงาน (viewOnly) ไม่สร้าง */
+  const intakeTemplates = useIntakeTemplates();
+  const needsSnapshot = !viewOnly && view === 2 && !job.intakeSnapshot && !job.intake?.checks?.length;
+  const factsKey = `${vehicle?.type ?? ""}\u0001${vehicle?.make ?? ""}\u0001${vehicle?.model ?? ""}`;
+  const snapshot = useMemo(() => {
+    if (job.intakeSnapshot || !needsSnapshot) return job.intakeSnapshot;
+    const [type, brand, model] = factsKey.split("\u0001");
+    return takeSnapshot(selectTemplate(intakeTemplates, { type, brand, model }).template, nowStamp());
+  }, [job.intakeSnapshot, needsSnapshot, factsKey, intakeTemplates]);
+  const savedSnapshot = useRef("");
+  useEffect(() => {
+    const id = `${po.id}:${job.plate}`;
+    if (needsSnapshot && snapshot && savedSnapshot.current !== id) { savedSnapshot.current = id; onUpdate({ ...job, intakeSnapshot: snapshot }); }
+  }, [needsSnapshot, snapshot, job, onUpdate, po.id]);
   const key = jobKey(po.id, job.plate);
   /* เดิม 25 พ.ย. 2569: เซ็นครบสองฝ่ายแล้วไปขั้น 3 เอง — ยกเลิก 2 ธ.ค. 2569 (เจ้าของงาน "ถ้าเซ็นลงนามมาแล้ว ต้องกดปุ่มถัดไปก่อน ไม่ auto") → กบค. กด "ถัดไป" ที่ขั้น 2 */
   const set = (code: JobCode, patch: Partial<VehicleJob>, toast?: ToastMsg) => {
@@ -144,11 +162,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       checks: draft.checks,
       photos: draft.photos,
     };
-    const sharedChanged = editable && base.approvals.some((a) => a.result === "approved") &&
-      /* MTD-858 (เจ้าของงาน 08/12/2569): ข้อมูลตรวจรับร่วม = เฉพาะช่องบังคับ (ไม่มี "(ถ้ามี)") · วันที่ตรวจรับ · เลขไมล์ · รายการ 13 ข้อ (รวมแบตเตอรี่)
-         ชั่วโมงการทำงาน (ถ้ามี) และรูป (ถ้ามี) เปลี่ยนแล้วไม่ล้างลายเซ็นอีกฝ่าย */
-      (details.date !== base.date || details.mileageKm !== base.mileageKm ||
-        JSON.stringify(details.checks) !== JSON.stringify(base.checks));
+    /* B1 (เจ้าของงาน 22/12/2569 "ลายเซ็นเดิมต้องล้าง"): มีฝ่ายปฏิเสธในรอบนี้ = ส่งใหม่แล้วล้างลายเซ็นฝ่ายที่เซ็นไว้ ต้องเซ็นใหม่ทั้งสองฝ่าย แม้แก้เฉพาะบางช่อง
+       MTD-858 (08/12/2569): ข้อมูลร่วม = วันที่ตรวจรับ · เลขไมล์ · รายการ 13 ข้อ เท่านั้น · ชั่วโมงทำงาน (ถ้ามี) และรูป (ถ้ามี) เปลี่ยนแล้วไม่ล้างลายเซ็นอีกฝ่าย */
+    const sharedChanged = editable && signaturesReset(base.approvals,
+      details.date !== base.date || details.mileageKm !== base.mileageKm || JSON.stringify(details.checks) !== JSON.stringify(base.checks));
     if (!sharedChanged && base.approvals.some((a) => a.side === side && a.result === "approved")) return false;
     const who = staff.find((x) => x.id === staffId)?.name ?? staffId;
     const request = (requestSide: "หน่วยงาน" | "กบค.", recipient: string) => ({
@@ -214,9 +231,10 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
     if (!reqEditable || !lines.length) return false;
     const { added } = withNewRequisition(reqs, lines, nowStamp(), "กบค. (ผู้ใช้งานปัจจุบัน)", crypto.randomUUID(), approvers, header);
     const res = sentToSpims(added) ? (siSendResult() ?? { status: "CREATED" as const }) : null;
+    /* B2 (มติ 22/12/2569): ส่งไม่สำเร็จ (ลองใหม่ได้/ต้องแก้ข้อมูล) → ไม่เก็บใบ ไม่ตัดคลังสำรอง ตารางไม่มีแถวใหม่ · modal ค้างพร้อมข้อมูลให้แก้แล้วกดยืนยันอีกครั้ง */
     if (res?.status === "SEND_FAILED") {
-      onNotify("ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", "error", res.error?.text);
-      return true;
+      onNotify("ส่งใบเบิกไป Smart Inventory ไม่สำเร็จ", "error", `${res.error?.text ?? ""} · ข้อมูลยังอยู่ในกล่อง แก้ไขแล้วกดยืนยันอีกครั้ง`.replace(/^ · /, ""));
+      return false;
     }
     /* MTD-788 AC-18 (เจ้าของงาน 08/12/2569): ส่งช้า/ยังไม่ทราบผล → ไม่มี toast · modal ยังเปิด ข้อมูลยังอยู่
        กดยืนยันอีกครั้ง = ตรวจผลใบเดิมด้วย Idempotency-Key เดิม ไม่สร้างใบใหม่ */
@@ -305,7 +323,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
             {job.direct1 ? (
               /* นำยานพาหนะเข้า (16 พ.ย. 2569): แสดงข้อมูลที่บันทึกตอนเลือก "นำยานพาหนะเข้า" */
               <dl className="rounded-lg bg-gray-50 p-6">
-                <Row cols={3} items={[["วันที่นำยานพาหนะเข้า", job.direct1.date], ["ผู้ส่งมอบยานพาหนะ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.name], ["เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.phone]]} />
+                <Row cols={3} items={[["วันที่นำยานพาหนะเข้า", job.direct1.date], ["ผู้ส่งมอบยานพาหนะ", staff.find((x) => x.id === job.direct1!.coordinatorId)?.name], ["เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ", displayPhone(staff.find((x) => x.id === job.direct1!.coordinatorId)?.phone, job.direct1.coordinatorPhone)]]} />
               </dl>
             ) : (
               <p className="text-md text-gray-600">ข้ามขั้นตอนนัดหมาย (ยานพาหนะอยู่ที่อู่แล้ว)</p>
@@ -320,8 +338,11 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           rejected={job.code === "V3"}
           garage={garage}
           staff={staff}
+          vehicleAgency={vehicle?.affiliation}
           readOnly={ro}
           past={view < current}
+          canRevise={!viewOnly && view === 1 && (job.code === "V4" || job.code === "V4.1") && !job.intake}
+          onNext={() => setViewing(2)}
           onBack={onGoPO}
           onSubmit={(a) => sendAppt(1, a)}
           onSkip={(d) => set("V4.1", { skipped1: true, direct1: d, previousAppointments: previousAppointments(1), appt1: undefined /* เปลี่ยนจากนัดหมายที่ส่งไว้ = ยกเลิกนัดเดิม (25 พ.ย. 2569) */, detail: [`นำยานพาหนะเข้า ${d.date}`, "รอตรวจรับยานพาหนะ"] }, { msg: "ข้ามขั้นตอนนัดหมายแล้ว", tone: "info" })}
@@ -334,9 +355,11 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
         <StepIntake
           key={`i-${job.code}`}
           intake={job.intake}
+          snapshot={snapshot}
           /* 18 พ.ย. 2569: หน่วยงานไม่กรอกชื่อคนตอนตอบรับนัดแล้ว → ตั้งต้นผู้ส่งมอบยานพาหนะจากขั้น 1 ทั้งกรณีไม่มีนัดและมีนัด · เปลี่ยนเป็นคนที่มาส่งจริงได้จนกว่าจะเซ็น */
-          defaultDeliverer={job.direct1?.coordinatorId ?? job.appt1?.coordinatorId ?? staff.find((s) => s.mainDepartmentAdmin)?.id}
+          defaultDeliverer={job.direct1?.coordinatorId ?? job.appt1?.coordinatorId ?? defaultGiverId(staff, vehicle?.affiliation)}
           defaultDate={job.direct1?.date ?? job.appt1?.reply?.date}
+          vehicleAgency={vehicle?.affiliation}
           staff={staff}
           readOnly={ro}
           onBack={onGoPO}
@@ -360,7 +383,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
             <SectionHeader title="รายละเอียดการรับยานพาหนะคืน" />
             <dl className="flex flex-col gap-5 rounded-lg bg-gray-50 p-6">
               <Row cols={3} items={[["รูปแบบการรับยานพาหนะคืน", "ไม่มีการนัดหมาย"], ["วันที่ส่งมอบยานพาหนะคืน", job.direct5.date], ["ผู้รับมอบยานพาหนะ", who(job.direct5.coordinatorId)?.name]]} />
-              <Row cols={3} items={[["เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ", who(job.direct5.coordinatorId)?.phone]]} />
+              <Row cols={3} items={[["เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ", displayPhone(who(job.direct5.coordinatorId)?.phone, job.direct5.coordinatorPhone)]]} />
             </dl>
           </section>
         );
@@ -373,6 +396,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           rejected={job.code === "V9"}
           garage={garage}
           staff={staff}
+          vehicleAgency={vehicle?.affiliation}
           readOnly={ro}
           past={view < current}
           onBack={onGoPO}
@@ -386,7 +410,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       {
         /* ทาง A: ส่งกลับแก้ไข (V10.2 + returned) → ขั้น 6 แก้ได้อีกครั้ง */
         const sentBack = job.code === "V10.2" && !!job.close?.returned && !viewOnly;
-        return <StepClose key={`c-${job.code}-${sentBack ? "edit" : "v"}`} close={job.close} defaults={closeDefaults} readOnly={ro && !sentBack} returned={sentBack ? job.close?.returned : undefined}
+        return <StepClose key={`c-${job.code}-${sentBack ? "edit" : "v"}`} close={job.close} defaults={closeDefaults} readOnly={ro && !sentBack} returned={sentBack ? job.close?.returned : undefined} beforePhotos={job.intake?.photos} afterPhotos={job.inspection?.photos} estimate={vehicle?.overhaulEstimate}
           onBack={onGoPO} onClose={closeJob} onNotify={onNotify} />;
       }
     }

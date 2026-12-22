@@ -14,9 +14,10 @@ import type { Garage, PurchaseOrder, Staff, VehicleJob } from "../po/types";
 import type { PlanVehicle } from "../vehicle/types";
 import { CloseSummary, type SummaryEdit } from "./CloseSummary";
 import { usePrototypeFill } from "../../prototype/MockTools";
+import { PERSON_SEARCH_PLACEHOLDER, approverOptions, personOption } from "./intake";
 
-/** ผู้อนุมัติปิดงาน — ต้นแบบ: พนักงาน กบค. ทุกคน (รอยืนยันว่าเป็นตำแหน่งใด) */
-export const approversOf = (staff: Staff[]) => staff.filter((s) => s.unit === "กบค.");
+/** ผู้อนุมัติปิดงาน — กรองตามหน่วยงานที่ login (D1 · มติเจ้าของงาน 21 ธ.ค. 2569 ยังไม่ยืนยันกับ กฟภ. · ต้นแบบจำลองเป็น กบค. ที่ CURRENT_USER_AGENCY) · รอยืนยันว่าเป็นตำแหน่งใด */
+export const approversOf = (staff: Staff[]) => approverOptions(staff);
 
 export function StepSendApproval({
   job, po, garage, vehicle, staff, onBack, onSend, viewOnly, edit,
@@ -41,7 +42,7 @@ export function StepSendApproval({
   const returned = job.close?.returned;
   const waiting = job.code === "V10.3";
   const canAct = !viewOnly && (job.code === "V10.2" || waiting);
-  const options = approversOf(staff).map((s) => ({ value: s.id, label: s.name, sub: `${s.id} · ${s.role}`, keywords: s.id }));
+  const options = approversOf(staff).map((s) => personOption(s));
 
   usePrototypeFill((mode) => {
     setErr("");
@@ -96,7 +97,7 @@ export function StepSendApproval({
           label="ผู้อนุมัติ"
           icon="person"
           minChars={3}
-          placeholder="ค้นหาชื่อ-นามสกุล, รหัสพนักงาน"
+          placeholder={PERSON_SEARCH_PLACEHOLDER}
           emptyText="ไม่พบรายชื่อ"
           value={approverId}
           onChange={(v) => { setApproverId(v); setErr(""); }}

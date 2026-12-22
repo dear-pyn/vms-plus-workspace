@@ -6,12 +6,15 @@
  *    แก้ section อะไหล่ที่ใช้งาน (รายการในกล่องเทา "ชื่อ xจำนวน — ราคา" + รวมทั้งหมด) · เพิ่ม section ค่าใช้จ่ายในการดำเนินการ Overhaul */
 import { useState, type ReactNode } from "react";
 import { Pagination } from "@ui/Pagination";
+import { Button } from "@ui/Button";
+import { Modal } from "@ui/Modal";
 import { Icon } from "@ui/Icon";
 import { currency } from "@rules/currency.mjs";
 import { ContentItem, SectionLabel as SectionHeader } from "@ui/PageHeader";
 import { ProgressBar } from "@ui/ProgressBar";
 import { DataTable, Td, Th } from "@ui/Table";
-import type { Garage, PurchaseOrder, VehicleJob } from "../po/types";
+import { displayContractDays } from "../po/contract";
+import type { Garage, ProgressEntry, PurchaseOrder, VehicleJob } from "../po/types";
 import type { PlanVehicle } from "../vehicle/types";
 import { FileRow } from "../plan/PlanDetail";
 import { PhotoStrip } from "../shared/PhotoUploader";
@@ -19,6 +22,7 @@ import type { Inspection, PartUsed } from "../po/types";
 import type { PlanFile } from "../plan/types";
 import { EditFilesSection } from "./SentBackAttachments";
 import { costRows, sumParts, warrantyEnd } from "./close";
+import { EstimateCompareBox } from "./StepClose";
 
 const baht = (n: number) => `${currency(n)} บาท`;
 
@@ -133,6 +137,7 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
   const log = job.progressLog ?? [];
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const [viewing, setViewing] = useState<ProgressEntry | null>(null);
   const rows = log.slice((page - 1) * size, page * size);
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -147,6 +152,12 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
         <section className="flex flex-col gap-4">
           <SectionHeader title="ข้อมูลผู้ซ่อม" />
           <Box cols={2} items={[["ศูนย์บริการ/อู่", garage?.name], ["เบอร์โทร ศูนย์บริการ/อู่", garage?.phone], ["ที่อยู่", garage?.address]]} />
+          {/* A3 (มติ 21/12/2569 ตัวเลือก ข): ดูประวัติการประเมินของอู่ — เปิดแท็บใหม่ (แบบเดียวกับลิงก์ "เปิดแผนที่") กลับมาที่งานได้ · ซ่อนถ้าอู่ถูกลบ */}
+          {garage && !garage.deleted && (
+            <a className="w-fit text-md font-semibold text-brand-900 hover:underline" href={`#/garage/${encodeURIComponent(garage.id)}`} target="_blank" rel="noopener noreferrer">
+              ดูประวัติการประเมินอู่
+            </a>
+          )}
         </section>
         {/* เจ้าของงาน 17 พ.ย. 2569: แสดงรูปก่อน/หลัง Overhaul ในขั้น 7 แบบแถวรูป "รูปภาพเหตุการณ์" (เฉพาะคอลัมน์ซ้าย · ขวาคงเดิม) · เป็นส่วนที่ 2 ต่อจากข้อมูลผู้ซ่อม (เจ้าของงาน 17 พ.ย. 2569) */}
         <section className="flex flex-col gap-4">
@@ -172,11 +183,12 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
         </section>
         <section className="flex flex-col gap-4">
           <SectionHeader title="ระยะสัญญา" />
-          {/* บอร์ด P.1: "ไม่เอา" ระยะเวลาสัญญา และระยะเวลาดำเนินการ */}
+          {/* บอร์ด P.1 เดิม: "ไม่เอา" ระยะเวลาสัญญา · มติเจ้าของงาน 21/12/2569 แทนที่: มีจำนวนวันของสัญญา (A9 · EC-114 pending) · ระยะเวลาดำเนินการยังไม่เอา */}
           <Box
             cols={2}
             items={[
               ["วันเริ่มสัญญา", po.contractStart],
+              ["จำนวนวันของสัญญา", displayContractDays(po.contractDays)],
               ["วันสิ้นสุดสัญญา", po.contractEnd],
               ["วันที่รับยานพาหนะเข้าอู่", job.intake?.date],
               ["วันที่ส่งมอบยานพาหนะคืน", c?.returnedAt],
@@ -192,6 +204,7 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
                 <Th>รายละเอียด</Th>
                 <Th className="w-44">ความคืบหน้า</Th>
                 <Th>หมายเหตุ</Th>
+                <Th className="w-20"><span className="sr-only">จัดการ</span></Th>
               </tr>
             </thead>
             <tbody>
@@ -203,12 +216,30 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
                     <ProgressBar value={e.percent} tone="info" decimals={1} />
                   </Td>
                   <Td className="whitespace-normal">{e.note || "-"}</Td>
+                  {/* A5 · เจ้าของงาน 22 ธ.ค. 2569 (กฟภ. รีวิว 18/12): action row "ดู" → modal ดูอย่างเดียว แสดงข้อมูลการติดตามของแถวนั้น */}
+                  <Td>
+                    <div className="flex justify-end">
+                      <Button variant="tertiary" iconOnly="visibility" aria-label={`ดูบันทึกการติดตาม ${e.at}`} title="ดูรายละเอียด" onClick={() => setViewing(e)} />
+                    </div>
+                  </Td>
                 </tr>
               ))}
             </tbody>
           </DataTable>
           {/* บอร์ด P.1: แบ่งหน้า "แสดง 1 ถึง n จาก n รายการ" + จำนวนต่อหน้า */}
           {log.length > 0 && <Pagination page={page} pageSize={size} total={log.length} onPageChange={setPage} onPageSizeChange={(n) => { setSize(n); setPage(1); }} />}
+          <Modal open={!!viewing} onClose={() => setViewing(null)} title="รายละเอียดการติดตามงานซ่อม" hideCancel confirmLabel="ปิด" onConfirm={() => setViewing(null)}>
+            {viewing && (
+              <dl className="flex flex-col gap-4">
+                {([["วันที่", `${viewing.at} น.`], ["ความคืบหน้า", ""], ["รายละเอียด", viewing.detail], ["หมายเหตุ", viewing.note || "-"]] as Array<[string, string]>).map(([k, v]) => (
+                  <div key={k} className="flex flex-col gap-1">
+                    <dt className="text-sm text-gray-600">{k}</dt>
+                    <dd className="whitespace-pre-wrap text-md text-black">{k === "ความคืบหน้า" ? <ProgressBar value={viewing.percent} tone="info" decimals={1} /> : v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Modal>
         </section>
         <section className="flex flex-col gap-4">
           <SectionHeader title="อะไหล่ที่ใช้งาน" />
@@ -221,6 +252,7 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
           <SectionHeader title="ค่าใช้จ่ายในการดำเนินการ Overhaul" />
           {/* เจ้าของงาน 16 พ.ย. 2569: แสดงแบบเดียวกับอะไหล่ที่ใช้งาน — รายการ … บาท ชิดขวา + เส้นคั่น + รวมค่าใช้จ่ายทั้งสิ้น ตัวหนา */}
           {c ? <CostList rows={costRows(c)} /> : <p className="text-md text-gray-600">ไม่มีข้อมูลค่าใช้จ่าย</p>}
+          {c && <EstimateCompareBox estimate={vehicle?.overhaulEstimate} total={costRows(c).at(-1)![1]} />}
         </section>
       </div>
       <div className="flex min-w-0 flex-col gap-8">

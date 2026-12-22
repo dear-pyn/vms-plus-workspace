@@ -21,10 +21,11 @@ import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { ProgressSteps } from "@ui/ProgressSteps";
 import { TextArea } from "@ui/TextArea";
 import { REQ_APPROVERS, usePrototypeStock } from "../../prototype/PrototypeStock";
+import { CURRENT_USER_AGENCY } from "./intake";
 import type { Requisition, RequisitionApprovers, RequisitionHeader, RequisitionLine, ShortageMethod, SmartInventoryStatus } from "../po/types";
 import { TextField } from "@ui/TextField";
 import { DateField } from "@ui/DateField";
-import { canCancelRequisitionLine, canResend, lineStatus, requisitionRows } from "./requisition";
+import { canCancelRequisitionLine, lineStatus, requisitionRows } from "./requisition";
 import { useSiMode } from "../../prototype/siMode";
 import { Alert } from "@ui/Alert";
 import { SortTh, type VehicleSort } from "../vehicle/VehicleTable";
@@ -47,10 +48,9 @@ export const SMART_STATUS: Record<SmartInventoryStatus, { label: string; tone: T
   UNKNOWN: { label: "ไม่ทราบสถานะ", tone: "gray" },
   /* สถานะฝั่ง VMS Plus (MTD-788 AC-21) — 2 ธ.ค. 2569 */
   SENDING: { label: "กำลังส่งไป Smart Inventory", tone: "info" },
-  SEND_FAILED: { label: "ส่งไม่สำเร็จ", tone: "error" },
 };
 /** ลำดับสถานะตอนเรียง: ต้องแก้/รอดำเนินการก่อน → อนุมัติ/เบิกแล้ว → ยกเลิก · ไม่รู้จัก = ท้าย */
-const STATUS_ORDER = ["ส่งไม่สำเร็จ", "ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกจ่ายสำเร็จ", "ยกเลิก", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
+const STATUS_ORDER = ["ถูกตีกลับให้แก้ไข", "กำลังส่งไป Smart Inventory", "อยู่ระหว่างแก้ไข", "สร้างแล้ว รอตรวจ", "รอเบิกจากคลัง", "ออกรายงานได้", "อนุมัติแล้ว รอเบิกจ่าย", "เบิกจ่ายสำเร็จ", "ยกเลิก", "ยกเลิกแล้ว", "ไม่ทราบสถานะ"];
 const statusRank = (label: string) => { const i = STATUS_ORDER.indexOf(label); return i < 0 ? STATUS_ORDER.length : i; };
 const STATUS: Record<Requisition["status"], { label: string; tone: Tone }> = {
   pending: { label: "รอเบิกจากคลัง", tone: "warning" },
@@ -63,14 +63,11 @@ const rowStatus = (request: Requisition, line: RequisitionLine) => (line.smartIn
 export interface ReqVehicle { plate: string; sub?: string; model?: string; type?: string; editable: boolean; reqs: Requisition[] }
 type AddFn = (plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader) => Promise<boolean>;
 type CancelFn = (plate: string, reqId: string, partId: string, reason: string) => Promise<boolean>;
-type ResendFn = (plate: string, reqId: string) => Promise<boolean>;
 export type Ask = { title: string; description: string; run: (reason: string) => Promise<boolean> };
 
-export function PartsRequisition({ vehicle, onAdd, onCancel, onResend }: {
+export function PartsRequisition({ vehicle, onAdd, onCancel }: {
   vehicle: ReqVehicle;
   onAdd: AddFn;
-  /** ส่งใบเบิกไป Smart Inventory อีกครั้ง (เฉพาะสาเหตุที่ส่งซ้ำได้ · pending OQ-08 MTD-788) */
-  onResend?: ResendFn;
   /** ไม่ส่ง = ไม่มีเมนูยกเลิกรายการเบิก (เจ้าของงาน 26 พ.ย. 2569 "ยกเลิกการเบิก ยังไม่ต้อง" — ปิดไว้ก่อน) */
   onCancel?: CancelFn;
 }) {
@@ -114,15 +111,10 @@ export function PartsRequisition({ vehicle, onAdd, onCancel, onResend }: {
                 </Td>
                 <Td><Pill tone={status.tone}>{status.label}</Pill>
                   {line.cancelled && <div className="text-xs text-gray-600">{line.cancelled.reason}</div>}
-                  {/* MTD-788 AC-23: สาเหตุภาษาไทย ไม่แสดง code ดิบ */}
-                  {line.smartInventory?.error && line.smartInventory.status === "SEND_FAILED" && <div className="mt-1 text-xs text-error-700">{line.smartInventory.error.text}</div>}
                 </Td>
                 <Td><CellStack main={request.at || "—"} sub={request.docNo ? `เลขที่เอกสาร ${request.docNo}` : undefined} /></Td>
                 <Td>{(() => {
                   const items = [
-                    ...(vehicle.editable && onResend && canResend(line) ? [{
-                      label: "ส่งอีกครั้ง", icon: "refresh", onSelect: () => { void onResend(vehicle.plate, request.id); },
-                    }] : []),
                     ...(vehicle.editable && onCancel && canCancelRequisitionLine(request, line) ? [{
                       label: "ยกเลิกรายการเบิก", icon: "block", danger: true, onSelect: () => setAsk({
                         title: "ยกเลิกรายการเบิก",
@@ -158,7 +150,7 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   const last = STEPS.length;
   const onReview = step === 2;
   const onHeader = step === 3;
-  const [header, setHeader] = useState<RequisitionHeader>(() => emptyHeader());
+  const [header, setHeader] = useState<RequisitionHeader>(emptyHeader);
   const headerErr = headerErrors(header);
   /* คู่มือ API SPIMS v1.0 ข้อ 4.3: SendTo · SendDetail บังคับ → ว่าง = ปุ่มยืนยันกดไม่ได้ (ไม่ขึ้นข้อความ ตามกติกาช่องบังคับ) */
   const headerBlocked = !!Object.keys(headerErr).length || !header.sendTo.trim() || !header.sendDetail.trim();
@@ -206,11 +198,12 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
   async function confirm() {
     if (busy || !canConfirm || step !== last || !approversOk || headerBlocked) return;
     setBusy(true);
-    const ok = await onAdd(v.plate, splitLines.map(({ line, main, spare, missing, method }) => ({
+    const built = splitLines.map(({ line, main, spare, missing, method }) => ({
       ...line,
       stockAllocation: { main, spare },
       shortage: missing > 0 && method ? { qty: missing, method } : undefined,
-    })), approvers, header);
+    }));
+    const ok = await onAdd(v.plate, built, approvers, header);
     setBusy(false);
     if (ok) onClose();
   }
@@ -274,12 +267,15 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               {([["inspectorId", "inspector", "ผู้ตรวจ"], ["storeHeadId", "storeHead", "หัวหน้าคลังพัสดุ"], ["approverId", "approver", "ผู้อนุมัติ"]] as const).map(([key, list, label]) => {
                 const dup = !!approvers[key] && ids.filter((x) => x === approvers[key]).length > 1;
+                /* D1: ผู้อนุมัติเบิก = กรองตามหน่วยงานที่ login (จำลอง · ค่าเดียวที่ CURRENT_USER_AGENCY) */
+                const pool = [...REQ_APPROVERS.inspector, ...REQ_APPROVERS.storeHead, ...REQ_APPROVERS.approver].filter((o) => o.agency === CURRENT_USER_AGENCY);
                 return (
                   <SelectField key={key} label={label} placeholder={`เลือก${label}`} value={approvers[key]}
                     onChange={(e) => setApprovers((a) => ({ ...a, [key]: e.target.value }))}
-                    options={[...REQ_APPROVERS.inspector, ...REQ_APPROVERS.storeHead, ...REQ_APPROVERS.approver]
+                    options={pool
                       .sort((x, y) => (REQ_APPROVERS[list].some((o) => o.id === y.id) ? 1 : 0) - (REQ_APPROVERS[list].some((o) => o.id === x.id) ? 1 : 0))
                       .map((o) => ({ value: o.id, label: `${o.name} · ${o.role}` }))}
+                    helper={pool.length === 0 ? "ไม่พบรายชื่อ" : undefined}
                     error={dup ? "เลือกคนนี้ไปแล้ว ผู้อนุมัติต้องไม่ซ้ำกัน" : undefined} />
                 );
               })}

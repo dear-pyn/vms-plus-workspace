@@ -32,6 +32,8 @@ export function mainNav(prototypeBase: string): NavGroup[] {
         { id: "overhaul-dashboard", label: "Dashboard Overhaul", href: `${prototypeBase}/prototypes/overhaul/#/dashboard` },
         /* เจ้าของงาน 19 พ.ย. 2569: เมนู อู่/ศูนย์บริการ (รายการ · เพิ่ม · รายละเอียด · แก้ไข · ลบ) ใต้ จัดการยานพาหนะขนาดใหญ่ */
         { id: "overhaul-garage", label: "อู่/ศูนย์บริการ", href: `${prototypeBase}/prototypes/overhaul/#/garages` },
+        /* เจ้าของงาน 21 ธ.ค. 2569 (A6): ตั้งค่ารายการตรวจรับยานพาหนะ (แม่แบบตามประเภท/ยี่ห้อ/รุ่น) */
+        { id: "overhaul-checklist", label: "ตั้งค่ารายการตรวจรับ", href: `${prototypeBase}/prototypes/overhaul/#/checklist` },
         /* เจ้าของงาน 25 พ.ย. 2569: เมนู คลังสำรอง (CRUD แบบอู่ · ข้อมูลแบบ Smart Inventory) */
         { id: "overhaul-reserve", label: "คลังสำรอง", href: `${prototypeBase}/prototypes/overhaul/#/reserve` },
         { id: "h2", label: "บำรุงรักษาตามวาระ" },

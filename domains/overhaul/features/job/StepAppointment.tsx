@@ -9,6 +9,7 @@
 import { usePrototypeFill } from "../../prototype/MockTools";
 import { mockDate } from "../../prototype/fixtures";
 import { useMemo, useState, type ReactNode } from "react";
+import { Alert } from "@ui/Alert";
 import { Button } from "@ui/Button";
 import { Combobox } from "@ui/Combobox";
 import { DateField, DateRangeField, formatThaiDate, parseThaiDate } from "@ui/DateField";
@@ -19,6 +20,8 @@ import { TextField } from "@ui/TextField";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
 import type { Appointment, DirectIntake, Garage, Staff } from "../po/types";
 import { RECEIVER_INFO } from "../shared/messages";
+import { PHONE_ERROR, checkOptionalPhone, displayPhone, needsManualPhone } from "../shared/phone";
+import { PERSON_SEARCH_PLACEHOLDER, defaultGiverId, giverOptions, personOption, receiverOptions } from "./intake";
 
 const WORD = {
   1: { section: "นัดหมายนำยานพาหนะเข้าอู่", from: "นำยานพาหนะเข้าตั้งแต่วันที่", range: "ช่วงเวลาที่นำยานพาหนะเข้า" /* 18 พ.ย. 2569: ให้ตรงป้ายในฟอร์ม (L.range) */, garage: "ชื่ออู่" },
@@ -40,8 +43,13 @@ export function Row({ items, cols = 4 }: { items: Array<[string, ReactNode]>; co
 }
 
 export function StepAppointment({
-  kind, appt, rejected, garage, staff, readOnly, past, onBack, onSubmit, onSkip, onSimulateReply,
+  kind, appt, rejected, garage, staff, vehicleAgency, readOnly, past, canRevise, onNext, onBack, onSubmit, onSkip, onSimulateReply,
 }: {
+  /** หน่วยงานดูทะเบียนของยานพาหนะ — กรองรายชื่อผู้ส่งมอบขั้น 1 (D1 · กฟภ. 18 ธ.ค. 2569) · ผู้รับมอบขั้น 5 ไม่กรอง */
+  vehicleAgency?: string;
+  /** A7 (เจ้าของงาน 22/12/2569): หน่วยงานตอบรับแล้วแต่ยังไม่เริ่มตรวจรับ (ขั้น 2) → ขั้น 1 มีปุ่ม "แก้ไข" (ไม่เห็นด้วยกับวันที่เลือก เลือกช่วงใหม่แล้วส่งนัดใหม่) และ "ถัดไป" */
+  canRevise?: boolean;
+  onNext?: () => void;
   kind: 1 | 5;
   appt?: Appointment;
   /** หน่วยงานปฏิเสธ (V3 / V9) */
@@ -60,13 +68,14 @@ export function StepAppointment({
   onSimulateReply?: (accepted: boolean) => void;
 }) {
   const w = WORD[kind];
-  const defaultCoordinatorId = kind === 1 ? staff.find((s) => s.mainDepartmentAdmin)?.id ?? "" : "";
+  const defaultCoordinatorId = kind === 1 ? defaultGiverId(staff, vehicleAgency) ?? "" : "";
   /* เจ้าของงาน 16 พ.ย. 2569 (ภาพ UAT): ยังไม่ส่ง / ถูกปฏิเสธ = ฟอร์มกรอกได้ ค่าตั้งต้นจากนัดเดิม ·
      ส่งนัดแล้วรอตอบรับ = หน้ารอตอบกลับ (กด "แก้ไขนัดหมาย" แล้วเป็นฟอร์ม) · ตอบรับแล้ว / ย้อนดู / มุมมองดูอย่างเดียว = อ่านอย่างเดียว */
   const waiting = !!appt && !appt.reply && !rejected;
   const [editMode, setEditMode] = useState(false);
-  const editing = !past && !readOnly && !appt?.reply?.accepted && (!waiting || editMode);
-  const init = useMemo(() => ({ from: appt?.from ?? "", to: appt?.to ?? "", coordinatorId: appt?.coordinatorId ?? defaultCoordinatorId, note: appt?.note ?? "" }), [appt, defaultCoordinatorId]);
+  const revising = !!canRevise && !!appt?.reply?.accepted && editMode;
+  const editing = revising || (!past && !readOnly && !appt?.reply?.accepted && (!waiting || editMode));
+  const init = useMemo(() => ({ from: appt?.from ?? "", to: appt?.to ?? "", coordinatorId: appt?.coordinatorId ?? defaultCoordinatorId, coordinatorPhone: appt?.coordinatorPhone ?? "", note: appt?.note ?? "" }), [appt, defaultCoordinatorId]);
   const [f, setF] = useState(init);
   const [err, setErr] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -82,19 +91,19 @@ export function StepAppointment({
     if (m === mode) return;
     setMode(m);
     /* กลับมา "นัดหมาย" ระหว่างแก้ไขนัดเดิม = คืนค่านัดที่ส่งไว้ */
-    setF(m === "appt" && appt ? init : { from: "", to: "", coordinatorId: defaultCoordinatorId, note: "" });
+    setF(m === "appt" && appt ? init : { from: "", to: "", coordinatorId: defaultCoordinatorId, coordinatorPhone: "", note: "" });
     setDx({ date: "" });
     setErr({});
   };
   usePrototypeFill((preset) => {
-    const coordinatorId = staff.find((s) => s.unit === (kind === 1 ? "หน่วยงาน" : "กบค."))?.id || "";
+    const coordinatorId = (kind === 1 ? defaultGiverId(staff, vehicleAgency) : staff.find((s) => s.unit === "กบค.")?.id) || "";
     setErr({});
     if (direct) {
       setDx({ date: preset === "error" ? "99/99/2569" : mockDate() });
       setF((x) => ({ ...x, coordinatorId: preset === "missing" ? "" : coordinatorId }));
     } else {
       if (!mode) setMode("appt"); // ยังไม่เลือกรูปแบบ → Mock เลือก "นัดหมาย" ให้ (17 พ.ย. 2569)
-      setF({ from: mockDate(), to: mockDate(), coordinatorId: preset === "missing" ? "" : coordinatorId, note: preset === "error" ? "error — ทดสอบบันทึกไม่สำเร็จ" : "ข้อมูลนัดหมายจำลอง" });
+      setF({ from: mockDate(), to: mockDate(), coordinatorId: preset === "missing" ? "" : coordinatorId, coordinatorPhone: "", note: preset === "error" ? "error — ทดสอบบันทึกไม่สำเร็จ" : "ข้อมูลนัดหมายจำลอง" });
     }
   }, editing && !saving);
   const dayWord = kind === 1 ? "วันที่นำยานพาหนะเข้า" : "วันที่ส่งมอบยานพาหนะคืน";
@@ -106,14 +115,17 @@ export function StepAppointment({
   }
   function submitDirect() {
     /* "ไม่มีการนัดหมาย" (ภาพ 16 พ.ย. 2569): วันที่นำยานพาหนะเข้า 1 วัน + ผู้ประสานงาน · ไม่มีช่องเลขไมล์ · ไม่มี Modal ยืนยัน → ไปขั้นตรวจรับยานพาหนะทันที */
-    const e = { range: checkDirect(), coord: check("coord") };
+    const e = { range: checkDirect(), coord: check("coord"), phone: phoneErr() };
     setErr((x) => ({ ...x, ...e }));
-    if (!Object.values(e).some(Boolean)) onSkip({ date: dx.date, coordinatorId: f.coordinatorId });
+    if (!Object.values(e).some(Boolean)) onSkip({ date: dx.date, coordinatorId: f.coordinatorId, ...(manualPhone && f.coordinatorPhone.trim() ? { coordinatorPhone: f.coordinatorPhone.trim() } : {}) });
   }
   const dirty = editing && (JSON.stringify(f) !== JSON.stringify(init) || mode === "direct");
 
   const { requestLeave, runSave, dialog } = useLeaveGuard(dirty, onBack);
   const coord = staff.find((s) => s.id === (editing ? f.coordinatorId : appt?.coordinatorId));
+  /* A8 (กฟภ. 18 ธ.ค. 2569): ผู้ลงนามไม่มีเบอร์ในข้อมูลพนักงาน → ช่องเบอร์กรอกเองได้ (ไม่บังคับ · ตรวจรูปแบบเมื่อกรอก) · มีเบอร์แล้ว = เติมอัตโนมัติ แก้ไม่ได้ */
+  const manualPhone = editing && needsManualPhone(coord);
+  const phoneErr = () => (manualPhone ? checkOptionalPhone(f.coordinatorPhone) : "");
 
   function check(k: string, x = f): string {
     const today = new Date(new Date().toDateString());
@@ -134,11 +146,11 @@ export function StepAppointment({
     return "";
   }
   async function submit() {
-    const e = { range: check("from") || check("to"), coord: check("coord") };
+    const e = { range: check("from") || check("to"), coord: check("coord"), phone: phoneErr() };
     setErr(e);
     if (Object.values(e).some(Boolean)) return;
     setSaving(true);
-    const ok = await runSave(() => onSubmit({ ...f, sentAt: formatThaiDate(new Date()) }), (r) => r);
+    const ok = await runSave(() => onSubmit({ ...f, coordinatorPhone: manualPhone && f.coordinatorPhone.trim() ? f.coordinatorPhone.trim() : undefined, sentAt: formatThaiDate(new Date()) }), (r) => r);
     setSaving(false);
     if (ok) setEditMode(false);
   }
@@ -149,6 +161,12 @@ export function StepAppointment({
   /* ข้อมูลนัดหมายแบบ UAT — ใช้ทั้งตอนย้อนดูและตอนส่งนัดแล้ว (รอตอบรับ / ตอบรับแล้ว / ถูกปฏิเสธ) */
   const summary = appt && (
     <>
+      {/* A7 · เจ้าของงาน 22 ธ.ค. 2569: หน่วยงานตอบรับ → Alert info บอก "ใครตอบรับ · วันที่เลือก · ตอบรับเมื่อ" (แทนช่อง "วันที่หน่วยงานเลือก" · กลับมาใช้ Alert ที่เคยตัด 18 พ.ย. 2569 เฉพาะกรณีตอบรับ) */}
+      {appt.reply?.accepted && (
+        <Alert tone="info" title={`${appt.reply.deliverer || "หน่วยงาน"} ตอบรับนัดหมายแล้ว`}>
+          {[appt.reply.date && `วันที่หน่วยงานเลือก ${appt.reply.date}`, appt.reply.at && `ตอบรับเมื่อ ${appt.reply.at}`].filter(Boolean).join(" · ")}
+        </Alert>
+      )}
       <dl className="rounded-lg bg-gray-50 p-6">
         <Row cols={3} items={[["ศูนย์บริการ/อู่", garage?.name], ["เบอร์โทร ศูนย์บริการ/อู่", garage?.phone], ["ที่อยู่", garage?.address]]} />
       </dl>
@@ -156,20 +174,29 @@ export function StepAppointment({
         <TextField label={w.range} readOnly value={`${appt.from} - ${appt.to}`} />
         {/* เจ้าของงาน 17 พ.ย. 2569: ขั้น 1 = ผู้ส่งมอบยานพาหนะ (หน่วยงาน) · ขั้น 5 = ผู้รับมอบยานพาหนะ (หน่วยงาน) — เดิม ผู้ประสานงาน (กบค.) */}
         <TextField label={kind === 1 ? "ผู้ส่งมอบยานพาหนะ" : "ผู้รับมอบยานพาหนะ"} info={kind === 1 ? undefined /* เจ้าของงาน 27 พ.ย. 2569: ผู้ส่งมอบไม่ต้องมี helper */ : RECEIVER_INFO} readOnly value={coord?.name ?? ""} />
-        <TextField label={kind === 1 ? "เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ" : "เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ"} readOnly value={coord?.phone ?? ""} />
-        {/* คำตอบของหน่วยงาน — แทน Alert เดิม (ตัด 18 พ.ย. 2569) · Text input Readonly แบบเดียวกับช่องข้างบน */}
-        {appt.reply?.accepted && appt.reply.date && <TextField label="วันที่หน่วยงานเลือก" readOnly value={appt.reply.date} />}
+        <TextField label={kind === 1 ? "เบอร์โทรศัพท์ผู้ส่งมอบยานพาหนะ" : "เบอร์โทรศัพท์ผู้รับมอบยานพาหนะ"} readOnly value={displayPhone(coord?.phone, appt.coordinatorPhone)} />
+        {/* ปฏิเสธ = ช่องอ่านอย่างเดียวเหมือนเดิม · ตอบรับ = Alert info ด้านบน (A7) */}
         {appt.reply && !appt.reply.accepted && <TextField label="เหตุผลที่หน่วยงานปฏิเสธ" readOnly value={appt.reply.reason || "—"} className="md:col-span-2" />}
       </div>
     </>
   );
 
-  if (past && appt) {
+  if (past && appt && !revising) {
+    const revisable = !!canRevise && !!appt.reply?.accepted;
     return (
-      <section className="flex flex-col gap-6">
-        <SectionHeader title="รายละเอียดการนัดหมาย" />
-        {summary}
-      </section>
+      <>
+        <section className="flex flex-col gap-6">
+          <SectionHeader title="รายละเอียดการนัดหมาย" />
+          {summary}
+        </section>
+        {/* A7: กบค. เห็นวันที่หน่วยงานเลือกแล้ว → "ถัดไป" รับทราบไปขั้น 2 · "แก้ไข" = ไม่เห็นด้วย เลือกช่วงใหม่แล้วส่งนัดใหม่ให้หน่วยงานตอบรับอีกครั้ง */}
+        {revisable && (
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="secondary" size="lg" onClick={() => { setF(init); setErr({}); setEditMode(true); }}>แก้ไข</Button>
+            <Button size="lg" onClick={onNext}>ถัดไป</Button>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -275,17 +302,23 @@ export function StepAppointment({
             minChars={3}
             label={P.label}
             info={P.info}
-            placeholder="ค้นหาชื่อ-นามสกุล, รหัสพนักงาน"
+            placeholder={PERSON_SEARCH_PLACEHOLDER}
             emptyText={P.empty}
             value={f.coordinatorId}
             onChange={(v) => {
-              setF({ ...f, coordinatorId: v });
-              setErr((e) => ({ ...e, coord: "" }));
+              setF({ ...f, coordinatorId: v, coordinatorPhone: "" });
+              setErr((e) => ({ ...e, coord: "", phone: "" }));
             }}
-            options={staff.filter((s) => s.unit === P.unit).map((s) => ({ value: s.id, label: s.name, sub: `${s.id} · ${s.role} · ${s.phone}`, keywords: s.id }))}
+            options={(giver ? giverOptions(staff, vehicleAgency, f.coordinatorId) : receiverOptions(staff)).map((s) => personOption(s, true))}
             error={err.coord || undefined}
           />
-          <TextField label={P.phone} autoFilled placeholder={P.hint} value={coord?.phone ?? ""} />
+          {manualPhone ? (
+            <TextField label={P.phone} optional type="tel" inputMode="tel" placeholder="ระบุเบอร์โทรศัพท์" value={f.coordinatorPhone}
+              onChange={(e) => { setF({ ...f, coordinatorPhone: e.target.value }); setErr((x) => ({ ...x, phone: "" })); }}
+              onBlur={() => setErr((x) => ({ ...x, phone: phoneErr() }))} error={err.phone || undefined} />
+          ) : (
+            <TextField label={P.phone} autoFilled placeholder={P.hint} value={coord?.phone ?? ""} />
+          )}
         </div>
       </section>
       <div className="flex items-center justify-between gap-6" /* H.1 ไม่มีเส้นคั่นเหนือปุ่ม */>

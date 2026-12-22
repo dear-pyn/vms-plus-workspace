@@ -8,6 +8,7 @@ import { Button } from "@ui/Button";
 import { Pill } from "@ui/Badge";
 import { ContentItem as Item, PageHeader, SectionLabel } from "@ui/PageHeader";
 import { VehicleTable, nextSort, sortRows, type VehicleSortKey } from "../vehicle/VehicleTable";
+import { displayContractDays } from "./contract";
 import { FileRow } from "../plan/PlanDetail";
 import type { Plan } from "../plan/types";
 import {
@@ -27,6 +28,7 @@ export function POInfo({ plan, po, garage }: { plan: Pick<Plan, "name">; po: Pur
       <Item label="เบอร์โทรอู่">{garage?.phone}</Item>
       <Item label="ที่อยู่">{garage?.address}</Item>
       <Item label="วันเริ่มสัญญา">{po.contractStart}</Item>
+      <Item label="จำนวนวันของสัญญา">{displayContractDays(po.contractDays)}</Item>
       <Item label="วันสิ้นสุดสัญญา">{po.contractEnd}</Item>
     </dl>
   );

@@ -28,7 +28,7 @@ export function vehicleRows(plans: Plan[], pos: PurchaseOrder[], jobs: VehicleJo
   );
 }
 
-export function VehicleList({ plans, pos, jobs, onOpenVehicle, onReport }: { plans: Plan[]; pos: PurchaseOrder[]; jobs: VehicleJob[]; onOpenVehicle: (plate: string, tab: "info" | "repair") => void; onReport: () => void }) {
+export function VehicleList({ plans, pos, jobs, onOpenVehicle, onManage, onReport }: { plans: Plan[]; pos: PurchaseOrder[]; jobs: VehicleJob[]; onOpenVehicle: (plate: string, tab: "info" | "repair") => void; /** เปิดงานรายคันที่ขั้นปัจจุบัน (JobPage เปิดที่ขั้นปัจจุบันอยู่แล้ว) */ onManage: (poId: string, plate: string) => void; onReport: () => void }) {
   const rows = vehicleRows(plans, pos, jobs);
   return (
     <VehicleBrowser
@@ -41,10 +41,12 @@ export function VehicleList({ plans, pos, jobs, onOpenVehicle, onReport }: { pla
       toolbarActions={(found) => <Button variant="secondary" iconLeft="download" onClick={onReport} disabled={rows.length > 0 && found === 0}>รายงาน</Button>}
       planStatus={(v) => (v.code ? <Pill tone={JOB_STATUS[v.code].tone}>{JOB_STATUS[v.code].label}</Pill> : "—")}
       rowKey={(v) => `${v.plate}-${v.planNo}`}
+      /* เจ้าของงาน 21 ธ.ค. 2569: เมนูจัดการท้ายแถว (RowMenu เดิม) มีรายการ "จัดการงาน" — รถอยู่ขั้นไหนกดแล้วเข้าขั้นนั้น · ยังไม่มี PO/งาน = ยังไม่มีขั้นให้เข้า จึงไม่แสดงรายการนี้ */
       action={(v) => (
         <RowMenu
           label={`จัดการ ${v.plate}`}
           items={[
+            ...(v.poNo && v.code ? [{ label: "จัดการงาน", icon: "edit_note", onSelect: () => onManage(v.poNo!, v.plate) }] : []),
             { label: "ดูข้อมูลยานพาหนะ", icon: "quick_reference_all", onSelect: () => onOpenVehicle(v.plate, "info") },
             { label: "ดูข้อมูลการซ่อม", icon: "build", onSelect: () => onOpenVehicle(v.plate, "repair") },
           ]}

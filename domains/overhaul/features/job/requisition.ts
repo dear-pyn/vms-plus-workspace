@@ -15,7 +15,7 @@ export const canRequisition = (code?: JobCode) => !code || BEFORE_STEP3.has(code
 const LEGACY_LINES: Requisition["lines"] = [
   { partId: "p-bat", name: "แบตเตอรี่ 12V 100Ah", code: "1-81200-345-0", unit: "ลูก", price: 0, qty: 2, cat: "body" },
   { partId: "p-alt", name: "ไดชาร์จ 24V 50A", code: "8-97253-921-0", unit: "ตัว", price: 0, qty: 1, cat: "body" },
-  { partId: "p-wire", name: "สายไฟ 6 sq.mm สีแดง", code: "WR-6SQ-RED", unit: "เมตร", price: 0, qty: 30, cat: "body" },
+  { partId: "p-wire", name: "สายไฟ 6 sq.mm สีแดง", code: "WR-6SQ-RED", unit: "เมตร", price: 0, qty: 30, cat: "body", shortage: { qty: 10, method: "self" } /* D3 22/12/2569: ตัวอย่างส่วนที่ขาดซื้อเอง → ขั้น 6 แยกเป็นอีกแถว */ },
 ];
 /** stored = PlanVehicle.requisitions · code = สถานะงานของคันนั้น (ไม่มี = ยังไม่มี Purchase Order) */
 export function requisitionsOf(stored: Requisition[] | undefined, code?: JobCode): Requisition[] {
@@ -24,6 +24,7 @@ export function requisitionsOf(stored: Requisition[] | undefined, code?: JobCode
   return [{ id: "legacy", no: 1, at: "", by: "", lines: LEGACY_LINES, status: "issued" }];
 }
 
+/** ใบที่ยังไม่ถือว่าเบิก: ยกเลิกแล้ว (B2 22/12/2569: ใบที่ส่งไม่สำเร็จไม่ถูกเก็บ จึงไม่มีในรายการ) */
 export const activeRequisitions = (reqs: Requisition[]) => reqs.filter((r) => r.status !== "cancelled");
 /** รายการที่เบิกและยังไม่ยกเลิก (ยกเลิกได้ทั้งครั้งที่เบิก หรือทีละรายการ) */
 export const activeLines = (reqs: Requisition[]) => activeRequisitions(reqs).flatMap((r) => r.lines.filter((l) => !l.cancelled));
@@ -58,13 +59,13 @@ export function withNewRequisition(reqs: Requisition[], lines: Requisition["line
 }
 /** ผลส่งใบเบิกไป Smart Inventory (MTD-788 AC-18 · AC-21 · AC-23 · EC-12) — ใบเบิกบันทึกฝั่ง VMS Plus ก่อนส่งเสมอ (Idempotency-Key = id ใบเบิก)
  *  มีผลเฉพาะรายการจากคลัง Smart Inventory · รายการคลังสำรองไม่ส่ง SPIMS */
-export type SpimsResult = { status: SmartInventoryStatus; error?: SpimsError };
+export type SpimsResult = { status: SmartInventoryStatus; error?: SpimsError } | { status: "SEND_FAILED"; error?: SpimsError };
 export const SPIMS_ERRORS = {
   timeout: { code: "TIMEOUT", text: "ระบบ Smart Inventory ไม่ตอบ", retryable: true },
   employee: { code: "EMPLOYEE_NOT_FOUND", text: "ไม่พบรหัสพนักงานของผู้อนุมัติ", retryable: false },
 } satisfies Record<string, SpimsError>;
 const toSpims = (l: Requisition["lines"][number]) => !l.cancelled && l.stockSource?.warehouse !== "spare";
-export function withSpimsResult(r: Requisition, res: SpimsResult): Requisition {
+export function withSpimsResult(r: Requisition, res: Exclude<SpimsResult, { status: "SEND_FAILED" }>): Requisition {
   return { ...r, lines: r.lines.map((l) => (!toSpims(l) ? l : {
     ...l, smartInventory: {
       guid: l.smartInventory?.guid ?? `${r.id}:${l.partId}`, status: res.status,
@@ -75,10 +76,16 @@ export function withSpimsResult(r: Requisition, res: SpimsResult): Requisition {
   })) };
 }
 export const sentToSpims = (r: Requisition) => r.lines.some(toSpims);
-/** ส่งอีกครั้ง: เฉพาะสาเหตุที่ส่งซ้ำได้ · ส่งทั้งใบด้วย key และ body เดิม (pending OQ-08 MTD-788: ปุ่มส่งอีกครั้ง หรือให้เบิกใหม่) */
-export const canResend = (l: Requisition["lines"][number]) => l.smartInventory?.status === "SEND_FAILED" && !!l.smartInventory.error?.retryable;
-export function withResent(reqs: Requisition[], reqId: string, res: SpimsResult): Requisition[] {
-  return reqs.map((r) => (r.id === reqId && r.lines.some(canResend) ? withSpimsResult(r, res) : r));
+/* ===== B2 (มติเจ้าของงาน 22/12/2569): ส่งไป Smart Inventory ไม่สำเร็จ = ไม่เก็บใบ ไม่ตัดคลังสำรอง ไม่มีแถวในตาราง =====
+   ข้อมูลที่กรอกค้างใน modal ให้ผู้ใช้แก้แล้วยืนยันใหม่ หรือปิดเอง (ปิด = ทิ้งข้อมูล) · ⚠ pending: ยังไม่ยืนยันกับ กฟภ. */
+export type SendOutcome = "sent" | "failed-retry" | "failed-fix" | "in-progress" | "unknown";
+/** 5 ผลลัพธ์ของการเรียก Smart Inventory: สำเร็จ · ล้มเหลวลองใหม่ได้ · ล้มเหลวต้องแก้ข้อมูล (400) · กำลังส่ง · ไม่ทราบสถานะ */
+export function sendOutcome(res: SpimsResult | null): SendOutcome {
+  if (!res) return "sent";
+  if (res.status === "SEND_FAILED") return res.error?.retryable ? "failed-retry" : "failed-fix";
+  if (res.status === "SENDING") return "in-progress";
+  if (res.status === "UNKNOWN") return "unknown";
+  return "sent";
 }
 /** ยกเลิกรายการเบิก 1 รายการ — ได้เฉพาะรายการที่ยังรอเบิกจากคลัง · ต้องมีเหตุผล · ไม่เข้าเงื่อนไข = null */
 export function canCancelRequisitionLine(request: Requisition, line: Requisition["lines"][number]): boolean {

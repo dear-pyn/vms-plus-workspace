@@ -13,12 +13,17 @@ export interface Garage {
   /** เมนู อู่/ศูนย์บริการ (19 พ.ย. 2569) — รหัสแสดงผล VND-xxx */
   code?: string;
   email?: string;
+  /** Vendor ID (A2 · 21/12/2569) — ช่องแยกจากรหัสอู่ · ไม่บังคับ · อู่เก่าที่ persist ไว้ไม่มีค่านี้ได้ · รูปแบบจริง pending */
+  vendorId?: string;
   vehicleTypes?: string[];
   brands?: string[];
   addr?: import("../garage/types").GarageAddress;
   lat?: string;
   lng?: string;
   docs?: PlanFile[];
+  /** ประวัติการประเมินอู่ (A1 18 ธ.ค. + A3 21 ธ.ค. 2569) — คะแนนเฉลี่ย/จำนวนครั้งคำนวณจากรายการนี้ (garageRating) ไม่เก็บซ้ำ ·
+   *  ⚠ ที่มา/สูตรคะแนนจากระบบประเมินจริงยัง pending ต้นแบบเป็นข้อมูลสมมติ · ไม่มี/ว่าง = "ยังไม่มีการประเมิน" · อู่เก่าที่ persist ไว้ไม่มีค่านี้ได้ */
+  evaluations?: import("../garage/rating").GarageEvaluation[];
   /** ลบแบบ soft delete — ไม่แสดงในรายการ/ตัวเลือก แต่ PO เดิมยังแสดงชื่อ */
   deleted?: boolean;
 }
@@ -37,13 +42,16 @@ export interface PurchaseOrder {
   garageId: string;
   /** dd/mm/yyyy (พ.ศ.) · "" = ยังไม่ระบุ */
   contractStart: string;
+  /** วันสิ้นสุด = วันเริ่ม + จำนวนวัน − 1 (A9 · po/contract.ts) · PO เดิมอาจเก็บไว้โดยไม่มีจำนวนวัน */
   contractEnd: string;
+  /** จำนวนวันของสัญญา (จำนวนเต็ม ≥ 1) · undefined = PO เดิมก่อนมติ 21/12/2569 — ห้ามคำนวณย้อน (EC-114) */
+  contractDays?: number;
   plates: string[];
   docs: PODocs;
   createdAt: string;
 }
 
-export type PODraft = Pick<PurchaseOrder, "name" | "garageId" | "contractStart" | "contractEnd" | "plates" | "docs">;
+export type PODraft = Pick<PurchaseOrder, "name" | "garageId" | "contractStart" | "contractEnd" | "contractDays" | "plates" | "docs">;
 
 /** ขั้นของหน้างานรายคัน — จอใช้ "นัดเอารถเข้าอู่" แต่ FigJam Section 11 ให้เปลี่ยนเป็น "การนำยานพาหนะเข้าอู่" ·
  *  ขั้น 7 "ยืนยันการส่งอนุมัติ" มีในจอ J–P (S15/S20 อนุมัติปิดงาน) */
@@ -58,6 +66,8 @@ export interface Staff {
   phone: string;
   /** "กบค." หรือชื่อสังกัดหน่วยงานเจ้าของยานพาหนะ */
   unit: string;
+  /** หน่วยงานสังกัดของพนักงาน (ข้อมูลจำลอง) — ใช้กรอง/ค้นช่องเลือกคน (D1 · กฟภ. 18 ธ.ค. 2569) · ไม่มี = ใช้ unit */
+  agency?: string;
   mainDepartmentAdmin?: boolean;
 }
 
@@ -67,6 +77,8 @@ export interface Appointment {
   from: string;
   to: string;
   coordinatorId: string;
+  /** เบอร์ที่ กบค. กรอกเองเมื่อผู้ลงนามไม่มีเบอร์ในข้อมูลพนักงาน (A8 · ไม่ย้อนไปแก้ข้อมูล HR) */
+  coordinatorPhone?: string;
   note: string;
   /** วันที่ส่งนัด dd/mm/yyyy */
   sentAt: string;
@@ -136,7 +148,11 @@ export interface CheckItem {
   damaged: boolean;
   wrongModel: boolean;
   note: string;
-  /** ข้อ "แบตเตอรี่" — ยี่ห้อ · จำนวน (ลูก) */
+  /** ชนิดรายการ (A6): check = มี/ไม่มี · brand-qty = ต้องระบุยี่ห้อ + จำนวน (ข้อแบตเตอรี่) · ไม่มี = ข้อมูลเดิม (ดู isBrandQty) */
+  kind?: "check" | "brand-qty";
+  /** รายการเฉพาะคันที่ กบค. พิมพ์เพิ่มเอง (ไม่ได้มาจากแม่แบบ) · ลบได้ก่อนล็อกลงนาม */
+  custom?: boolean;
+  /** ข้อ brand-qty (เดิม: "แบตเตอรี่") — ยี่ห้อ · จำนวน */
   brand?: string;
   count?: string;
 }
@@ -150,6 +166,8 @@ export interface DirectIntake {
   mileageKm?: number;
   /** ขั้น 1: ผู้ส่งมอบยานพาหนะ (พนักงานหน่วยงานที่นำรถมาส่ง · เจ้าของงาน 17 พ.ย. 2569 เดิม "ผู้ประสานงาน (กบค.)") · ขั้น 5: ผู้รับมอบยานพาหนะ (หน่วยงาน · เดิม "ผู้ประสานงาน (กบค.)") — รหัสพนักงาน */
   coordinatorId: string;
+  /** เบอร์ที่ กบค. กรอกเอง (A8) — ดู Appointment.coordinatorPhone */
+  coordinatorPhone?: string;
 }
 
 export interface Intake {
@@ -278,6 +296,8 @@ export interface VehicleJob {
   direct1?: DirectIntake;
   /** ขั้น 2 */
   intake?: Intake;
+  /** A6: รายการตรวจรับที่คัดลอกจากแม่แบบ ณ ตอนเปิดขั้น 2 ครั้งแรก — ไม่มี = งานเก่า ใช้ 13 ข้อมาตรฐาน */
+  intakeSnapshot?: import("../job/checklist-template").ChecklistSnapshot;
   /** ขั้น 3 */
   progressLog?: ProgressEntry[];
   /** ขั้น 4 */
@@ -296,8 +316,8 @@ export type PartCat = "body" | "tools";
 /** อะไหล่ 1 รายการในใบเบิก — ราคาต่อหน่วยจาก master อะไหล่ ณ วันที่เบิก */
 export type ShortageMethod = "self" | "smart-inventory";
 
-/** สถานะจาก SPIMS + สถานะฝั่ง VMS Plus: SENDING กำลังส่ง (ระหว่างส่งซ้ำอัตโนมัติ) · SEND_FAILED ส่งไม่สำเร็จ (MTD-788 AC-18 · AC-21) */
-export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "PARTIALLY_COMPLETED" | "CANCELLED" | "UNKNOWN" | "SENDING" | "SEND_FAILED";
+/** สถานะจาก SPIMS + สถานะฝั่ง VMS Plus: SENDING กำลังส่ง (ระหว่างส่งซ้ำอัตโนมัติ) (MTD-788 AC-21) · ส่งไม่สำเร็จ (SEND_FAILED) ไม่เก็บในใบ (B2 22/12/2569) → อยู่ที่ SpimsResult */
+export type SmartInventoryStatus = "CREATED" | "RETURNED" | "EDITING" | "READY_TO_PRINT" | "APPROVED" | "COMPLETED" | "PARTIALLY_COMPLETED" | "CANCELLED" | "UNKNOWN" | "SENDING";
 /** สาเหตุที่ส่งไม่สำเร็จ (คำภาษาไทยตามตาราง "Error จาก SPIMS" MTD-788 · retryable = 409/500/502/503/timeout ส่งซ้ำได้) */
 export interface SpimsError { code: string; text: string; retryable: boolean }
 

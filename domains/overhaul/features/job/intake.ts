@@ -1,28 +1,40 @@
 /** ตรรกะขั้น 2 ตรวจรับยานพาหนะ (ไม่ผูก UI)
  *  ภาพ UAT 16 พ.ย. 2569: รายการเอกสารรับยานพาหนะ + ลงนามการรับมอบยานพาหนะ → "บันทึกและถัดไป" (แทนการส่งขอยืนยัน 2 ฝ่ายของ FigJam Section 12)
  *  17 พ.ย. 2569: "ส่งอนุมัติ" ทีละผู้ลงนาม → แจ้งเตือนให้เซ็นรับทราบจากหน้า route approve (signIntake) */
-import type { CheckItem, Intake, VehicleJob } from "../po/types";
+import type { CheckItem, Intake, Staff, VehicleJob } from "../po/types";
+import { STANDARD_ITEMS } from "./checklist-standard.mjs";
+
+/** ช่องเลือกคน (D1 · มติเจ้าของงาน 21 ธ.ค. 2569 — ยังไม่ยืนยันกับ กฟภ.)
+ *  ผู้ส่งมอบ = กรองตามหน่วยงานดูทะเบียนของยานพาหนะ · ผู้รับมอบ = ไม่กรอง ค้นด้วยหน่วยงานได้ · ผู้อนุมัติ = กรองตามหน่วยงานที่ login
+ *  ต้นแบบไม่มี login จริง → จำลองหน่วยงานของผู้ใช้ปัจจุบันเป็นค่าเดียวนี้ (เปลี่ยนที่นี่ที่เดียว) */
+export const CURRENT_USER_AGENCY = "กบค.";
+export const PERSON_SEARCH_PLACEHOLDER = "ค้นหาชื่อ-นามสกุล, รหัสพนักงาน, หน่วยงาน";
+export const agencyOf = (s: Pick<Staff, "agency" | "unit">) => s.agency ?? s.unit;
+/** ผู้ส่งมอบ: พนักงานของหน่วยงานที่ดูทะเบียนยานพาหนะ (เท่ากับสังกัดของยานพาหนะ) · คนที่เลือกไว้เดิม (keepId) ยังอยู่ในรายการ กันข้อมูลเดิมหาย · ไม่มีหน่วยงาน = ว่าง */
+export const giverOptions = (staff: Staff[], vehicleAgency: string | undefined, keepId?: string): Staff[] =>
+  staff.filter((s) => s.id === keepId || (!!vehicleAgency && s.unit !== "กบค." && agencyOf(s) === vehicleAgency));
+/** ผู้ส่งมอบตั้งต้นของยานพาหนะ: หัวหน้าแผนกหลักของหน่วยงานนั้น ไม่มี = คนแรกของหน่วยงาน ไม่มีเลย = ไม่ตั้งต้น */
+export const defaultGiverId = (staff: Staff[], vehicleAgency: string | undefined): string | undefined => {
+  const g = giverOptions(staff, vehicleAgency);
+  return (g.find((s) => s.mainDepartmentAdmin) ?? g[0])?.id;
+};
+/** ผู้รับมอบ: ไม่กรอง (ค้นด้วยชื่อ/รหัส/หน่วยงาน) */
+export const receiverOptions = (staff: Staff[]): Staff[] => staff;
+/** ผู้อนุมัติ (เบิกอะไหล่ · ปิดงาน): พนักงานของหน่วยงานที่ login */
+export const approverOptions = (staff: Staff[], userAgency: string = CURRENT_USER_AGENCY): Staff[] => staff.filter((s) => agencyOf(s) === userAgency);
+/** ตัวเลือก Combobox ของคน — keywords มีรหัสและหน่วยงาน เพื่อค้นด้วยหน่วยงานได้ */
+export const personOption = (s: Staff, withPhone = false) => ({ value: s.id, label: s.name, sub: [s.id, s.role, agencyOf(s), ...(withPhone ? [s.phone] : [])].join(" · "), keywords: `${s.id} ${agencyOf(s)}` });
 
 /** รายการเอกสารรับยานพาหนะ 13 ข้อ — ยกจากภาพ UAT 16 พ.ย. 2569 (แทนชุด 7 ข้อของจอ I.1) · ข้อที่มี brand/count = แบตเตอรี่ */
-export const INTAKE_CHECKS = [
-  "แผ่นป้ายทะเบียนหน้า-หลัง",
-  "ป้ายทะเบียนติดกระจก และ พรบ.",
-  "กระจกมองข้างซ้าย-ขวา, กระจกมองหลัง",
-  "ยางอะไหล่",
-  "แบตเตอรี่",
-  "เครื่องมือประจำรถ, แม่แรง, ประแจถอดล้อ",
-  "ฝาถังน้ำมัน",
-  "อุปกรณ์บนหน้าปัด, แตร",
-  "ใบปัดน้ำฝน",
-  "วิทยุ, ลำโพง, เสาอากาศ, วิทยุรับ-ส่ง",
-  "ระบบไฟส่องสว่าง",
-  "สภาพยาง",
-  "สภาพตัวถังและสี",
-];
+/** ป้ายของ 13 ข้อมาตรฐาน (A6: ที่มาจริงอยู่ที่ checklist-standard.mjs — แม่แบบ "มาตรฐาน") */
+export const INTAKE_CHECKS: string[] = STANDARD_ITEMS.map((i: { label: string }) => i.label);
 export const BATTERY = "แบตเตอรี่";
 
+/** 13 ข้อมาตรฐาน (งานเก่าที่ไม่มี snapshot ใช้ชุดนี้) */
 export const emptyChecks = (): CheckItem[] =>
-  INTAKE_CHECKS.map((item) => ({ item, has: null, damaged: false, wrongModel: false, note: "", ...(item === BATTERY ? { brand: "", count: "" } : {}) }));
+  (STANDARD_ITEMS as Array<{ label: string; kind: "check" | "brand-qty" }>).map((i) => ({ item: i.label, kind: i.kind, has: null, damaged: false, wrongModel: false, note: "", ...(i.kind === "brand-qty" ? { brand: "", count: "" } : {}) }));
+/** ข้อที่ต้องระบุยี่ห้อ+จำนวน: kind = brand-qty (รายการจากแม่แบบ) หรือข้อ "แบตเตอรี่" ของข้อมูลเดิมที่ไม่มี kind */
+export const isBrandQty = (c: Pick<CheckItem, "item" | "kind">) => (c.kind ? c.kind === "brand-qty" : c.item === BATTERY);
 
 /** บันทึกได้เมื่อตอบ มี/ไม่มี ครบทุกข้อ + เลือกผู้ส่งมอบและผู้รับมอบแล้ว */
 export const intakeComplete = (checks: CheckItem[], delivererId: string, receiverId: string) => checks.every((c) => c.has !== null) && !!delivererId && !!receiverId;
@@ -53,20 +65,27 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
   if (!mileage) errors.mileage = "กรุณาระบุเลขไมล์ปัจจุบัน";
   else if (!/^\d{1,7}$/.test(mileage)) errors.mileage = "กรุณาระบุเลขไมล์เป็นตัวเลขไม่เกิน 7 หลัก";
   if (draft.hours.trim() && !/^\d{1,6}$/.test(draft.hours.trim().replace(/,/g,""))) errors.hours = "กรุณาระบุชั่วโมงการทำงานปัจจุบันเป็นตัวเลขไม่เกิน 6 หลัก";
-  if (draft.checks.length !== INTAKE_CHECKS.length || draft.checks.some(c=>c.has!==true&&c.has!==false)) errors.checks = "กรุณาเลือกมีหรือไม่มีให้ครบทุกรายการ";
-  const battery = draft.checks.find(c=>c.item===BATTERY);
-  if (battery?.has) {
-    if (!battery.brand?.trim()) errors.batteryBrand = "กรุณาระบุยี่ห้อแบตเตอรี่";
-    if (!battery.count?.trim()) errors.batteryCount = "กรุณาระบุจำนวนแบตเตอรี่";
-    else if (!/^\d+$/.test(battery.count) || !Number.isSafeInteger(Number(battery.count)) || Number(battery.count)<1) errors.batteryCount = "กรุณาระบุจำนวนแบตเตอรี่ตั้งแต่ 1 ลูก";
-  }
+  /* A6: อ่านรายการจาก snapshot ของงาน (draft.checks) ไม่ผูก 13 ข้อ — ต้องมีอย่างน้อย 1 รายการและตอบ มี/ไม่มี ครบทุกข้อ (รวมรายการเฉพาะคัน) */
+  if (!draft.checks.length || draft.checks.some(c=>c.has!==true&&c.has!==false)) errors.checks = "กรุณาเลือกมีหรือไม่มีให้ครบทุกรายการ";
+  draft.checks.forEach((c, i) => {
+    if (!isBrandQty(c) || !c.has) return;
+    /* ข้อแบตเตอรี่ใช้รหัส error เดิม (batteryBrand/batteryCount) · ข้อ brand-qty อื่นใช้ brand{i}/count{i} */
+    const [kb, kc, label] = c.item === BATTERY ? ["batteryBrand", "batteryCount", "แบตเตอรี่"] : [`brand${i}`, `count${i}`, c.item];
+    if (!c.brand?.trim()) errors[kb] = `กรุณาระบุยี่ห้อ${label}`;
+    if (!c.count?.trim()) errors[kc] = `กรุณาระบุจำนวน${label}`;
+    else if (!/^\d+$/.test(c.count) || !Number.isSafeInteger(Number(c.count)) || Number(c.count)<1) errors[kc] = `กรุณาระบุจำนวน${label}ตั้งแต่ 1`;
+  });
   if (!draft.delivererId) errors.delivererId = "กรุณาเลือกผู้ส่งมอบยานพาหนะ";
-  if (!draft.receiverId) errors.receiverId = "กรุณาเลือกผู้รับมอบยานพาหนะ (กบค.)";
+  if (!draft.receiverId) errors.receiverId = "กรุณาเลือกผู้รับมอบยานพาหนะ";
   return errors;
 }
 
 /** ส่งคำขอลงนามสำเร็จแล้ว ล็อกข้อมูลทั้งขั้น 02 ทันที (เจ้าของงาน 18 พ.ย. 2569)
  *  ถูกปฏิเสธแล้ว (คำขอนั้นปิด) ไม่นับ → ปลดล็อกให้ กบค. แก้ข้อมูลแล้วส่งใหม่ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) */
+/** ส่งลงนามใหม่แล้วต้องล้างลายเซ็นเดิมของทั้งสองฝ่ายไหม (B1 · เจ้าของงาน 22/12/2569 "ลายเซ็นเดิมต้องล้าง")
+ *  ใช่เมื่อมีฝ่ายที่เซ็นแล้ว และ (มีฝ่ายปฏิเสธในรอบนี้ หรือข้อมูลร่วม วันที่ · เลขไมล์ · รายการตรวจ เปลี่ยน) · ชั่วโมงทำงาน/รูป (ถ้ามี) เปลี่ยนอย่างเดียวไม่ล้าง (MTD-858 08/12/2569) */
+export const signaturesReset = (approvals: { result?: string }[], sharedChanged: boolean): boolean =>
+  approvals.some((a) => a.result === "approved") && (approvals.some((a) => a.result === "rejected") || sharedChanged);
 export const intakeLocked = (intake?: Intake) => !!intake && !intake.approvals.some((a) => a.result === "rejected") && intake.approvals.some((a) => (!!a.sentAt && !a.result) || a.result === "approved");
 
 /** ผู้ลงนามกด "เซ็นลงนาม" (รับทราบอย่างเดียว ไม่มีปฏิเสธ — เจ้าของงาน 17 พ.ย. 2569) */

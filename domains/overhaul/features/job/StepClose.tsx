@@ -28,11 +28,12 @@ import { Pill, StatusBadge } from "@ui/Badge";
 import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { Toggle } from "@ui/Toggle";
+import { PhotoStrip } from "../shared/PhotoUploader";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
-import type { CloseOut, PartSource, PartUsed } from "../po/types";
+import type { CloseOut, PartSource, PartUsed, Photo } from "../po/types";
 import { notIssued } from "./requisition";
 import { CancelLine, SMART_STATUS, type Ask } from "./PartsRequisition";
-import { UNITS, WARRANTY_MAX_DAYS, costRows, partReturned, warrantyEnd } from "./close";
+import { UNITS, WARRANTY_MAX_DAYS, costRows, estimateCompare, partReturned, warrantyEnd } from "./close";
 import { WARRANTY_USUAL_MIN_DAYS, daysBetween } from "./warranty-alert.mjs";
 import { Row } from "./StepAppointment";
 import { MoneyField } from "../plan/VehicleModals";
@@ -155,6 +156,27 @@ export function CostTable({ c }: { c: Pick<CloseOut, "body" | "tools" | "labor" 
   );
 }
 
+/** เทียบราคาประเมิน Overhaul กับค่าใช้จ่ายจริง (A4 · EC-79 · กฟภ. 18 ธ.ค. 2569) — แสดงอย่างเดียว ไม่เตือน ไม่บล็อก สีปกติ */
+export function EstimateCompareBox({ estimate, total }: { estimate?: number | null; total: number }) {
+  const r = estimateCompare(estimate, total);
+  const rows: Array<[string, string]> = [
+    ["ราคาประเมิน Overhaul", r.hasEstimate ? `${currency(r.estimate)} บาท` : "ยังไม่ระบุราคาประเมิน"],
+    ["ค่าใช้จ่ายจริง", `${currency(r.total)} บาท`],
+    ["ส่วนต่าง (%)", r.diffPercent === null ? "—" : `${r.diffPercent > 0 ? "+" : ""}${currency(r.diffPercent)}%`],
+  ];
+  return (
+    <dl aria-label="เทียบราคาประเมินกับค่าใช้จ่ายจริง" className="flex flex-col gap-4 rounded-lg bg-gray-50 p-6">
+      {rows.map(([k, v]) => (
+        <div key={k} className="flex items-start justify-between gap-6">
+          <dt className="text-md text-black">{k}</dt>
+          <dd className="shrink-0 text-md text-black tabular-nums">{v}</dd>
+        </div>
+      ))}
+      <div><dd className="text-sm text-gray-600">(ไม่รวม VAT)</dd></div>
+    </dl>
+  );
+}
+
 export function WarrantyRows({ w }: { w: CloseOut["warranty"] }) {
   return <>
     {w.on ? (
@@ -215,6 +237,7 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
         {/* จำนวนอะไหล่เก่าย้ายมากรอกใน modal (17 พ.ย. 2569) · ไม่บังคับ ว่าง = 0 */}
         <TextField label="จำนวนอะไหล่เก่า" optional inputMode="numeric" placeholder="0" readOnly={smi} value={f.oldQty} onChange={(e) => set({ oldQty: e.target.value.replace(/\D/g, "") })} />
         {/* เจ้าของงาน 16 พ.ย. 2569: ช่องเงินทุกช่องใช้รูปแบบเงิน — พิมพ์แล้วใส่จุลภาค · ออกจากช่องเติม .00 (MoneyField · T12) */}
+        {/* เจ้าของงาน 22 ธ.ค. 2569 (D3): ไม่ใช้ข้อความให้เฉลี่ยราคา · ขั้น 6 แยกแถว Smart Inventory กับแถว "ซื้อเอง" (closeParts) แล้วกรอกราคาของแถวซื้อเองเอง · แถวจากคลังราคาล็อก */}
         <MoneyField label="ราคาต่อหน่วย (บาท)" placeholder="0.00" value={f.price} onChange={(v) => set({ price: v }, "price")} error={err.price || undefined} />
         <TextArea label="หมายเหตุ" optional placeholder="ระบุหมายเหตุ" rows={3} value={f.remark} onChange={(e) => set({ remark: e.target.value })} />
       </div>
@@ -223,8 +246,14 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
 }
 
 export function StepClose({
-  close, defaults, readOnly, onBack, onClose, onNotify, canCancel, onCancelLine, returned,
+  close, defaults, readOnly, onBack, onClose, onNotify, canCancel, onCancelLine, returned, beforePhotos, afterPhotos, estimate,
 }: {
+  /** ราคาประเมิน Overhaul ของยานพาหนะ (vehicle.overhaulEstimate · null = ยังไม่ระบุ) */
+  estimate?: number | null;
+  /** รูปสภาพยานพาหนะก่อน Overhaul จากขั้น 2 (อ่านอย่างเดียว · feedback รีวิว กฟภ. 18 ธ.ค. 2569 A11) */
+  beforePhotos?: Photo[];
+  /** รูปหลัง Overhaul จากขั้น 4 ตรวจรับงาน (อ่านอย่างเดียว · A11 เจ้าของงาน 22/12/2569: ขั้น 6 ต้องมีทั้งรูปก่อนและหลัง) */
+  afterPhotos?: Photo[];
   /** ส่งกลับแก้ไข: รูปภาพ/เอกสารจากขั้นอื่น (กรอกในขั้น 6 ไม่ได้) แสดงแบบอ่าน + ปุ่ม "แก้ไข" — เจ้าของงาน 27 พ.ย. 2569 */
   /** ผู้อนุมัติส่งกลับแก้ไข (ทาง A · เจ้าของงาน 27 พ.ย. 2569) → แก้ขั้นปิดงานได้อีกครั้ง แล้วส่งอนุมัติใหม่ที่ขั้น 7
    *  เจ้าของงาน 29 พ.ย. 2569: อะไหล่ต้องแก้ได้ — จำนวนที่ใช้ · แก้ไข/ลบ · ย้ายหมวด · เพิ่มรายการ ทั้ง 2 หมวด (ตารางเดียวกับตอนปิดงานครั้งแรก) */
@@ -291,6 +320,14 @@ export function StepClose({
         {close.workPerformed?.trim() && <TextArea label="รายละเอียดงานที่ดำเนินการ" value={close.workPerformed} readOnly />}
         {/* ตัดผู้อนุมัติ (Refinement 9/11/2026) — ไม่มีข้อความรอ ผบช. */}
         {/* เจ้าของงาน 17 พ.ย. 2569: ไม่ใส่ Alert info (เดิม "บันทึกปิดงานแล้ว …") */}
+        <section className="flex flex-col gap-4">
+          <SectionHeader title="รูปสภาพยานพาหนะก่อน Overhaul" />
+          <PhotoStrip label="รูปสภาพยานพาหนะก่อน Overhaul" photos={beforePhotos ?? []} />
+        </section>
+        <section className="flex flex-col gap-4">
+          <SectionHeader title="รูปสภาพยานพาหนะหลัง Overhaul" />
+          <PhotoStrip label="รูปสภาพยานพาหนะหลัง Overhaul" photos={afterPhotos ?? []} />
+        </section>
         {CATS.map((c) => (
           <section key={c.k} className="flex flex-col gap-4">
             <SectionHeader title={c.title} />
@@ -300,6 +337,7 @@ export function StepClose({
         <section className="flex flex-col gap-4">
           <SectionHeader title="ค่าใช้จ่ายในการดำเนินการ Overhaul" />
           <CostTable c={close} />
+          <EstimateCompareBox estimate={estimate} total={costRows(close).at(-1)![1]} />
         </section>
         <section className="flex flex-col gap-4">
           <SectionHeader title="การรับประกันงานซ่อม" />
@@ -440,6 +478,14 @@ export function StepClose({
         <SectionHeader title="รายละเอียดงานที่ดำเนินการ" />
         <TextArea label="สรุปงานซ่อมบำรุง" optional placeholder="ระบุงานซ่อมบำรุงที่ดำเนินการ" value={d.workPerformed ?? ""} onChange={(e) => setD({ ...d, workPerformed: e.target.value })} />
       </section>
+      <section className="flex flex-col gap-4">
+        <SectionHeader title="รูปสภาพยานพาหนะก่อน Overhaul" />
+        <PhotoStrip label="รูปสภาพยานพาหนะก่อน Overhaul" photos={beforePhotos ?? []} />
+      </section>
+      <section className="flex flex-col gap-4">
+        <SectionHeader title="รูปสภาพยานพาหนะหลัง Overhaul" />
+        <PhotoStrip label="รูปสภาพยานพาหนะหลัง Overhaul" photos={afterPhotos ?? []} />
+      </section>
       {/* ตัด Alert (18 พ.ย. 2569) → ข้อความ error แบบช่องกรอก */}
       {unassignedSection}
       {err.parts && <p className="text-sm text-error-600" role="alert">{err.parts} เพิ่มอะไหล่ในหมวดใดหมวดหนึ่งอย่างน้อย 1 รายการ</p>}
@@ -454,6 +500,7 @@ export function StepClose({
           <MoneyField label="ค่าใช้จ่ายอื่น ๆ (บาท)" optional placeholder="0.00" value={other} onChange={(v) => { setOther(v); setErr((x) => ({ ...x, other: "" })); }} error={err.other || undefined} />
         </div>
         <CostTable c={draft} />
+        <EstimateCompareBox estimate={estimate} total={costRows(draft).at(-1)![1]} />
       </section>
       <section className="flex flex-col gap-4">
         <SectionHeader title="การรับประกันงานซ่อม" />

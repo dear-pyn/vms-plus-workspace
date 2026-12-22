@@ -20,6 +20,7 @@ import { Pagination } from "@ui/Pagination";
 import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { TextField } from "@ui/TextField";
 import { currency } from "@rules/currency.mjs";
+import { CONTRACT_DAYS_ERROR, CONTRACT_END_HELP, contractDaysFrom, contractEndFrom, isValidContractDays } from "./contract";
 import { ACCEPT, MAX_MB, Uploader } from "../plan/PlanForm";
 import type { Plan } from "../plan/types";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
@@ -45,11 +46,11 @@ export interface POFormProps {
 }
 
 const MAX_FILES = 10;
-const empty = (): PODraft => ({ name: "", garageId: "", contractStart: "", contractEnd: "", plates: [], docs: { order: [], other: [] } });
+const empty = (): PODraft => ({ name: "", garageId: "", contractStart: "", contractEnd: "", contractDays: undefined, plates: [], docs: { order: [], other: [] } });
 
 export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGoPlans, onGoPlan, onSave, onNotify }: POFormProps) {
   const isNew = !po;
-  const initial = useMemo<PODraft>(() => (po ? structuredClone({ name: po.name, garageId: po.garageId, contractStart: po.contractStart, contractEnd: po.contractEnd, plates: po.plates, docs: po.docs }) : empty()), [po]);
+  const initial = useMemo<PODraft>(() => (po ? structuredClone({ name: po.name, garageId: po.garageId, contractStart: po.contractStart, contractEnd: po.contractEnd, contractDays: po.contractDays ?? contractDaysFrom(po.contractStart, po.contractEnd), plates: po.plates, docs: po.docs }) : empty()), [po]);
   const [d, setD] = useState<PODraft>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [picker, setPicker] = useState(false);
@@ -57,12 +58,20 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   usePrototypeFill((mode) => {
-    setD({ ...d, name: mode === "missing" ? "" : mode === "error" ? "error — Purchase Order ทดสอบ" : /error/i.test(d.name) ? "Purchase Order ทดสอบ" : d.name || "Purchase Order ทดสอบ", garageId: d.garageId || garages[0]?.id || "", contractStart: mockDate(), contractEnd: mockDate(), plates: d.plates.length ? d.plates : plan.vehicles.filter((v) => !takenBy[v.plate]).slice(0, 2).map((v) => v.plate), docs: { ...d.docs, order: mode === "missing" ? [] : d.docs.order.length ? d.docs.order : [mockFile("order")] } });
+    setD({ ...d, name: mode === "missing" ? "" : mode === "error" ? "error — Purchase Order ทดสอบ" : /error/i.test(d.name) ? "Purchase Order ทดสอบ" : d.name || "Purchase Order ทดสอบ", garageId: d.garageId || garages[0]?.id || "", contractStart: mockDate(), contractDays: 30, contractEnd: contractEndFrom(mockDate(), 30), plates: d.plates.length ? d.plates : plan.vehicles.filter((v) => !takenBy[v.plate]).slice(0, 2).map((v) => v.plate), docs: { ...d.docs, order: mode === "missing" ? [] : d.docs.order.length ? d.docs.order : [mockFile("order")] } });
     setErrors({});
   }, !saving && !picker);
   const dirty = JSON.stringify(d) !== JSON.stringify(initial);
   const { requestLeave, runSave, dialog } = useLeaveGuard(dirty, onCancel);
   const set = <K extends keyof PODraft>(k: K, v: PODraft[K]) => setD((x) => ({ ...x, [k]: v }));
+  /** แก้วันเริ่ม/จำนวนวัน → คำนวณวันสิ้นสุดใหม่ · PO เดิมที่ยังไม่มีจำนวนวัน คงวันสิ้นสุดเดิมไว้จนกว่าจะกรอกครบ */
+  const setContract = (patch: Partial<Pick<PODraft, "contractStart" | "contractDays">>) =>
+    setD((x) => {
+      const n = { ...x, ...patch };
+      const end = contractEndFrom(n.contractStart, n.contractDays);
+      /* PO เดิมที่ไม่เคยมีจำนวนวัน: ระหว่างยังกรอกไม่ครบแสดงวันสิ้นสุดเดิม · PO ใหม่/มีจำนวนวันแล้ว: ไม่ครบ = ว่าง */
+      return { ...n, contractEnd: end || (po && po.contractDays == null ? po.contractEnd : "") };
+    });
   const title = isNew ? "เพิ่ม Purchase Order" : `แก้ไข ${po.id}`;
 
   const vehicles = d.plates.map((p) => plan.vehicles.find((v) => v.plate === p)).filter((v): v is PlanVehicle => !!v);
@@ -74,14 +83,9 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
   function check(k: string, x: PODraft = d): string | undefined {
     if (k === "name") return x.name.trim() ? undefined : "กรุณาระบุชื่อ Purchase Order";
     if (k === "garage") return x.garageId ? undefined : "กรุณาเลือกศูนย์บริการ/อู่";
-    if (k === "start") return x.contractStart && !parseThaiDate(x.contractStart) ? "กรุณาระบุวันที่ให้ถูกต้อง (วว/ดด/ปปปป)" : undefined;
-    if (k === "end") {
-      if (!x.contractEnd) return undefined;
-      const e = parseThaiDate(x.contractEnd);
-      if (!e) return "กรุณาระบุวันที่ให้ถูกต้อง (วว/ดด/ปปปป)";
-      const s = parseThaiDate(x.contractStart);
-      return s && e < s ? "วันสิ้นสุดสัญญาต้องไม่ก่อนวันเริ่มสัญญา" : undefined;
-    }
+    /* A9 (มติ 21/12/2569): วันเริ่ม + จำนวนวัน บังคับ · วันสิ้นสุดคำนวณอัตโนมัติ (อ่านอย่างเดียว) */
+    if (k === "start") return !x.contractStart ? "กรุณาระบุวันเริ่มสัญญา" : !parseThaiDate(x.contractStart) ? "กรุณาระบุวันที่ให้ถูกต้อง (วว/ดด/ปปปป)" : undefined;
+    if (k === "days") return isValidContractDays(x.contractDays) ? undefined : CONTRACT_DAYS_ERROR;
     if (k === "vehicles") return x.plates.length ? undefined : "กรุณาเลือกยานพาหนะอย่างน้อย 1 คัน";
     if (k === "order") return x.docs.order.length ? undefined : "กรุณาแนบใบสั่งจ้าง";
   }
@@ -89,7 +93,7 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
   const err = (k: string) => errors[k] || undefined;
 
   async function submit() {
-    const keys = ["name", "garage", "start", "end", "vehicles", "order"];
+    const keys = ["name", "garage", "start", "days", "vehicles", "order"];
     const next = Object.fromEntries(keys.map((k) => [k, check(k) ?? ""]));
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
@@ -145,9 +149,21 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
           />
         </div>
         {/* เจ้าของงาน 16 พ.ย. 2569: วันเริ่ม/สิ้นสุดสัญญา กว้างช่องละ 50% (เดิม 1 ใน 3 ตามจอ E.2) */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <DateField label="วันเริ่มสัญญา" optional value={d.contractStart} onChange={(v) => set("contractStart", v)} onBlur={() => touch("start")} error={err("start")} />
-          <DateField label="วันสิ้นสุดสัญญา" optional value={d.contractEnd} onChange={(v) => set("contractEnd", v)} onBlur={() => touch("end")} error={err("end")} />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <DateField label="วันเริ่มสัญญา" value={d.contractStart} onChange={(v) => setContract({ contractStart: v })} onBlur={() => touch("start")} error={err("start")} />
+          <TextField
+            label="จำนวนวันของสัญญา"
+            inputMode="numeric"
+            suffix="วัน"
+            value={d.contractDays == null ? "" : String(d.contractDays)}
+            onChange={(e) => {
+              const t = e.target.value.replace(/\D/g, "");
+              setContract({ contractDays: t === "" ? undefined : Number(t) });
+            }}
+            onBlur={() => touch("days")}
+            error={err("days")}
+          />
+          <TextField label="วันสิ้นสุดสัญญา" readOnly value={d.contractEnd} helper={CONTRACT_END_HELP} />
         </div>
       </section>
 
@@ -250,7 +266,7 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
           {isNew ? "ย้อนกลับ" : "ยกเลิก"}
         </Button>
         {/* กติกาเจ้าของงาน 25 พ.ย. 2569: ช่องบังคับยังไม่ครบ = ปุ่มหลักกดไม่ได้ */}
-        <Button size="lg" onClick={submit} loading={saving} disabled={!d.name.trim() || !d.garageId || !d.plates.length || !d.docs.order.length}>
+        <Button size="lg" onClick={submit} loading={saving} disabled={!d.name.trim() || !d.garageId || !d.contractStart || !isValidContractDays(d.contractDays) || !d.plates.length || !d.docs.order.length}>
           บันทึก
         </Button>
       </div>

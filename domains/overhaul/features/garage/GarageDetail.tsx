@@ -8,6 +8,11 @@ import { Button } from "@ui/Button";
 import { ContentItem as Item, PageHeader, SectionLabel } from "@ui/PageHeader";
 import { FileRow } from "../plan/PlanDetail";
 import type { Garage } from "../po/types";
+import { EmptyState } from "@ui/EmptyState";
+import { CellStack, DataTable, Td, Th } from "@ui/Table";
+import { garageRating, sortEvaluations, NO_RATING } from "./rating";
+import { RatingText } from "./RatingText";
+import { displayVendorId } from "./vendor-id";
 
 const BOX = "grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg bg-gray-50 p-6 md:grid-cols-2 xl:grid-cols-4";
 /** กล่องครึ่งจอ (ที่อยู่ · พิกัด) — แถวละ 2 ช่อง · สูงเต็มคอลัมน์ให้สองกล่องเท่ากัน */
@@ -33,6 +38,7 @@ export function GarageDetail({ garage, onBack, onEdit, onDelete }: { garage: Gar
         <SectionLabel /* Section label (หน้าดูรายละเอียด) */ title="ข้อมูลอู่/ศูนย์บริการ" />
         <dl className={BOX}>
           <Item label="รหัส">{garage.code}</Item>
+          <Item label="Vendor ID">{displayVendorId(garage.vendorId)}</Item>
           <Item label="ชื่ออู่/ศูนย์บริการ">{garage.name}</Item>
           <Item label="เบอร์โทร">{garage.phone}</Item>
           <Item label="อีเมล">{garage.email}</Item>
@@ -66,6 +72,9 @@ export function GarageDetail({ garage, onBack, onEdit, onDelete }: { garage: Gar
         </section>
       </div>
 
+      {/* A3 (มติ 21/12/2569 ตัวเลือก ข): ประวัติการประเมิน — ลิงก์จากขั้น 7 "ข้อมูลผู้ซ่อม" มาที่ส่วนนี้ · เฉลี่ย/จำนวนครั้งคำนวณจากรายการ · ที่มาของคะแนน pending */}
+      <EvaluationHistory garage={garage} />
+
       {/* เจ้าของงาน 19 พ.ย. 2569: ไม่มีเอกสาร = ไม่แสดงส่วนนี้ (เดิมขึ้น "ไม่มีไฟล์") */}
       {!!garage.docs?.length && (
         <section className="flex flex-col gap-5">
@@ -76,5 +85,34 @@ export function GarageDetail({ garage, onBack, onEdit, onDelete }: { garage: Gar
         </section>
       )}
     </div>
+  );
+}
+
+/** ประวัติการประเมิน: คะแนนเฉลี่ย (จำนวนครั้ง) + รายการ Purchase Order · วันที่ · คะแนนรวม (ใหม่สุดก่อน) · ไม่มี = "ยังไม่มีการประเมิน" (EC-113) */
+function EvaluationHistory({ garage }: { garage: Garage }) {
+  const rows = sortEvaluations(garage.evaluations);
+  return (
+    <section className="flex flex-col gap-5" aria-label="ประวัติการประเมิน">
+      <SectionLabel title="ประวัติการประเมิน" />
+      {rows.length === 0 ? (
+        <EmptyState kind="data-empty" title={NO_RATING} description="เมื่อมีการประเมินอู่/ศูนย์บริการ รายการจะแสดงที่นี่" />
+      ) : (
+        <>
+          <dl className={BOX}><Item label="คะแนนเฉลี่ย"><RatingText rating={garageRating(rows)} /></Item></dl>
+          <DataTable label="รายการประเมินอู่/ศูนย์บริการ" striped cols={[220, 160, 140]}>
+            <thead><tr><Th>Purchase Order</Th><Th>วันที่</Th><Th className="text-right">คะแนนรวม</Th></tr></thead>
+            <tbody>
+              {rows.map((e) => (
+                <tr key={`${e.poId}:${e.date}`}>
+                  <Td><CellStack main={e.poId} /></Td>
+                  <Td className="tabular-nums">{e.date}</Td>
+                  <Td className="text-right tabular-nums">{e.score.toFixed(1)}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </>
+      )}
+    </section>
   );
 }

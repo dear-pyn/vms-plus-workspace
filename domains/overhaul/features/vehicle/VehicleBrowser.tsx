@@ -10,11 +10,13 @@ import { Pagination } from "@ui/Pagination";
 import { SearchInput } from "@ui/SearchInput";
 import { SelectField } from "@ui/SelectField";
 import { SidePanel } from "@ui/SidePanel";
+import { TagMultiSelect } from "../shared/TagMultiSelect";
+import { activeFilterCount, EMPTY_VEHICLE_FILTER, matchesVehicleFilter, type VehicleFilter } from "./vehicle-filter";
 import { nextSort, sortRows, VehicleTable, type VehicleRow, type VehicleListSortKey } from "./VehicleTable";
 
 type Key = "type" | "make" | "model";
-type Filter = Record<Key, string>;
-const EMPTY: Filter = { type: "", make: "", model: "" };
+type Filter = VehicleFilter;
+const EMPTY = EMPTY_VEHICLE_FILTER;
 const LABEL: Record<Key, string> = { type: "ประเภทยานพาหนะ", make: "ยี่ห้อ", model: "รุ่น" };
 
 export function VehicleBrowser<T extends VehicleRow & { fiscalYear?: number }>({
@@ -65,7 +67,7 @@ export function VehicleBrowser<T extends VehicleRow & { fiscalYear?: number }>({
       (v) =>
         (!k || [v.plate, `${v.make} ${v.model}`, v.planNo ?? "", v.poNo ?? ""].some((s) => s.toLowerCase().includes(k))) &&
         (!year || String(v.fiscalYear) === year) &&
-        (Object.keys(filter) as Key[]).every((f) => !filter[f] || v[f] === filter[f]),
+        matchesVehicleFilter(v, filter),
     );
     return sortRows(out, sort); // ไม่มีข้อมูล (null) อยู่ท้ายเสมอ
   }, [all, q, year, filter, sort]);
@@ -73,7 +75,7 @@ export function VehicleBrowser<T extends VehicleRow & { fiscalYear?: number }>({
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const cur = Math.min(page, pages);
   const shown = rows.slice((cur - 1) * size, cur * size);
-  const active = (Object.keys(filter) as Key[]).filter((k) => filter[k]);
+  const active = { length: activeFilterCount(filter) };
 
   return (
     <div className="flex flex-col gap-6">
@@ -186,7 +188,8 @@ export function VehicleBrowser<T extends VehicleRow & { fiscalYear?: number }>({
           </>
         }
       >
-        <SelectField label={LABEL.type} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} options={[{ value: "", label: "ทั้งหมด" }, ...opts("type").map((o) => ({ value: o, label: o }))]} />
+        {/* A10 (กฟภ. 18 ธ.ค. 2569): เลือกประเภทยานพาหนะได้หลายค่า · ไม่เลือก = ทั้งหมด */}
+        <TagMultiSelect label={LABEL.type} placeholder="เลือกประเภทยานพาหนะ" options={opts("type")} value={draft.type} onChange={(type) => setDraft({ ...draft, type })} />
         <SelectField label={LABEL.make} value={draft.make} onChange={(e) => setDraft({ ...draft, make: e.target.value, model: "" })} options={[{ value: "", label: "ทั้งหมด" }, ...opts("make").map((o) => ({ value: o, label: o }))]} />
         <SelectField
           label={LABEL.model}

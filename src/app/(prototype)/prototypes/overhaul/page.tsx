@@ -57,6 +57,8 @@ import { mainNav } from "@/lib/nav";
 import { protoKey } from "@/lib/protoNs";
 import { GarageList } from "@overhaul/features/garage/GarageList";
 import { GarageForm } from "@overhaul/features/garage/GarageForm";
+import { ChecklistSettings } from "@overhaul/features/job/ChecklistSettings";
+import { deleteIntakeTemplate, saveIntakeTemplate, useIntakeTemplates } from "@overhaul/prototype/intakeTemplates";
 import { GarageDetail } from "@overhaul/features/garage/GarageDetail";
 import { formatAddress, nextGarageCode, type GarageDraft } from "@overhaul/features/garage/types";
 import type { Garage } from "@overhaul/features/po/types";
@@ -84,6 +86,7 @@ type Route =
   | { view: "approval" }
   | { view: "approvalJob"; po: string; plate: string }
   | { view: "garages" }
+  | { view: "checklist" }
   | { view: "garageNew" }
   | { view: "garage"; id: string }
   | { view: "garageEdit"; id: string }
@@ -111,6 +114,8 @@ function parse(hash: string): Route {
   if (apj) return { view: "approvalJob", po: decodeURIComponent(apj[1]), plate: decodeURIComponent(apj[2]) };
   /* 19 พ.ย. 2569 เมนู อู่/ศูนย์บริการ */
   if (h === "/garages") return { view: "garages" };
+  /* 21 ธ.ค. 2569 (A6): ตั้งค่ารายการตรวจรับยานพาหนะ */
+  if (h === "/checklist") return { view: "checklist" };
   if (h === "/garages/new") return { view: "garageNew" };
   const gm = h.match(/^\/garage\/([^/]+)(\/edit)?$/);
   if (gm) return gm[2] ? { view: "garageEdit", id: decodeURIComponent(gm[1]) } : { view: "garage", id: decodeURIComponent(gm[1]) };
@@ -158,6 +163,7 @@ function href(r: Route): string {
     case "approvalJob": return `/approval/job/${r.po}/${encodeURIComponent(r.plate)}`;
     case "cases": return "/cases";
     case "garages": return "/garages";
+    case "checklist": return "/checklist";
     case "garageNew": return "/garages/new";
     case "garage": return `/garage/${encodeURIComponent(r.id)}`;
     case "garageEdit": return `/garage/${encodeURIComponent(r.id)}/edit`;
@@ -230,6 +236,7 @@ export default function OverhaulPrototype() {
   const liveGarages = (keep?: string) => garages.filter((g) => !g.deleted || g.id === keep);
   const [staff] = useState(seedStaff);
   const [fleet] = useState(seedFleet);
+  const intakeTemplates = useIntakeTemplates();
   const [machines, setMachines] = useState<InstalledMachine[]>([]);
   const saveMachine = (row: InstalledMachine) => setMachines((previous) =>
     previous.some((x) => x.id === row.id) ? previous.map((x) => x.id === row.id ? row : x) : [...previous, row]
@@ -300,7 +307,7 @@ export default function OverhaulPrototype() {
   async function persistGarage(d: GarageDraft, id?: string): Promise<true | string> {
     await wait(600);
     if (/error/i.test(d.name)) return "500 Internal Server Error";
-    const fields = { name: d.name, phone: d.phone, email: d.email, vehicleTypes: d.vehicleTypes, brands: d.brands, addr: d.addr, address: formatAddress(d.addr), lat: d.lat.trim(), lng: d.lng.trim(), docs: d.docs };
+    const fields = { name: d.name, phone: d.phone, email: d.email, vendorId: d.vendorId.trim(), vehicleTypes: d.vehicleTypes, brands: d.brands, addr: d.addr, address: formatAddress(d.addr), lat: d.lat.trim(), lng: d.lng.trim(), docs: d.docs };
     if (id) {
       setGarages((gs) => gs.map((g) => (g.id === id ? { ...g, ...fields } : g)));
       go({ view: "garage", id });
@@ -501,7 +508,7 @@ export default function OverhaulPrototype() {
     ];
     body = <VehicleDetailPage vehicle={vInfo} machines={machines.filter((x) => x.vehicleKey === vInfo.plate)} onSaveMachine={saveMachine} machineWork={machineWork[vInfo.plate] ?? []} onMachineWork={(entries) => setMachineWork((m) => ({ ...m, [vInfo.plate]: entries }))} crumbs={crumbs} tab={route.tab} onTab={(t) => go({ view: "vehicle", plate: route.plate, tab: t, from: route.from })} repairs={repairsOf(route.plate)} onNotInScope={notInScope} />;
   } else if (route.view === "vehicles") {
-    body = home("vehicles", <VehicleList plans={plans} pos={pos} jobs={jobs} onReport={report} onOpenVehicle={openVehicle("vehicles")} />);
+    body = home("vehicles", <VehicleList plans={plans} pos={pos} jobs={jobs} onReport={report} onOpenVehicle={openVehicle("vehicles")} onManage={(poId, plate) => go({ view: "job", po: poId, plate })} />);
   } else if (route.view === "new") {
     body = <PlanForm key="new" {...formProps} onCancel={() => go({ view: "list" })} onSave={(d) => persist(d)} />;
   } else if (route.view === "edit" && plan) {
@@ -767,6 +774,19 @@ export default function OverhaulPrototype() {
     body = <ReservePages route={route} go={go} notify={notify} openRefs={new Set(jobs.filter((j) => j.code !== "V11").map((j) => `${j.plate} · ${j.poId}`))} />;
   } else if (route.view === "garages") {
     body = <GarageList garages={garages} onOpen={(id) => go({ view: "garage", id })} onEdit={(id) => go({ view: "garageEdit", id })} onDelete={setAskDeleteGarage} onCreate={() => go({ view: "garageNew" })} />;
+  } else if (route.view === "checklist") {
+    /* A6 (21/12/2569): ตั้งค่ารายการตรวจรับยานพาหนะ — แม่แบบเก็บใน mock store (prototype/intakeTemplates) ไม่ใช่ใน component */
+    body = <ChecklistSettings
+      templates={intakeTemplates}
+      vehicles={fleet.map((v) => ({ plate: v.plate, type: v.type, brand: v.make, model: v.model }))}
+      onBack={() => go({ view: "list" })}
+      onSave={(d, id) => {
+        const saved = saveIntakeTemplate(d, id);
+        notify(saved ? "บันทึกข้อมูลสำเร็จ" : "บันทึกข้อมูลไม่สำเร็จ", saved ? "success" : "error");
+        return !!saved;
+      }}
+      onDelete={(id) => { const ok = deleteIntakeTemplate(id); if (ok) notify("ลบข้อมูลสำเร็จ"); return ok; }}
+    />;
   } else if (route.view === "garageNew") {
     body = <GarageForm key="garage-new" all={garages} onCancel={() => go({ view: "garages" })} onGoList={() => go({ view: "garages" })} onSave={(d) => persistGarage(d)} onNotify={notify} />;
   } else if ((route.view === "garage" || route.view === "garageEdit") && garages.some((g) => g.id === route.id && !g.deleted)) {
@@ -941,7 +961,7 @@ export default function OverhaulPrototype() {
   return (
     <AppShell
       nav={mainNav(process.env.NEXT_PUBLIC_BASE_PATH || "")}
-      activeId={route.view === "pendingSign" ? "overhaul-sign" : route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "reserve" || route.view === "reserveItem" ? "overhaul-reserve" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
+      activeId={route.view === "pendingSign" ? "overhaul-sign" : route.view === "checklist" ? "overhaul-checklist" : route.view === "garages" || route.view === "garageNew" || route.view === "garage" || route.view === "garageEdit" ? "overhaul-garage" : route.view === "reserve" || route.view === "reserveItem" ? "overhaul-reserve" : route.view === "dashboard" ? "overhaul-dashboard" : route.view === "agency" || route.view === "agencyJob" ? "overhaul-reply" : route.view === "approval" || route.view === "approvalJob" ? "overhaul-approval" : "overhaul"}
       notifications={
         <NotificationBell
           items={noti}

@@ -16,14 +16,15 @@ import { mockFile } from "../../prototype/fixtures";
 import { GARAGE_BRANDS, GARAGE_VEHICLE_TYPES } from "../../mock/garages";
 import type { Garage } from "../po/types";
 import { AddressFields, addressErrors } from "./AddressFields";
-import { TagMultiSelect } from "./TagMultiSelect";
+import { TagMultiSelect } from "../shared/TagMultiSelect";
 import { draftOf, emptyGarage, type GarageDraft } from "./types";
 
 const MAX_FILES = 10;
-const PHONE = /^0[0-9-]{8,11}$/;
+import { PHONE } from "../shared/phone";
+import { checkVendorId } from "./vendor-id";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Key = "name" | "types" | "phone" | "email" | "lat" | "lng" | "houseNo" | "province" | "district" | "subdistrict" | "zip";
+type Key = "name" | "types" | "phone" | "email" | "vendorId" | "lat" | "lng" | "houseNo" | "province" | "district" | "subdistrict" | "zip";
 
 export function GarageForm({ garage, all, onCancel, onGoList, onSave, onNotify }: {
   garage?: Garage;
@@ -69,6 +70,7 @@ export function GarageForm({ garage, all, onCancel, onGoList, onSave, onNotify }
       case "types": return x.vehicleTypes.length ? undefined : "กรุณาเลือกประเภทยานพาหนะที่รองรับ";
       case "phone": return !x.phone.trim() ? "กรุณากรอกเบอร์โทร" : PHONE.test(x.phone.trim()) ? undefined : "รูปแบบเบอร์โทรไม่ถูกต้อง เช่น 02-000-0000";
       case "email": return x.email.trim() && !EMAIL.test(x.email.trim()) ? "รูปแบบอีเมลไม่ถูกต้อง" : undefined;
+      case "vendorId": return checkVendorId(x.vendorId) || undefined;
       case "lat": return x.lat.trim() && !(Math.abs(Number(x.lat)) <= 90 && x.lat.trim() !== "") ? "ละติจูดต้องอยู่ระหว่าง -90 ถึง 90" : undefined;
       case "lng": return x.lng.trim() && !(Math.abs(Number(x.lng)) <= 180) ? "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180" : undefined;
       default: return ae[k];
@@ -88,12 +90,12 @@ export function GarageForm({ garage, all, onCancel, onGoList, onSave, onNotify }
 
   async function submit() {
     if (saving) return;
-    const keys: Key[] = ["name", "types", "phone", "email", "houseNo", "subdistrict", "district", "province", "zip", "lat", "lng"];
+    const keys: Key[] = ["name", "types", "phone", "email", "vendorId", "houseNo", "subdistrict", "district", "province", "zip", "lat", "lng"];
     setTouched(Object.fromEntries(keys.map((k) => [k, true])));
     if (keys.some((k) => errorOf(k))) return;
     setSaving(true);
     const addr = Object.fromEntries(Object.entries(d.addr).map(([k, v]) => [k, v.trim()])) as GarageDraft["addr"];
-    const r = await runSave(() => onSave({ ...d, name: d.name.trim(), phone: d.phone.trim(), email: d.email.trim(), addr }));
+    const r = await runSave(() => onSave({ ...d, name: d.name.trim(), phone: d.phone.trim(), email: d.email.trim(), vendorId: d.vendorId.trim(), addr }));
     setSaving(false);
     if (r !== true) onNotify(r === GENERAL_ERROR ? "บันทึกข้อมูลไม่สำเร็จ" : r, "error", r === GENERAL_ERROR ? r : undefined);
   }
@@ -111,6 +113,7 @@ export function GarageForm({ garage, all, onCancel, onGoList, onSave, onNotify }
           <TagMultiSelect label="ยี่ห้อยานพาหนะที่รองรับ" optional placeholder="เลือกยี่ห้อ" options={GARAGE_BRANDS} value={d.brands} onChange={(v) => set("brands", v)} />
           <TextField label="เบอร์โทร" type="tel" inputMode="tel" placeholder="เช่น 02-000-0000" value={d.phone} onChange={(e) => set("phone", e.target.value)} onBlur={() => touch("phone")} error={err("phone")} />
           <TextField label="อีเมล" optional type="email" placeholder="เช่น service@example.com" value={d.email} onChange={(e) => set("email", e.target.value)} onBlur={() => touch("email")} error={err("email")} />
+          <TextField label="Vendor ID" optional placeholder="เช่น 1000012345" maxLength={40} value={d.vendorId} onChange={(e) => set("vendorId", e.target.value)} onBlur={() => touch("vendorId")} error={err("vendorId")} />
         </div>
       </section>
 

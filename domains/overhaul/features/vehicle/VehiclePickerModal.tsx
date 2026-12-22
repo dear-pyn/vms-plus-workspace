@@ -19,6 +19,7 @@ import { Modal } from "@ui/Modal";
 import { Pagination } from "@ui/Pagination";
 import { SearchInput } from "@ui/SearchInput";
 import { SelectField } from "@ui/SelectField";
+import { TagMultiSelect } from "../shared/TagMultiSelect";
 import type { VehicleInfo } from "./types";
 import { nextSort, sortRows, VehicleTable, type VehicleSort, type VehicleSortKey } from "./VehicleTable";
 
@@ -28,8 +29,9 @@ export type PickRow = VehicleInfo & { unavailableReason?: string; referencePrice
 type TableRow<T> = T & { referencePrice: number | null; overhaulEstimate: number | null; progress: number | null };
 
 type Key = "type" | "make" | "affiliation";
-type Filter = Record<Key, string>;
-const EMPTY: Filter = { type: "", make: "", affiliation: "" };
+/** A10 (กฟภ. 18 ธ.ค. 2569 · เจ้าของงาน 22 ธ.ค.: หมายถึง modal เลือกยานพาหนะ): ประเภทเลือกได้หลายค่า (OR · ว่าง = ทั้งหมด) · ยี่ห้อ/สังกัดยังเลือกได้ค่าเดียว */
+type Filter = { type: string[]; make: string; affiliation: string };
+const EMPTY: Filter = { type: [], make: "", affiliation: "" };
 const LABEL: Record<Key, string> = { type: "ประเภทยานพาหนะ", make: "ยี่ห้อ", affiliation: "สังกัด" };
 
 export function VehiclePickerModal<T extends PickRow>({
@@ -70,7 +72,7 @@ export function VehiclePickerModal<T extends PickRow>({
   const rows = useMemo(() => {
     const k = q.trim().toLowerCase();
     const out = pool.filter(
-      (v) => (!k || [v.plate, `${v.make} ${v.model}`, v.type, v.affiliation].some((s) => s.toLowerCase().includes(k))) && (Object.keys(filter) as Key[]).every((f) => !filter[f] || v[f] === filter[f]),
+      (v) => (!k || [v.plate, `${v.make} ${v.model}`, v.type, v.affiliation].some((s) => s.toLowerCase().includes(k))) && (!filter.type.length || filter.type.includes(v.type)) && (!filter.make || v.make === filter.make) && (!filter.affiliation || v.affiliation === filter.affiliation),
     );
     return sortRows(out, sort);
   }, [pool, q, filter, sort]);
@@ -80,7 +82,7 @@ export function VehiclePickerModal<T extends PickRow>({
   const pageEligible = shown.filter((v) => !v.unavailableReason);
   const pagePicked = pageEligible.filter((v) => picked.has(v.plate)).length;
   const over = maxSelect !== undefined && picked.size > maxSelect;
-  const active = (Object.keys(filter) as Key[]).filter((k) => filter[k]).length;
+  const active = (filter.type.length ? 1 : 0) + (filter.make ? 1 : 0) + (filter.affiliation ? 1 : 0);
 
   const set = (plates: string[], on: boolean) =>
     setPicked((s) => {
@@ -151,7 +153,19 @@ export function VehiclePickerModal<T extends PickRow>({
         {/* T4 ตัวกรองกางลงมา — เลือกแล้วมีผลทันที */}
         {showFilter && (
           <div className="grid grid-cols-1 items-end gap-4 rounded-md border border-gray-200 bg-gray-50 p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
-            {(Object.keys(LABEL) as Key[]).map((k) => (
+            {(Object.keys(LABEL) as Key[]).map((k) => k === "type" ? (
+              <TagMultiSelect
+                key={k}
+                label={LABEL.type}
+                placeholder="เลือกประเภทยานพาหนะ"
+                options={opts("type")}
+                value={filter.type}
+                onChange={(type) => {
+                  setFilter({ ...filter, type });
+                  setPage(1);
+                }}
+              />
+            ) : (
               <SelectField
                 key={k}
                 label={LABEL[k]}

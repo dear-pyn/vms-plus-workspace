@@ -1,9 +1,11 @@
 "use client";
 /** เมนู อู่/ศูนย์บริการ — รายการ (จอเจ้าของงาน 19 พ.ย. 2569)
- *  คอลัมน์ตามจอ: รหัส · อู่/ศูนย์บริการ · ประเภท / ยี่ห้อที่รองรับ · ที่อยู่ · เบอร์โทร · เมนู 3 จุด
+ *  คอลัมน์ตามจอ: รหัส · Vendor ID (A2 · 21/12/2569) · อู่/ศูนย์บริการ · ประเภท / ยี่ห้อที่รองรับ · ที่อยู่ · เบอร์โทร · เมนู 3 จุด
  *  เจ้าของงาน 19 พ.ย. 2569: "คะแนนเฉลี่ย เอาออกก่อน" (จอเดิมมีคอลัมน์นี้)
+ *  → กลับมา 18 ธ.ค. 2569 (feedback รีวิว กฟภ. · A1): คอลัมน์ "คะแนนประเมิน" แสดง "4.5 (5 ครั้ง)" · ไม่มี = "ยังไม่มีการประเมิน"
+ *    ⚠ มติ 18 ธ.ค. แทนที่มติ 19 พ.ย. · ที่มาของคะแนน (ใครประเมิน/เกณฑ์) ยัง pending · ต้นแบบเป็นข้อมูลสมมติ
  *  เจ้าของงาน 19 พ.ย. 2569: คอลัมน์ "ที่ตั้ง" (จังหวัด / อำเภอ) → "ที่อยู่" แสดงที่อยู่เต็มต่อกันบรรทัดเดียว (ตัดที่ 2 บรรทัด · ชี้ดูเต็มได้)
- *  ค้นหา: ชื่ออู่ · จังหวัด · เบอร์โทร · รหัส · ตัวกรอง (Side panel): จังหวัด · ประเภทยานพาหนะ · ยี่ห้อ
+ *  ค้นหา: ชื่ออู่ · จังหวัด · เบอร์โทร · รหัส · Vendor ID · ตัวกรอง (Side panel): จังหวัด · ประเภทยานพาหนะ · ยี่ห้อ
  *  component: Page header (actions) · Search · Button ตัวกรอง/เพิ่ม · Table (Alternating) · Cell stack · Row menu · Pagination · Empty state · Side panel */
 import { useMemo, useState } from "react";
 import { CountPill } from "@ui/Badge";
@@ -18,6 +20,9 @@ import { SelectField } from "@ui/SelectField";
 import { PanelSection, SidePanel } from "@ui/SidePanel";
 import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { GARAGE_BRANDS, GARAGE_VEHICLE_TYPES } from "../../mock/garages";
+import { garageRating } from "./rating";
+import { RatingText } from "./RatingText";
+import { displayVendorId } from "./vendor-id";
 import type { Garage } from "../po/types";
 import { formatAddress } from "./types";
 
@@ -38,7 +43,7 @@ export function GarageList({ garages, onOpen, onEdit, onDelete, onCreate }: { ga
   const rows = useMemo(() => {
     const k = q.trim().toLowerCase();
     return live
-      .filter((g) => !k || [g.code ?? "", g.name, g.phone, g.addr?.province ?? "", g.addr?.district ?? ""].some((s) => s.toLowerCase().includes(k)))
+      .filter((g) => !k || [g.code ?? "", g.vendorId ?? "", g.name, g.phone, g.addr?.province ?? "", g.addr?.district ?? ""].some((s) => s.toLowerCase().includes(k)))
       .filter((g) => !filter.province || g.addr?.province === filter.province)
       .filter((g) => !filter.types.length || filter.types.some((t) => g.vehicleTypes?.includes(t)))
       .filter((g) => !filter.brands.length || filter.brands.some((b) => g.brands?.includes(b)))
@@ -71,14 +76,16 @@ export function GarageList({ garages, onOpen, onEdit, onDelete, onCreate }: { ga
         <EmptyState kind="search-not-found" title="ไม่พบอู่/ศูนย์บริการ" description="ไม่มีอู่/ศูนย์บริการที่ตรงกับคำค้นหรือตัวกรอง" action={<Button variant="secondary" onClick={clearAll}>ล้างคำค้นและตัวกรอง</Button>} />
       ) : (
         <>
-          <DataTable label="รายการอู่/ศูนย์บริการ" striped cols={[104, 280, 220, 340, 140, 56]}>
+          <DataTable label="รายการอู่/ศูนย์บริการ" striped cols={[104, 130, 280, 220, 340, 140, 150, 56]}>
             <thead>
               <tr>
                 <Th>รหัส</Th>
+                <Th>Vendor ID</Th>
                 <Th>อู่/ศูนย์บริการ</Th>
                 <Th>ประเภท / ยี่ห้อที่รองรับ</Th>
                 <Th>ที่อยู่</Th>
                 <Th>เบอร์โทร</Th>
+                <Th>คะแนนประเมิน</Th>
                 <Th aria-label="จัดการ" />
               </tr>
             </thead>
@@ -88,10 +95,12 @@ export function GarageList({ garages, onOpen, onEdit, onDelete, onCreate }: { ga
                   <Td>
                     <button type="button" onClick={() => onOpen(g.id)} className="font-semibold text-black hover:text-brand-900 hover:underline">{g.code ?? g.id}</button>
                   </Td>
+                  <Td className="tabular-nums">{displayVendorId(g.vendorId)}</Td>
                   <Td title={g.name}><span className="line-clamp-2 break-words whitespace-normal">{g.name}</span></Td>
                   <Td className="whitespace-normal"><CellStack main={g.vehicleTypes?.join(", ") || "-"} sub={g.brands?.join(", ") || undefined} /></Td>
                   <Td title={formatAddress(g.addr) || undefined}><span className="line-clamp-2 break-words whitespace-normal">{formatAddress(g.addr) || "-"}</span></Td>
                   <Td className="tabular-nums">{g.phone}</Td>
+                  <Td className="tabular-nums"><RatingText rating={garageRating(g.evaluations)} /></Td>
                   <Td className="w-14 text-right">
                     <RowMenu
                       label={`จัดการ ${g.name}`}

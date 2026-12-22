@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rejectIntake, signIntake, intakeLocked, intakeRejections, bothSigned } from '../domains/overhaul/features/job/intake.ts';
+import { signaturesReset, rejectIntake, signIntake, intakeLocked, intakeRejections, bothSigned } from '../domains/overhaul/features/job/intake.ts';
 
 const base = () => ({ date: '01/11/2569', mileageKm: 1, checks: [], photos: [], log: [], approvals: [
   { side: 'หน่วยงาน', staffId: 'A', sentAt: '02/12/2569 09:00', requestId: 'r1' },
@@ -31,4 +31,17 @@ test('MTD-858: a pending request still locks; rejection history keeps every roun
   i = { ...i, approvals: [{ side: 'หน่วยงาน', staffId: 'A', sentAt: 't2', requestId: 'r3' }] };
   i = rejectIntake(i, 'A', 't3', 'นาย ก', 'รอบ 2');
   assert.deepEqual(intakeRejections(i).map(h => h.reason), ['รอบ 2', 'รอบ 1']);
+});
+
+test('B1: ส่งใหม่หลังมีฝ่ายปฏิเสธ → ล้างลายเซ็นเดิม แม้ข้อมูลร่วมไม่เปลี่ยน', () => {
+  const afterB = signIntake(base(), 'B', 't', 'นาย ข');
+  const r = rejectIntake(afterB, 'A', 't2', 'นาย ก', 'ข้อมูลผิด');
+  assert.equal(signaturesReset(r.approvals, false), true);
+  assert.equal(signaturesReset(r.approvals, true), true);
+});
+test('B1: ไม่มีใครเซ็น → ไม่มีอะไรให้ล้าง · ไม่มีฝ่ายปฏิเสธและข้อมูลร่วมไม่เปลี่ยน → คงลายเซ็น', () => {
+  assert.equal(signaturesReset(base().approvals, true), false);
+  const signedOnly = signIntake(base(), 'B', 't', 'นาย ข').approvals;
+  assert.equal(signaturesReset(signedOnly, false), false);
+  assert.equal(signaturesReset(signedOnly, true), true);
 });

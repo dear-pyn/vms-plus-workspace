@@ -10,6 +10,7 @@
  *    ปุ่มขวาบน "ปฏิเสธนัดหมาย" (ไม่ตรวจ → Modal) / "ยืนยันนัดหมาย" (ตรวจวันที่)
  *  component: Page header (actions) · Section header · Content item row · Text input/Date picker · Input dropdown · Text input Readonly ·
  *    Table + Pill (รายการ) · Modal Centered (ยืนยันตอบรับ) · Modal Form + Text area (ปฏิเสธ) · Secondary danger / Primary button */
+import { displayPhone } from "../shared/phone";
 import { useState } from "react";
 import { OutlineBadge, Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
@@ -227,7 +228,7 @@ export function AgencyReply({ item, staff, onBack, onSubmit, onNotify }: { item:
             {/* ② */}
             <dl className="flex flex-col gap-5 rounded-lg bg-gray-50 p-6">
               <Row cols={3} items={[["ศูนย์บริการ/อู่", garage?.name], ["เบอร์โทร ศูนย์บริการ/อู่", garage?.phone], ["ที่อยู่", garage?.address]]} />
-              <Row cols={3} items={[[W.range, appt ? `${appt.from} - ${appt.to}` : ""], [W.person, coord?.name], [W.phone, coord?.phone]]} />
+              <Row cols={3} items={[[W.range, appt ? `${appt.from} - ${appt.to}` : ""], [W.person, coord?.name], [W.phone, displayPhone(coord?.phone, appt?.coordinatorPhone)]]} />
             </dl>
             {/* ① วันที่นำยานพาหนะเข้า / วันที่รับรถ อยู่ใต้หัวข้อ "รายละเอียดการนัดหมาย" ต่อจากกล่องข้อมูลนัด — ลำดับเดียวกับฟอร์มขั้น 1/5 ของ กบค. (เจ้าของงาน 18 พ.ย. 2569) */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{dateField}</div>
