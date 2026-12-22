@@ -11,11 +11,14 @@ export const CURRENT_USER_AGENCY = "กบค.";
 export const PERSON_SEARCH_PLACEHOLDER = "ค้นหาชื่อ-นามสกุล, รหัสพนักงาน, หน่วยงาน";
 export const agencyOf = (s: Pick<Staff, "agency" | "unit">) => s.agency ?? s.unit;
 /** ผู้ส่งมอบ: พนักงานของหน่วยงานที่ดูทะเบียนยานพาหนะ (เท่ากับสังกัดของยานพาหนะ) · คนที่เลือกไว้เดิม (keepId) ยังอยู่ในรายการ กันข้อมูลเดิมหาย · ไม่มีหน่วยงาน = ว่าง */
-export const giverOptions = (staff: Staff[], vehicleAgency: string | undefined, keepId?: string): Staff[] =>
+export const agencyGivers = (staff: Staff[], vehicleAgency: string | undefined, keepId?: string): Staff[] =>
   staff.filter((s) => s.id === keepId || (!!vehicleAgency && s.unit !== "กบค." && agencyOf(s) === vehicleAgency));
+/** D1/P2 (เจ้าของงาน 22/12/2569): หน่วยงานของยานพาหนะไม่มีพนักงานเลย → ไม่กรอง ค้นได้ทั้ง กฟภ. (ไม่ตั้งต้นใคร · ไม่นับ กบค.) · มีพนักงาน = กรองตามหน่วยงานเหมือนเดิม */
+export const giverOptions = (staff: Staff[], vehicleAgency: string | undefined, keepId?: string): Staff[] =>
+  agencyGivers(staff, vehicleAgency).length ? agencyGivers(staff, vehicleAgency, keepId) : staff.filter((x) => x.id === keepId || x.unit !== "กบค.");
 /** ผู้ส่งมอบตั้งต้นของยานพาหนะ: หัวหน้าแผนกหลักของหน่วยงานนั้น ไม่มี = คนแรกของหน่วยงาน ไม่มีเลย = ไม่ตั้งต้น */
 export const defaultGiverId = (staff: Staff[], vehicleAgency: string | undefined): string | undefined => {
-  const g = giverOptions(staff, vehicleAgency);
+  const g = agencyGivers(staff, vehicleAgency);
   return (g.find((s) => s.mainDepartmentAdmin) ?? g[0])?.id;
 };
 /** ผู้รับมอบ: ไม่กรอง (ค้นด้วยชื่อ/รหัส/หน่วยงาน) */
@@ -82,10 +85,10 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
 
 /** ส่งคำขอลงนามสำเร็จแล้ว ล็อกข้อมูลทั้งขั้น 02 ทันที (เจ้าของงาน 18 พ.ย. 2569)
  *  ถูกปฏิเสธแล้ว (คำขอนั้นปิด) ไม่นับ → ปลดล็อกให้ กบค. แก้ข้อมูลแล้วส่งใหม่ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) */
-/** ส่งลงนามใหม่แล้วต้องล้างลายเซ็นเดิมของทั้งสองฝ่ายไหม (B1 · เจ้าของงาน 22/12/2569 "ลายเซ็นเดิมต้องล้าง")
- *  ใช่เมื่อมีฝ่ายที่เซ็นแล้ว และ (มีฝ่ายปฏิเสธในรอบนี้ หรือข้อมูลร่วม วันที่ · เลขไมล์ · รายการตรวจ เปลี่ยน) · ชั่วโมงทำงาน/รูป (ถ้ามี) เปลี่ยนอย่างเดียวไม่ล้าง (MTD-858 08/12/2569) */
+/** ส่งลงนามใหม่แล้วต้องล้างลายเซ็นเดิมของทั้งสองฝ่ายไหม (B1 · เจ้าของงาน 22/12/2569 เลือก ข: ล้างเฉพาะเมื่อแก้ข้อมูลร่วม)
+ *  ใช่เมื่อมีฝ่ายที่เซ็นแล้ว และข้อมูลร่วม (วันที่ตรวจรับ · เลขไมล์ · รายการตรวจ) เปลี่ยน · ปฏิเสธอย่างเดียวหรือเปลี่ยนผู้ลงนามอย่างเดียว/ชั่วโมงทำงาน/รูป (ถ้ามี) = ไม่ล้าง (MTD-858 08/12 · MTD-1083) */
 export const signaturesReset = (approvals: { result?: string }[], sharedChanged: boolean): boolean =>
-  approvals.some((a) => a.result === "approved") && (approvals.some((a) => a.result === "rejected") || sharedChanged);
+  approvals.some((a) => a.result === "approved") && sharedChanged;
 export const intakeLocked = (intake?: Intake) => !!intake && !intake.approvals.some((a) => a.result === "rejected") && intake.approvals.some((a) => (!!a.sentAt && !a.result) || a.result === "approved");
 
 /** ผู้ลงนามกด "เซ็นลงนาม" (รับทราบอย่างเดียว ไม่มีปฏิเสธ — เจ้าของงาน 17 พ.ย. 2569) */
@@ -131,6 +134,6 @@ export function advanceSignedIntake(job: VehicleJob, at: string): VehicleJob | n
     intake: { ...job.intake, confirmedAt: job.intake.confirmedAt ?? at, log: [...job.intake.log, { at, who: "ระบบ", action: "เซ็นครบทั้งสองฝ่าย บันทึกการรับยานพาหนะ" }] },
     progress: 0,
     progressLog: job.progressLog ?? [],
-    detail: ["อยู่อู่ 0 วัน", `รับรถ ${date}`],
+    detail: ["อยู่อู่ 0 วัน", `รับยานพาหนะ ${date}`],
   };
 }

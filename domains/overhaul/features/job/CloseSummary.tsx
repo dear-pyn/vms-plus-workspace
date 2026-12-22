@@ -17,8 +17,8 @@ import { displayContractDays } from "../po/contract";
 import type { Garage, ProgressEntry, PurchaseOrder, VehicleJob } from "../po/types";
 import type { PlanVehicle } from "../vehicle/types";
 import { FileRow } from "../plan/PlanDetail";
-import { PhotoStrip } from "../shared/PhotoUploader";
-import type { Inspection, PartUsed } from "../po/types";
+import { PhotoStrip, PhotoUploader } from "../shared/PhotoUploader";
+import type { Inspection, PartUsed, Photo } from "../po/types";
 import type { PlanFile } from "../plan/types";
 import { EditFilesSection } from "./SentBackAttachments";
 import { costRows, sumParts, warrantyEnd } from "./close";
@@ -128,6 +128,8 @@ const fileList = (files: PlanFile[]) =>
 
 /** ส่งกลับแก้ไข (MTD-792 · เจ้าของงาน 2 ธ.ค. 2569): section เอกสารขั้น 4 มีปุ่ม "แก้ไข" ในหน้าสรุปขั้น 7 · รูปไม่แก้ (เจ้าของงาน 2 ธ.ค. 2569 "step 7 แก้ไขแค่เอกสารพอ") · ไม่ส่ง = ดูอย่างเดียว (หน้าผู้อนุมัติ) */
 export type SummaryEdit = {
+  /** A11 AC-03 (เจ้าของงาน 22/12/2569 ตอบ ก): ส่งกลับแก้ไข → แก้รูปก่อน Overhaul (ของขั้น 2) ที่ขั้น 7 · บันทึกทันที */
+  beforePhotos?: (photos: Photo[]) => void;
   inspection: (patch: Partial<Inspection>) => Promise<boolean>;
 };
 
@@ -162,7 +164,9 @@ export function CloseSummary({ job, po, garage, vehicle, warrantyExtra, edit }: 
         {/* เจ้าของงาน 17 พ.ย. 2569: แสดงรูปก่อน/หลัง Overhaul ในขั้น 7 แบบแถวรูป "รูปภาพเหตุการณ์" (เฉพาะคอลัมน์ซ้าย · ขวาคงเดิม) · เป็นส่วนที่ 2 ต่อจากข้อมูลผู้ซ่อม (เจ้าของงาน 17 พ.ย. 2569) */}
         <section className="flex flex-col gap-4">
           <SectionHeader title="รูปสภาพยานพาหนะก่อน Overhaul" />
-          <PhotoStrip label="รูปสภาพยานพาหนะก่อน Overhaul" photos={job.intake?.photos ?? []} />
+          {edit?.beforePhotos && job.intake
+            ? <PhotoUploader label="รูปสภาพยานพาหนะก่อน Overhaul" optional photos={job.intake.photos ?? []} onChange={edit.beforePhotos} />
+            : <PhotoStrip label="รูปสภาพยานพาหนะก่อน Overhaul" photos={job.intake?.photos ?? []} />}
         </section>
         <section className="flex flex-col gap-4">
           <SectionHeader title="รูปสภาพยานพาหนะหลัง Overhaul" />

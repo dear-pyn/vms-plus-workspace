@@ -96,7 +96,9 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
     const keys = ["name", "garage", "start", "days", "vehicles", "order"];
     const next = Object.fromEntries(keys.map((k) => [k, check(k) ?? ""]));
     setErrors(next);
-    if (Object.values(next).some(Boolean)) return;
+    // MTD-704 (เจ้าของงาน 22/12/2569): ทุกกรณีที่กดบันทึกแล้วไม่ผ่านการตรวจ → toast "บันทึกข้อมูลไม่สำเร็จ" + สาเหตุแรก (ข้อความใต้ช่องยังแสดงเหมือนเดิม)
+    const firstErr = Object.values(next).find(Boolean);
+    if (firstErr) { onNotify("บันทึกข้อมูลไม่สำเร็จ", "error", firstErr); return; }
     setSaving(true);
     const r = await runSave(() => onSave(d));
     setSaving(false);
@@ -283,7 +285,7 @@ export function POForm({ plan, po, garages, takenBy, locked = [], onCancel, onGo
           setD(x);
           if (errors.vehicles !== undefined) touch("vehicles", x);
           setPicker(false);
-          onNotify(`เพิ่มยานพาหนะ ${picked.length} คันสำเร็จ`);
+          onNotify(`เพิ่มยานพาหนะเข้า Purchase Order ${picked.length} คัน`);
         }}
       />
       {dialog}

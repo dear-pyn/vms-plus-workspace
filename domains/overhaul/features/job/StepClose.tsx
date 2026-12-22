@@ -28,7 +28,7 @@ import { Pill, StatusBadge } from "@ui/Badge";
 import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { Toggle } from "@ui/Toggle";
-import { PhotoStrip } from "../shared/PhotoUploader";
+import { PhotoStrip, PhotoUploader } from "../shared/PhotoUploader";
 import { useLeaveGuard } from "../shared/useLeaveGuard";
 import type { CloseOut, PartSource, PartUsed, Photo } from "../po/types";
 import { notIssued } from "./requisition";
@@ -48,9 +48,9 @@ const CATS = [
 export const SOURCE_LABEL: Record<PartSource, string> = { smart: "คลัง Smart Inventory", spare: "คลังสำรอง", self: "ซื้อเอง" };
 const partSub = (p: PartUsed) => [p.si ? p.si.matNo ?? undefined : p.code, p.source && SOURCE_LABEL[p.source]].filter(Boolean).join(" · ") || undefined;
 const fixedRow = (p: PartUsed) => p.source === "smart" || p.source === "spare";
-/** แถวที่เบิกจากคลัง (Smart Inventory · คลังสำรอง · ข้อมูลเดิม smi-) — feedback v2 30 พ.ย. 2569: แก้ได้แค่จำนวนที่ใช้ (≤ ที่เบิก) และหมายเหตุ · ราคาล็อก ไม่บังคับ */
+/** แถวที่เบิกจากคลัง (Smart Inventory · คลังสำรอง · ข้อมูลเดิม smi-) — feedback v2 30 พ.ย. 2569: แก้ได้แค่จำนวนที่ใช้ (≤ ที่เบิก) และหมายเหตุ · แถวคลังกรอกราคาเองได้ (D3 22/12) */
 const storeRow = (p: PartUsed) => fixedRow(p) || p.withdrawn != null;
-/** ปิดงานได้: แถวที่ไม่ได้เบิกจากคลังต้องมีราคา (แถวจากคลังไม่บังคับราคา · เจ้าของงาน 30 พ.ย. 2569) */
+/** ปิดงานได้: ทุกแถวต้องมีราคา รวมแถวจากคลังและแถวจำนวนที่ใช้ 0 (MTD-790 AC-03/AC-10 · เจ้าของงาน 22/12/2569 ยืนยันยังบังคับ) */
 const missingPrice = (p: PartUsed) => !p.price && !p.priceEntered;
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/,/g, "")));
 const okNum = (s: string) => /^\d+(\.\d{1,2})?$/.test(s.replace(/,/g, "").trim());
@@ -237,7 +237,7 @@ function PartModal({ form, onClose, onSave }: { form: PartForm | null; onClose: 
         {/* จำนวนอะไหล่เก่าย้ายมากรอกใน modal (17 พ.ย. 2569) · ไม่บังคับ ว่าง = 0 */}
         <TextField label="จำนวนอะไหล่เก่า" optional inputMode="numeric" placeholder="0" readOnly={smi} value={f.oldQty} onChange={(e) => set({ oldQty: e.target.value.replace(/\D/g, "") })} />
         {/* เจ้าของงาน 16 พ.ย. 2569: ช่องเงินทุกช่องใช้รูปแบบเงิน — พิมพ์แล้วใส่จุลภาค · ออกจากช่องเติม .00 (MoneyField · T12) */}
-        {/* เจ้าของงาน 22 ธ.ค. 2569 (D3): ไม่ใช้ข้อความให้เฉลี่ยราคา · ขั้น 6 แยกแถว Smart Inventory กับแถว "ซื้อเอง" (closeParts) แล้วกรอกราคาของแถวซื้อเองเอง · แถวจากคลังราคาล็อก */}
+        {/* เจ้าของงาน 22 ธ.ค. 2569 (D3): ไม่ใช้ข้อความให้เฉลี่ยราคา · ขั้น 6 แยกแถว Smart Inventory กับแถว "ซื้อเอง" (closeParts) แล้วกรอกราคาของแถวซื้อเองเอง · แถวจากคลังกรอกราคาเองได้ แต่ปิดงานยังบังคับราคา */}
         <MoneyField label="ราคาต่อหน่วย (บาท)" placeholder="0.00" value={f.price} onChange={(v) => set({ price: v }, "price")} error={err.price || undefined} />
         <TextArea label="หมายเหตุ" optional placeholder="ระบุหมายเหตุ" rows={3} value={f.remark} onChange={(e) => set({ remark: e.target.value })} />
       </div>
@@ -250,7 +250,7 @@ export function StepClose({
 }: {
   /** ราคาประเมิน Overhaul ของยานพาหนะ (vehicle.overhaulEstimate · null = ยังไม่ระบุ) */
   estimate?: number | null;
-  /** รูปสภาพยานพาหนะก่อน Overhaul จากขั้น 2 (อ่านอย่างเดียว · feedback รีวิว กฟภ. 18 ธ.ค. 2569 A11) */
+  /** รูปสภาพยานพาหนะก่อน Overhaul จากขั้น 2 (อ่านอย่างเดียวที่ขั้น 6 · ส่งกลับแก้ไข = แก้ที่ขั้น 7 · A11 AC-03 เจ้าของงาน 22/12/2569 ตอบ ก · feedback รีวิว กฟภ. 18 ธ.ค. 2569 A11) */
   beforePhotos?: Photo[];
   /** รูปหลัง Overhaul จากขั้น 4 ตรวจรับงาน (อ่านอย่างเดียว · A11 เจ้าของงาน 22/12/2569: ขั้น 6 ต้องมีทั้งรูปก่อนและหลัง) */
   afterPhotos?: Photo[];

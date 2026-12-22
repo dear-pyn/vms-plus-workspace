@@ -28,7 +28,7 @@ export type ProgressDraft = Pick<ProgressEntry, "percent" | "detail" | "note">;
 export const canFinish = (log: ProgressEntry[]) => ((latestProgress(log) as ProgressEntry | null)?.percent ?? 0) >= 100;
 
 export function StepProgress({
-  log, readOnly, onBack, onSave, onDelete, onFinish,
+  log, readOnly, onBack, onSave, onDelete, onFinish, waitingParts,
 }: {
   log: ProgressEntry[];
   readOnly?: boolean;
@@ -37,6 +37,8 @@ export function StepProgress({
   onSave: (d: ProgressDraft, id?: string) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onFinish: () => Promise<boolean>;
+  /** มีรายการ Smart Inventory ที่ส่งแล้วแต่ยังเบิกจ่ายไม่สำเร็จ (ไม่ใช่ COMPLETED/CANCELLED) → กด "ซ่อมสำเร็จ" ไม่ได้ (เจ้าของงาน 22/12/2569 · B2 AC-09/AC-11) */
+  waitingParts?: boolean;
 }) {
   const [form, setForm] = useState<{ id?: string; percent: string; detail: string; note: string } | null>(null);
   const [err, setErr] = useState<Record<string, string>>({});
@@ -62,7 +64,7 @@ export function StepProgress({
       </button>
     </Th>;
   }
-  const ok = canFinish(log);
+  const ok = canFinish(log) && !waitingParts;
 
   function check(k: string, x = form): string {
     if (!x) return "";
@@ -174,6 +176,7 @@ export function StepProgress({
           </div>
         )}
       </section>
+      {!readOnly && waitingParts && <p className="text-sm text-gray-600" role="status">ยังมีอะไหล่ที่ Smart Inventory เบิกจ่ายไม่สำเร็จ กด "ซ่อมสำเร็จ" ได้เมื่อเบิกจ่ายครบ</p>}
       <div className="flex flex-wrap items-center justify-between gap-3" /* จอไม่มีเส้นคั่น */>
         <Button variant="secondary" size="lg" onClick={onBack}>
           ย้อนกลับ

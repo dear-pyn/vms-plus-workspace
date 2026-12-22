@@ -10,7 +10,9 @@ const {chromium}=require('playwright-core');const assert=require('node:assert/st
  const [tab]=await Promise.all([ctx.waitForEvent('page'),link.click()]);tab.setDefaultTimeout(10000);tab.on('pageerror',e=>errors.push(e.message));
  await tab.waitForLoadState('networkidle');
  const sec=tab.getByRole('region',{name:'ประวัติการประเมิน'});await sec.waitFor();
- await sec.getByText('4.5 (5 ครั้ง)',{exact:true}).waitFor();
+ /* A1 (22/12/2569): รูปแบบ "4.5 ★ (5 ครั้ง)" มีไอคอนดาวคั่น */
+ await sec.getByText('(5 ครั้ง)',{exact:true}).waitFor();
+ assert.match((await sec.locator('dl').first().textContent()).replace(/\s+/g,''),/4\.5(star)?\(5ครั้ง\)/);
  const table=sec.getByRole('table',{name:'รายการประเมินอู่/ศูนย์บริการ'});
  const rows=await table.locator('tbody tr').evaluateAll(trs=>trs.map(tr=>[...tr.children].map(c=>c.textContent.trim())));
  assert.equal(rows.length,5);

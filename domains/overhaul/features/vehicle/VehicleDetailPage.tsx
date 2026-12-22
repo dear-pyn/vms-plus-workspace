@@ -132,10 +132,10 @@ export function VehicleDetailPage({
               <Grid items={[["ประเภทการจัดหา", "รถซื้อ"], ["เลขที่สัญญา", "-"], ["วันที่ส่งมอบ", "-"], ["มูลค่ายานพาหนะ", currency(vehicle.value)], ["เครดิตภาษี", "ได้"]]} />
             </Card>
             <Card title="ข้อมูลสังกัดยานพาหนะ" onEdit={edit("ข้อมูลสังกัดยานพาหนะ")}>
-              <Grid items={[["สังกัดยานพาหนะ", vehicle.affiliation], ["รหัสข้างรถ", "-"], ["ศูนย์ต้นทุน", "-"], ["รหัสประเภทธุรกิจ (BA)", "-"], ["รหัสทรัพย์สิน", "-"], ["วันที่ได้รับยานพาหนะ", "-"]]} />
+              <Grid items={[["สังกัดยานพาหนะ", vehicle.affiliation], ["รหัสข้างยานพาหนะ", "-"], ["ศูนย์ต้นทุน", "-"], ["รหัสประเภทธุรกิจ (BA)", "-"], ["รหัสทรัพย์สิน", "-"], ["วันที่ได้รับยานพาหนะ", "-"]]} />
             </Card>
             <Card title="ข้อมูลการจดทะเบียน" onEdit={edit("ข้อมูลการจดทะเบียน")}>
-              <Grid cols={4} items={[["ประเภทยานพาหนะ", vehicle.type], ["ยี่ห้อรถ", vehicle.make], ["แบบ / รุ่น", vehicle.model], ["อายุการใช้งาน", `${vehicle.ageYears} ปี`], ["เลขตัวรถ", "-"], ["เลขเครื่องยนต์", "-"], ["ประเภทเชื้อเพลิง", "ดีเซล"], ["จำนวนล้อ", "-"]]} />
+              <Grid cols={4} items={[["ประเภทยานพาหนะ", vehicle.type], ["ยี่ห้อยานพาหนะ", vehicle.make], ["แบบ / รุ่น", vehicle.model], ["อายุการใช้งาน", `${vehicle.ageYears} ปี`], ["เลขตัวรถ", "-"], ["เลขเครื่องยนต์", "-"], ["ประเภทเชื้อเพลิง", "ดีเซล"], ["จำนวนล้อ", "-"]]} />
             </Card>
           </div>
           <div className="flex flex-col gap-6">
@@ -162,7 +162,7 @@ export function VehicleDetailPage({
                     ["speed", "เลขไมล์", vehicle.mileageKm !== undefined ? vehicle.mileageKm.toLocaleString() : "-"],
                     ["schedule", "ชั่วโมงการทำงาน", vehicle.engineHours !== undefined ? vehicle.engineHours.toLocaleString() : "-"],
                     ["local_gas_station", "ปริมาณเชื้อเพลิง", "-"],
-                    ["local_parking", "สถานที่จอดรถ", "-"],
+                    ["local_parking", "สถานที่จอดยานพาหนะ", "-"],
                   ] as const
                 ).map(([ic, k, v]) => (
                   <li key={k} className="flex items-center gap-3">

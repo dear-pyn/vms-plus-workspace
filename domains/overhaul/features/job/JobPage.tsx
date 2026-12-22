@@ -15,7 +15,7 @@ import { StepIntake, type IntakeDraft } from "./StepIntake";
 import { StepProgress, canFinish, type ProgressDraft } from "./StepProgress";
 import { latestProgress } from "./progress-sort.mjs";
 import { PartsRequisition } from "./PartsRequisition";
-import { canRequisition, closeParts, requisitionsOf, sentToSpims, withNewRequisition, withSpimsResult } from "./requisition";
+import { canRequisition, closeParts, notIssued, requisitionsOf, sentToSpims, withNewRequisition, withSpimsResult } from "./requisition";
 import { usePrototypeStock } from "../../prototype/PrototypeStock";
 import { siSendResult } from "../../prototype/siMode";
 import { useIntakeTemplates } from "../../prototype/intakeTemplates";
@@ -143,7 +143,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       approvals: job.intake?.approvals ?? [], // ส่งอนุมัติ/เซ็นแล้วทีละคนก่อนบันทึก (sendSign)
       log: [...(job.intake?.log ?? []), { at, who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "บันทึกรายการเอกสารรับยานพาหนะ" }], confirmedAt: at };
     const signedIntake = { ...job.intake!, confirmedAt: at, log: intake.log };
-    set("V5", { intake: signedIntake, progress: 0, progressLog: job.progressLog ?? [], detail: ["อยู่อู่ 0 วัน", `รับรถ ${date}`] }, T.intakeConfirmed()); // ชีต OH-Toast แถว 17
+    set("V5", { intake: signedIntake, progress: 0, progressLog: job.progressLog ?? [], detail: ["อยู่อู่ 0 วัน", `รับยานพาหนะ ${date}`] }, T.intakeConfirmed()); // ชีต OH-Toast แถว 17
     return true;
   }
 
@@ -162,7 +162,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       checks: draft.checks,
       photos: draft.photos,
     };
-    /* B1 (เจ้าของงาน 22/12/2569 "ลายเซ็นเดิมต้องล้าง"): มีฝ่ายปฏิเสธในรอบนี้ = ส่งใหม่แล้วล้างลายเซ็นฝ่ายที่เซ็นไว้ ต้องเซ็นใหม่ทั้งสองฝ่าย แม้แก้เฉพาะบางช่อง
+    /* B1 (เจ้าของงาน 22/12/2569 เลือก ข): ล้างลายเซ็นเฉพาะเมื่อแก้ข้อมูลร่วม (ปฏิเสธอย่างเดียวไม่ล้าง)
        MTD-858 (08/12/2569): ข้อมูลร่วม = วันที่ตรวจรับ · เลขไมล์ · รายการ 13 ข้อ เท่านั้น · ชั่วโมงทำงาน (ถ้ามี) และรูป (ถ้ามี) เปลี่ยนแล้วไม่ล้างลายเซ็นอีกฝ่าย */
     const sharedChanged = editable && signaturesReset(base.approvals,
       details.date !== base.date || details.mileageKm !== base.mileageKm || JSON.stringify(details.checks) !== JSON.stringify(base.checks));
@@ -205,7 +205,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   }
   async function finishRepair(): Promise<boolean> {
     await wait(500);
-    if (!canFinish(job.progressLog ?? [])) return false; // server ตรวจซ้ำ: ความคืบหน้าล่าสุดต้องเป็น 100%
+    if (!canFinish(job.progressLog ?? []) || waitingParts) return false; // server ตรวจซ้ำ: ความคืบหน้าล่าสุดต้องเป็น 100%
     set("V6", { progress: 100, detail: [`ซ่อมเสร็จ ${nowStamp().slice(0, 10)}`, "รอตรวจรับงาน"] }, T.repairDone() /* แถว 21 */);
     return true;
   }
@@ -225,6 +225,8 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
   const stock = usePrototypeStock();
   const reference = `${job.plate} · ${po.id}`;
   const reqs = requisitionsOf(vehicle?.requisitions, job.code);
+  /* B2 AC-11: ใบเบิก Smart Inventory ที่ส่งสำเร็จแต่ยังรอของ (ยังไม่ COMPLETED) = กด "ซ่อมสำเร็จ" ไม่ได้ */
+  const waitingParts = notIssued(closeParts(reqs)).length > 0;
   const reqEditable = !viewOnly && !!onRequisitions && canRequisition(job.code);
   async function addRequisition(_plate: string, lines: RequisitionLine[], approvers?: RequisitionApprovers, header?: RequisitionHeader): Promise<boolean> {
     await wait(500);
@@ -369,7 +371,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       );
     }
     if (view === 3) {
-      return <StepProgress key={`p-${job.code}`} log={job.progressLog ?? []} readOnly={ro} onBack={onGoPO} onSave={saveProgress} onDelete={deleteProgress} onFinish={finishRepair} />;
+      return <StepProgress key={`p-${job.code}`} log={job.progressLog ?? []} readOnly={ro} onBack={onGoPO} onSave={saveProgress} onDelete={deleteProgress} onFinish={finishRepair} waitingParts={waitingParts} />;
     }
     if (view === 4) {
       return <StepInspection key={`s-${job.code}`} inspection={job.inspection} readOnly={ro} onBack={onGoPO} onConfirm={confirmInspection} />;
@@ -424,6 +426,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           onBack={onGoPO}
           onSend={sendApproval}
           edit={{
+            beforePhotos: (photos) => onUpdate({ ...job, intake: { ...job.intake!, photos } }, { msg: "แก้ไขรูปสภาพยานพาหนะก่อน Overhaul สำเร็จ" }),
             inspection: async (patch) => { await wait(400); onUpdate({ ...job, inspection: { safety: [], other: [], photos: [], ...job.inspection, ...patch } }, { msg: patch.other ? "แก้ไขเอกสารอื่น ๆ สำเร็จ" : "แก้ไขเอกสาร Safety Inspection สำเร็จ" }); return true; },
           }}
           staff={staff}

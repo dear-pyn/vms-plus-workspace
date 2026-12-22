@@ -18,7 +18,7 @@ const docs = (id: string) => ({ order: [{ name: `ใบสั่งจ้าง-
 
 /** F.4.2 คอลัมน์ "รายละเอียดตามสถานะ" */
 const JOB_FIGMA: Array<[string, JobCode, number, [string, string?], number]> = [
-  ["8234 กค กทม", "V5", 60, ["อยู่อู่ 12 วัน", "รับรถ 09/10/2569"], 182_400],
+  ["8234 กค กทม", "V5", 60, ["อยู่อู่ 12 วัน", "รับยานพาหนะ 09/10/2569"], 182_400],
   ["70-1123 ชลบุรี", "V2", 0, ["นัดเข้าอู่ 22 – 24/10/2569", "รอหน่วยงานตอบรับ"], 150_200],
   ["81-5521 นครปฐม", "V4.1", 0, ["นัดเข้าอู่ 23/10/2569", "ถึงวันนัด ยังไม่ตรวจรับยานพาหนะ"], 210_050],
   ["82-0457 สระบุรี", "V11", 100, ["ปิดงาน 05/10/2569", "ประกันถึง 30/09/2570"], 198_700],
@@ -27,7 +27,7 @@ const JOB_FIGMA: Array<[string, JobCode, number, [string, string?], number]> = [
 const CYCLE: Array<[JobCode, number, [string, string?]]> = [
   ["V1", 0, ["ยังไม่นัดหมาย"]],
   ["V2", 0, ["นัดเข้าอู่ 03 – 05/11/2569", "รอหน่วยงานตอบรับ"]],
-  ["V5", 45, ["อยู่อู่ 8 วัน", "รับรถ 21/10/2569"]],
+  ["V5", 45, ["อยู่อู่ 8 วัน", "รับยานพาหนะ 21/10/2569"]],
   ["V6", 100, ["ซ่อมเสร็จ 01/11/2569", "รอตรวจรับงาน"]],
   ["V8", 100, ["นัดรับยานพาหนะ 10 – 12/11/2569", "รอหน่วยงานตอบรับ"]],
   ["V10", 100, ["นัดรับยานพาหนะ 08/11/2569", "รอปิดงาน"]],
@@ -46,7 +46,7 @@ export function enrichJob(j: VehicleJob): VehicleJob {
       { at: "07/10/2569 10:16", who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "ส่งขอยืนยันการรับมอบถึง นายประวิทย์ ตัวอย่าง (ฝั่ง หน่วยงาน)" },
       { at: "07/10/2569 11:02", who: "นายวิชัย ตัวอย่าง", action: "อนุมัติการรับมอบ" },
       { at: "07/10/2569 13:40", who: "นายประวิทย์ ตัวอย่าง", action: "อนุมัติการรับมอบ" },
-      { at: "07/10/2569 14:05", who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "ยืนยันรับรถ" },
+      { at: "07/10/2569 14:05", who: "กบค. (ผู้ใช้งานปัจจุบัน)", action: "ยืนยันรับยานพาหนะ" },
     ];
     out.intake = {
       date: "07/10/2569",
@@ -81,7 +81,7 @@ export function enrichJob(j: VehicleJob): VehicleJob {
     const start = nearEnd ? formatThaiDate(new Date(Date.now() - 345 * 86_400_000)) : "09/11/2569";
     out.close = {
       returnedAt: "09/11/2569",
-      receiver: "ผู้รับรถตัวอย่าง",
+      receiver: "ผู้รับยานพาหนะตัวอย่าง",
       body: IMPORT_SAMPLE.body.map((p, i) => ({ ...p, id: `b${i}` })),
       tools: IMPORT_SAMPLE.tools.map((p, i) => ({ ...p, id: `t${i}` })),
       stock: seedStock().map((x, i) => (i === 2 ? { ...x, used: 22, sent: true } : x)),
@@ -111,7 +111,7 @@ export function seedPOs(plans: Plan[], fleet: OverhaulVehicle[]): { plans: Plan[
         { id: "PO-690103", planId: p.id, name: "ซ่อมระบบแอร์", garageId: "G02", contractStart: "01/10/2569", contractEnd: "31/12/2569", plates: ["72-6648 สงขลา"], docs: docs("PO-690103"), createdAt: "28/08/2569" },
       );
       JOB_FIGMA.forEach(([plate, code, progress, detail]) => jobs.push({ poId: "PO-690101", plate, code, progress, detail }));
-      jobs.push({ poId: "PO-690102", plate: "80-3316 เชียงใหม่", code: "V5", progress: 40, detail: ["อยู่อู่ 20 วัน", "รับรถ 01/10/2569"] });
+      jobs.push({ poId: "PO-690102", plate: "80-3316 เชียงใหม่", code: "V5", progress: 40, detail: ["อยู่อู่ 20 วัน", "รับยานพาหนะ 01/10/2569"] });
       jobs.push({ poId: "PO-690103", plate: "72-6648 สงขลา", code: "V11", progress: 100, detail: ["ปิดงาน 30/10/2569", "ประกันถึง 30/10/2570"] });
       return { ...p, name: "Overhaul ประจำปีงบ 2569 — รถเครน", budget: 10_000_000, budgetType: BUDGET_TYPES[2], costCenter: "", orderNo: "", budgetNote: "", wbs: "C-69-OH-0101", network: "60001234", activity: "0010", createdAt: "12/08/2569", status: "รอดำเนินการ" as const, progress: 66.7, vehicles, poCount: 3 };
     }

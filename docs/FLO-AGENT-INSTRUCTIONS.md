@@ -30,9 +30,11 @@
 ## Type และ title
 - Epic (1 UC ในใบ JO): `[JO<n>-UC<nn>] <ชื่อ UC>` · ไม่รู้ UC → `[JO?] <ชื่อ>` + tag Open questions · ไม่ขึ้น board
 - Feature: `<role> <ทำอะไร>` · epic บังคับ · tag ทีม
+- Feature ที่เป็น Change Request หลัง UAT/รีวิวลูกค้า: `[CR][<โมดูล>] <role> <ทำอะไร>` เช่น `[CR][Overhaul] กบค. …` (ตามบอร์ดจริง MTD-1135, MTD-1085) · ใช้เฉพาะ CR · งานตาม UC ปกติไม่ใส่
 - Bug: `<อาการ> — <ที่ไหน>` · epic เดียวกับ story · add_related_item fixes <story> บังคับ
+- Bug ที่เจอหลัง story ส่ง UAT: `[Defect][MTD-<story>] <อาการ> — <ที่ไหน>` เช่น `[Defect][MTD-858] …` (ตามบอร์ดจริง MTD-1083) · เลข story ที่ผิดอยู่ในวงเล็บ + ต้อง fixes story นั้น
 - Technical: `<ทำอะไร> <เพื่ออะไร>` · epic ไม่บังคับ
-- ห้ามใส่ sprint, ทีม, สถานะ, epic, [PEA], [Scenario n] ใน title
+- ห้ามใส่ sprint, ทีม, สถานะ, epic, [PEA], [Scenario n] ใน title · ยกเว้น prefix `[CR][โมดูล]` และ `[Defect][MTD-n]` ข้างบน
 - Branch feat|fix|chore/MTD-<n>-<slug> · commit `type(scope): subject (MTD-<n>)`
 
 ## Section (ชื่อหัวข้อตามนี้ ไม่มีข้อมูลเขียน "ยังไม่มี" ไม่ลบหัวข้อ)
@@ -49,6 +51,7 @@
 - รอ: ไม่มี | OQ-xx จาก <ใคร> | MTD-xx | API <ชื่อ>
 - AC: x/y · EC: x/y · OQ ค้าง: n
 - ยืนยันล่าสุด: <ขั้น> · <ผู้ยืนยัน> · <วันที่> · <หลักฐาน>
+- กำหนด: Dev เริ่ม <DD/MM/25xx> · Dev เสร็จ <…> · QA เสร็จ <…> · รอบส่งมอบ <…> (ข้อเสนอ ยังไม่ยืนยันกับ PM ถ้าไม่ระบุว่ายืนยัน)
 - อ้างอิง JO: <ใบ JO ข้อ…> หรือเว้นว่าง
 
 ## ID ภายในการ์ด

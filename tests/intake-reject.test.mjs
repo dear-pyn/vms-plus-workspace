@@ -33,15 +33,12 @@ test('MTD-858: a pending request still locks; rejection history keeps every roun
   assert.deepEqual(intakeRejections(i).map(h => h.reason), ['รอบ 2', 'รอบ 1']);
 });
 
-test('B1: ส่งใหม่หลังมีฝ่ายปฏิเสธ → ล้างลายเซ็นเดิม แม้ข้อมูลร่วมไม่เปลี่ยน', () => {
+test('B1 (ข): ปฏิเสธอย่างเดียว ข้อมูลร่วมไม่เปลี่ยน → ไม่ล้างลายเซ็น · แก้ข้อมูลร่วม → ล้าง', () => {
   const afterB = signIntake(base(), 'B', 't', 'นาย ข');
   const r = rejectIntake(afterB, 'A', 't2', 'นาย ก', 'ข้อมูลผิด');
-  assert.equal(signaturesReset(r.approvals, false), true);
+  assert.equal(signaturesReset(r.approvals, false), false);
   assert.equal(signaturesReset(r.approvals, true), true);
 });
-test('B1: ไม่มีใครเซ็น → ไม่มีอะไรให้ล้าง · ไม่มีฝ่ายปฏิเสธและข้อมูลร่วมไม่เปลี่ยน → คงลายเซ็น', () => {
+test('B1: ไม่มีใครเซ็น → ไม่มีอะไรให้ล้าง', () => {
   assert.equal(signaturesReset(base().approvals, true), false);
-  const signedOnly = signIntake(base(), 'B', 't', 'นาย ข').approvals;
-  assert.equal(signaturesReset(signedOnly, false), false);
-  assert.equal(signaturesReset(signedOnly, true), true);
 });

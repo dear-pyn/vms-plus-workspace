@@ -25,7 +25,7 @@ import { PERSON_SEARCH_PLACEHOLDER, defaultGiverId, giverOptions, personOption, 
 
 const WORD = {
   1: { section: "นัดหมายนำยานพาหนะเข้าอู่", from: "นำยานพาหนะเข้าตั้งแต่วันที่", range: "ช่วงเวลาที่นำยานพาหนะเข้า" /* 18 พ.ย. 2569: ให้ตรงป้ายในฟอร์ม (L.range) */, garage: "ชื่ออู่" },
-  5: { section: "นัดหมายรับรถ", from: "นัดรับยานพาหนะตั้งแต่วันที่", range: "ช่วงเวลาที่นัดรับยานพาหนะ", garage: "ชื่ออู่ (ค่าตั้งต้นจาก Purchase Order)" },
+  5: { section: "นัดหมายรับยานพาหนะ", from: "นัดรับยานพาหนะตั้งแต่วันที่", range: "ช่วงเวลาที่นัดรับยานพาหนะ", garage: "ชื่ออู่ (ค่าตั้งต้นจาก Purchase Order)" },
 } as const;
 
 const ROW_COLS = { 2: "grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2", 3: "grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-3", 4: "grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-4" } as const;

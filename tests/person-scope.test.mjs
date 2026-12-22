@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURRENT_USER_AGENCY, giverOptions, receiverOptions, approverOptions, personOption, PERSON_SEARCH_PLACEHOLDER, validateIntakeForSign, emptyChecks } from '../domains/overhaul/features/job/intake.ts';
+import { CURRENT_USER_AGENCY, defaultGiverId, agencyGivers, giverOptions, receiverOptions, approverOptions, personOption, PERSON_SEARCH_PLACEHOLDER, validateIntakeForSign, emptyChecks } from '../domains/overhaul/features/job/intake.ts';
 import { seedStaff, AGENCY_WITHOUT_STAFF } from '../domains/overhaul/mock/staff.ts';
 import { seedVehicles } from '../domains/overhaul/mock/vehicles.ts';
 
@@ -19,13 +19,16 @@ test('D1: ผู้ส่งมอบ — เห็นเฉพาะพนั�
   assert.ok(got.every((s) => s.agency === ag));
   assert.ok(got.every((s) => s.unit !== 'กบค.'));
 });
-test('D1/EC-112: หน่วยงานที่ไม่มีพนักงาน → รายการว่าง (UI แสดง "ไม่พบรายชื่อ")', () => {
-  assert.deepEqual(giverOptions(staff, 'กฟฟ.ไม่มีพนักงาน'), []);
-  assert.deepEqual(giverOptions(staff, undefined), []);
+test('D1/P2 (22/12/2569): หน่วยงานที่ไม่มีพนักงาน → ไม่กรอง ค้นได้ทั้ง กฟภ. (ไม่รวม กบค.) · ไม่ตั้งต้นใคร', () => {
+  assert.deepEqual(agencyGivers(staff, 'กฟฟ.ไม่มีพนักงาน'), []);
+  const all = giverOptions(staff, 'กฟฟ.ไม่มีพนักงาน');
+  assert.ok(all.length > 0 && all.every((s) => s.unit !== 'กบค.'));
+  assert.equal(defaultGiverId(staff, 'กฟฟ.ไม่มีพนักงาน'), undefined);
+  assert.ok(giverOptions(staff, undefined).length > 0);
 });
 test('D1: ผู้ส่งมอบที่เลือกไว้เดิมยังอยู่ในตัวเลือก (ข้อมูลเดิม/ต้นแบบ)', () => {
   const other = staff.find((s) => s.unit === 'หน่วยงาน');
-  const got = giverOptions(staff, 'กฟฟ.ไม่มีพนักงาน', other.id);
+  const got = agencyGivers(staff, 'กฟฟ.ไม่มีพนักงาน', other.id);
   assert.deepEqual(got.map((s) => s.id), [other.id]);
   const ag = other.agency;
   assert.equal(new Set(giverOptions(staff, ag, other.id).map((s) => s.id)).size, giverOptions(staff, ag, other.id).length);
@@ -55,7 +58,7 @@ test('D1: ข้อความ error ผู้รับมอบไม่มี
 test('D1: ทุกหน่วยงานของยานพาหนะในต้นแบบมีผู้ส่งมอบจำลอง ยกเว้นหน่วยงานทดสอบ EC-112', () => {
   const fleet = [...new Set(seedVehicles().map((v) => v.affiliation))];
   assert.ok(fleet.includes(AGENCY_WITHOUT_STAFF));
-  for (const a of fleet) assert.equal(giverOptions(staff, a).length > 0, a !== AGENCY_WITHOUT_STAFF, a);
+  for (const a of fleet) assert.equal(agencyGivers(staff, a).length > 0, a !== AGENCY_WITHOUT_STAFF, a);
 });
 test('D1: รหัสพนักงานจำลองไม่ซ้ำ', () => {
   const ids = staff.map((s) => s.id);
@@ -70,6 +73,6 @@ test('ผู้ส่งมอบ: ทุกหน่วยงานของร
   assert.equal(agencies.size, 60);
   for (const a of agencies) {
     if (a === AGENCY_WITHOUT_STAFF) continue;
-    assert.ok(giverOptions(staff, a).length > 0, `ไม่มีผู้ส่งมอบ ${a}`);
+    assert.ok(agencyGivers(staff, a).length > 0, `ไม่มีผู้ส่งมอบ ${a}`);
   }
 });
