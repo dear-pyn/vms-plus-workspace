@@ -232,6 +232,15 @@ Type `Epic` · ไม่ใส่ tag · ไม่ขึ้น board
 
 ทุกข้อใน "สิ่งที่ต้องการ" ต้องมีแถวใน Coverage · แถว "ยังไม่มี story" = งานที่ขาด
 
+## 7.0 ลำดับ section ใหม่ของ Story/Bug (ใช้ตั้งแต่ 22/12/2569 — ทับลำดับในแม่แบบ 7 และ 8 ด้านล่าง)
+
+เหตุผล: คนอ่านการ์ดส่วนใหญ่ต้องการเห็น "ลูกค้าขออะไร" + ภาพ + AC ก่อน ส่วนเทคนิคไว้ท้าย · เนื้อหาเดิมไม่ลด
+
+- Story: สถานะ → **ลูกค้าขออะไร** (รวม 1. Goal · ภาษาง่าย + ตัวอย่าง + ที่มา เช่น "รีวิว กฟภ. 18/12/2569 · ภาพรีวิว Axx") → **ภาพต้นแบบ (<branch>)** (บรรทัด "วงแดง = จุดที่เปลี่ยน · ข้อมูลในภาพเป็นข้อมูลจำลอง" + คำอธิบายใต้ภาพ + `[attachment N: name.jpg]`) → Acceptance Criteria (+ Edge Cases + ถอดออก) → **Test Case** (9. Test Scenarios + เคสรอคำตอบ) → Open Questions → 3. Out of Scope → `---` → **ส่วนสำหรับ Dev** (`###` Sources · Design · 0. Agent Preflight · 4. Files to Change · 5. Reuse · 6. Impact · 7. Guardrails · 8. Contracts · 10. Definition of Done) → `---` → Confirmation log → Change log
+- Bug: สถานะ → ลูกค้าเจออะไร → ภาพต้นแบบ (ถ้ามี) → Steps → Actual result → Expected result → Open Questions (ถ้ามี) → `---` → ส่วนสำหรับ Dev (`###` Fix · Test) → `---` → Change log
+- ภาพ: ใช้เฉพาะภาพจากต้นแบบ (ข้อมูลจำลอง) · ห้ามอัปโหลดภาพรีวิว/ภาพ UAT ที่อาจมีข้อมูลบุคคลจริง · อัปโหลดด้วย `upload_file` แล้ววาง marker ใน description
+- แก้การ์ดเดิมเป็นรูปแบบนี้: ย้ายอย่างเดียว ไม่ลบ AC/EC/TC/OQ · เพิ่มบรรทัด Change log "ปรับรูปแบบ … (ไม่เปลี่ยน AC)"
+
 ## 7. Story
 
 Type `Feature` · epic บังคับ · tag ทีม

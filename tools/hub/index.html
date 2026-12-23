@@ -978,6 +978,8 @@ footer{font-size:12.5px;color:var(--gray-500)}
   <div class="status" id="status"></div>
 
   <nav class="tabs" aria-label="ส่วนของหน้า">
+    <a href="#daily" data-tab="daily">Daily · ใครพูดแล้ว</a>
+    <a href="#quest" data-tab="quest">ภาพรวม Overhaul · E2E + ปฏิทิน</a>
     <a href="#pm" data-tab="pm">แผนและความคืบหน้า</a>
     <a href="#home" data-tab="home">หน้าแรก</a>
     <a href="#prototype" data-tab="prototype">ต้นแบบหน้าจอ</a>
@@ -990,6 +992,16 @@ footer{font-size:12.5px;color:var(--gray-500)}
     <a href="#sa" data-tab="sa">มุมมอง SA</a>
     <a href="#gaps" data-tab="gaps">แผนส่งมอบ JO1</a>
   </nav>
+
+  <section data-sec="daily">
+    <div class="sec-head"><h2>Daily: ใครพูดแล้วบ้าง</h2><span class="muted">ติ๊กเมื่อพูดเสร็จ · ขึ้นวันใหม่ล้างให้เอง</span></div>
+    <div id="dy-root"></div>
+  </section>
+
+  <section data-sec="quest">
+    <div class="sec-head"><h2>Overhaul ทั้ง flow: มีการ์ดอะไร สถานะอะไร ต้องเสร็จเมื่อไร</h2><span class="muted">ครบตาม JO1 + E2E ต้องมีอะไรบ้าง</span></div>
+    <div id="qs-root"></div>
+  </section>
 
   <section data-sec="pm">
     <div class="sec-head"><h2 id="pm-title">ปิด JO1 ทันไหม</h2><span class="muted" id="pm-upd"></span></div>
@@ -2314,7 +2326,7 @@ footer{font-size:12.5px;color:var(--gray-500)}
   // tabs
   const tabs = [...document.querySelectorAll('nav.tabs a')], secs = [...document.querySelectorAll('section[data-sec]')];
   function show(){
-    const h0 = (location.hash||'').slice(1), h = h0==='close' ? 'timeline' : h0, cur = ['pm','home','prototype','reports','timeline','flow','jo','complete','cards','sa','gaps'].includes(h) ? h : 'pm';
+    const h0 = (location.hash||'').slice(1), h = h0==='close' ? 'timeline' : h0, cur = ['daily','quest','pm','home','prototype','reports','timeline','flow','jo','complete','cards','sa','gaps'].includes(h) ? h : 'pm';
     tabs.forEach(t=>t.setAttribute('aria-current', t.dataset.tab===cur ? 'true':'false'));
     secs.forEach(s=>{ s.hidden = s.dataset.sec!==cur; });
     if (cur==='timeline') requestAnimationFrame(scrollToNow);
@@ -3161,4 +3173,6 @@ window.hubFace = function(C, code, opts){
 })();
 </script>
 <script src="gap-e2e.js"></script>
+<script src="overhaul-quest.js"></script>
+<script src="daily.js"></script>
 </body></html>

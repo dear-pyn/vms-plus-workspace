@@ -39,8 +39,8 @@
 
 ## Section (ชื่อหัวข้อตามนี้ ไม่มีข้อมูลเขียน "ยังไม่มี" ไม่ลบหัวข้อ)
 - Epic: สถานะ → Sources → เป้าหมาย → สิ่งที่ต้องการ → นอกขอบเขต → Acceptance Criteria → Acceptance Test → Coverage (# | สิ่งที่ต้องการ | Story | Stage) → Open Questions → Change log
-- Feature: สถานะ → Sources → Design → 0. Agent Preflight → 1. Goal → 2. Acceptance Criteria (+ Edge Cases + ถอดออก) → 3. Out of Scope → 4. Files to Change → 5. Reuse → 6. Impact → 7. Guardrails → 8. Contracts → 9. Test Scenarios → 10. Definition of Done → Open Questions → Confirmation log → Change log
-- Bug: สถานะ (Severity, Env + sha, ถัดไป, AC ที่ไม่ผ่าน) → Steps → Actual result → Expected result → Fix → Change log
+- Feature (รูปแบบใหม่ 22/12/2569 — อ่านง่ายก่อน เทคนิคไว้ท้าย): สถานะ → ลูกค้าขออะไร (รวม Goal · ภาษาง่าย + ตัวอย่าง + ที่มา) → ภาพต้นแบบ (วงแดง = จุดที่เปลี่ยน · ใช้ภาพจากต้นแบบเท่านั้น ห้ามภาพรีวิวที่อาจมีข้อมูลจริง · แนบด้วย `upload_file` + marker `[attachment N: name]`) → Acceptance Criteria (+ Edge Cases + ถอดออก) → Test Case (+ เคสรอคำตอบ) → Open Questions → Out of Scope → `---` → ส่วนสำหรับ Dev (### Sources · Design · 0. Agent Preflight · 4. Files to Change · 5. Reuse · 6. Impact · 7. Guardrails · 8. Contracts · 10. Definition of Done) → `---` → Confirmation log → Change log
+- Bug (รูปแบบใหม่ 22/12/2569): สถานะ (Severity, Env + sha, ถัดไป, AC ที่ไม่ผ่าน) → ลูกค้าเจออะไร → ภาพต้นแบบ (ถ้ามี) → Steps → Actual result → Expected result → Open Questions (ถ้ามี) → `---` → ส่วนสำหรับ Dev (### Fix · Test) → `---` → Change log
 - Technical: สถานะ → ทำไม → ทำอะไร → ตรวจอย่างไร → Change log
 
 ## บล็อกสถานะของ Feature (บนสุด)

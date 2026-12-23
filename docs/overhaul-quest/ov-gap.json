@@ -1,0 +1,819 @@
+{
+ "items": [
+  {
+   "code": "OH-01",
+   "title": "เกณฑ์คัดรถเข้าแผนและกันรถไม่พร้อม",
+   "stage": "วางแผน",
+   "jo_ref": "7.4.1",
+   "bucket": "pending_decision",
+   "flo": null,
+   "est_md": 10.0,
+   "dev_done_in_main": true,
+   "note": "เลือกรถเข้าแผนมีแล้ว (MTD-24 Done) JO1 ผ่านด้วยดุลยพินิจ กบค. · เกณฑ์อัตโนมัติ P2 รอ กฟภ. ตอบ (OQ#5-6)"
+  },
+  {
+   "code": "OH-02",
+   "title": "รายการตรวจรายคันของรถในแผน",
+   "stage": "วางแผน",
+   "jo_ref": "7.4.1",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 9.0,
+   "dev_done_in_main": false,
+   "note": "ไม่มีรายการตรวจรายคัน มีแต่รายการรับมอบ 13 ข้อขั้น 2 · P0 รอบ 1 · มี MTD-793 ใกล้เคียงแต่ไม่ครอบ"
+  },
+  {
+   "code": "OH-03",
+   "title": "ภาพ เอกสาร เครื่องมือกลของรถในแผน",
+   "stage": "วางแผน",
+   "jo_ref": "7.4.1",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 6.0,
+   "dev_done_in_main": false,
+   "note": "ขาด Serial หมายเลขเครน ชั่วโมงสะสม ภาพรถในแผน · ดึงจากทะเบียนเครื่องมือกล (MTD-711, MTD-626 ใกล้เคียง) · lean เสนอย้าย CR เฉพาะอ่าน VMMS"
+  },
+  {
+   "code": "OH-04",
+   "title": "ล็อกแก้แผนและ PO หลังเริ่มงาน",
+   "stage": "PO",
+   "jo_ref": "7.4.1",
+   "bucket": "pending_decision",
+   "flo": null,
+   "est_md": 11.0,
+   "dev_done_in_main": null,
+   "note": "ไม่ใช่ข้อตรวจรับ P2 · มี MTD-794/90/708 ใกล้เคียง"
+  },
+  {
+   "code": "OH-05",
+   "title": "กันบันทึกซ้ำและแก้ทับกัน",
+   "stage": "PO",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": null,
+   "est_md": 9.0,
+   "dev_done_in_main": null,
+   "note": "ไม่อยู่ใน JO1 (ถ้อยคำสัญญา) P2 · ระบบกลาง TECH-06 รับไปแล้ว"
+  },
+  {
+   "code": "OH-06",
+   "title": "หน่วยงานเจ้าของรถตอบรับนัดด้วยสิทธิ์ตนเอง",
+   "stage": "นัดหมาย",
+   "jo_ref": "7.7",
+   "bucket": "dup_existing",
+   "flo": "MTD-863",
+   "est_md": 0.5,
+   "dev_done_in_main": true,
+   "note": "ทำแล้วบน main (14/12) ตรวจใน MTD-863 · เหลือลง AC + ทดสอบลิงก์เก่า · การ์ดใน FLO: MTD-863, MTD-27, MTD-1087"
+  },
+  {
+   "code": "OH-07",
+   "title": "แจ้ง กบค. เมื่อหน่วยงานปฏิเสธนัด",
+   "stage": "นัดหมาย",
+   "jo_ref": "7.4.2",
+   "bucket": "dup_existing",
+   "flo": "MTD-863",
+   "est_md": 0.5,
+   "dev_done_in_main": null,
+   "note": "ซ้ำ MTD-863/857 ไม่มีงานใหม่ · R-06/R-09/R-10 ลิงก์แจ้งเตือนยังพาไปหน้าแผน (bug เปิด) · การ์ดใน FLO: MTD-863, MTD-857"
+  },
+  {
+   "code": "OH-08",
+   "title": "เตือนเมื่อหน่วยงานไม่ตอบนัดเกินกำหนด",
+   "stage": "นัดหมาย",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": null,
+   "est_md": 4.5,
+   "dev_done_in_main": null,
+   "note": "ส่วนเสริม P2 · 7.4.2(7) ผ่านด้วย OH-07/OH-18 · ไม่อยู่บนบอร์ด"
+  },
+  {
+   "code": "OH-09",
+   "title": "ยกเลิกนัดหมาย",
+   "stage": "นัดหมาย",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": "MTD-857",
+   "est_md": 7.0,
+   "dev_done_in_main": null,
+   "note": "ไม่อยู่ใน JO1 (could) · ถ้าจะทำรอเจ้าของงานตอบ · การ์ดใน FLO: MTD-857, MTD-27"
+  },
+  {
+   "code": "OH-10",
+   "title": "ประเมินสภาพและวิเคราะห์อาการก่อนซ่อม",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": null,
+   "est_md": 0.5,
+   "dev_done_in_main": false,
+   "note": "ตอนนี้ใช้ขั้น 2 ตรวจรับ 13 ข้อแทน · ต้องถาม กฟภ. เลือก ก) 0 MD ข) ช่องสรุปสภาพ ~2 MD ค) รายการเครน/บูม ~4-5 MD · ไม่มีการ์ดจริง"
+  },
+  {
+   "code": "OH-11",
+   "title": "ผู้ลงนามไม่ตอบ เตือนซ้ำ เปลี่ยนผู้ลงนาม",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": "MTD-858",
+   "est_md": 8,
+   "dev_done_in_main": null,
+   "note": "ช่วยงานค้าง ไม่ใช่ข้อตรวจรับตรง P2 · MTD-858/1083 ใกล้เคียง · การ์ดใน FLO: MTD-858, MTD-1083"
+  },
+  {
+   "code": "OH-12",
+   "title": "บันทึกรายการซ่อมรถและเครื่องมือกล",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 11.0,
+   "dev_done_in_main": null,
+   "note": "เพิ่มหมวดและต้นทุนแยกตัวรถ/เครื่องมือกล · MTD-91/791 Done เป็นฐาน · P0"
+  },
+  {
+   "code": "OH-13",
+   "title": "ติดตามสถานะใบจองอะไหล่ Smart Inventory",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round2",
+   "flo": "MTD-788",
+   "est_md": 6.5,
+   "dev_done_in_main": false,
+   "note": "ต้องรอฐาน TECH-03 · ยังไม่เรียก SI จริง · EC-88 ขาดผล slow · MTD-788 ครอบบางส่วน · การ์ดใน FLO: MTD-788, MTD-857"
+  },
+  {
+   "code": "OH-14",
+   "title": "ยกเลิกหรือแก้ใบเบิกหลังจองแล้ว",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round2",
+   "flo": "MTD-788",
+   "est_md": 9.5,
+   "dev_done_in_main": false,
+   "note": "ต่อจาก OH-13 · MTD-788/827 ครอบบางส่วน · MTD-827 ยัง To do · การ์ดใน FLO: MTD-788, MTD-827"
+  },
+  {
+   "code": "OH-15",
+   "title": "ตรวจความปลอดภัยไม่ผ่าน ส่งกลับซ่อมต่อ",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 5.5,
+   "dev_done_in_main": null,
+   "note": "ทางปฏิเสธของ 7.4.2(4) · MTD-93 Done เป็นฐาน · P0"
+  },
+  {
+   "code": "OH-16",
+   "title": "บันทึกผลตรวจความปลอดภัยและออกใบรับรอง",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 14.0,
+   "dev_done_in_main": false,
+   "note": "แนบไฟล์ได้ แต่ยังไม่ออกใบรับรอง · รอแบบจาก กฟภ. (MTD-93, MTD-624 ใกล้เคียง)"
+  },
+  {
+   "code": "OH-17",
+   "title": "แจ้งเจ้าของรถเมื่อซ่อมเสร็จและตรวจผ่าน",
+   "stage": "ปิดงาน",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": "MTD-857",
+   "est_md": 3.0,
+   "dev_done_in_main": null,
+   "note": "could · 7.4.2(7) ปิดด้วยการ์ดอื่นแล้ว · ไม่อยู่บนบอร์ด (MTD-857 ครอบบางส่วน) · การ์ดใน FLO: MTD-857"
+  },
+  {
+   "code": "OH-18",
+   "title": "แจ้งผู้รับมอบเมื่อคืนรถตามนัด",
+   "stage": "ปิดงาน",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": "MTD-863",
+   "est_md": 2.5,
+   "dev_done_in_main": null,
+   "note": "งานเล็ก · ต่อ MTD-863 (Ready to test) · P0 · การ์ดใน FLO: MTD-863"
+  },
+  {
+   "code": "OH-19",
+   "title": "ประกันเริ่มต้น 180 วัน",
+   "stage": "ประกัน/ติดตามหลัง",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": "MTD-791",
+   "est_md": 2.5,
+   "dev_done_in_main": false,
+   "note": "ยังไม่ตั้งค่าเริ่มต้น 180 วัน (กัน 0 วันทำแล้ว 17/12) · MTD-791 Ready to test · การ์ดใน FLO: MTD-791"
+  },
+  {
+   "code": "OH-20",
+   "title": "ส่งกลับแก้ไขคำขอปิดงาน",
+   "stage": "ปิดงาน",
+   "jo_ref": "7.4.2",
+   "bucket": "dup_existing",
+   "flo": "MTD-792",
+   "est_md": 0.5,
+   "dev_done_in_main": null,
+   "note": "ซ้ำ MTD-792/974 ไม่มีงานใหม่ · การ์ดใน FLO: MTD-792, MTD-974, MTD-863"
+  },
+  {
+   "code": "OH-21",
+   "title": "ถอนคำขออนุมัติและเปลี่ยนผู้อนุมัติ",
+   "stage": "อนุมัติ",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": "MTD-857",
+   "est_md": 6.5,
+   "dev_done_in_main": null,
+   "note": "ไม่อยู่ใน JO1 (should) · MTD-857/26 ใกล้เคียง · ไม่อยู่บนบอร์ด · การ์ดใน FLO: MTD-857, MTD-26"
+  },
+  {
+   "code": "OH-22",
+   "title": "ยกเลิกงานรายคันกลางทาง",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.1",
+   "bucket": "pending_decision",
+   "flo": null,
+   "est_md": 14.0,
+   "dev_done_in_main": false,
+   "note": "JO1 7.4.1 มีคำว่ายกเลิกแผน · ต้องรอเจ้าของงานตอบเงื่อนไขคืนอะไหล่/PO · งานใหญ่ ไม่มีการ์ด"
+  },
+  {
+   "code": "OH-23",
+   "title": "ส่งต้นทุนปิดงานเข้า SAP",
+   "stage": "ปิดงาน",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": null,
+   "est_md": 11.0,
+   "dev_done_in_main": false,
+   "note": "SAP ไม่อยู่ใน JO1 Overhaul (ถาม กฟภ. ข้อ 9) · ไม่มีการ์ด"
+  },
+  {
+   "code": "OH-24",
+   "title": "เปิดใช้แจ้งเตือนประกันใกล้หมด",
+   "stage": "ประกัน/ติดตามหลัง",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": "MTD-863",
+   "est_md": 2.0,
+   "dev_done_in_main": null,
+   "note": "เปิด flag งานเล็ก · MTD-863/208 ครอบบางส่วน · แจ้งเตือนประกันบน UAT ปิดอยู่ · การ์ดใน FLO: MTD-863, MTD-208"
+  },
+  {
+   "code": "OH-25",
+   "title": "เคลมประกันส่งกลับอู่เดิม",
+   "stage": "ประกัน/ติดตามหลัง",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": null,
+   "est_md": 10.0,
+   "dev_done_in_main": false,
+   "note": "ไม่อยู่ใน JO1 · ไม่มีการ์ด"
+  },
+  {
+   "code": "OH-26",
+   "title": "ติดตามการใช้งานรถหลัง Overhaul",
+   "stage": "ประกัน/ติดตามหลัง",
+   "jo_ref": "7.4.1",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 10.0,
+   "dev_done_in_main": false,
+   "note": "ยังไม่มีฟังก์ชัน · ต้องได้นิยามคำว่าติดตามจาก กฟภ. (ค้างตั้งแต่ 18/12) · P0 รอบ 1 · ไม่มีการ์ด"
+  },
+  {
+   "code": "OH-27",
+   "title": "เตือนให้ประเมินผู้รับจ้างเมื่อ PO ปิด",
+   "stage": "ปิดงาน",
+   "jo_ref": null,
+   "bucket": "dup_existing",
+   "flo": "MTD-943",
+   "est_md": 0.5,
+   "dev_done_in_main": null,
+   "note": "ซ้ำ MTD-943/938 ไม่มีงานใหม่ · การ์ดใน FLO: MTD-943, MTD-938"
+  },
+  {
+   "code": "OH-28",
+   "title": "เตือนให้ประเมินความพึงพอใจรายคัน",
+   "stage": "ปิดงาน",
+   "jo_ref": null,
+   "bucket": "dup_existing",
+   "flo": "MTD-942",
+   "est_md": 0.5,
+   "dev_done_in_main": null,
+   "note": "ซ้ำ MTD-942/938 ไม่มีงานใหม่ · การ์ดใน FLO: MTD-942, MTD-938"
+  },
+  {
+   "code": "OH-29",
+   "title": "สิทธิ์และขอบเขตข้อมูลตามบทบาท",
+   "stage": "อนุมัติ",
+   "jo_ref": "7.7",
+   "bucket": "round1",
+   "flo": "MTD-92",
+   "est_md": 7.0,
+   "dev_done_in_main": null,
+   "note": "บางปุ่มยังเป็น admin-super · ตรวจที่ server (TECH-04) · MTD-92 Done · รอตัดสินว่าต้องแยกสิทธิ์บันทึกไหม · การ์ดใน FLO: MTD-92, MTD-805, MTD-564"
+  },
+  {
+   "code": "OH-30",
+   "title": "แจ้งเตือนส่งไม่สำเร็จ ครบ 5 ผลลัพธ์",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "pending_decision",
+   "flo": "MTD-863",
+   "est_md": 7.5,
+   "dev_done_in_main": false,
+   "note": "ผลส่งแจ้งเตือนยังไม่ครบ 5 ผล (ฝั่งระบบ TECH-01 รองรับแล้ว) · P2 · MTD-863/857 ครอบบางส่วน · การ์ดใน FLO: MTD-863, MTD-857"
+  },
+  {
+   "code": "OH-31",
+   "title": "อัปโหลดไฟล์ 5 ผลลัพธ์และไฟล์ค้าง",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": null,
+   "est_md": 7.0,
+   "dev_done_in_main": null,
+   "note": "ไม่อยู่ใน JO1 · MTD-93/992 ใกล้เคียง (แต่ Object Storage ข้อ JO-11 อยู่ระบบกลาง)"
+  },
+  {
+   "code": "OH-32",
+   "title": "ค้นหาและกรองตามช่องที่ JO1 กำหนด",
+   "stage": "รายงาน/เอกสาร",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 5.0,
+   "dev_done_in_main": null,
+   "note": "ขาดรหัสทรัพย์สิน เลขตัวถัง ประเภท/ยี่ห้อเครื่องมือกล · MTD-265/340 Done เป็นฐาน"
+  },
+  {
+   "code": "OH-33",
+   "title": "ส่งออก PDF",
+   "stage": "รายงาน/เอกสาร",
+   "jo_ref": "7.4.2",
+   "bucket": "done",
+   "flo": null,
+   "est_md": 6.0,
+   "dev_done_in_main": true,
+   "note": "JO1 เขียน Excel หรือ PDF · Excel มีแล้ว (MTD-17 Done) · PDF เป็นส่วนเสริม · ต้องรัน TC ดาวน์โหลด 10 ข้อ"
+  },
+  {
+   "code": "OH-34",
+   "title": "รายงานและแบบฟอร์มตามแบบ กฟภ.",
+   "stage": "รายงาน/เอกสาร",
+   "jo_ref": "7.4.2",
+   "bucket": "round2",
+   "flo": null,
+   "est_md": 9.0,
+   "dev_done_in_main": false,
+   "note": "ยังไม่ได้แบบฟอร์มจาก กฟภ. (ขอภายใน 18/12) · Excel มี แบบฟอร์มไม่มี · ไม่มีการ์ด · lean เสนอย้าย CR บางส่วน"
+  },
+  {
+   "code": "OH-35",
+   "title": "แจ้งเมื่อสัญญาใบสั่งจ้างเลยกำหนด",
+   "stage": "PO",
+   "jo_ref": null,
+   "bucket": "not_needed",
+   "flo": null,
+   "est_md": 6.5,
+   "dev_done_in_main": null,
+   "note": "ไม่อยู่ใน JO1 (could) · MTD-446/90 ใกล้เคียง"
+  },
+  {
+   "code": "OH-36",
+   "title": "กบค. เห็นวันที่หน่วยงานเลือกตอนตอบรับนัด",
+   "stage": "นัดหมาย",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 2.5,
+   "dev_done_in_main": false,
+   "note": "ข้อมูลมีแล้ว ต้องแสดงที่ขั้น 1 (ใช้ช่องที่ OH-06 คืนมา) · งานเล็ก · ไม่มีการ์ด"
+  },
+  {
+   "code": "7.4.1-1",
+   "title": "จัดการแผน Overhaul ตามปีและงบ",
+   "stage": "วางแผน",
+   "jo_ref": "7.4.1",
+   "bucket": "done",
+   "flo": "MTD-24",
+   "est_md": 5.0,
+   "dev_done_in_main": true,
+   "note": "pm-jo1-gap: ครบตาม JO1 (ชื่อแผน ปีงบ วงเงิน) · TC S7/S8 ผ่าน 140 · v2 MTD-18 65 TC ยังไม่รัน · coverage ขึ้น uncovered แต่ไม่ขัด (รอลงการ์ด JO-39 เพื่อตรวจรับ) · MTD-24 Done, MTD-794 สถานะสองแหล่งไม่ตรงกัน · การ์ดร่าง JO-39"
+  },
+  {
+   "code": "7.4.1-5",
+   "title": "แสดงประวัติซ่อมบำรุงของรถในแผน",
+   "stage": "วางแผน",
+   "jo_ref": "7.4.1",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 4.0,
+   "dev_done_in_main": null,
+   "note": "observed: เมนูรถ -> แท็บประวัติซ่อม (MTD-248) · ยังไม่มีการ์ดตรวจรับ JO-40 · ต้องซ้อมและรัน TC MTD-18 ข้อดูข้อมูลซ่อม 1 ข้อ · การ์ดร่าง JO-40"
+  },
+  {
+   "code": "7.4.2-5",
+   "title": "แนบภาพรถ/เครื่องมือกล ก่อน-หลัง Overhaul",
+   "stage": "ส่งรถ/ติดตาม",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 4.0,
+   "dev_done_in_main": null,
+   "note": "TC PEA-1.24.1/1.24.8 ผ่านบางส่วน · ส่วนรูปก่อน Overhaul ที่ขั้น 6 เป็น CR (22/12) · ไม่มีการ์ด JO-41 · การ์ดร่าง JO-41"
+  },
+  {
+   "code": "7.4.2-6",
+   "title": "เทียบค่าใช้จ่าย Overhaul กับราคารถรายคัน",
+   "stage": "ปิดงาน",
+   "jo_ref": "7.4.2",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 4.5,
+   "dev_done_in_main": true,
+   "note": "pm-jo1-gap: ครบ (MTD-77/795/791) · สูตรความคุ้มค่า 30% vs 50% รอตัดสิน (P1) · TC MTD-19/33 ยังไม่รัน · ไม่มีการ์ด JO-42 · การ์ดร่าง JO-42"
+  },
+  {
+   "code": "7.4.2-11",
+   "title": "Dashboard งาน Overhaul ของรถและเครื่องมือกล",
+   "stage": "รายงาน/เอกสาร",
+   "jo_ref": "7.4.2",
+   "bucket": "round2",
+   "flo": "MTD-33",
+   "est_md": 4.5,
+   "dev_done_in_main": true,
+   "note": "epic MTD-33 Done 4/4 + MTD-795 · ตัวเลขยังเป็นข้อมูลจำลอง (EC-75) · TC MTD-33 42 ข้อยังไม่รัน · ส่วนเครื่องมือกลต้องเพิ่ม · การ์ดร่าง JO-43"
+  },
+  {
+   "code": "7.5-0",
+   "title": "ทะเบียนอู่/ศูนย์บริการ (สร้าง แก้ แสดง)",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round1",
+   "flo": "MTD-28",
+   "est_md": 0.5,
+   "dev_done_in_main": true,
+   "note": "MTD-28 Done · นำเข้าอู่ 49 ราย (MTD-798) · ไม่มี TC อู่เลยใน xlsx (ชีต MTD-23 เป็น placeholder) · การ์ดร่าง JO-44"
+  },
+  {
+   "code": "7.5-1",
+   "title": "ชื่อทางการค้า/ชื่อจดทะเบียนอู่",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round1",
+   "flo": "MTD-28",
+   "est_md": 0.5,
+   "dev_done_in_main": true,
+   "note": "ค้นชื่อได้ · ต้องเขียน TC เพิ่ม · การ์ดร่าง JO-45"
+  },
+  {
+   "code": "7.5-2",
+   "title": "ประเภทและยี่ห้อรถ/เครื่องมือกลที่อู่รับซ่อม",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round1",
+   "flo": null,
+   "est_md": 3.5,
+   "dev_done_in_main": null,
+   "note": "มียี่ห้อรถ แต่ยี่ห้อ/ประเภทเครื่องมือกลไม่พบใน domain อู่ (pending) · ต้องเพิ่มประมาณ 3 MD · การ์ดร่าง JO-46"
+  },
+  {
+   "code": "7.5-3",
+   "title": "ที่อยู่อู่พร้อมรหัสไปรษณีย์",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round1",
+   "flo": "MTD-28",
+   "est_md": 0.5,
+   "dev_done_in_main": true,
+   "note": "observed: แสดงที่อยู่+รหัสไปรษณีย์ · ที่อยู่พิมพ์เองสะกดต่างกัน (EC-48/49) · การ์ดร่าง JO-47"
+  },
+  {
+   "code": "7.5-4",
+   "title": "พิกัดอู่และเปิดนำทาง Google Maps",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round2",
+   "flo": "MTD-28",
+   "est_md": 8.5,
+   "dev_done_in_main": null,
+   "note": "ครอบด้วย RP-30 (รวมกับ 7.5-6, 7.5-7) · มีพิกัด+ลิงก์ในหน้ารายละเอียด (observed) · coverage เดิมว่า ยังไม่มี · MD นับที่ 7.5-7 · การ์ดร่าง RP-30"
+  },
+  {
+   "code": "7.5-5",
+   "title": "เบอร์โทรหลักของอู่",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round1",
+   "flo": "MTD-28",
+   "est_md": 0.5,
+   "dev_done_in_main": true,
+   "note": "BE บังคับกรอก เก็บและค้นหาได้ · การ์ดร่าง JO-48"
+  },
+  {
+   "code": "7.5-6",
+   "title": "อีเมลอู่รับใบนัดและผลประเมินราคา",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round2",
+   "flo": "MTD-28",
+   "est_md": 8.5,
+   "dev_done_in_main": null,
+   "note": "แสดงอีเมลในรายละเอียด (observed) · ส่งอีเมลจริง pending · MD นับที่ 7.5-7 · การ์ดร่าง RP-30"
+  },
+  {
+   "code": "7.5-7",
+   "title": "คะแนนเฉลี่ยอู่จากประวัติประเมิน",
+   "stage": "อู่",
+   "jo_ref": "7.5",
+   "bucket": "round2",
+   "flo": "MTD-874",
+   "est_md": 8.5,
+   "dev_done_in_main": false,
+   "note": "prototype ทำแล้ว (A1 ใน ร่างการ์ด 21/12) แต่ main ยังไม่พบ · ที่มาคะแนนรอ กฟภ. · MTD-28/874 ครอบบางส่วน · การ์ดร่าง RP-30"
+  },
+  {
+   "code": "E2E-1",
+   "title": "Test Plan ของงาน Overhaul",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1078",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "รายการ Doc ใน FLO (in_progress 14/12) ครอบทั้งโครงการ ไม่ได้แยก Overhaul · การ์ดร่าง JO-63"
+  },
+  {
+   "code": "E2E-2",
+   "title": "Test Case Matrix ขอบเขต Overhaul",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1079",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "TC Overhaul มี 704 ข้อ (Pass 442 Fail 2 ยังไม่รัน 260) ใน xlsx S7-S9 · ต้องจัดเป็น Matrix ตามข้อ 7.4 · การ์ดร่าง JO-66"
+  },
+  {
+   "code": "E2E-3",
+   "title": "เขียน TC ที่ยังไม่มี (อู่ เบิกอะไหล่ SI HR)",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": null,
+   "est_md": null,
+   "dev_done_in_main": null,
+   "note": "qa-readiness c1: อู่ 6 ข้อ เบิกอะไหล่ SI HR ไม่มี TC · ไม่มีการ์ด"
+  },
+  {
+   "code": "E2E-4",
+   "title": "TC ผู้รับแจ้งเตือนนอกแผน 12 ข้อ",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": null,
+   "est_md": null,
+   "dev_done_in_main": null,
+   "note": "ร่างแล้ว 15/12 ยังไม่เคยรัน · ต้อง deploy persona ใหม่ในสภาพแวดล้อมทดสอบ"
+  },
+  {
+   "code": "E2E-5",
+   "title": "รัน TC ที่ค้าง 260 ข้อ",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": null,
+   "est_md": null,
+   "dev_done_in_main": null,
+   "note": "ค้างรวม 260 ข้อ (MTD-18 65, MTD-19 30, MTD-33 42, MTD-21 43 ฯลฯ) · ไม่มีการ์ดรันตามกลุ่ม"
+  },
+  {
+   "code": "E2E-6",
+   "title": "ทดสอบ 5 ผลลัพธ์ระบบภายนอก",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": null,
+   "est_md": null,
+   "dev_done_in_main": null,
+   "note": "ผลแจ้งเตือนและ HR ไม่ครบ 5 ผล · SI ขาดผล slow · ไม่มี TC · กติกา AGENTS.md ข้อ 5 ผลลัพธ์"
+  },
+  {
+   "code": "E2E-7",
+   "title": "เตรียมข้อมูลทดสอบ UAT",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1054",
+   "est_md": 7.0,
+   "dev_done_in_main": null,
+   "note": "MTD-1054 To do · ต้องมีข้อมูลรถ/อู่/แผนตัวอย่างสำหรับเดโม่ · การ์ดร่าง JO-84"
+  },
+  {
+   "code": "E2E-8",
+   "title": "Unit Test report",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1071",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "การ์ด Doc in_progress · JO-82 วัดขอบเขต · การ์ดร่าง JO-71"
+  },
+  {
+   "code": "E2E-9",
+   "title": "SIT รอบเต็ม + รายงาน SIT",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1052",
+   "est_md": 5.0,
+   "dev_done_in_main": null,
+   "note": "MTD-1052 integration test กับ PEA-Server DEV ยัง To do · MTD-1080 รายงานผลทดสอบ in_progress · JO-72 รายงาน SIT · การ์ดร่าง JO-83"
+  },
+  {
+   "code": "E2E-10",
+   "title": "Performance / Load Test",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1082",
+   "est_md": 3.5,
+   "dev_done_in_main": null,
+   "note": "ยังไม่มีผล · แผน 13-15 ม.ค. (pm-summary) · ต้องวัดผู้ใช้พร้อมกันและ response time · การ์ดร่าง JO-85"
+  },
+  {
+   "code": "E2E-11",
+   "title": "UAT และ กฟภ. ลงนามผลทดสอบ",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1081",
+   "est_md": 7.0,
+   "dev_done_in_main": null,
+   "note": "JO-73 รายงาน UAT · แผน UAT รอบ 1 25-27 ม.ค. · ยังไม่มีผลลงนาม · persona mock ยังไม่ใช่ SSO จริง · การ์ดร่าง JO-84"
+  },
+  {
+   "code": "E2E-12",
+   "title": "Fortify SCA (Source Code)",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1075",
+   "est_md": 3.0,
+   "dev_done_in_main": null,
+   "note": "ยังไม่มีผลสแกน · รอสิทธิ์เครื่องมือจาก กฟภ. (ภายใน 8 ม.ค.) · การ์ดร่าง JO-88"
+  },
+  {
+   "code": "E2E-13",
+   "title": "Black Duck (Software Composition)",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1076",
+   "est_md": 2.0,
+   "dev_done_in_main": null,
+   "note": "ยังไม่มีผลสแกน · รอสิทธิ์เครื่องมือ · การ์ดร่าง JO-89"
+  },
+  {
+   "code": "E2E-14",
+   "title": "Fortify WebInspect (Web Application)",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1077",
+   "est_md": 2.5,
+   "dev_done_in_main": null,
+   "note": "ยังไม่มีผลสแกน · รอสิทธิ์เครื่องมือ · การ์ดร่าง JO-90"
+  },
+  {
+   "code": "E2E-15",
+   "title": "PVT หลัง Go-Live ถ้า กฟภ. กำหนด",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": null,
+   "est_md": 2.5,
+   "dev_done_in_main": null,
+   "note": "P1 · ไม่มีการ์ดใน FLO · ต้องยืนยันขอบเขตกับ กฟภ. · การ์ดร่าง JO-86"
+  },
+  {
+   "code": "E2E-16",
+   "title": "Deployment Plan / Phasing Plan",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1058",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "In progress · การ์ดร่าง JO-64"
+  },
+  {
+   "code": "E2E-17",
+   "title": "Installation Plan + คู่มือติดตั้ง/ผู้ดูแล",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1072",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "คู่มือติดตั้งและผู้ดูแล MTD-1073 · ติดตั้งบน Server ศูนย์คอมพิวเตอร์หลัก (On-Premise) ยังไม่ทำ · การ์ดร่าง JO-74"
+  },
+  {
+   "code": "E2E-18",
+   "title": "คู่มือผู้ใช้ (User Manual) Overhaul",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1063",
+   "est_md": 4.0,
+   "dev_done_in_main": null,
+   "note": "4 ประเภท KT ข้อที่ 3 · P0 · การ์ดร่าง JO-77"
+  },
+  {
+   "code": "E2E-19",
+   "title": "เอกสารผู้พัฒนา (Flow ER API Design System)",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1067",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "รวม Business Flow MTD-1062, Figma MTD-1064, System Arch MTD-1066, ER/Data Dictionary MTD-1068, Postman MTD-1069 · การ์ดร่าง JO-69"
+  },
+  {
+   "code": "E2E-20",
+   "title": "อบรม KT และเอกสารรับประกัน 365 วัน",
+   "stage": "ทดสอบ/ส่งมอบ",
+   "jo_ref": null,
+   "bucket": "e2e",
+   "flo": "MTD-1060",
+   "est_md": 1.0,
+   "dev_done_in_main": null,
+   "note": "นัดอบรม MTD-1060, อบรม Source Code MTD-1070, Warranty MTD-1055 · การ์ดร่าง JO-76"
+  }
+ ],
+ "e2e_checklist": [
+  {
+   "step": "Unit",
+   "needed": "Unit Test report ขอบเขต Overhaul (FE/BE) ผ่านก่อน SIT",
+   "status": "บางส่วน",
+   "evidence": "commit 484aaad เพิ่มเทสต์โดเมน Overhaul ใน workspace · รายงานยังไม่ส่ง MTD-1071 in_progress · JO-71/JO-82"
+  },
+  {
+   "step": "SIT",
+   "needed": "SIT รอบเต็ม + รายงาน · เชื่อมระบบภายนอกครบ 5 ผลลัพธ์ (SI แจ้งเตือน HR)",
+   "status": "บางส่วน",
+   "evidence": "TC Overhaul 704 (Pass 442 Fail 2 ยังไม่รัน 260) qa-readiness.md · MTD-1052 To do · MTD-1080 in_progress · JO-83"
+  },
+  {
+   "step": "Performance",
+   "needed": "Load/Performance Test ผู้ใช้พร้อมกัน + response time (ข้อ 19)",
+   "status": "ยังไม่มี",
+   "evidence": "MTD-1082 in_progress ยังไม่มีผล · JO-85 วางแผน 13-15 ม.ค. (pm-summary.md)"
+  },
+  {
+   "step": "UAT",
+   "needed": "TC รัน UAT ตามข้อ 7.4 + ข้อมูลทดสอบ + กฟภ. ลงนามผล",
+   "status": "บางส่วน",
+   "evidence": "ใช้ UAT odds (persona mock) · defect UAT MTD-961/950 · MTD-1054 To do · MTD-1081 · TC ผู้รับนอกแผน 12 ข้อยังไม่รัน · ต้นแบบ overhaul-v3 มีข้อค้น 20 การ์ด (cards-draft-2569-12-21.md)"
+  },
+  {
+   "step": "PVT",
+   "needed": "Production Verification Test หลัง deploy ถ้า กฟภ. กำหนด",
+   "status": "ยังไม่มี",
+   "evidence": "JO-86 (P1) ไม่มีการ์ดใน FLO · ต้องยืนยันขอบเขตกับ กฟภ."
+  },
+  {
+   "step": "Security",
+   "needed": "Fortify SCA + Black Duck + WebInspect ผ่านก่อน Go Live",
+   "status": "ยังไม่มี",
+   "evidence": "MTD-1075/1076/1077 in_progress (เอกสารรอผล) · JO-87..90 · รอสิทธิ์เครื่องมือจาก กฟภ. (schedule.json summary)"
+  },
+  {
+   "step": "KT docs",
+   "needed": "KT 4 ประเภท: คู่มือติดตั้ง · คู่มือผู้ดูแล · คู่มือผู้ใช้ · เอกสารผู้พัฒนา (Hard copy + Thumb drive 5 อัน + Git)",
+   "status": "ยังไม่มี",
+   "evidence": "MTD-1061..1073 in_progress (14/12) ยังไม่มีไฟล์ส่งมอบ · JO-57..79"
+  },
+  {
+   "step": "Deploy",
+   "needed": "Deployment/Installation Plan + ติดตั้งบน Server กฟภ. (On-Premise) + Environment",
+   "status": "บางส่วน",
+   "evidence": "มี UAT odds สำหรับทดสอบ · แผน MTD-1058/1072 in_progress · ติดตั้งจริงที่ศูนย์คอมพิวเตอร์หลักยังไม่มีหลักฐาน · JO-54/74/79"
+  }
+ ],
+ "schedule": {
+  "round1": "29 ม.ค. 2570 (2027-01-29) · P0 81 การ์ด 230 MD ส่งได้ 85/188 ข้อ",
+  "round2": "6 พ.ค. 2570 ส่งมอบตาม schedule.json (lean) · SIT 26-28 เม.ย. UAT 29 เม.ย.-3 พ.ค. · ข้อเสนอเร่งเป็น 26 ก.พ. 2570 (pm-summary.md) ยังไม่อนุมัติ และ pm-jo1-gap/qa-readiness ใช้ 26 ก.พ. เป็นรอบ 2",
+  "contract_end": "13 พ.ค. 2570 (ใบสั่งงานอนุมัติ 6 พ.ย. 2569 ถึง 13 พ.ค. 2570 · 189 วัน · 887 Man-days)",
+  "source": "docs/e2e-gap/schedule.json · pm-summary.md · jo1-official.txt · docs/overhaul-review/pm-jo1-gap.md"
+ }
+}

@@ -1,0 +1,596 @@
+{
+ "fetched": "2026-12-23",
+ "note": "MTD-1055..1082 ไม่อยู่ใน epic ใด (epics=[]) ทั้งหมดอยู่บอร์ด Kanban; ไม่พบการ์ด Performance/Timesheet; MTD-33 เป็น Epic (done 4/4)",
+ "cards": [
+  {
+   "key": "MTD-1050",
+   "title": "[Defect][MTD222][MTD230] บำรุงรักษาตามวาระ: ตอนส่งอนุมัติไม่มีให้เลือกผู้อนุมัติ ต่างจาก Overhaul (ทุกจอที่ส่งอนุมัติ)",
+   "status": null,
+   "column": null,
+   "assignees": [],
+   "epic": "MTD-214",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1051",
+   "title": "[Defect][MTD614][MTD619] Safety Inspection: ตอนส่งอนุมัติไม่มีให้เลือกผู้อนุมัติ ต่างจาก Overhaul (ทุกจอที่ส่งอนุมัติ)",
+   "status": null,
+   "column": null,
+   "assignees": [],
+   "epic": "MTD-613",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1052",
+   "title": "[QA] Integration test env.Dev PEA-Server",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "SIT/Integration test (E2E Overhaul, Safety) บน Dev PEA-Server · Pass with condition"
+  },
+  {
+   "key": "MTD-1053",
+   "title": "[QA] Execute test Safety Inspection",
+   "status": "in_progress",
+   "column": "Testing (Maintain-d)",
+   "assignees": [],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "ผลทดสอบ Safety Inspection"
+  },
+  {
+   "key": "MTD-1054",
+   "title": "[QA] Prepare data test for UAT",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "ข้อมูลทดสอบสำหรับ UAT"
+  },
+  {
+   "key": "MTD-1055",
+   "title": "[Document] [PM] เอกสาร Warranty 1 ปี (นับจากวัน Go-Live)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "deploy",
+   "jo_deliverable": "เอกสาร Warranty 1 ปี"
+  },
+  {
+   "key": "MTD-1056",
+   "title": "[Document] [PM] แผนการดำเนินงานและระยะเวลาตามใบสั่งงาน (Project Timeline JO1)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "Timeline and Implementation Plan"
+  },
+  {
+   "key": "MTD-1057",
+   "title": "[Document] [PM] รายละเอียดบุคลากร: ตำแหน่ง จำนวนคน และ Man-day (Breakdown 887 MD)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "รายละเอียดบุคลากรและ Man-day"
+  },
+  {
+   "key": "MTD-1058",
+   "title": "[Document] [PM] แผนการนำไปใช้ (Deployment Plan / Phasing Plan) — D01",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "Deployment Plan / Phasing Plan (D01)"
+  },
+  {
+   "key": "MTD-1059",
+   "title": "[Document] [PM] แผน Implementation ของแต่ละ Function ที่ผ่านการทดสอบแล้ว",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "แผน Implementation ราย Function"
+  },
+  {
+   "key": "MTD-1060",
+   "title": "[Document] [PM] นัดอบรมผู้พัฒนาระบบ (Knowledge Transfer Source Code) โดยจัดตารางร่วมกับ Dev",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "นัดอบรม KT Source Code"
+  },
+  {
+   "key": "MTD-1061",
+   "title": "[Document] [BA] Requirement Specification พร้อมลำดับการพัฒนา",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "Requirement Specification"
+  },
+  {
+   "key": "MTD-1062",
+   "title": "[Document] [BA] Business Flow: มีแท็บ Flow งานซ่อมใน Hub แล้ว ต้องทำให้ครบทุกกระบวนงาน (D06)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "Business Flow / IA / User Flow (D06)"
+  },
+  {
+   "key": "MTD-1063",
+   "title": "[Document] [BA] คู่มือผู้ใช้ (User Manual) — D05",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "คู่มือผู้ใช้ (D05)"
+  },
+  {
+   "key": "MTD-1064",
+   "title": "[Document] [UX/UI] Figma Hi-Fi: มีบางหน้า ส่วน Overhaul v2 ใช้ต้นแบบแทน ต้องตัดสินว่าจะส่งต้นแบบแทน Figma ได้ไหม",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "เอกสารออกแบบ UX/UI (Figma Hi-Fi)"
+  },
+  {
+   "key": "MTD-1065",
+   "title": "[Document] [Dev] Source Code ใน Git ของ กฟภ. (maintain-d-fe, maintain-d-be) ฟีเจอร์ตามส่วนที่ 2 ให้ครบ",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "Source Code ใน Git กฟภ."
+  },
+  {
+   "key": "MTD-1066",
+   "title": "[Document] [Dev] System Architecture — D07",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "System Architecture (D07)"
+  },
+  {
+   "key": "MTD-1067",
+   "title": "[Document] [Dev] API Specification — D09",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "API Specification (D09)"
+  },
+  {
+   "key": "MTD-1068",
+   "title": "[Document] [Dev] ER Diagram + Data Dictionary — D10",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "ER Diagram + Data Dictionary (D10)"
+  },
+  {
+   "key": "MTD-1069",
+   "title": "[Document] [Dev] API Collection (Postman)",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "API Collection (Postman)"
+  },
+  {
+   "key": "MTD-1070",
+   "title": "[Document] [Dev] อบรมผู้พัฒนาระบบ: อธิบาย Source Code",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "อบรม KT อธิบาย Source Code"
+  },
+  {
+   "key": "MTD-1071",
+   "title": "[Document] [Dev] Unit Test: มีในโค้ดแล้ว แต่ยังไม่มีรายงานรวม",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-test-report",
+   "jo_deliverable": "รายงาน Unit Test (BE+FE)"
+  },
+  {
+   "key": "MTD-1072",
+   "title": "[Document] [DevOps] แผนการติดตั้งระบบ (Installation Plan) — D02",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "deploy",
+   "jo_deliverable": "Installation Plan (D02)"
+  },
+  {
+   "key": "MTD-1073",
+   "title": "[Document] [DevOps] คู่มือการติดตั้ง + คู่มือผู้ดูแลระบบ — D03, D04",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "doc-kt",
+   "jo_deliverable": "คู่มือติดตั้ง (D03) + คู่มือผู้ดูแลระบบ (D04)"
+  },
+  {
+   "key": "MTD-1074",
+   "title": "[Document] [DevOps] Server Environment Configuration",
+   "status": "done",
+   "column": "Done (Kanban)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": null,
+   "category": "deploy",
+   "jo_deliverable": "Server Environment Configuration"
+  },
+  {
+   "key": "MTD-1075",
+   "title": "[Document] [DevOps] สแกน Fortify SCA (ช่องโหว่ใน Source Code)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "security",
+   "jo_deliverable": "ผลสแกน Fortify SCA"
+  },
+  {
+   "key": "MTD-1076",
+   "title": "[Document] [DevOps] สแกน Black Duck (ช่องโหว่ใน Library)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "security",
+   "jo_deliverable": "ผลสแกน Black Duck"
+  },
+  {
+   "key": "MTD-1077",
+   "title": "[Document] [DevOps] สแกน Fortify WebInspect (ช่องโหว่ของ Web App)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "security",
+   "jo_deliverable": "ผลสแกน Fortify WebInspect"
+  },
+  {
+   "key": "MTD-1078",
+   "title": "[Document] [QA] แผนการทดสอบ (Test Plan)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-plan",
+   "jo_deliverable": "Test Plan"
+  },
+  {
+   "key": "MTD-1079",
+   "title": "[Document] [QA] Test Case Matrix: มี Test case SIT ราย Sprint แล้ว ต้องรวมเป็นเล่มส่งมอบ",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-test-report",
+   "jo_deliverable": "Test Case Matrix"
+  },
+  {
+   "key": "MTD-1080",
+   "title": "[Document] [QA] รายงานผล Functional / Unit / SIT / UAT — C38 (ผล SIT มีบางส่วนแล้ว)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "doc-test-report",
+   "jo_deliverable": "รายงานผล Functional/Unit/SIT/UAT (C38)"
+  },
+  {
+   "key": "MTD-1081",
+   "title": "[Document] [QA] UAT ทดสอบบน UAT odds วันที่ 9–14 ธ.ค. และต้องให้ กฟภ. ลงนามผล",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "UAT พร้อม กฟภ. ลงนามผล"
+  },
+  {
+   "key": "MTD-1082",
+   "title": "[Document] [QA] Non-Functional Test เช่น Load Test",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "Performance / Load Test"
+  },
+  {
+   "key": "MTD-1083",
+   "title": "[Defect][MTD-858] แก้ไขรายชื่อผู้ลงนามแล้วส่งไปอีกครั้งไม่ได้ เมื่อเคยส่งไปแล้วรอบนึง",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1084",
+   "title": "[Defect][MTD-858] แก้ไขรายชื่อผู้ลงนามแล้วส่งไปอีกครั้งไม่ได้ เมื่อเคยส่งไปแล้วรอบนึง (duplicate ของ 1083)",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1085",
+   "title": "[บำรุงรักษาตามวาระ][CR] ส่งอนุมัติแล้วผู้ส่งเลือกผู้อนุมัติเองได้ แบบ Overhaul (แผน แผนเดินทาง ทุกจอที่ส่งอนุมัติ)",
+   "status": "todo",
+   "column": "To do (บำรุงรักษาตามวาระ)",
+   "assignees": [],
+   "epic": "MTD-214",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1086",
+   "title": "[Safety Inspection][CR] ส่งอนุมัติแล้วผู้ส่งเลือกผู้อนุมัติเองได้ แบบ Overhaul (แผน แผนเดินทาง เพิ่มคัน เปลี่ยนเงื่อนไข)",
+   "status": "todo",
+   "column": "To do (Kanban)",
+   "assignees": [],
+   "epic": "MTD-613",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1087",
+   "title": "[Defect][Notification] หน่วยงานเจ้าของรถกดที่ Notification ของตอบรับนัดหมายนำรถเข้าอู่ แล้วไม่พาไปหน้ารายละเอียดการตอบรับนัด",
+   "status": "in_progress",
+   "column": "Ready to test (Maintain-d)",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1088",
+   "title": "[Defect][Smart-Inventory] modal เบิกอะไหล่ที่ขั้นตอนที่ 3 ไม่แสดงอะไหล่ที่ได้มาจาก Smart Inventory",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1089",
+   "title": "[Defect][เบิกอะไหล่] ไม่สามารถเบิกอะไหล่ที่ไม่มีรหัสอะไหล่ได้",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1090",
+   "title": "[CR][MTD615] เปลี่ยนชื่อแท็บ \"Safety Inspection\" เป็น \"ตรวจ ปจ.2\"",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "epic": "MTD-613",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-874",
+   "title": "กบค. ดูแดชบอร์ดคะแนนบริษัทผู้รับจ้าง และ กรย. ดูบริษัทที่ กรย. ประเมิน",
+   "status": null,
+   "column": null,
+   "assignees": [],
+   "epic": "MTD-441",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-788",
+   "title": "[Overhaul] กบค. เบิกอะไหล่ที่ขั้น 3 ผ่านกล่องเบิก 3 ขั้น (เลือก · ตรวจสอบ · ข้อมูลส่วนหัว) พร้อมผู้อนุมัติ 3 คน",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "epic": "MTD-787",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-28",
+   "title": "อู่/ศูนย์บริการ",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "epic": "MTD-23",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-92",
+   "title": "[PEA-1.24.17-SP09] [PEA] [Overhaul] คืนการจำกัดขอบเขตแผน Overhaul ตาม role และให้ PO detail ตรวจสิทธิ์ระดับแผน (Sprint 09)",
+   "status": "done",
+   "column": "Done (Maintain-d)",
+   "assignees": [
+    "Tapakorn Nakason"
+   ],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-33",
+   "title": "[Overhaul] Dashboard (Epic)",
+   "status": "todo",
+   "column": null,
+   "assignees": [],
+   "epic": null,
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-857",
+   "title": "[Overhaul] ผู้เกี่ยวข้องได้รับแจ้งเตือนทุกจุดที่ต้องดำเนินการต่อในงาน Overhaul (Notification Matrix)",
+   "status": null,
+   "column": null,
+   "assignees": [],
+   "epic": "MTD-787",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-858",
+   "title": "[Overhaul] กบค. ส่งคำขอเซ็นลงนามรับมอบยานพาหนะ ผู้ลงนามเซ็นหรือปฏิเสธจากหน้าเซ็นลงนาม แล้ว กบค. กดถัดไปเมื่อเซ็นครบ",
+   "status": "in_progress",
+   "column": "Testing (Maintain-d)",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "epic": "MTD-787",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-863",
+   "title": "[Overhaul] ผู้เกี่ยวข้องได้รับแจ้งเตือนงาน Overhaul ในระบบจริงครบตามต้นแบบ (integrate notification)",
+   "status": "in_progress",
+   "column": "Testing (Maintain-d)",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "epic": "MTD-787",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1228",
+   "title": "[บำรุงรักษาตามวาระ] Integration คลังสำรอง: ค้นและเลือกอะไหล่จากคลังสำรองของ Overhaul ร่วมกับ Smart Inventory",
+   "status": "in_progress",
+   "column": "In progress (บำรุงรักษาตามวาระ)",
+   "assignees": [
+    "Tapakorn Nakason"
+   ],
+   "epic": "MTD-214",
+   "category": "other",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-1248",
+   "title": "[Repair] ผู้ทดสอบเห็นเมนูแจ้งซ่อมบน UAT เพื่อทดสอบงานซ่อมตาม JO1 ก่อนส่งงาน",
+   "status": "in_progress",
+   "column": "ฺBacklog (Kanban)",
+   "assignees": [],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": "เมนูแจ้งซ่อมบน UAT เพื่อ UAT งานซ่อม"
+  },
+  {
+   "key": "MTD-822",
+   "title": "[QA] Execute test",
+   "status": "in_progress",
+   "column": null,
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-823",
+   "title": "[QA] Prepare test case",
+   "status": "todo",
+   "column": null,
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "epic": null,
+   "category": "test",
+   "jo_deliverable": null
+  },
+  {
+   "key": "MTD-948",
+   "title": "[QA] Execute test (subtask ของ MTD-858)",
+   "status": "in_progress",
+   "column": null,
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "epic": "MTD-787",
+   "category": "test",
+   "jo_deliverable": null
+  }
+ ]
+}

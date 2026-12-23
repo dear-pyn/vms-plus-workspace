@@ -1,0 +1,1549 @@
+{
+ "fetched": "2026-12-23",
+ "cards": [
+  {
+   "key": "MTD-18",
+   "title": "[Overhaul][จัดการงาน Overhal]",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-19",
+   "title": "[Overhaul] หน้าปิดงาน — ระบุอะไหล่ ค่าใช้จ่าย การรับประกัน และปิดงาน",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-20",
+   "title": "[Overhaul] Approve management — ยืนยันการส่งอนุมัติปิดงาน (S15)",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-21",
+   "title": "[Overhaul] Notification detail — ผู้บังคับบัญชาพิจารณาอนุมัติ",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-22",
+   "title": "[Overhaul] Appointment management — จัดการนัดหมาย",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-23",
+   "title": "[Overhaul] Garage management — จัดการอู่",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-33",
+   "title": "[Overhaul] Dashboard",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-787",
+   "title": "[JO1-UC?] Overhaul v2 — ปรับตามรีวิวต้นแบบ พ.ย. 2569",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-1231",
+   "title": "[JO?] Overhaul v3 — ปรับตามรีวิว กฟภ. 18/12/2569",
+   "epic": null,
+   "column": "(epic · ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "epic"
+   ]
+  },
+  {
+   "key": "MTD-208",
+   "title": "alert before warranty expired",
+   "epic": "MTD-21",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-5",
+   "title": "Notification flow",
+   "epic": "MTD-21",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-249",
+   "title": "vehicle owner can view overhaul vehicle page (read-only)",
+   "epic": "MTD-21",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-257",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-21",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-258",
+   "title": "[QA] Execute test",
+   "epic": "MTD-21",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-35",
+   "title": "ระดับยานพาหนะ",
+   "epic": "MTD-33",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-34",
+   "title": "ระดับแผน",
+   "epic": "MTD-33",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-193",
+   "title": "[QA] Execute test",
+   "epic": "MTD-33",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-192",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-33",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-265",
+   "title": "Overhaul ยานพาหนะที่ Overhaul — ตัวกรองปีงบประมาณ",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-2",
+   "title": "เปลี่ยนการแสดงผลความคืบหน้า PO จากจำนวน completed เป็น progress bar แบบเปอร์เซ็น",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-3",
+   "title": "เพิ่ม Tab “ยานพาหนะที่ Overhaul”",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-17",
+   "title": "ออกรายงานแผน Overhaul และยานพาหนะที่ Overhaul เป็น Excel",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-24",
+   "title": "Create-overhaul-plan",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-248",
+   "title": "Overhaul จัดการ Overhaul > ยานพาหนะที่ Overhaul",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-251",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-252",
+   "title": "[QA] Execute test",
+   "epic": "MTD-18",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-79",
+   "title": "[Overhaul] submit-close-job — กดปิดงานหรือย้อนกลับ",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-78",
+   "title": "[Overhaul] set-warranty — ตั้งการรับประกันงานซ่อม",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-77",
+   "title": "[Overhaul] enter-close-costs — ค่าแรง ค่าใช้จ่ายอื่น และตารางสรุป",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-76",
+   "title": "[Overhaul] edit-part-rows — แก้จำนวน แก้ไขฟอร์ม และลบแถว",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-75",
+   "title": "[Overhaul] add-machine-parts — เพิ่มอะไหล่หมวดเครื่องจักรกล",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-74",
+   "title": "[Overhaul] add-body-parts — เพิ่มอะไหล่หมวดตัวรถ",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-25",
+   "title": "Overhaul หน้าปิดงาน-เพิ่มอะไหล่",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-73",
+   "title": "[Overhaul] see-close-job — เปิดหน้าปิดงาน เห็นข้อมูลรถ ป้าย และแถบขั้นตอน",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-254",
+   "title": "[QA] Execute test",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-253",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-19",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-26",
+   "title": "Overhaul หน้ายืนยันการส่งอนุมัติงาน",
+   "epic": "MTD-20",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-250",
+   "title": "Overhaul หน้าอนุมัติปิดงาน (ผู้อนุมัติ)",
+   "epic": "MTD-20",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-255",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-20",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-256",
+   "title": "[QA] Execute test",
+   "epic": "MTD-20",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-27",
+   "title": "จัดการนัดหมาย",
+   "epic": "MTD-22",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-260",
+   "title": "[QA] Execute test",
+   "epic": "MTD-22",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-259",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-22",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-28",
+   "title": "อู่/ศูนย์บริการ",
+   "epic": "MTD-23",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-798",
+   "title": "[อู่/ศูนย์บริการ] นำรายชื่ออู่ ร้าน และบริษัทที่ กบค. ใช้ประจำ 49 ราย เข้าระบบ",
+   "epic": "MTD-23",
+   "column": "Done (board บำรุงรักษาตามวาระ)",
+   "state": "done",
+   "assignees": [],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-262",
+   "title": "[QA] Execute test",
+   "epic": "MTD-23",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-261",
+   "title": "[QA] Prepare test case",
+   "epic": "MTD-23",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Purim Phumwana"
+   ],
+   "type": "test",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-799",
+   "title": "[อู่/ศูนย์บริการ] ช่องผู้รับจ้างเลือกจากข้อมูลอู่/ศูนย์บริการ (บำรุงรักษาตามวาระ · Safety Inspection)",
+   "epic": "MTD-23",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-974",
+   "title": "[Overhaul] ปิดปุ่มปฏิเสธ",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-863",
+   "title": "[Overhaul] ผู้เกี่ยวข้องได้รับแจ้งเตือนงาน Overhaul ในระบบจริงครบตามต้นแบบ (integrate notification)",
+   "epic": "MTD-787",
+   "column": "Testing",
+   "state": "deploy",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-858",
+   "title": "[Overhaul] กบค. ส่งคำขอเซ็นลงนามรับมอบยานพาหนะ ผู้ลงนามเซ็นหรือปฏิเสธจากหน้าเซ็นลงนาม แล้ว กบค. กดถัดไปเมื่อเซ็นครบ",
+   "epic": "MTD-787",
+   "column": "Testing",
+   "state": "deploy",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-788",
+   "title": "[Overhaul] กบค. เบิกอะไหล่ที่ขั้น 3 ผ่านกล่องเบิก 3 ขั้น (เลือก · ตรวจสอบ · ข้อมูลส่วนหัว) พร้อมผู้อนุมัติ 3 คน",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-789",
+   "title": "[Overhaul] กบค. จัดการคลังสำรอง: รายการ เพิ่ม แก้ไข ดูรายละเอียด และลบ",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-790",
+   "title": "[Overhaul] กบค. ระบุหมวดและราคาอะไหล่ที่เบิกจาก Smart Inventory ก่อนปิดงาน",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-791",
+   "title": "[Overhaul] กบค. ปิดงานขั้น 6 ตามลำดับใหม่ พร้อมค่าใช้จ่ายรายคันและแจ้งเตือนประกัน",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-793",
+   "title": "[Overhaul] กบค. ตรวจรับยานพาหนะขั้น 2 ด้วยวันที่ตรวจรับ และไปขั้น 3 เมื่อเซ็นครบ",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-794",
+   "title": "[Overhaul] กบค. สร้างและดูแผนด้วยวงเงินงบประมาณ และราคากลางยานพาหนะใหม่ที่บังคับกรอก",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-795",
+   "title": "[Overhaul] ผู้บริหารดู Dashboard Overhaul ด้วยคำและตัวเลขที่ปรับใหม่",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-796",
+   "title": "[Overhaul] ปิดปุ่มหลักทุกฟอร์ม Overhaul เมื่อช่องบังคับยังไม่ครบ เพื่อกันส่งข้อมูลไม่ครบ",
+   "epic": "MTD-787",
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-827",
+   "title": "[Overhaul] กบค. เห็นการเบิก ยกเลิกเบิก และรับคืนอะไหล่จากงาน Overhaul ในประวัติคลังสำรอง พร้อมอ้างอิงยานพาหนะ",
+   "epic": "MTD-787",
+   "column": "To do (board Maintain-d · ไม่พบใน get_board)",
+   "state": "todo",
+   "assignees": [],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-857",
+   "title": "[Overhaul] ผู้เกี่ยวข้องได้รับแจ้งเตือนทุกจุดที่ต้องดำเนินการต่อในงาน Overhaul (Notification Matrix)",
+   "epic": "MTD-787",
+   "column": "(ไม่อยู่บนบอร์ด)",
+   "state": "off",
+   "assignees": [],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-792",
+   "title": "[Overhaul] กบค. แก้ขั้นปิดงานหลังผู้อนุมัติส่งกลับ แล้วส่งอนุมัติใหม่",
+   "epic": "MTD-787",
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1135",
+   "title": "[CR][Overhaul] ผู้ที่ กบค. เลือกเปิดแจ้งเตือนแล้วดูหน้าแผนได้อย่างเดียว",
+   "epic": "MTD-787",
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1232",
+   "title": "[CR][Overhaul] กบค. เห็นคะแนนประเมินของอู่ในรายการอู่/ศูนย์บริการ",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1233",
+   "title": "[CR][Overhaul] กบค. เห็นใบเบิกที่ Smart Inventory ปฏิเสธเป็นข้อความใน modal ไม่เก็บเป็นแถว",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1234",
+   "title": "[CR][Overhaul] กบค. ระบุวันเริ่มสัญญาและจำนวนวัน แล้วระบบคำนวณวันสิ้นสุดใน Purchase Order",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1235",
+   "title": "[CR][Overhaul] กบค. กรอกเบอร์โทรผู้ลงนามเองเมื่อไม่มีในข้อมูลพนักงาน",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1236",
+   "title": "[CR][Overhaul] กบค. ดูประวัติการประเมินของอู่ จากหน้ารายละเอียดอู่และขั้น 7",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1237",
+   "title": "[CR][Overhaul] กบค. เลือกผู้ส่งมอบ ผู้รับมอบ และผู้อนุมัติจากรายชื่อที่กรองตามหน่วยงาน",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1238",
+   "title": "[CR][Overhaul] กบค. เห็นรูปก่อนและหลัง Overhaul ที่ขั้น 6 และแก้รูปก่อนที่ขั้น 7 เมื่อถูกส่งกลับ",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1239",
+   "title": "[CR][Overhaul] กบค. กรอกและค้นหา Vendor ID ของอู่",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1240",
+   "title": "[Defect][MTD-858] แก้ข้อมูลไม่ได้หลังผู้ลงนามปฏิเสธ — ขั้น 2",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1241",
+   "title": "[Defect][MTD-?] ทูลทิปอู่แสดงไม่ถูก — ฟอร์ม/รายการ PO",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1242",
+   "title": "[CR][Overhaul] กบค. เห็นราคาประเมินเทียบค่าใช้จ่ายจริง และอะไหล่ Smart Inventory แยกจากซื้อเองที่ขั้น 6 และ 7",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1243",
+   "title": "[Defect][MTD-858] ปุ่ม \"ถัดไป\" ค้างหลังกด — งานรายคัน",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1244",
+   "title": "[CR][Overhaul] กบค. กดดูรายละเอียดบันทึกการติดตามงานซ่อมที่ขั้น 7",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1245",
+   "title": "[CR][Overhaul] กบค. เข้างานรายคันจากแท็บยานพาหนะด้วยเมนู \"จัดการงาน\"",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1246",
+   "title": "[CR][Overhaul] กบค. เห็นวันที่หน่วยงานเลือกตอบรับนัดที่ขั้น 1 และ 5",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1247",
+   "title": "[CR][Overhaul] กบค. กรองยานพาหนะด้วยประเภทได้หลายค่า",
+   "epic": "MTD-1231",
+   "column": "ฺBacklog (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Preeyanuch Anprasert"
+   ],
+   "type": "cr",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-539",
+   "title": "[UI Case] 01-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ : Wording ไม่ตรงกัน",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-699",
+   "title": "[UI Case] 02-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ/ตัวกรอง : default dropdown มี \"ทั้งหมด\" หรือไม่",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-700",
+   "title": "[UI Case] 03-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ/ตัวกรอง : Badge จำนวนยานพาหนะ",
+   "epic": null,
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-701",
+   "title": "[UI Case] 04-รายละเอียดแผน/ตารางรายการ Purchase Order : การ แสดง column \"วันเริ่มสัญญา\" และ \"วันสิ้นสุดสัญญา\" ไม่ตรงกัน",
+   "epic": null,
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-704",
+   "title": "[UI Case] 05-Purchase Order[สร้าง+แก้ไข]/Toast การเพิ่มยานพาหนะ",
+   "epic": null,
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-538",
+   "title": "[UI Case] 00-All Screen, Modal, Toast ใช้คำว่า \"รถ\" หรือ \"ยานพาหนะ\" : Wording ไม่ตรงกัน",
+   "epic": null,
+   "column": "To do (Kanban)",
+   "state": "todo",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "ui-case"
+   ]
+  },
+  {
+   "key": "MTD-1134",
+   "title": "[Defect][Overhaul] progress log / complete-repair ตอบ 400 พร้อมข้อความ error ภายใน เมื่อเกิด error ที่ไม่รู้จัก (ควรเป็น 500)",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1133",
+   "title": "[Defect][Overhaul] ลบไฟล์ compensation (storage.Delete) ไม่มี deadline และไม่ผูก request context",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1132",
+   "title": "[Defect][Overhaul] บันทึกความคืบหน้า (progress log) ได้วันที่ถอยหลัง 1 วัน ช่วง 00:00-07:00 น. (UTC vs เวลาไทย)",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1129",
+   "title": "[Defect][Dashboard] Dashboard Overhaul คิดค่าใช้จ่ายจริงแค่ค่าอะไหล่ ไม่รวมค่าแรงและค่าใช้จ่ายอื่น ทำให้ความคุ้มค่าผิด",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1100",
+   "title": "[Defect][MTD-863] กบค.กดที่ notification หน่วยงานตอบรับนัดคืนรถแล้วไปหน้ารายละเอียดแผน Overhaul",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Kaewta Sueyanyongsiri"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-718",
+   "title": "[Defect] ชื่อและสีสถานะ Overhaul (สถานะรถ และสถานะแผน/PO) ไม่ตรงกับตารางสถานะ",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-714",
+   "title": "[Defect] Modal \"เพิ่มยานพาหนะ\" หน้าสร้างแผน Overhaul ค้นหาด้วยสังกัดแล้วไม่เจอ ทั้งที่ตารางมีข้อมูล",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-713",
+   "title": "[Defect] เมนูท้ายแถวในตาราง แท็บ \"ยานพาหนะที่ Overhaul\" ถูกขอบตารางตัด (dropdown จม)",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-440",
+   "title": "[Defect][Notification] กดที่แจ้งเตือนสิ้นสุดวันรับประกันไม่พาไปหน้ารายละเอียดแผน Overhaul",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-435",
+   "title": "[Defect] หน้ารายละเอียดแผน Overhaul ไม่แสดงตารางรายการรถที่อยู่ในแผน",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-405",
+   "title": "[Defect] สามารถสร้างแผน Overhaul ได้สำเร็จเมื่อยังไม่ได้เลือกยานพาหนะเข้าแผน",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-402",
+   "title": "[Defect] UI & Wording ของส่วนเพิ่มยานพาหนะในหน้าสร้างแผน Overhaul แสดงไม่ถูกต้อง",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-315",
+   "title": "[Defect] ประเภทรถที่แสดงในตาราง \"ยานพาหนะที่ Overhaul\" แสดงไม่ถูกต้อง",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-314",
+   "title": "[Defect] แท็บ \"ยานพาหนะที่ Overhaul\" แสดง Wording และ ดึงข้อมูลมาแสดงไม่ถูกต้อง",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-313",
+   "title": "[Defect][Filter] แผนที่วงเงินงบประมาณเป็น 1,000,0000 บาท ไม่แสดงในหน้าจัดการงาน Overhaul เมื่อกรองข้อมูลโดยการเลือกงบประมาณ 1,000,000-5,000,000 บาท",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-276",
+   "title": "[Defect][Notification] กดที่ notification แล้วไม่พาไปหน้ารายละเอียดแผน Overhaul",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Varattaya Panyachotchuang"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1088",
+   "title": "[Defect][Smart-Inventory] modal เบิกอะไหล่ที่ขั้นตอนที่ 3 ไม่แสดงอะไหล่ที่ได้มาจาก Smart Inventory",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1087",
+   "title": "[Defect][Notification] หน่วยงานเจ้าของรถกดที่ Notification ของตอบรับนัดหมายนำรถเข้าอู่ แล้วไม่พาไปหน้ารายละเอียดการตอบรับนัด",
+   "epic": null,
+   "column": "Ready to test",
+   "state": "deploy",
+   "assignees": [
+    "permpoon poolperm"
+   ],
+   "type": "defect",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-92",
+   "title": "[PEA-1.24.17-SP09] [PEA] [Overhaul] คืนการจำกัดขอบเขตแผน Overhaul ตาม role และให้ PO detail ตรวจสิทธิ์ระดับแผน (Sprint 09)",
+   "epic": null,
+   "column": "Done",
+   "state": "done",
+   "assignees": [
+    "Tapakorn Nakason"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-1228",
+   "title": "[บำรุงรักษาตามวาระ] Integration คลังสำรอง: ค้นและเลือกอะไหล่จากคลังสำรองของ Overhaul ร่วมกับ Smart Inventory",
+   "epic": "MTD-214",
+   "column": "In progress (board บำรุงรักษาตามวาระ)",
+   "state": "doing",
+   "assignees": [
+    "Tapakorn Nakason"
+   ],
+   "type": "feature",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": [
+    "cross-overhaul"
+   ]
+  },
+  {
+   "key": "MTD-55",
+   "title": "BE: API GET /overhaul/dashboard/plans + กติกาคำนวณ (ขั้นตอน, ค่าใช้จ่ายจริง, ประหยัดงบ, คุ้มค่า 30%)",
+   "epic": null,
+   "column": "(ไม่อยู่บนบอร์ด · status done)",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-58",
+   "title": "FE: donut รถในแผน, กราฟรถค้างขั้นตอนไหน, ซื้อใหม่เทียบ Overhaul",
+   "epic": null,
+   "column": "(ไม่อยู่บนบอร์ด · status done)",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-64",
+   "title": "BE: API GET /overhaul/dashboard/vehicles (ค้นหา, กรองแผน, แบ่งหน้า, ยี่ห้อ 3 อันดับ)",
+   "epic": null,
+   "column": "(ไม่อยู่บนบอร์ด · status done)",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-66",
+   "title": "FE: การ์ดสรุป 6 ใบ + ยี่ห้อ Overhaul บ่อยสุด 3 อันดับ",
+   "epic": null,
+   "column": "(ไม่อยู่บนบอร์ด · status done)",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  },
+  {
+   "key": "MTD-67",
+   "title": "FE: ตารางรถที่ Overhaul + สีสถานะ + แบ่งหน้า 10 คัน + ลิงก์ทะเบียน",
+   "epic": null,
+   "column": "(ไม่อยู่บนบอร์ด · status done)",
+   "state": "done",
+   "assignees": [
+    "Panupong Yapradith"
+   ],
+   "type": "other",
+   "jo_ref": null,
+   "est_md": null,
+   "tags": []
+  }
+ ]
+}
