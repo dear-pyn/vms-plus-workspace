@@ -26,7 +26,7 @@ import type { Inspection, ProgressEntry } from "../po/types";
 import { StepClose, type CloseDraft } from "./StepClose";
 import { StepSendApproval } from "./StepSendApproval";
 import { displayPhone } from "../shared/phone";
-import { defaultGiverId, emptyChecks, intakeLocked, signaturesReset, validateIntakeForSign } from "./intake";
+import { defaultGiverId, emptyChecks, intakeDataChanged, intakeLocked, signaturesReset, validateIntakeForSign } from "./intake";
 import { todayThai } from "../shared/time";
 import { nowStamp } from "../shared/time";
 import { T, jobKey, type ToastMsg } from "../shared/messages";
@@ -162,10 +162,9 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
       checks: draft.checks,
       photos: draft.photos,
     };
-    /* B1 (เจ้าของงาน 22/12/2569 เลือก ข): ล้างลายเซ็นเฉพาะเมื่อแก้ข้อมูลร่วม (ปฏิเสธอย่างเดียวไม่ล้าง)
-       MTD-858 (08/12/2569): ข้อมูลร่วม = วันที่ตรวจรับ · เลขไมล์ · รายการ 13 ข้อ เท่านั้น · ชั่วโมงทำงาน (ถ้ามี) และรูป (ถ้ามี) เปลี่ยนแล้วไม่ล้างลายเซ็นอีกฝ่าย */
-    const sharedChanged = editable && signaturesReset(base.approvals,
-      details.date !== base.date || details.mileageKm !== base.mileageKm || JSON.stringify(details.checks) !== JSON.stringify(base.checks));
+    /* B1 (เจ้าของงาน 24/12/2569 เลือก แบบ A): แก้ข้อมูลส่วนบนอย่างใดอย่างหนึ่ง (วันที่ · เลขไมล์ · ชั่วโมงทำงาน · รายการตรวจ · รูป) → ล้างลายเซ็นทั้งสองฝ่าย
+       ปฏิเสธอย่างเดียวหรือเปลี่ยนผู้ลงนามอย่างเดียว = ไม่ล้าง · แทนมติ 22/12 ข้อ ข และ 08/12 */
+    const sharedChanged = editable && signaturesReset(base.approvals, intakeDataChanged(base, details));
     if (!sharedChanged && base.approvals.some((a) => a.side === side && a.result === "approved")) return false;
     const who = staff.find((x) => x.id === staffId)?.name ?? staffId;
     const request = (requestSide: "หน่วยงาน" | "กบค.", recipient: string) => ({

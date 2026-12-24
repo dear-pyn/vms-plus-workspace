@@ -85,10 +85,21 @@ export function validateIntakeForSign(draft: { date: string; mileage: string; ho
 
 /** ส่งคำขอลงนามสำเร็จแล้ว ล็อกข้อมูลทั้งขั้น 02 ทันที (เจ้าของงาน 18 พ.ย. 2569)
  *  ถูกปฏิเสธแล้ว (คำขอนั้นปิด) ไม่นับ → ปลดล็อกให้ กบค. แก้ข้อมูลแล้วส่งใหม่ (เจ้าของงาน 2 ธ.ค. 2569 · MTD-858) */
-/** ส่งลงนามใหม่แล้วต้องล้างลายเซ็นเดิมของทั้งสองฝ่ายไหม (B1 · เจ้าของงาน 22/12/2569 เลือก ข: ล้างเฉพาะเมื่อแก้ข้อมูลร่วม)
- *  ใช่เมื่อมีฝ่ายที่เซ็นแล้ว และข้อมูลร่วม (วันที่ตรวจรับ · เลขไมล์ · รายการตรวจ) เปลี่ยน · ปฏิเสธอย่างเดียวหรือเปลี่ยนผู้ลงนามอย่างเดียว/ชั่วโมงทำงาน/รูป (ถ้ามี) = ไม่ล้าง (MTD-858 08/12 · MTD-1083) */
-export const signaturesReset = (approvals: { result?: string }[], sharedChanged: boolean): boolean =>
-  approvals.some((a) => a.result === "approved") && sharedChanged;
+/** ส่งลงนามใหม่แล้วต้องล้างลายเซ็นเดิมของทั้งสองฝ่ายไหม (B1 · เจ้าของงาน 24/12/2569 เลือก แบบ A · ยังไม่ยืนยันกับ กฟภ.)
+ *  ใช่เมื่อมีฝ่ายที่เซ็นแล้ว และข้อมูลส่วนบนถูกแก้อย่างใดอย่างหนึ่ง: วันที่ตรวจรับ · เลขไมล์ · ชั่วโมงทำงาน · รายการตรวจ · รูป
+ *  ปฏิเสธอย่างเดียวไม่แก้ข้อมูล หรือเปลี่ยนผู้ลงนามอย่างเดียว = ไม่ล้าง (ชื่อค้างไว้ ส่งใหม่เฉพาะฝ่ายที่ปฏิเสธ · MTD-1083)
+ *  แทนมติ 22/12 ข้อ ข และมติ 08/12 (MTD-858) ที่ว่าชั่วโมงทำงานและรูปไม่ล้างลายเซ็น */
+export const intakeDataChanged = (
+  base: Pick<Intake, "date" | "mileageKm" | "engineHours" | "checks" | "photos">,
+  next: Pick<Intake, "date" | "mileageKm" | "engineHours" | "checks" | "photos">,
+): boolean =>
+  base.date !== next.date ||
+  (base.mileageKm ?? null) !== (next.mileageKm ?? null) ||
+  (base.engineHours ?? null) !== (next.engineHours ?? null) ||
+  JSON.stringify(base.checks) !== JSON.stringify(next.checks) ||
+  JSON.stringify(base.photos) !== JSON.stringify(next.photos);
+export const signaturesReset = (approvals: { result?: string }[], dataChanged: boolean): boolean =>
+  approvals.some((a) => a.result === "approved") && dataChanged;
 export const intakeLocked = (intake?: Intake) => !!intake && !intake.approvals.some((a) => a.result === "rejected") && intake.approvals.some((a) => (!!a.sentAt && !a.result) || a.result === "approved");
 
 /** ผู้ลงนามกด "เซ็นลงนาม" (รับทราบอย่างเดียว ไม่มีปฏิเสธ — เจ้าของงาน 17 พ.ย. 2569) */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { signaturesReset, rejectIntake, signIntake, intakeLocked, intakeRejections, bothSigned } from '../domains/overhaul/features/job/intake.ts';
+import { intakeDataChanged, signaturesReset, rejectIntake, signIntake, intakeLocked, intakeRejections, bothSigned } from '../domains/overhaul/features/job/intake.ts';
 
 const base = () => ({ date: '01/11/2569', mileageKm: 1, checks: [], photos: [], log: [], approvals: [
   { side: 'หน่วยงาน', staffId: 'A', sentAt: '02/12/2569 09:00', requestId: 'r1' },
@@ -33,7 +33,7 @@ test('MTD-858: a pending request still locks; rejection history keeps every roun
   assert.deepEqual(intakeRejections(i).map(h => h.reason), ['รอบ 2', 'รอบ 1']);
 });
 
-test('B1 (ข): ปฏิเสธอย่างเดียว ข้อมูลร่วมไม่เปลี่ยน → ไม่ล้างลายเซ็น · แก้ข้อมูลร่วม → ล้าง', () => {
+test('B1 (แบบ A): ปฏิเสธอย่างเดียวไม่แก้ข้อมูล → ไม่ล้างลายเซ็น · แก้ข้อมูลส่วนบน → ล้าง', () => {
   const afterB = signIntake(base(), 'B', 't', 'นาย ข');
   const r = rejectIntake(afterB, 'A', 't2', 'นาย ก', 'ข้อมูลผิด');
   assert.equal(signaturesReset(r.approvals, false), false);
@@ -41,4 +41,17 @@ test('B1 (ข): ปฏิเสธอย่างเดียว ข้อมู
 });
 test('B1: ไม่มีใครเซ็น → ไม่มีอะไรให้ล้าง', () => {
   assert.equal(signaturesReset(base().approvals, true), false);
+});
+test('B1 (แบบ A): แก้วันที่ · เลขไมล์ · ชั่วโมงทำงาน · รายการตรวจ · รูป อย่างใดอย่างหนึ่ง = ข้อมูลถูกแก้', () => {
+  const b = { date: '01/11/2569', mileageKm: 100, engineHours: 50, checks: [{ item: 'x', has: true }], photos: [] };
+  assert.equal(intakeDataChanged(b, { ...b }), false);
+  assert.equal(intakeDataChanged(b, { ...b, date: '02/11/2569' }), true);
+  assert.equal(intakeDataChanged(b, { ...b, mileageKm: 101 }), true);
+  assert.equal(intakeDataChanged(b, { ...b, engineHours: 51 }), true);
+  assert.equal(intakeDataChanged(b, { ...b, checks: [{ item: 'x', has: false }] }), true);
+  assert.equal(intakeDataChanged(b, { ...b, photos: [{ id: 'p1' }] }), true);
+});
+test('B1: ชั่วโมงทำงาน undefined กับ null ถือว่าเท่ากัน (ไม่ล้างโดยไม่ได้แก้)', () => {
+  const b = { date: 'd', mileageKm: 1, checks: [], photos: [] };
+  assert.equal(intakeDataChanged(b, { ...b, engineHours: null }), false);
 });
