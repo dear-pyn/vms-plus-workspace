@@ -21,7 +21,11 @@ NICK.A=NICK.A||'Anu';
 const AV=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).avatar||{}}catch(e){return {}}})();
 const who=i=>i.who&&i.who.length?'<span class="qs-who">'+i.who.map(l=>'<span class="qs-av">'+(AV[l]?'<img src="'+esc(AV[l])+'" alt="" onerror="this.remove()">':'')+'<b>'+esc((NICK[l]||l)[0])+'</b></span><span>'+esc(NICK[l]||l)+'</span>').join(' ')+'</span>':'<span class="qs-noas">'+(i.flo?'การ์ดยังไม่มี assignee':'ยังไม่มีผู้รับ')+'</span>';
 const rnd=i=>i.dl&&DLN[i.dl]?'<span class="qs-pr p'+(+i.dl[1]-1)+'">'+DLN[i.dl]+'</span>':'';
-const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'">'+(i.ep?'<span class="qs-ep">Epic · '+esc(i.ep)+' <u>'+esc(i.epk)+'</u></span>':'')+'<div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+'</span>'+rnd(i)+(i.flo?phTag(i.flo):'')+rj(i)+'</div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'<span class="qs-nc">ยังไม่มีการ์ด</span>')+'</small>'+who(i)+''+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':'')+'</div>';
+const RCX=[['rc.2','2027-01-04','#3538CD','#EEF4FF'],['rc.3','2027-01-15','#067647','#ECFDF3'],['rc.4','2027-01-29','#B54708','#FFFAEB']];
+const rcOf=i=>{if(i.k==='done')return ['done'];if(i.k==='pending')return ['wait'];if(!i.due||i.dl==='D3'||i.dl==='D4'||i.dl==='W'||i.k==='back')return ['later'];const r=RCX.find(x=>i.due<=x[1]);return r?[r[0]]:['over']};
+const RCL={done:['เสร็จแล้ว · อยู่ใน main (rc.1)','#067647','#ECFDF3'],'rc.2':['rc.2 · 4 ม.ค.','#3538CD','#EEF4FF'],'rc.3':['rc.3 · 15 ม.ค.','#067647','#ECFDF3'],'rc.4':['rc.4 · 29 ม.ค.','#B54708','#FFFAEB'],over:['เกิน feature freeze 29 ม.ค. · ต้องย้ายวันหรือตัด','#B42318','#FEF3F2'],later:['ไม่เข้า 1.1.0 · รอบ 6 พ.ค. หรือหลังจากนั้น','#475467','#F2F4F7'],wait:['รอตัดสิน/รอ กฟภ. · ยังไม่เข้ารุ่นไหน','#667085','#F2F4F7']};
+const rcTag=i=>{const r=rcOf(i)[0],l=RCL[r];return r==='done'?'':'<span class="qs-ph2" style="background:'+l[2]+';color:'+l[1]+';border-color:'+l[1]+'55" title="'+esc(l[0])+'">→ '+esc(r==='over'?'เกิน freeze':r==='later'?'หลัง 1.1.0':r==='wait'?'รอตัดสิน':r)+'</span>'};
+const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'">'+(i.ep?'<span class="qs-ep">Epic · '+esc(i.ep)+' <u>'+esc(i.epk)+'</u></span>':'')+'<div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+'</span>'+rnd(i)+rcTag(i)+(i.flo?phTag(i.flo):'')+rj(i)+'</div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'<span class="qs-nc">ยังไม่มีการ์ด</span>')+'</small>'+who(i)+''+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':'')+'</div>';
 let cmode='w',cm=0,selDay='';
 const all=D.items;
 const RO={D1:1,D2:2,D3:3,D4:4},ro=i=>i.k==='pending'?9:(RO[i.dl]||5);
@@ -149,6 +153,17 @@ function reltl(){
  h+='</div></div>';
  h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">รายละเอียดแต่ละวัน</summary><div style="display:grid;gap:6px;margin-top:8px">'+E.map(e=>{const k=K[e[1]];return '<div style="border-left:5px solid '+k[2]+';background:'+k[3]+';border-radius:6px;padding:6px 10px;font-size:13px"><b>'+WD[pd(e[0]).getUTCDay()]+' '+fs(e[0])+' · '+k[0]+' '+esc(e[3])+'</b>'+(e[5]?' <span class="qs-ph2 ph-uat">'+esc(e[5])+'</span>':'')+(e[6]?' <span class="qs-pr p0">ต้องนัด/แจ้ง กฟภ.</span>':'')+'<div class="muted">'+esc(e[4])+'</div></div>'}).join('')+'</div></details>';
  return h}
+function rcmap(){
+ const L=all.concat(OTI),G={};L.forEach(i=>{const r=rcOf(i)[0];(G[r]=G[r]||[]).push(i)});
+ const order=['rc.2','rc.3','rc.4','over','later','wait','done'];
+ const nc=a=>a.filter(i=>i.k==='nocard').length;
+ let h='<div class="sec-head"><h2>อะไรอยู่ใน rc ไหน</h2><span class="muted">จัดตามวัน "เสร็จภายใน (ร่าง)" ของแต่ละการ์ด ถ้าเสร็จไม่เกินวันตัดของ rc ก็เข้า rc นั้น · ยังไม่ผ่านทีม dev</span></div>'
+ +'<p class="qs-note"><b>วิธีจัด:</b> การ์ดเข้า rc แรกที่วันตัดมาถึงหลังการ์ดเสร็จ · rc.2 4 ม.ค. · rc.3 15 ม.ค. · rc.4 29 ม.ค. (feature freeze) · rc.5 5 ก.พ. รับเฉพาะ fix ไม่มีฟีเจอร์ใหม่ · การ์ดที่ยังไม่มีใน FLO ต้องสร้างก่อนถึงจะเข้ารุ่นได้</p>'
+ +'<div class="qs-dl">';
+ order.forEach(r=>{const a=(G[r]||[]).slice().sort((x,y)=>(x.due||'9')<(y.due||'9')?-1:1),l=RCL[r];
+  h+='<div class="qs-dv" style="border-top:5px solid '+l[1]+'"><div class="qs-dvh"><b>'+esc(l[0])+'</b></div><div class="qs-dvp"><b style="color:'+l[1]+'">'+a.length+'</b><small>ใบ'+(nc(a)?' · ยังไม่เป็นการ์ด '+nc(a):'')+'</small></div>'
+  +(a.length?'<details'+(r==='over'||r==='rc.2'?' open':'')+'><summary style="cursor:pointer;font-size:13px">ดูรายการ</summary><ul style="max-height:320px;overflow:auto;margin:6px 0 0;padding-left:16px;display:grid;gap:3px;font-size:12.5px">'+a.map(i=>'<li>'+(i.due?'<b>'+fs(i.due)+'</b> ':'')+(i.flo?floA(i.flo):'<span class="qs-nc">ไม่มีการ์ด</span>')+' '+esc(i.title.length>60?i.title.slice(0,60)+'…':i.title)+'</li>').join('')+'</ul></details>':'')+'</div>'});
+ return h+'</div>'}
 function roadmap(){
  const open=all.concat(OTI).filter(i=>i.k!=='done'&&i.k!=='pending'&&i.dl);
  let h='<div class="sec-head"><h2>Road map: ขึ้น UAT → แก้ defect → Release</h2><span class="muted">วันที่ทั้งหมดเป็นร่างถอยหลังจากวันส่งมอบ ต้องยืนยันกับ กฟภ. · วันที่ใน milestone ใช้ชุดเดียวกับ "วันสำคัญที่ต้องปักหมุด"</span></div><div class="qs-rm">';
@@ -186,7 +201,7 @@ function calM(){
  return h+'</div>'}
 function render(){
  
- root.innerHTML=reltl()+flow()+other()+repair()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
+ root.innerHTML=reltl()+rcmap()+flow()+other()+repair()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
  +'<div class="qs-tg" role="group" aria-label="มุมมองปฏิทิน"><button type="button" data-cmode="w" aria-pressed="'+(cmode==='w')+'" class="'+(cmode==='w'?'on':'')+'">รายสัปดาห์</button><button type="button" data-cmode="m" aria-pressed="'+(cmode==='m')+'" class="'+(cmode==='m'?'on':'')+'">รายเดือน</button></div>'+(cmode==='w'?calW():calM())
  +'<p class="qs-note">ข้อมูลจาก FLO ณ '+fs(D.updated)+' · วันครบกำหนดทุกใบเป็นร่าง รอทีมยืนยัน · ส่งรอบ: P0 29 ม.ค. · P1 15 ก.พ. · P2 6 พ.ค.</p><p class="qs-note">ระบบประเมิน · Safety Inspection อยู่ในปฏิทินแล้ว: ตั้งวันตาม JO1 ในชีต timeline (UC-17 · UC-22) ซึ่งยังไม่ยืนยันกับ กฟภ. · กำลังทำ/รอทำ = รอบ P0 · ยังไม่เข้าบอร์ด = รอบ P2 · ป้าย ↩ = ชื่อการ์ดเกี่ยวกับตีกลับ/ปฏิเสธ/ยกเลิก</p>';
  }
