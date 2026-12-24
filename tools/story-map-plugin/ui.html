@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><style>
+body{margin:14px;font:13px/1.5 system-ui,sans-serif;color:#18233a}h1{margin:0 0 4px;font-size:17px}p{margin:4px 0}.m{color:#667085;font-size:12px}
+button{border:0;border-radius:7px;background:#224fa4;color:#fff;padding:8px 12px;font:inherit;cursor:pointer}button.s{background:#fff;color:#224fa4;border:1px solid #98A2B3;padding:3px 8px;font-size:12px}button:disabled{opacity:.5}
+input{font:inherit;font-size:12px;padding:3px 5px;border:1px solid #D0D5DD;border-radius:4px}.r{display:flex;gap:5px;align-items:center;margin:4px 0}.r input[data-k=name]{width:110px}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}td,th{border-bottom:1px solid #EAECF0;padding:3px 4px;text-align:right}th:first-child,td:first-child{text-align:left}.bad{color:#B42318;font-weight:700}.ok{color:#067647}
+hr{border:0;border-top:1px solid #dce3ee;margin:12px 0}
+</style></head><body>
+<h1>Story Map JO1</h1>
+<p class="m" id="meta"></p>
+<p><b>1) ตั้งค่าทีม</b></p>
+<div class="r">คน <input id="n" type="number" min="1" style="width:55px"> ทำงานจริง <input id="e" type="number" min="10" max="100" style="width:55px"> %</div>
+<p><b>2) แถว rc</b> <span class="m">(ชื่อ · เริ่ม · จบ · ไม่ใส่วัน = ไม่คิดความจุ)</span></p>
+<div id="rows"></div>
+<button class="s" id="add" type="button">＋ เพิ่มแถว</button>
+<hr>
+<p><b>3) วางแผนที่บนบอร์ด</b></p>
+<div class="r"><label><input type="checkbox" id="nolater"> ไม่วางแถว "ไม่เข้า 1.1.0" (ลดจำนวนโน้ต)</label></div>
+<button id="build" type="button">วางแผนที่ (โน้ต 1 ใบ = การ์ด 1 ใบ)</button>
+<p class="m">ใน FigJam: ลากโน้ตข้ามแถวเพื่อย้าย rc · แก้บรรทัด "MD: …" และ "👤 ชื่อ" · อยากตัดออกให้ลากไปแถว "ตัดออก" แล้วพิมพ์ "เหตุผลตัด: …"</p>
+<hr>
+<p><b>4) คำนวณ capacity</b></p>
+<button id="calc" type="button">คำนวณจากบอร์ดตอนนี้</button>
+<p id="st" role="status" class="m"></p><div id="out"></div>
+<script>
+let cfg;const $=i=>document.getElementById(i);
+const send=m=>parent.postMessage({pluginMessage:m},"*");
+function draw(){ $("n").value=cfg.n;$("e").value=cfg.e;
+ $("rows").innerHTML=cfg.rows.map((r,i)=>'<div class="r" data-i="'+i+'"><input data-k="name" value="'+r.name.replace(/"/g,"&quot;")+'"><input data-k="s" type="date" value="'+(r.s||"")+'"><input data-k="e" type="date" value="'+(r.e||"")+'"><button class="s" data-del="'+i+'" type="button">ลบ</button></div>').join("");}
+function read(){cfg.n=Number($("n").value)||12;cfg.e=Number($("e").value)||80;document.querySelectorAll("#rows .r").forEach(d=>{const r=cfg.rows[+d.dataset.i];d.querySelectorAll("input").forEach(x=>{r[x.dataset.k]=x.dataset.k==="name"?(x.value.trim()||r.name):x.value})});return cfg}
+$("add").onclick=()=>{read();cfg.rows.push({id:"x"+Date.now().toString(36),name:"แถวใหม่",s:"",e:""});draw();send({type:"save",cfg})};
+$("rows").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;read();cfg.rows.splice(+b.dataset.del,1);if(!cfg.rows.length)cfg.rows.push({id:"x1",name:"แถวใหม่",s:"",e:""});draw();send({type:"save",cfg})};
+$("build").onclick=()=>{$("st").textContent="กำลังวางโน้ต…";send({type:"build",cfg:read(),noLater:$("nolater").checked})};
+$("calc").onclick=()=>{$("st").textContent="กำลังคำนวณ…";send({type:"calc",cfg:read()})};
+onmessage=({data})=>{const m=data.pluginMessage;if(!m)return;
+ if(m.type==="cfg"){cfg=m.cfg;draw();$("meta").textContent="ข้อมูลการ์ดจาก Hub ณ "+m.exported+" · "+m.count+" ใบ";}
+ if(m.type==="built")$("st").textContent="วางแล้ว "+m.count+" ใบ";
+ if(m.type==="error")$("st").textContent="ผิดพลาด: "+m.message;
+ if(m.type==="calc"){const o=m.out;$("st").textContent="คำนวณแล้ว (ทำได้ "+o.perDay+" MD/วัน) · สรุปถูกวางบนบอร์ดด้วย";
+  let h='<table><tr><th>แถว</th><th>ใบ</th><th>MD</th><th>ความจุ</th><th>ผล</th></tr>'+o.rows.map(r=>'<tr><td>'+r.name+'</td><td>'+r.n+'</td><td>'+r.md+'</td><td>'+(r.cap==null?"–":r.cap)+'</td><td class="'+(r.over?"bad":"ok")+'">'+(r.cap==null?"":r.over?"ล้น "+r.short+" MD ≈ "+r.days+" วัน":"ทัน")+'</td></tr>').join("")+'</table>';
+  h+=o.lines.map(l=>'<p class="'+(l.ok?"ok":"bad")+'">'+l.label+' → เสร็จ '+l.fin+(l.ok?" ✓":" ✗ เลย "+l.late+" วันทำการ")+'</p>').join("");
+  if(o.unestTotal)h+='<p class="bad">⚠ ยังไม่ประเมิน MD '+o.unestTotal+' ใบ (นับเป็น 0)</p>';
+  if(o.cutNoReason.length)h+='<p class="bad">⚠ แถว "ตัดออก" มี '+o.cutNoReason.length+' ใบที่ยังไม่มีเหตุผล</p>';
+  $("out").innerHTML=h}};
+send({type:"init"});
+</script></body></html>

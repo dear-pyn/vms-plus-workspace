@@ -29,6 +29,7 @@ import { BATTERY, PERSON_SEARCH_PLACEHOLDER, checkIntakeDate, giverOptions, inta
 import { resolveChecks, type ChecklistSnapshot } from "./checklist-template";
 import { Alert } from "@ui/Alert";
 import { GIVER_INFO } from "../shared/messages";
+import { IntakeSheetButton, type SheetVehicle } from "./IntakeSheet";
 
 export interface IntakeDraft {
   /** วันที่ตรวจรับยานพาหนะ วว/ดด/ปปปป (พ.ศ.) — v2 feedback ลูกค้า 20 พ.ย. 2569 */
@@ -44,8 +45,10 @@ export interface IntakeDraft {
 }
 
 export function StepIntake({
-  intake, snapshot, staff, readOnly, onBack, onSave, onSendSign, defaultDeliverer, defaultDate, vehicleAgency,
+  intake, snapshot, staff, readOnly, onBack, onSave, onSendSign, defaultDeliverer, defaultDate, vehicleAgency, sheetVehicle,
 }: {
+  /** MTD-1271: ข้อมูลยานพาหนะ/PO สำหรับใบรับมอบ (PDF) — ไม่ส่ง = ไม่แสดงปุ่มพิมพ์ */
+  sheetVehicle?: SheetVehicle;
   /** A6: รายการตรวจรับที่คัดลอกจากแม่แบบตอนเปิดขั้น 2 ครั้งแรก — ไม่มี = งานเก่า ใช้ 13 ข้อมาตรฐาน */
   snapshot?: ChecklistSnapshot;
   /** หน่วยงานดูทะเบียนของยานพาหนะ (สังกัด) — กรองรายชื่อผู้ส่งมอบ (D1 · กฟภ. 18 ธ.ค. 2569) */
@@ -137,7 +140,11 @@ export function StepIntake({
   return (
     <div ref={formRef} className="contents">
       <section className="flex flex-col gap-4">
-        <SectionHeader title="ข้อมูลการรับยานพาหนะเข้าอู่" />
+        <SectionHeader title="ข้อมูลการรับยานพาหนะเข้าอู่" actions={sheetVehicle && (
+          /* MTD-1271 (เจ้าของงาน 24/12/2569): ปุ่มพิมพ์ใบรับมอบอยู่มุมขวาบนของขั้น 2 */
+          <IntakeSheetButton vehicle={sheetVehicle} intake={intake} staff={staff} disabled={!readOnly && !signedBoth}
+            data={{ date: shown.date, mileage: shown.mileage, hours: shown.hours, checks: shown.checks, photoCount: shown.photos.length, delivererId: shown.delivererId, receiverId: shown.receiverId }} />
+        )} />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <TextField
             label="เลขไมล์ปัจจุบัน (กม.)"

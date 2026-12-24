@@ -12,4 +12,10 @@ writeFileSync(`${journeyPath}/code.js`, [
   `const NOTIFICATIONS = ${JSON.stringify(notifications)};`,
   readFileSync(`${journeyPath}/source.js`, "utf8"),
 ].join("\n"));
+const smPath = "tools/story-map-plugin";
+writeFileSync(`${smPath}/code.js`, [
+  "// GENERATED: npm run plugins:build; edit source.js, or run docs/overhaul-quest/export_storymap.cjs to refresh data.json.",
+  `const DATA = ${readFileSync(`${smPath}/data.json`, "utf8")};`,
+  readFileSync(`${smPath}/source.js`, "utf8"),
+].join("\n"));
 console.log("Built all plugins from shared rules and component mapping");

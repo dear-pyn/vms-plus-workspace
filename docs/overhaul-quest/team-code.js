@@ -1,6 +1,15 @@
 /* มุมมองทีม: เส้นทาง E2E + วันสำคัญ + ปฏิทิน · สร้างโดย build_team.py */
 (()=>{
 const D=window.OV_QUEST,root=document.getElementById('tq-root');
+/* แสดงเฉพาะเมนู "Overhaul · มุมมองทีม" ก่อน · เปิดทุกเมนู: ใส่ ?all=1 ท้าย URL */
+(()=>{try{if(/[?&]all=1/.test(location.search))return;
+  const nav=document.querySelector('nav.tabs');if(!nav)return;
+  const hide=()=>{nav.querySelectorAll('a[data-tab]').forEach(a=>{if(a.dataset.tab!=='team')a.style.display='none'})};
+  hide();
+  if(location.hash!=='#team'){location.hash='#team'}
+  window.addEventListener('hashchange',()=>{if(location.hash!=='#team')location.hash='#team'});
+}catch(e){}})();
+
 if(!D||!root)return;
 const NICK=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).nick||{}}catch(e){return window.OV_NICK||{}}})();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,24 +228,135 @@ function rcmap(){
   h+='<div class="qs-dv" style="border-top:5px solid '+l[1]+'"><div class="qs-dvh"><b>'+esc(l[0])+'</b></div><div class="qs-dvp"><b style="color:'+l[1]+'">'+a.length+'</b><small>ใบ'+(nc(a)?' · ยังไม่เป็นการ์ด '+nc(a):'')+'</small></div>'
   +(a.length?'<details'+(r==='over'||r==='rc.2'?' open':'')+'><summary style="cursor:pointer;font-size:13px">ดูรายการ</summary><ul style="max-height:320px;overflow:auto;margin:6px 0 0;padding-left:16px;display:grid;gap:3px;font-size:12.5px">'+a.map(i=>'<li>'+(i.due?'<b>'+fs(i.due)+'</b> ':'')+(i.flo?floA(i.flo):'<span class="qs-nc">ไม่มีการ์ด</span>')+' '+esc(i.title.length>60?i.title.slice(0,60)+'…':i.title)+'</li>').join('')+'</ul></details>':'')+'</div>'});
  return h+'</div>'}
-function storymap(){
- const G=__GAP__.filter(o=>!(o[0].startsWith('OH')&&o[5])),DC=[['OH','Overhaul (การ์ดใน FLO + ข้อที่ขาด)'],['MT','บำรุงรักษาตามวาระ (รวม ปจ.2)'],['SF','Safety ปจ.2 / ระบบประเมิน (การ์ดใน FLO)'],['RP','งานซ่อม'],['TECH','ระบบกลาง']],JOA=[];
- const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';if(o[0].startsWith('JO')&&e<='2027-01-15')return 'rc.3';return e<='2027-01-15'?'rc.2':e<='2027-01-29'?'rc.3':e<='2027-02-15'?'over':'later'};
- const RW=[['rc.2','rc.2<br><small>ส่ง 15 ม.ค.</small>','#DDE3FF','#3538CD'],['rc.3','rc.3<br><small>freeze 29 ม.ค.</small>','#D1FADF','#067647'],['over','เกิน freeze<br><small>ส่งไม่ทัน 15 ก.พ. ถ้าไม่เลื่อน</small>','#FEE4E2','#B42318'],['later','ไม่เข้า 1.1.0<br><small>P2 / ไม่มีวัน</small>','#EEE','#667085']];
- const col=o=>{if(o[6]==='done')return ['#D1FADF','เสร็จ'];if(!o[5])return ['#fff','ยังไม่มีการ์ด'];if(/Ready|Testing/i.test(o[6]))return ['#FEF0C7','รอเทส'];if(o[6]==='in_progress')return ['#FFF6D6','กำลังทำ'];return ['#F2F4F7','ยังไม่เริ่ม']};
- const T={};DC.forEach(d=>{T[d[0]]={};RW.forEach(r=>T[d[0]][r[0]]=[])});
- G.forEach(o=>{const a=o[0].split('-')[0],d=a==='SI'?'MT':a;if(T[d])T[d][rcg(o)].push(o);else if(a==='JO')JOA.push(o)});
- const SM2={doing:'in_progress',deploy:'Ready to test',todo:'todo',proto:'todo',nocard:'',back:'todo',pending:'todo'},TR={D1:'P0',D2:'P1',D3:'P2',D4:'P2',W:'–'};
- const conv=i=>[i.flo?'':i.id,TR[i.dl]||'–',i.due||null,null,i.title,i.flo||'',SM2[i.k]||'todo'];
- const addE=(a,d)=>a.filter(i=>i.k!=='done'&&i.src!=='gap').forEach(i=>{const r=rcOf(i)[0],rr=r==='wait'?'later':r;if(T[d][rr])T[d][rr].push(conv(i))});
- addE(all,'OH');addE(OTI,'SF');
- const note=o=>{const c=col(o);return '<div class="sm-n" style="background:'+c[0]+(o[5]?'':';border:1.5px dashed #98A2B3')+'"><b>'+(o[5]?floA(o[5]):'<span class="sm-nc">ไม่มีการ์ด</span>')+' <span class="mono">'+esc(o[0])+'</span></b><span>'+esc(o[4].length>70?o[4].slice(0,70)+'…':o[4])+'</span><small>'+(o[2]?fs(o[2])+' · ':'')+o[1]+' · '+(o[3]==null?'ยังไม่ประเมิน MD':o[3]+' MD')+' · '+c[1]+'</small></div>'};
- let h='<div class="sec-head"><h2>Story Map JO1 · ดูง่าย</h2><span class="muted">คอลัมน์ = งาน · แถว = รุ่น (rc) ที่การ์ดควรเข้า · สีโน้ต = สถานะการ์ด</span></div>'
- +'<style>.sm{overflow:auto;border:1px solid #EAECF0;border-radius:12px;background:#fff}.sm table{border-collapse:separate;border-spacing:8px;min-width:1500px;width:100%}.sm th.ch{background:#DBEAFE;border-radius:6px;padding:8px;font-size:13px;text-align:center;position:sticky;top:0}.sm th.rh{width:140px;min-width:140px;border-radius:8px;text-align:center;font-size:13px;vertical-align:middle;padding:8px}.sm td{vertical-align:top;width:25%}.sm-n{display:grid;gap:3px;padding:8px 9px;border-radius:4px;box-shadow:0 1px 3px rgba(16,24,40,.18);margin-bottom:6px;font-size:11.5px;line-height:1.3}.sm-n b{font-size:11px}.sm-n small{color:#667085;font-size:10.5px}.sm-nc{color:#B42318}.sm-b{height:6px}</style>'
- +'<p class="qs-note"><b>สีโน้ต:</b> เขียว = เสร็จ · เหลือง = รอเทส/กำลังทำ · เทา = ยังไม่เริ่ม · ขาวขอบประ = <b>ยังไม่มีการ์ดใน FLO</b> · ตัวเลขใต้ชื่อคอลัมน์ = จำนวนใบ / MD</p>'
- +'<div class="sm"><table><thead><tr><th></th>'+DC.map(d=>{const a=RW.reduce((x,r)=>x.concat(T[d[0]][r[0]]),[]);return '<th class="ch">'+esc(d[1])+'<br><small>'+a.length+' ใบ / '+Math.round(a.reduce((x,o)=>x+o[3],0))+' MD</small></th>'}).join('')+'</tr></thead><tbody>'
- +RW.map(r=>{const j=JOA.filter(o=>rcg(o)===r[0]);return '<tr><th class="rh" style="background:'+r[2]+';color:'+r[3]+'">'+r[1]+(j.length?'<br><small style="font-weight:400">+ เอกสาร/ทดสอบ '+j.length+' ใบ / '+Math.round(j.reduce((x,o)=>x+o[3],0))+' MD</small>':'')+'</th>'+DC.map(d=>{const a=T[d[0]][r[0]].slice().sort((x,y)=>(x[2]||'9')<(y[2]||'9')?-1:1);return '<td style="border-top:3px solid '+r[3]+'">'+(a.length?a.map(note).join(''):'<span class="muted">–</span>')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="qs-note">เอกสาร · ทดสอบ · ส่งมอบ JO1 (โน้ตข้อความจาก JO ที่ยังไม่มีการ์ด '+JOA.length+' ใบ) ไม่ได้วางเป็นโน้ตในแผนที่นี้ ดูตัวเลขที่หัวแถว และรายการในตารางด้านล่าง</p>';
- return h}
+let smNewOpen='',smCutOpen='',PLAN={},smCan=true,smDb=null,smMsg='';
+const SMW={'rc.2':['2027-01-04','2027-01-15'],'rc.3':['2027-01-18','2027-01-29']};
+const smWd=(a,b)=>{let n=0;for(let s=a;s<=b;s=add(s,1))if(!isOff(s))n++;return n};
+const endAfter=(st,days)=>{let s=st,n=0;const need=Math.max(1,Math.ceil(days));for(;;s=add(s,1)){if(!isOff(s)&&++n>=need)return s}};
+const SMCLOSE={'RP-02':['MTD-1255'],'RP-33':['MTD-565'],'TECH-01':['MTD-869','MTD-1251'],'TECH-05':['MTD-1137'],'TECH-10':['MTD-1250'],'TECH-12':['MTD-443'],'TECH-13':['MTD-707'],'OH-34':['MTD-1271']};
+const SMPAL=[['#DDE3FF','#3538CD'],['#D1FADF','#067647'],['#FEE4E2','#B42318'],['#FEF0C7','#B54708'],['#E0F2FE','#026AA2'],['#FCE7F6','#C11574']];
+const SMDEF=[{id:'rc.2',name:'rc.2',s:'2027-01-04',e:'2027-01-15'},{id:'rc.3',name:'rc.3',s:'2027-01-18',e:'2027-01-29'},{id:'over',name:'เกิน freeze',s:'',e:''}];
+const smRaw=()=>{const c=PLAN._cfg||{};return Array.isArray(c.rcs)&&c.rcs.length?c.rcs:SMDEF};
+const smRows=()=>smRaw().map((r,i)=>Object.assign({},r,{c:SMPAL[i%SMPAL.length]})).concat([{id:'later',name:'ไม่เข้า 1.1.0',s:'',e:'',c:['#EEE','#667085'],fixed:1}]);
+const SMDC=[['OH','Overhaul (การ์ดใน FLO + ข้อที่ขาด)'],['MT','บำรุงรักษาตามวาระ (รวม ปจ.2)'],['SF','Safety ปจ.2 / ระบบประเมิน (การ์ดใน FLO)'],['RP','งานซ่อม'],['TECH','ระบบกลาง']];
+const smSk=k=>String(k).replace(/[^A-Za-z0-9_-]/g,'_');
+const smCfg=()=>{const c=PLAN._cfg||{};return {n:c.n>0?c.n:12,e:c.e>0?c.e:80}};
+const smMd=x=>typeof x==='number'&&isFinite(x)?x:0;
+function smBuild(){
+  const G=__GAP__.filter(o=>!(o[0].startsWith('OH')&&o[5]));
+  const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';if(o[0].startsWith('JO')&&e<='2027-01-15')return 'rc.3';return e<='2027-01-15'?'rc.2':e<='2027-01-29'?'rc.3':e<='2027-02-15'?'over':'later'};
+  const items=[],JOA=[];
+  G.forEach(o=>{const a=o[0].split('-')[0],d=a==='SI'?'MT':a;if(SMDC.some(x=>x[0]===d))items.push({key:o[0]||o[5],dom:d,o:o,rc0:rcg(o)});else if(a==='JO')JOA.push({key:o[0],o:o,rc0:rcg(o)})});
+  const SM2={doing:'in_progress',deploy:'Ready to test',todo:'todo',proto:'todo',nocard:'',back:'todo',pending:'todo'},TR={D1:'P0',D2:'P1',D3:'P2',D4:'P2',W:'–'};
+  const conv=i=>[i.flo?'':i.id,TR[i.dl]||'–',i.due||null,null,i.title,i.flo||'',SM2[i.k]||'todo'];
+  const addE=(a,d)=>a.filter(i=>i.k!=='done'&&i.src!=='gap').forEach(i=>{const r=rcOf(i)[0],rr=r==='wait'?'later':r;{const o=conv(i);items.push({key:o[0]||o[5],dom:d,o:o,rc0:rr})}});
+  addE(all,'OH');addE(OTI,'SF');
+  return {items:items,JOA:JOA};
+}
+window.__smExport=()=>({items:smBuild().items.map(x=>({key:x.key,dom:x.dom,code:x.o[0],tier:x.o[1],due:x.o[2],md:x.o[3],title:x.o[4],flo:x.o[5],st:x.o[6],rc0:x.rc0})),dom:SMDC,def:SMDEF,nick:NICK});
+function smEff(x,ids){const p=PLAN[x.key]||{},o=x.o,flo=p.flo||o[5],ok=r=>r&&(ids||[]).indexOf(r)>=0;return {rc:ok(p.rc)?p.rc:ok(x.rc0)?x.rc0:'later',md:p.md!=null?p.md:o[3],who:p.who||'',cut:p.cut||'',flo:flo,linked:!!(p.flo&&!o[5]),mv:ok(p.rc)&&p.rc!==x.rc0}}
+function smHtml(){
+  const B=smBuild(),cf=smCfg(),perDay=cf.n*cf.e/100,RW=smRows(),ids=RW.map(r=>r.id);
+  const stOf=(o,flo)=>!flo?['ยังไม่มีการ์ด','#fff','#B42318']:o[6]==='done'?['Done','#D1FADF','#067647']:/Ready|Testing/i.test(o[6])?['Testing','#D1E9FF','#175CD3']:o[6]==='in_progress'?['In progress','#FEF0C7','#B54708']:['To do','#F2F4F7','#475467'];
+  const bg=(o,flo)=>!flo?'#fff':o[6]==='done'?'#D1FADF':/Ready|Testing/i.test(o[6])?'#E8F3FF':o[6]==='in_progress'?'#FFF6D6':'#F2F4F7';
+  let E=B.items.map(x=>Object.assign({x:x},smEff(x,ids)));const CUT=E.filter(e=>e.cut);E=E.filter(e=>!e.cut);const J=B.JOA.map(x=>Object.assign({x:x},smEff(x,ids)));
+  const inRc=r=>E.filter(e=>e.rc===r),sum=a=>a.reduce((s,e)=>s+smMd(e.md),0),unest=a=>a.filter(e=>e.md==null).length;
+  const jsum=r=>J.filter(e=>e.rc===r).reduce((s,e)=>s+smMd(e.md),0),tot=r=>sum(inRc(r))+jsum(r);
+  const nick=l=>NICK[l]||l,whoKeys=Object.keys(NICK);
+  const dated=r=>r.s&&r.e&&r.e>=r.s,wd=r=>dated(r)?smWd(r.s,r.e):0,cap=r=>dated(r)?wd(r)*perDay:null;
+  const st=(m,c)=>m<=c?['ok','#067647']:m<=c*1.15?['tight','#B54708']:['over','#B42318'];
+  const days=m=>Math.ceil(m/perDay),lab=r=>r.name+(dated(r)?' ('+fs(r.s)+'–'+fs(r.e)+')':'');
+  const D0=RW.filter(dated).map(r=>r.s).sort()[0]||'2027-01-04',fin=m=>m>0?endAfter(D0,m/perDay):D0;
+  const sline=r=>{const m=tot(r.id),c=cap(r),s=st(m,c);return '<tr><th scope="row" style="text-align:left">'+esc(lab(r))+' อย่างเดียว</th><td class="n"><b>'+Math.round(m)+'</b> MD</td><td class="n">'+Math.round(c)+' MD</td><td class="n">'+days(m)+' วันทำการ</td><td class="n">'+(m>0?fs(fin(m)):'–')+'</td><td>'+(s[0]==='ok'?'<span style="color:#067647">✓ ทัน (เหลือ '+Math.round(c-m)+' MD)</span>':'<b style="color:'+s[1]+'">✗ ล้น '+Math.round(m-c)+' MD ≈ ต้องเพิ่ม '+Math.ceil((m-c)/perDay)+' วันทำการ</b>')+'</td></tr>'};
+  const cum=(l,m,dl,dn)=>{const f=fin(m),ok=f<=dl;return '<tr><th scope="row" style="text-align:left">'+esc(l)+'</th><td class="n"><b>'+Math.round(m)+'</b> MD</td><td class="n">–</td><td class="n">'+days(m)+' วันทำการ</td><td class="n">'+fs(f)+'</td><td>'+(ok?'<span style="color:#067647">✓ ทันก่อน '+esc(dn)+'</span>':'<b style="color:#B42318">✗ เลย '+esc(dn)+' ไป '+smWd(add(dl,1),f)+' วันทำการ</b>')+'</td></tr>'};
+  const DR=RW.filter(r=>dated(r)&&!r.fixed),NR=RW.filter(r=>!dated(r)&&!r.fixed);
+  let run=0,rows='';DR.forEach((r,i)=>{rows+=sline(r);run+=tot(r.id);if(i>0)rows+=cum('รวมถึง '+r.name,run,r.e,r.name+' '+fs(r.e))});
+  const nm=NR.reduce((s,r)=>s+tot(r.id),0);if(NR.length&&nm)rows+=cum('รวมแถวที่ไม่มีวันที่ ('+NR.map(r=>r.name).join(', ')+') ด้วย',run+nm,'2027-02-05','code freeze 5 ก.พ.');
+  const unAll=unest(E.filter(e=>e.rc!=='later'));
+  const pr=whoKeys.filter(k=>E.some(e=>e.who===k)||J.some(e=>e.who===k)),EJ=E.concat(J),per=(k,r)=>EJ.filter(e=>e.who===k&&e.rc===r).reduce((s,e)=>s+smMd(e.md),0),unas=r=>EJ.filter(e=>!e.who&&e.rc===r).reduce((s,e)=>s+smMd(e.md),0);
+  const PR=RW.filter(r=>!r.fixed);
+  const ptab=pr.length?'<table class="qs-tb" style="margin-top:8px"><thead><tr><th scope="col" style="text-align:left">ใคร (MD ต่อคน)</th>'+PR.map(r=>'<th scope="col">'+esc(r.name)+(dated(r)?' (ความจุ '+Math.round(wd(r)*cf.e/10)/10+')':'')+'</th>').join('')+'</tr></thead><tbody>'+pr.map(k=>'<tr><th scope="row" style="text-align:left">'+esc(nick(k))+'</th>'+PR.map(r=>{const m=per(k,r.id),c=dated(r)?wd(r)*cf.e/100:null,bad=c!=null&&m>c;return '<td class="n"'+(bad?' style="color:#B42318;font-weight:700"':'')+'>'+(m?Math.round(m*10)/10+(bad?' ⚠ ล้น':''):'–')+'</td>'}).join('')+'</tr>').join('')+'<tr><th scope="row" style="text-align:left">ยังไม่มอบหมาย</th>'+PR.map(r=>'<td class="n">'+(unas(r.id)?Math.round(unas(r.id)*10)/10:'–')+'</td>').join('')+'</tr></tbody></table>':'<p class="qs-note">ยังไม่มีใครถูกมอบหมาย — เลือกชื่อในโน้ตแล้วจะเห็นภาระรายคนตรงนี้</p>';
+  const rowEd='<details class="qs-note" style="background:#fff;border:1px solid #EAECF0;border-radius:10px;padding:8px 12px"><summary style="cursor:pointer;font-weight:600">⚙ จัดแถว rc เอง (ชื่อ · วันเริ่ม · วันจบ · เพิ่ม/ลบ)</summary><div style="display:grid;gap:6px;margin-top:8px">'
+   +RW.filter(r=>!r.fixed).map((r,i)=>'<div class="sm-re" data-i="'+i+'"><input data-r="name" value="'+esc(r.name)+'" aria-label="ชื่อแถว"> <label>เริ่ม <input type="date" data-r="s" value="'+esc(r.s||'')+'"></label> <label>จบ <input type="date" data-r="e" value="'+esc(r.e||'')+'"></label> <span class="muted">'+(dated(r)?smWd(r.s,r.e)+' วันทำการ · ความจุ '+Math.round(cap(r))+' MD':'ไม่ใส่วัน = ไม่คิดความจุ')+'</span> <button type="button" class="sm-bt" data-sm="rdel">ลบแถว</button></div>').join('')
+   +'</div><p style="margin-top:8px"><button type="button" class="sm-bt" data-sm="radd">＋ เพิ่มแถว</button> <button type="button" class="sm-bt" data-sm="rreset">คืนค่าเริ่มต้น (rc.2 / rc.3 / เกิน freeze)</button> <span class="muted">ลบแถว → โน้ตในแถวนั้นกลับไปแถวตามแผนเดิม หรือ "ไม่เข้า 1.1.0" · แถว "ไม่เข้า 1.1.0" ลบไม่ได้</span></p></details>';
+  let h='<div class="sec-head"><h2>Story Map JO1 · ดูง่าย (ให้ dev ประเมินเอง)</h2><span class="muted">ใส่ MD · ลากโน้ตข้ามแถว (หรือเลือกจากเมนู) · เลือกคนทำ · ผูกการ์ด FLO · กำหนดแถว rc เอง</span></div>'
+  +'<style>.sm{overflow:auto;border:1px solid #EAECF0;border-radius:12px;background:#fff}.sm table{border-collapse:separate;border-spacing:8px;min-width:1500px;width:100%}.sm th.ch{background:#DBEAFE;border-radius:6px;padding:8px;font-size:13px;text-align:center;position:sticky;top:0}.sm th.rh{width:150px;min-width:150px;border-radius:8px;text-align:center;font-size:13px;vertical-align:top;padding:8px;position:sticky;left:0}.sm td{vertical-align:top;width:20%}.sm td.dz.hov{outline:2px dashed #3538CD;outline-offset:-2px}.sm-n{display:grid;gap:3px;padding:8px 9px;border-radius:4px;box-shadow:0 1px 3px rgba(16,24,40,.18);margin-bottom:6px;font-size:11.5px;line-height:1.3;cursor:grab}.sm-n b{font-size:11px}.sm-n small{color:#667085;font-size:10.5px}.sm-nc{color:#B42318}.sm-ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.sm-ctl input,.sm-ctl select,.sm-lk input,.sm-re input{font:inherit;font-size:11px;padding:2px 3px;border:1px solid #D0D5DD;border-radius:4px;background:#fff;max-width:100%}.sm-ctl input[data-f=md]{width:54px}.sm-ctl input.un{border-color:#F79009;background:#FFFAEB}.sm-lk{font-size:10.5px;color:#475467;display:flex;gap:4px;flex-wrap:wrap;align-items:center}.sm-lk button,.sm-bt{font:inherit;font-size:10.5px;padding:1px 6px;border:1px solid #98A2B3;border-radius:4px;background:#fff;cursor:pointer}.sm-bar{height:7px;border-radius:4px;background:#EAECF0;margin:4px 0 2px;overflow:hidden}.sm-bar i{display:block;height:100%}.sm-cf input{width:52px;font:inherit;padding:2px 4px;border:1px solid #D0D5DD;border-radius:4px}.sm-sp{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}.sm-hd{display:flex;justify-content:space-between;gap:4px;align-items:flex-start}.sm-x{font:inherit;font-size:11px;line-height:1;padding:2px 5px;border:1px solid #D0D5DD;border-radius:4px;background:#fff;color:#B42318;cursor:pointer}.sm-x:hover{background:#FEE4E2}.sm-cutf{display:grid;gap:4px;padding:6px;background:#FEF3F2;border:1px solid #FDA29B;border-radius:6px}.sm-cutf input{font:inherit;font-size:11px;padding:3px 4px;border:1px solid #D0D5DD;border-radius:4px}.sm-bt:disabled{opacity:.45;cursor:not-allowed}.sm-re{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sm-re input[data-r=name]{width:150px}</style>'
+  +'<div class="qs-note sm-cf"><b>ตั้งค่าทีม:</b> คนที่ลงมือได้ <input type="number" min="1" data-cfg="n" value="'+cf.n+'"> คน · ใช้เวลาทำงานจริง <input type="number" min="10" max="100" data-cfg="e" value="'+cf.e+'"> % (ที่เหลือคือประชุม/รีวิว/แก้ defect) → ทำได้ <b>'+Math.round(perDay*10)/10+' MD ต่อวันทำการ</b> · ค่าตั้งต้น Dev 8 + QA 2 + BA 2 (ไม่นับ PM) · '+(smMsg?'<b style="color:#B54708">'+esc(smMsg)+'</b>':'<span class="muted">บันทึกแล้วทุกคนเห็นค่าเดียวกัน</span>')+'</div>'+rowEd
+  +'<div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">ขอบเขต</th><th scope="col">งานรวม</th><th scope="col">ความจุ</th><th scope="col">ต้องใช้</th><th scope="col">เสร็จ (ถ้าเริ่ม '+fs(D0)+')</th><th scope="col">ผล</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +(unAll?'<p class="qs-note" style="color:#B54708"><b>⚠ ยังไม่ประเมิน MD '+unAll+' ใบ</b> (ช่องสีส้ม) — ตัวเลขด้านบนจึง<b>ต่ำกว่าความจริง</b> นับเป็น 0 MD ไปก่อน</p>':'')
+  +'<p class="qs-note"><b>ภาระรายคน</b> (เฉพาะใบที่เลือกคนแล้ว · ความจุต่อคน = วันทำการ × '+cf.e+'%)</p>'+ptab
+  +'<p class="qs-note"><b>สถานะการ์ด (ป้ายมุมขวาบนของโน้ต):</b> <span class="sm-sp" style="background:#F2F4F7;color:#475467">To do</span> <span class="sm-sp" style="background:#FEF0C7;color:#B54708">In progress</span> <span class="sm-sp" style="background:#D1E9FF;color:#175CD3">Testing</span> <span class="sm-sp" style="background:#D1FADF;color:#067647">Done</span> <span class="sm-sp" style="background:#fff;color:#B42318">ยังไม่มีการ์ด</span> · ขอบประ = ยังไม่มีการ์ดใน FLO · 🔗 = ทีมผูกการ์ดเอง · ↔ = ย้ายจากแผนเดิม · MD ของ "เอกสาร/ทดสอบ" (JO) นับรวมในความจุแต่ยังแก้ในช่องนี้ไม่ได้</p>';
+  const note=e=>{const o=e.x.o,sp=stOf(o,e.flo),opt=(v,l,s)=>'<option value="'+esc(v)+'"'+(s===v?' selected':'')+'>'+esc(l)+'</option>';
+    const cl=!e.flo&&SMCLOSE[o[0]];
+    return '<div class="sm-n" draggable="true" data-k="'+esc(e.x.key)+'" style="background:'+bg(o,e.flo)+(e.flo?'':';border:1.5px dashed #98A2B3')+'"><div class="sm-hd"><b>'+(e.flo?floA(e.flo):'<span class="sm-nc">ไม่มีการ์ด</span>')+' <span class="mono">'+esc(o[0])+'</span>'+(e.linked?' <span title="ทีมผูกการ์ดนี้เอง">🔗</span>':'')+(e.mv?' <span title="ย้ายจากแผนเดิม">↔</span>':'')+'</b><span><span class="sm-sp" style="background:'+sp[1]+';color:'+sp[2]+';border-color:'+sp[2]+'66">'+sp[0]+'</span> <button type="button" class="sm-x" data-sm="cut" title="ตัดออกจากแผน (ต้องใส่เหตุผล)" aria-label="ตัดออกจากแผน">✕</button></span></div><span>'+esc(o[4].length>70?o[4].slice(0,70)+'…':o[4])+'</span><small>'+(o[2]?'กำหนด '+fs(o[2])+' · ':'')+o[1]+'</small>'
+    +'<div class="sm-ctl"><label>MD <input type="number" min="0" step="0.5" data-f="md" class="'+(e.md==null?'un':'')+'" placeholder="?" value="'+(e.md==null?'':e.md)+'"></label>'
+    +'<select data-f="rc" aria-label="ย้ายไปแถว">'+RW.map(r=>opt(r.id,r.name,e.rc)).join('')+'<option value="__new__">＋ สร้างตัวเลือกใหม่…</option></select>'
+    +'<select data-f="who" aria-label="ผู้รับผิดชอบ">'+opt('','ใครทำ?',e.who)+whoKeys.map(k=>opt(k,nick(k),e.who)).join('')+'</select></div>'
+    +(smNewOpen===e.x.key?'<div class="sm-cutf" style="background:#EEF4FF;border-color:#A4BCFD"><b>ตั้งชื่อตัวเลือกใหม่ (แถวใหม่ในแผนที่)</b><input data-newrc placeholder="เช่น ไม่ทัน rc.2 / รอ กฟภ. / ทำ rc.4" maxlength="40"><div><button type="button" class="sm-bt" data-sm="newok" disabled>สร้างและย้ายโน้ตนี้ไป</button> <button type="button" class="sm-bt" data-sm="newno">ยกเลิก</button></div></div>':'')+(smCutOpen===e.x.key?'<div class="sm-cutf"><b>ตัดออกจากแผน เพราะอะไร?</b><input data-cutin placeholder="เหตุผล เช่น รอ กฟภ. ตัดสิน / ไม่ใช่ขอบเขต JO1" maxlength="300"><div><button type="button" class="sm-bt" data-sm="cutok" disabled>ยืนยันตัดออก</button> <button type="button" class="sm-bt" data-sm="cutno">ยกเลิก</button></div></div>':'')+(e.flo?(e.linked?'<div class="sm-lk"><button type="button" data-sm="unlink">เลิกผูก</button></div>':''):'<div class="sm-lk">'+(cl?'ใกล้เคียง: '+cl.map(k=>floA(k)+' <button type="button" data-sm="link" data-v="'+k+'">ใช้ใบนี้</button>').join(' ')+' · ':'')+'ผูกเอง <input data-f="flo" placeholder="MTD-…" size="8"></div>')+'</div>'};
+  const SK=['To do','In progress','Testing','Done','ยังไม่มีการ์ด'];
+  h+='<div class="sm"><table><thead><tr><th></th>'+SMDC.map(d=>{const a=E.filter(e=>e.x.dom===d[0]);return '<th class="ch">'+esc(d[1])+'<br><small>'+a.length+' ใบ / '+Math.round(sum(a))+' MD</small></th>'}).join('')+'</tr></thead><tbody>'
+  +RW.map(r=>{const m=tot(r.id),c=cap(r),s=c==null?null:st(m,c),j=jsum(r.id),jn=J.filter(e=>e.rc===r.id).length,a=inRc(r.id),cnt=SK.map(k=>{const n=a.filter(e=>stOf(e.x.o,e.flo)[0]===k).length;return n?k+' '+n:''}).filter(Boolean).join(' · ');
+    return '<tr><th class="rh" style="background:'+r.c[0]+';color:'+r.c[1]+'">'+esc(r.name)+(dated(r)?'<br><small>'+fs(r.s)+'–'+fs(r.e)+'</small>':'')+'<br><small style="font-weight:600">'+Math.round(m)+(c==null?'':' / '+Math.round(c))+' MD</small>'+(c==null?'':'<div class="sm-bar"><i style="width:'+Math.min(100,Math.round(m/c*100))+'%;background:'+s[1]+'"></i></div><small style="font-weight:600;color:'+s[1]+'">'+(s[0]==='ok'?'พอดี/ทัน':'ล้น '+Math.round(m-c)+' MD ≈ '+Math.ceil((m-c)/perDay)+' วัน')+'</small>')+'<br><small style="font-weight:400">'+a.length+' ใบ'+(cnt?': '+cnt:'')+'</small>'+(jn?'<br><small style="font-weight:400">รวมเอกสาร/ทดสอบ '+jn+' ใบ / '+Math.round(j)+' MD</small>':'')+'</th>'
+    +SMDC.map(d=>{const b=a.filter(e=>e.x.dom===d[0]).sort((p,q)=>(p.x.o[2]||'9')<(q.x.o[2]||'9')?-1:1);return '<td class="dz" data-rc="'+esc(r.id)+'" style="border-top:3px solid '+r.c[1]+'">'+(b.length?b.map(note).join(''):'<span class="muted">–</span>')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'
+  +'<p class="qs-note">เอกสาร · ทดสอบ · ส่งมอบ JO1 ('+J.length+' ใบ) เป็นโน้ตข้อความจาก JO ยังไม่ได้วางเป็นโน้ตในแผนที่ — ดูรายการในตารางด้านล่าง</p>'
+  +'<div class="qs-note"><b>ตัดออกจากแผน ('+CUT.length+' ใบ)</b> — ไม่นับใน MD/ความจุ · กด ✕ ที่โน้ตเพื่อตัด (ต้องใส่เหตุผล)</div>'
+  +(CUT.length?'<div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">การ์ด</th><th scope="col" style="text-align:left">งาน</th><th scope="col" style="text-align:left">เหตุผลที่ตัด</th><th scope="col"></th></tr></thead><tbody>'+CUT.map(e=>'<tr data-k="'+esc(e.x.key)+'"><td>'+(e.flo?floA(e.flo):'<span class="sm-nc">ไม่มีการ์ด</span>')+' <span class="mono">'+esc(e.x.o[0])+'</span></td><td style="text-align:left">'+esc(e.x.o[4])+'</td><td style="text-align:left">'+esc(e.cut)+'</td><td><button type="button" class="sm-bt" data-sm="uncut">คืนกลับเข้าแผน</button></td></tr>').join('')+'</tbody></table></div>':'');
+  return h}
+function smDraw(){const el=document.getElementById('sm-root');if(el)el.innerHTML=smHtml()}
+function storymap(){return '<div id="sm-root">'+smHtml()+'</div>'}
+async function smSave(key){
+  if(!smDb)return;
+  try{const p=PLAN[key]||{};const d={};['md','rc','who','flo','cut'].forEach(f=>{if(p[f]!=null&&p[f]!=='')d[f]=p[f]});
+    const ref=smDb.doc('rcplan/'+smSk(key));
+    if(Object.keys(d).length){d.key=key;await ref.set(d)}else await ref.delete();
+    smMsg=''}catch(e){smMsg='บันทึกไม่สำเร็จ ลองใหม่'}
+  smDraw()}
+function smSet(key,patch){
+  const p=Object.assign({},PLAN[key]||{},patch);Object.keys(p).forEach(f=>{if(p[f]==null||p[f]==='')delete p[f]});
+  if(Object.keys(p).filter(f=>f!=='key').length)PLAN[key]=p;else delete PLAN[key];
+  if(key==='_cfg'){smSaveCfg();smDraw();return}
+  smDraw();smSave(key)}
+async function smSaveCfg(){if(!smDb)return;try{const c=PLAN._cfg||{};if(c.n||c.e||c.rcs)await smDb.doc('rcplan/_cfg').set(Object.assign({n:c.n||12,e:c.e||80,key:'_cfg'},c.rcs?{rcs:c.rcs}:{}));else await smDb.doc('rcplan/_cfg').delete();smMsg=''}catch(e){smMsg='บันทึกไม่สำเร็จ ลองใหม่'}smDraw()}
+const smRcSet=a=>{const c=smCfg();smSet('_cfg',{n:c.n,e:c.e,rcs:a})};
+root.addEventListener('change',e=>{
+  const t=e.target;if(!t.dataset)return;
+  if(t.dataset.r){const re=t.closest('.sm-re'),i=+re.dataset.i,a=smRaw().map(r=>Object.assign({},r));a[i][t.dataset.r]=t.dataset.r==='name'?(t.value.trim()||a[i].name):t.value;smRcSet(a);return}
+  if(t.dataset.cfg){const v=Number(t.value);smSet('_cfg',{n:smCfg().n,e:smCfg().e,[t.dataset.cfg]:v>0?v:undefined});return}
+  const n=t.closest&&t.closest('.sm-n');if(!n||!t.dataset.f)return;const k=n.dataset.k,f=t.dataset.f;
+  if(f==='md'){const v=t.value===''?null:Number(t.value);smSet(k,{md:v!=null&&isFinite(v)&&v>=0?v:null})}
+  else if(f==='flo'){const m=/^\s*(?:MTD-)?(\d{1,5})\s*$/i.exec(t.value);smSet(k,{flo:m?'MTD-'+m[1]:null})}
+  else if(f==='rc'&&t.value==='__new__'){smNewOpen=k;smDraw();const i=document.querySelector('#sm-root [data-newrc]');if(i)i.focus()}
+  else smSet(k,{[f]:t.value||null})});
+root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sm]');if(!b)return;const k0=b.dataset.sm;
+  if(k0==='radd'){const a=smRaw().map(r=>Object.assign({},r));a.push({id:'x'+Date.now().toString(36),name:'แถวใหม่',s:'',e:''});smRcSet(a);return}
+  if(k0==='rdel'){const i=+b.closest('.sm-re').dataset.i,a=smRaw().map(r=>Object.assign({},r));a.splice(i,1);smRcSet(a.length?a:[{id:'x'+Date.now().toString(36),name:'แถวใหม่',s:'',e:''}]);return}
+  if(k0==='rreset'){const c=smCfg();smSet('_cfg',{n:c.n,e:c.e,rcs:null});return}
+  if(k0==='uncut'){smSet(b.closest('tr').dataset.k,{cut:null});return}
+  const n=b.closest('.sm-n');if(!n)return;
+  if(k0==='cut'){smCutOpen=n.dataset.k;smDraw();const i=document.querySelector('#sm-root [data-cutin]');if(i)i.focus();return}
+  if(k0==='newno'){smNewOpen='';smDraw();return}
+  if(k0==='newok'){const v=(n.querySelector('[data-newrc]').value||'').trim().slice(0,40);if(!v)return;const id='x'+Date.now().toString(36),k=n.dataset.k,a=smRaw().map(r=>Object.assign({},r));a.push({id:id,name:v,s:'',e:''});smNewOpen='';smRcSet(a);smSet(k,{rc:id});return}
+  if(k0==='cutno'){smCutOpen='';smDraw();return}
+  if(k0==='cutok'){const v=(n.querySelector('[data-cutin]').value||'').trim();if(!v)return;smCutOpen='';smSet(n.dataset.k,{cut:v});return}
+  if(b.dataset.sm==='link')smSet(n.dataset.k,{flo:b.dataset.v});else if(b.dataset.sm==='unlink')smSet(n.dataset.k,{flo:null})});
+let smDrag='';
+root.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-newrc]')){t.closest('.sm-cutf').querySelector('[data-sm=newok]').disabled=!t.value.trim()}
+  if(t.matches&&t.matches('[data-cutin]')){const b=t.closest('.sm-cutf').querySelector('[data-sm=cutok]');b.disabled=!t.value.trim()}});
+root.addEventListener('dragstart',e=>{const n=e.target.closest&&e.target.closest('.sm-n');if(!n)return;smDrag=n.dataset.k;try{e.dataTransfer.setData('text/plain',smDrag);e.dataTransfer.effectAllowed='move'}catch(x){}});
+root.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('td.dz');if(d&&smDrag){e.preventDefault();d.classList.add('hov')}});
+root.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('td.dz');if(d)d.classList.remove('hov')});
+root.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('td.dz');if(!d||!smDrag)return;e.preventDefault();const k=smDrag;smDrag='';smSet(k,{rc:d.dataset.rc})});
+root.addEventListener('dragend',()=>{smDrag=''});
+(async()=>{
+  if(!window.claude||!window.claude.use){smMsg='ลองปรับได้ในเครื่องนี้ ไม่ถูกบันทึก';smDraw();return}
+  try{const r=await Promise.all([window.claude.use('db'),window.claude.use('user')]),d=r[0],u=r[1];
+    if(u){try{if(await u.can('data.write')===false){smCan=false;smMsg='ลองปรับได้ แต่ไม่ถูกบันทึก (ต้องเป็น Editor ของ Hub)'}}catch(x){}}
+    if(!d){smMsg='ลองปรับได้ในเครื่องนี้ ไม่ถูกบันทึก';smDraw();return}
+    smDb=smCan?d:null;
+    d.collection('rcplan').onSnapshot(sn=>{const o={};sn.docs.forEach(x=>{const v=x.data()||{},k=typeof v.key==='string'?v.key:x.id,p={};
+      if(typeof v.md==='number')p.md=v.md;if(typeof v.rc==='string'&&/^[\w.-]{1,30}$/.test(v.rc))p.rc=v.rc;if(typeof v.who==='string')p.who=v.who;if(/^MTD-\d+$/.test(v.flo||''))p.flo=v.flo;if(typeof v.cut==='string'&&v.cut)p.cut=v.cut.slice(0,300);
+      if(k==='_cfg'){if(v.n>0)p.n=v.n;if(v.e>0)p.e=v.e;if(Array.isArray(v.rcs))p.rcs=v.rcs.filter(r=>r&&/^[\w.-]{1,30}$/.test(r.id)).map(r=>({id:r.id,name:String(r.name||r.id).slice(0,40),s:/^\d{4}-\d\d-\d\d$/.test(r.s||'')?r.s:'',e:/^\d{4}-\d\d-\d\d$/.test(r.e||'')?r.e:''}))}o[k]=p});
+      PLAN=o;const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('#sm-root')&&/INPUT|SELECT/.test(ae.tagName)))smDraw()},()=>{smMsg='โหลดค่าที่บันทึกไว้ไม่สำเร็จ';smDraw()});
+  }catch(x){smMsg='ลองปรับได้ในเครื่องนี้ ไม่ถูกบันทึก';smDraw()}})();
 function gapall(){
  const G0=__GAP__,G=G0.filter(o=>!(o[0].startsWith('OH')&&o[5])),DN={JO:['เอกสาร · ทดสอบ · ส่งมอบ JO1 (PM/BA/QA)','JO'],MT:['บำรุงรักษาตามวาระ (รวม ปจ.2)','MT'],RP:['งานซ่อม','RP'],TECH:['ระบบกลาง (แจ้งเตือน · ตัวรัน ฯลฯ)','TECH'],OH:['Overhaul (ข้อที่ขาดตาม JO1)','OH']};
  const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';if(o[0].startsWith('JO')&&e<='2027-01-15')return 'rc.3';return e<='2027-01-15'?'rc.2':e<='2027-01-29'?'rc.3':e<='2027-02-15'?'over':'later'};

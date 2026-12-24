@@ -1,0 +1,10 @@
+{
+  "name": "VMS+ · Story Map JO1 (MD · rc · capacity)",
+  "id": "vmsplus-storymap-jo1",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

@@ -361,6 +361,7 @@ export function JobPage({ plan, po, job, vehicle, garage, staff, onGoPlans, onGo
           defaultDeliverer={job.direct1?.coordinatorId ?? job.appt1?.coordinatorId ?? defaultGiverId(staff, vehicle?.affiliation)}
           defaultDate={job.direct1?.date ?? job.appt1?.reply?.date}
           vehicleAgency={vehicle?.affiliation}
+          sheetVehicle={{ plate: job.plate, make: vehicle?.make, model: vehicle?.model, type: vehicle?.type, affiliation: vehicle?.affiliation, poId: po.id, planId: plan.id, garageName: garage?.name }}
           staff={staff}
           readOnly={ro}
           onBack={onGoPO}
