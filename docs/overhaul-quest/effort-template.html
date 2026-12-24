@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintain-D · Team Effort</title>
+<style>/*CSS*/
+*{box-sizing:border-box}body{margin:0;background:var(--gray-50);color:var(--gray-900);font-family:var(--font);font-size:15px;line-height:1.6}
+h1,h2{margin:0;line-height:1.3}h1{font-size:26px;font-weight:700}h2{font-size:19px;font-weight:600}.muted{color:var(--gray-600)}
+header{background:linear-gradient(100deg,var(--brand-950),var(--brand-900) 55%,var(--brand-800));color:#fff;padding:20px 0}
+.in{max-width:1180px;margin:0 auto;padding:0 16px}main{padding-bottom:48px}.sh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:28px 0 10px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}.k{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:10px 14px}.k b{display:block;font-size:24px}.k span{font-size:12px;color:var(--gray-600)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--gray-100);text-align:left;vertical-align:middle}th{background:var(--gray-50);font-size:12px;color:var(--gray-600);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--gray-100);min-width:120px}.bar i{display:block}.b1{background:#B54708}.b2{background:#667085}.b3{background:#D0D5DD}
+.top{background:#FFFAEB}.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:6px}.t-burn{color:#B54708;background:#FEF0C7}.t-load{color:#B42318;background:#FEE4E2}.t-low{color:#067647;background:#D1FADF}
+select{font:inherit;font-size:13px;border:1px solid var(--gray-300);border-radius:6px;padding:2px 4px;background:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.c{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:12px 14px}.c h3{margin:0 0 4px;font-size:15px}
+.mv{background:#fff;border:1px solid var(--gray-200);border-left:4px solid #3538CD;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}.mv small{color:var(--gray-600);display:block}
+.note{font-size:12px;color:var(--gray-600);margin:8px 0}a{color:var(--brand-900)}
+</style></head><body><header><div class="in"><h1>Maintain-D · Team Effort</h1><div>Man-day ที่ลง timesheet · การ์ดค้างต่อคน · ใครต้องเกลี่ยงาน</div></div></header>
+<main class="in"><div id="r"></div></main>
+<script>
+const D=__DATA__;
+const HOL=['2026-12-31','2027-01-01'],FLOO='https://flo.odt.co.th/products/205/items/';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.toISOString().slice(0,10);
+const remain=(()=>{let n=0;for(let d=new Date(Date.UTC(2026,11,24));iso(d)<='2027-01-29';d=new Date(d.getTime()+864e5)){const w=d.getUTCDay();if(w&&w<6&&!HOL.includes(iso(d)))n++}return n})();
+const RL={dev:'Dev',qa:'QA',ba:'BA',pm:'PM','?':'ยังไม่ระบุ'};
+let saved={};try{saved=JSON.parse(localStorage.getItem('te-roles')||'{}')}catch(e){}
+D.people.forEach(p=>{if(saved[p.id])p.role=saved[p.id]});
+const all=p=>p.open.doing.concat(p.open.todo,p.open.back);
+const cnt=p=>{const a=all(p),n=x=>a.filter(c=>c.ph===x).length;return {d:n('dev'),t:n('test'),b:n('backlog'),u:n('unk')}};
+const load=p=>all(p).filter(c=>c.ph!=='backlog'||true).length-p.open.back.length;
+const md=(p,m)=>p.ts?(p.ts[m].wd||0):0,ot=p=>p.ts?((p.ts.nov.ot||0)+(p.ts.dec.ot||0)):0;
+const burn=p=>md(p,'nov')+md(p,'dec')+ot(p);
+function render(){
+ const act=D.people.filter(p=>p.ts||load(p)||p.done);
+ const mxB=Math.max(...act.map(burn)),mxL=Math.max(...act.map(load),1);
+ const devs=act.filter(p=>p.role==='dev'),avg=devs.length?devs.reduce((s,p)=>s+load(p),0)/devs.length:0;
+ let h='<div class="kp"><div class="k"><b>'+act.length+'</b><span>คนที่มีข้อมูล (timesheet หรือการ์ด)</span></div><div class="k"><b>'+act.reduce((s,p)=>s+md(p,'nov')+md(p,'dec'),0)+'</b><span>man-day ที่ลง timesheet พ.ย.–ธ.ค. รวมทั้งทีม</span></div><div class="k"><b>'+act.reduce((s,p)=>s+load(p),0)+'</b><span>การ์ดค้างที่มีเจ้าของ (กำลังทำ + รอทำ)</span></div><div class="k"><b>'+D.pool.length+'</b><span>การ์ดยังไม่มีผู้รับ</span></div><div class="k"><b>'+remain+'</b><span>วันทำงานที่เหลือถึงส่ง 29 ม.ค. (หักหยุดปีใหม่)</span></div></div>';
+ h+='<div class="sh"><h2>ใครทำเยอะสุด</h2><span class="muted">เรียงตามการ์ดค้าง · แถบ: ส้ม = Dev ทำอยู่ · เทา = รอ/กำลัง test · เทาอ่อน = ยังไม่เริ่ม/ไม่ทราบ</span></div><table><thead><tr><th>คน</th><th>บทบาท</th><th class="n">MD พ.ย.</th><th class="n">MD ธ.ค.</th><th class="n">OT</th><th class="n">การ์ดเสร็จ</th><th>ภาระค้าง</th><th class="n" title="คอลัมน์ In progress / Review MR">Dev ทำอยู่</th><th class="n" title="Ready to test / Testing / UAT">รอ-กำลัง test</th><th class="n" title="Backlog / To do (FLO status ยังเขียน in_progress ได้)">ยังไม่เริ่ม</th><th class="n" title="การ์ด Overhaul E2E ที่ยังไม่รู้คอลัมน์">ไม่ทราบคอลัมน์</th><th class="n">ค้าง/วันที่เหลือ</th></tr></thead><tbody>';
+ act.slice().sort((a,b)=>load(b)-load(a)||burn(b)-burn(a)).forEach(p=>{const c=cnt(p),tot=Math.max(c.d+c.t+c.b+c.u,1),w=Math.round((c.d+c.t+c.b+c.u)/mxL*100);
+  h+='<tr class="'+(burn(p)===mxB&&mxB>0?'top':'')+'"><td><b>'+esc(p.nick)+'</b><div class="muted" style="font-size:12px">'+esc(p.name)+'</div></td><td><select data-r="'+p.id+'">'+Object.keys(RL).map(r=>'<option value="'+r+'"'+(p.role===r?' selected':'')+'>'+RL[r]+'</option>').join('')+'</select></td>'
+  +'<td class="n">'+md(p,'nov')+'</td><td class="n">'+md(p,'dec')+(p.ts&&md(p,'dec')===0?' <span class="muted" title="ยังไม่ลง timesheet ธ.ค. หรือไม่ได้อยู่โปรเจกต์">?</span>':'')+'</td><td class="n">'+(ot(p)?ot(p).toFixed(1):'–')+'</td><td class="n">'+p.done+'</td>'
+  +'<td><div class="bar" style="width:'+Math.max(w,6)+'%"><i class="b1" style="width:'+c.d/tot*100+'%"></i><i class="b2" style="width:'+c.t/tot*100+'%"></i><i class="b3" style="width:'+(c.b+c.u)/tot*100+'%"></i></div></td><td class="n">'+c.d+'</td><td class="n">'+c.t+'</td><td class="n">'+c.b+'</td><td class="n">'+c.u+'</td><td class="n">'+(load(p)/remain).toFixed(2)
+  +(burn(p)===mxB&&mxB>0?'<span class="tag t-burn">burn สูงสุด</span>':'')+(p.role==='dev'&&load(p)>avg*1.25&&load(p)>0?'<span class="tag t-load">เกินค่าเฉลี่ย</span>':'')+(p.role==='dev'&&load(p)<avg*.6?'<span class="tag t-low">รับเพิ่มได้</span>':'')+'</td></tr>'});
+ h+='</tbody></table><p class="note">MD = จำนวนวันทำงานที่ลงใน timesheet (PEA-MaintainD) · เดือน ธ.ค. อาจลงล่วงหน้าทั้งเดือน จึงไม่ใช่ที่ทำไปแล้วจริง · การ์ดค้างนับเฉพาะงาน Overhaul E2E, ระบบประเมิน, Safety Inspection ที่เจ้าของงานเก็บไว้ในหน้ามุมมองทีม ไม่ใช่ทุกการ์ดใน FLO · ผู้ที่ยังไม่มี timesheet ธ.ค. แสดง ?</p>';
+ // ตามบทบาท
+ h+='<div class="sh"><h2>ตามบทบาท</h2><span class="muted">เลือกบทบาทในตารางด้านบน ระบบจำไว้ในเครื่องนี้</span></div><div class="g">';
+ ['dev','qa','ba','pm','?'].forEach(r=>{const l=act.filter(p=>p.role===r);if(!l.length&&r!=='qa')return;const top=l.slice().sort((a,b)=>burn(b)-burn(a))[0];
+  h+='<div class="c"><h3>'+RL[r]+' · '+l.length+' คน</h3>'+(l.length?'<div>MD รวม พ.ย.–ธ.ค.: <b>'+l.reduce((s,p)=>s+md(p,'nov')+md(p,'dec'),0)+'</b> (เฉลี่ย '+(l.reduce((s,p)=>s+md(p,'nov')+md(p,'dec'),0)/l.length).toFixed(1)+' ต่อคน)</div><div>burn สูงสุด: <b>'+esc(top.nick)+'</b> '+burn(top)+' MD</div><div>การ์ดค้างมากสุด: <b>'+esc(l.slice().sort((a,b)=>load(b)-load(a))[0].nick)+'</b> '+Math.max(...l.map(load))+' ใบ</div>':'<div class="muted">ยังไม่ได้ระบุว่าใครเป็น QA — เลือกบทบาท QA ให้คนในตาราง</div>')+'</div>'});
+ h+='</div>';
+ // เกลี่ยงาน
+ const mv=[];const dv=devs.map(p=>({p,l:load(p),todo:all(p).filter(c=>c.ph==='backlog')}));
+ const pools=D.pool.filter(c=>c.s!=='back');
+ for(let n=0;n<12;n++){dv.sort((a,b)=>b.l-a.l);const hi=dv[0],lo=dv[dv.length-1];if(!hi||hi.l-lo.l<3)break;const c=hi.todo.pop();if(!c)break;mv.push([c,hi.p,lo.p]);hi.l--;lo.l++}
+ h+='<div class="sh"><h2>ข้อเสนอเกลี่ยงาน</h2><span class="muted">ย้ายเฉพาะการ์ดที่ยังอยู่คอลัมน์ Backlog/To do (ยังไม่เริ่มจริง) จาก Dev ที่ค้างมากไป Dev ที่ค้างน้อย จนส่วนต่างไม่เกิน 2 ใบ · เป็นข้อเสนอ ให้เจ้าของงานตัดสิน</span></div>';
+ h+=mv.length?mv.map(([c,a,b])=>'<div class="mv"><b>'+esc(a.nick)+' → '+esc(b.nick)+'</b> · <a href="'+FLOO+c.k.replace('MTD-','')+'" target="_blank" rel="noopener">'+esc(c.k)+'</a> '+esc(c.t)+'<small>งาน: '+esc(c.e)+'</small></div>').join(''):'<div class="c muted">ภาระของ Dev ใกล้เคียงกันแล้ว (ส่วนต่างไม่เกิน 2 ใบ) หรือยังไม่ได้ระบุ Dev</div>';
+ h+='<div class="sh"><h2>การ์ดที่ยังไม่มีผู้รับ ('+D.pool.length+')</h2><span class="muted">ควรมอบหมายให้ Dev ที่ "รับเพิ่มได้" ก่อน</span></div><div class="g">';
+ const by={};D.pool.forEach(c=>{(by[c.e]=by[c.e]||[]).push(c)});
+ Object.keys(by).forEach(e=>{h+='<div class="c"><h3>'+esc(e)+' · '+by[e].length+' ใบ</h3>'+by[e].slice(0,6).map(c=>'<div style="font-size:13px"><a href="'+FLOO+String(c.k).replace('MTD-','')+'" target="_blank" rel="noopener">'+esc(c.k)+'</a> '+esc(c.t)+'</div>').join('')+(by[e].length>6?'<div class="muted" style="font-size:12px">+ อีก '+(by[e].length-6)+' ใบ</div>':'')+'</div>'});
+ h+='</div>';
+ if(D.extra.length)h+='<div class="sh"><h2>สมาชิกที่ไม่อยู่ในรายชื่อการ์ด</h2></div><table><thead><tr><th>ชื่อ</th><th class="n">MD พ.ย.</th><th class="n">MD ธ.ค.</th></tr></thead><tbody>'+D.extra.map(e=>'<tr><td>'+esc(e.name)+'</td><td class="n">'+e.ts.nov.wd+'</td><td class="n">'+e.ts.dec.wd+'</td></tr>').join('')+'</tbody></table>';
+ document.getElementById('r').innerHTML=h}
+document.getElementById('r').addEventListener('change',e=>{const s=e.target.closest('select[data-r]');if(!s)return;saved[s.dataset.r]=s.value;try{localStorage.setItem('te-roles',JSON.stringify(saved))}catch(x){}D.people.find(p=>p.id===s.dataset.r).role=s.value;render()});
+render();
+</script></body></html>
