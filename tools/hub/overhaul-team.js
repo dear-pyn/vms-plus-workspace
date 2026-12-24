@@ -886,20 +886,22 @@ const OTI=OT.items.filter(i=>i.s!=='done').map(i=>{const c=OT.cols.find(x=>x.id=
 (()=>{const core=OTI.filter(i=>i.dl==='D1').sort((x,y)=>x._o-y._o),later=OTI.filter(i=>i.dl==='D3').sort((x,y)=>x._o-y._o);spreadD(core,'2027-01-05','2027-01-22');spreadD(later,'2027-02-01','2027-04-23')})();
 const ROAD=[
  {id:'R1',t:'Release 1 · ส่งมอบ 29 ม.ค. (P0)',dl:'D1',c:'#3538CD',st:[
+  ['2026-12-24','2026-12-24','uat','🏷 1.1.0-rc.1 = build ปัจจุบันบน main (ยังไม่มี tag)'],
+  ['2027-01-08','2027-01-08','uat','🏷 1.1.0-rc.2 (หลังปีใหม่) · ขึ้น UAT ให้ QA เทสรอบแรก'],
   ['2026-12-28','2027-01-15','dev','ทำงานให้ครบ scope รอบ 1 (การ์ดรีวิว v3 + ข้อที่ขาดของ JO1) · เหลือเวลา dev จริงถึงวัน code freeze'],
   ['2027-01-13','2027-01-15','test','Performance / Load test'],
-  ['2027-01-15','2027-01-15','uat','🧊 Code freeze = 1.1.0-rc.1 (P0 ครบ · ล็อก scope ส่ง 15 ก.พ.) + ขึ้น UAT (build #1) · ส่งหนังสือนัดกรรมการตรวจรับ'],
+  ['2027-01-15','2027-01-15','uat','🧊 Code freeze = 1.1.0-rc.3 (P0 ครบ · ล็อก scope ส่ง 15 ก.พ.) + ขึ้น UAT (build #1) · ส่งหนังสือนัดกรรมการตรวจรับ'],
   ['2027-01-18','2027-01-22','uat','🧪 UAT กับ กฟภ. · เริ่ม "รับ defect" จากผลทดสอบ'],
   ['2027-01-22','2027-01-22','def','✂️ ตัดรอบรับ defect เข้า R1 (cut-off) · UAT ลงนาม · 📣 แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ'],
   ['2027-01-19','2027-01-27','def','🛠 เริ่มแก้ defect ทันทีที่เจอ · ขึ้น UAT build #2 (แก้ defect) 25 ม.ค. · SIT/regression 22–28 ม.ค.'],
-  ['2027-01-29','2027-01-29','rel','🚩 Release R1 · ส่งมอบ (ถ้ายังส่ง · ถ้าไม่ส่ง = checkpoint rc.2 + ตัด release/1.1) (Hard copy + Thumb drive + Git + Source + Time Sheet)'],
+  ['2027-01-29','2027-01-29','rel','🚩 Release R1 · ส่งมอบ (ถ้ายังส่ง · ถ้าไม่ส่ง = checkpoint rc.4 + ตัด release/1.1) (Hard copy + Thumb drive + Git + Source + Time Sheet)'],
   ['2027-02-02','2027-02-02','cmt','👥 กรรมการตรวจรับ R1 · defect ที่กรรมการเจอ ต้องแก้ภายใน 15 วัน (ข้อ 10) ≈ 17 ก.พ. ออกไปกับ R2'],
  ]},
  {id:'R2',t:'Release 2 · ส่งมอบ จ. 15 ก.พ. = 1.1.0 (P1 · เอกสาร + ทดสอบ)',dl:'D2',c:'#B54708',st:[
   ['2027-01-25','2027-02-12','dev','จัดทำเอกสารส่งมอบ + Security scan (Fortify SCA / Black Duck / WebInspect) · เริ่มต่อจาก R1 ไม่รอส่งมอบ'],
-  ['2027-01-29','2027-01-29','uat','🧊 Feature freeze + migration freeze = 1.1.0-rc.2 · ตัด release/1.1 (BE+FE) · main เปิดต่อสำหรับรอบ 6 พ.ค.'],
-  ['2027-02-05','2027-02-05','uat','🧊 Code freeze = 1.1.0-rc.3 บน release/1.1 · 📣 แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ · หลังนี้รับเฉพาะ defect High/Critical'],
-  ['2027-02-08','2027-02-11','uat','🧪 UAT บน rc.3 · rc.4 อ 9 ก.พ. (แก้ defect) · รับ defect ถึง พุธ 10 ก.พ. 12:00 (cut-off) · พฤ 11 ก.พ. ลงนาม'],
+  ['2027-01-29','2027-01-29','uat','🧊 Feature freeze + migration freeze = 1.1.0-rc.4 · ตัด release/1.1 (BE+FE) · main เปิดต่อสำหรับรอบ 6 พ.ค.'],
+  ['2027-02-05','2027-02-05','uat','🧊 Code freeze = 1.1.0-rc.5 บน release/1.1 · 📣 แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ · หลังนี้รับเฉพาะ defect High/Critical'],
+  ['2027-02-08','2027-02-11','uat','🧪 UAT บน rc.5 · rc.6 อ 9 ก.พ. (แก้ defect) · รับ defect ถึง พุธ 10 ก.พ. 12:00 (cut-off) · พฤ 11 ก.พ. ลงนาม'],
   ['2027-02-08','2027-02-12','def','🛠 แก้ defect จาก UAT รอบนี้ บน release/1.1 แล้ว merge กลับ main ทุกครั้ง + defect ของกรรมการ R1 (≈ ก่อน 17 ก.พ.)'],
   ['2027-02-12','2027-02-12','rel','🏷 tag 1.1.0 บน SHA เดียวกับ rc ที่ลงนาม (ห้ามมีโค้ดใหม่) · ยื่นขอ deploy PROD · เริ่มแพ็กเอกสาร'],
   ['2027-02-15','2027-02-15','rel','🚩 Release 1.1.0 · PVT เช้า + ส่งมอบ (Hard copy + Thumb drive + Git + Source + Time Sheet) · วันจันทร์'],
@@ -918,7 +920,7 @@ const RK={dev:['Dev','#B54708','#FFFAEB'],test:['ทดสอบ','#6941C6','#F4
 function versions(){
  const R=[['1.0.0','รุ่นที่ส่ง กฟภ. เมื่อ 23 ธ.ค.','—'],
  ['1.0.x','hotfix หรือ defect ของรุ่นที่ส่งไปแล้ว','ตัดจาก release/1.0'],
- ['1.1.0-rc.1 ถึง rc.5','รอบ 15 ก.พ.: rc.1 15 ม.ค. · rc.2 29 ม.ค. · rc.3 5 ก.พ. (code freeze) · rc.4 9 ก.พ. · rc.5 11 ก.พ. ถ้าจำเป็น','rc.2 ตัด release/1.1'],
+ ['1.1.0-rc.1 ถึง rc.7','รอบ 15 ก.พ.: rc.1 ปัจจุบัน (24 ธ.ค.) · rc.2 หลังปีใหม่ (8 ม.ค.) · rc.3 15 ม.ค. · rc.4 29 ม.ค. · rc.5 5 ก.พ. (code freeze) · rc.6 9 ก.พ. · rc.7 11 ก.พ. ถ้าจำเป็น','rc.4 ตัด release/1.1'],
  ['1.1.0','tag วันที่ 12 ก.พ. · ส่งมอบวันจันทร์ที่ 15 ก.พ.','tag บน SHA เดียวกับ rc ที่ UAT ลงนาม ห้ามมีโค้ดใหม่'],
  ['1.1.1','defect ที่กรรมการเจอหลังส่ง 15 ก.พ.','แก้ภายใน 15 วัน ≈ 2 มี.ค. · merge กลับ main']];
  return '<div class="sec-head"><h2>เวอร์ชันและรุ่น</h2><span class="muted">BE + FE ใช้ชื่อ tag เดียวกัน · ไม่ใช้ v นำหน้า · วันที่เป็นร่าง</span></div><div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">รุ่น</th><th scope="col" style="text-align:left">ความหมาย</th><th scope="col" style="text-align:left">git</th></tr></thead><tbody>'
@@ -1257,15 +1259,17 @@ function reltl(){
  const K={meet:['🤝','นัดลูกค้า','#B42318','#FEF3F2'],freeze:['🧊','Freeze','#3538CD','#EEF4FF'],defect:['🐞','Defect','#B54708','#FFFAEB'],sign:['✍️','Sign-off','#067647','#ECFDF3'],tag:['🏷','Tag รุ่น','#6941C6','#F4EBFF'],rel:['🚩','ส่งมอบ','#A80689','#FFF5FD'],cmt:['👥','กรรมการ','#475467','#F2F4F7'],dev:['🛠','ทีม','#475467','#F2F4F7']};
  // [วัน, ชนิด, ป้ายสั้นในปฏิทิน, หัวข้อเต็ม, รายละเอียด, รุ่น, ต้องนัด กฟภ.]
  const E=[
+ ['2026-12-24','dev','rc.1 (ปัจจุบัน)','rc.1 · build ปัจจุบันบน main','รุ่นตั้งต้นของรอบ 15 ก.พ. · ยังไม่มี tag (CI ยังไม่รับ -rc)','rc.1',0],
  ['2026-12-28','meet','ยืนยัน scope','ยืนยัน scope รอบ 15 ก.พ. กับ กฟภ./เจ้าของงาน','ตอบ: PEA deploy PROD กี่วันทำการ · รับส่งจันทร์ 15 ก.พ. · ยังต้องส่ง 29 ม.ค. ไหม · Dev 8 หรือ 9','',1],
- ['2027-01-15','freeze','ล็อก scope','ล็อก scope · P0 ครบ','CR หลังวันนี้ = ต้องสลับของออกเท่า MD · แจ้ง กฟภ. รายการที่จะส่ง 15 ก.พ.','rc.1',1],
+ ['2027-01-08','dev','rc.2 หลังปีใหม่','ออก rc.2 หลังปีใหม่','รวมงานที่ merge ช่วงปีใหม่ ขึ้น UAT ให้ QA เริ่มเทสรอบแรก','rc.2',0],
+ ['2027-01-15','freeze','ล็อก scope','ล็อก scope · P0 ครบ','CR หลังวันนี้ = ต้องสลับของออกเท่า MD · แจ้ง กฟภ. รายการที่จะส่ง 15 ก.พ.','rc.3',1],
  ['2027-01-22','dev','ตัดรอบ P1','ตัดรอบเริ่มการ์ด P1','การ์ดที่ยังไม่เริ่ม = ไปรอบถัดไป (6 พ.ค.)','',0],
- ['2027-01-29','freeze','Feature freeze','Feature freeze + Migration freeze','ตัด release/1.1 (BE+FE) · เริ่ม Security scan · ส่งสคริปต์ UAT + ข้อมูลเดโมให้ กฟภ. เตรียม','rc.2',1],
- ['2027-02-05','freeze','Code freeze · แจ้งส่งมอบ','Code freeze + 📣 แจ้งส่งมอบอย่างเป็นทางการ','ส่งหนังสือแจ้งส่งมอบ (ล่วงหน้า 5 วันทำการ ช้าสุด 8 ก.พ.) + หนังสือนัดกรรมการ + นัด UAT · หลังนี้รับเฉพาะ defect High/Critical','rc.3',1],
- ['2027-02-08','meet','เริ่ม UAT','เริ่ม UAT กับ กฟภ. (kick-off)','UAT 8–11 ก.พ. บน rc.3 · นัดทบทวน defect ท้ายวันทุกวัน','',1],
- ['2027-02-09','defect','รีวิว defect','ออก rc.4 (แก้ defect รอบแรก)','ทบทวน defect กับ กฟภ. ท้ายวัน','rc.4',1],
+ ['2027-01-29','freeze','Feature freeze','Feature freeze + Migration freeze','ตัด release/1.1 (BE+FE) · เริ่ม Security scan · ส่งสคริปต์ UAT + ข้อมูลเดโมให้ กฟภ. เตรียม','rc.4',1],
+ ['2027-02-05','freeze','Code freeze · แจ้งส่งมอบ','Code freeze + 📣 แจ้งส่งมอบอย่างเป็นทางการ','ส่งหนังสือแจ้งส่งมอบ (ล่วงหน้า 5 วันทำการ ช้าสุด 8 ก.พ.) + หนังสือนัดกรรมการ + นัด UAT · หลังนี้รับเฉพาะ defect High/Critical','rc.5',1],
+ ['2027-02-08','meet','เริ่ม UAT','เริ่ม UAT กับ กฟภ. (kick-off)','UAT 8–11 ก.พ. บน rc.5 · นัดทบทวน defect ท้ายวันทุกวัน','',1],
+ ['2027-02-09','defect','รีวิว defect','ออก rc.6 (แก้ defect รอบแรก)','ทบทวน defect กับ กฟภ. ท้ายวัน','rc.6',1],
  ['2027-02-10','defect','Defect cut-off 12:00','Defect cut-off 12:00 + ประชุมคัด defect','ก่อนเที่ยง = เข้ารอบนี้ · หลังเที่ยง/ไม่ร้ายแรง → 1.1.1 · ตกลงกับ กฟภ. ว่าข้อไหนต้องแก้ก่อนลงนาม','',1],
- ['2027-02-11','sign','UAT Sign-off','UAT Sign-off (กฟภ. ลงนาม)','ออก rc.5 ถ้ายังมีรายการที่ต้องแก้ก่อนลงนาม','rc.5',1],
+ ['2027-02-11','sign','UAT Sign-off','UAT Sign-off (กฟภ. ลงนาม)','ออก rc.7 ถ้ายังมีรายการที่ต้องแก้ก่อนลงนาม','rc.7',1],
  ['2027-02-12','tag','tag 1.1.0','tag 1.1.0 + ยื่นขอ deploy PROD','tag บน SHA เดียวกับ rc ที่ลงนาม ห้ามมีโค้ดใหม่ · เริ่มแพ็กเอกสาร','1.1.0',0],
  ['2027-02-15','rel','ส่งมอบ 1.1.0','PVT เช้า + ส่งมอบ','ส่งมอบรอบ 15 ก.พ. (วันจันทร์)','1.1.0',1],
  ['2027-02-16','cmt','กรรมการตรวจรับ','กรรมการตรวจรับ','นัดกับ กฟภ. · defect ที่เจอแก้ภายใน 15 วัน','',1],
@@ -1277,11 +1281,11 @@ function reltl(){
  +'<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:8px 0">'+Object.values(K).filter((k,i)=>i<7).map(k=>'<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;border-radius:3px;background:'+k[2]+'"></i>'+k[0]+' '+k[1]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;border-radius:3px;background:#ECFDF3;border:1px solid #ABEFC6"></i>ช่วง UAT</span></div>'
  +'<div style="overflow-x:auto"><div style="min-width:860px;border:1px solid #D0D5DD;border-radius:10px;overflow:hidden;background:#fff">'
  +'<div style="display:grid;grid-template-columns:repeat(7,1fr);background:#F2F4F7;font-weight:600;font-size:12.5px;text-align:center">'+MD.map((d,i)=>'<div style="padding:6px;border-left:1px solid #D0D5DD'+(i>4?';color:#98A2B3':'')+'">'+d+'</div>').join('')+'</div>';
- for(let w='2026-12-28';w<='2027-03-07';w=add(w,7)){
+ for(let w='2026-12-21';w<='2027-03-07';w=add(w,7)){
   h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #D0D5DD">';
   for(let i=0;i<7;i++){const d=add(w,i),dt=pd(d),we=i>4,hol=HOLS.has(d),ev=by[d]||[],isT=d===TODAY,uat=UAT(d)&&!we;
    h+='<div style="min-height:92px;border-left:1px solid #D0D5DD;padding:4px 5px;display:flex;flex-direction:column;gap:3px;background:'+(uat?'#ECFDF3':(we||hol)?'#F9FAFB':'#fff')+(isT?';outline:2px solid #A80689;outline-offset:-2px':'')+'">'
-   +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;'+(we||hol?'color:#98A2B3':'')+'">'+(dt.getUTCDate()===1||d===w&&i===0&&false?MON[dt.getUTCMonth()]+' ':'')+dt.getUTCDate()+(dt.getUTCDate()===1||d==='2026-12-28'?' <small style="font-weight:400">'+MON[dt.getUTCMonth()]+'</small>':'')+'</b>'+(hol?'<small style="color:#067647">หยุด</small>':'')+'</div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;'+(we||hol?'color:#98A2B3':'')+'">'+(dt.getUTCDate()===1||d===w&&i===0&&false?MON[dt.getUTCMonth()]+' ':'')+dt.getUTCDate()+(dt.getUTCDate()===1||d==='2026-12-21'?' <small style="font-weight:400">'+MON[dt.getUTCMonth()]+'</small>':'')+'</b>'+(hol?'<small style="color:#067647">หยุด</small>':'')+'</div>'
    +ev.map(e=>{const k=K[e[1]];return '<div title="'+esc(e[3]+' — '+e[4])+'" style="font-size:11.5px;line-height:1.3;background:'+k[3]+';border-left:4px solid '+k[2]+';border-radius:4px;padding:2px 5px"><b style="color:'+k[2]+'">'+k[0]+' '+esc(e[2])+'</b>'+(e[5]?'<br><span style="font-weight:700">'+esc(e[5].indexOf('.')<0||e[5][0]==='r'?(e[5][0]==='r'?'1.1.0-'+e[5]:e[5]):e[5])+'</span>':'')+(e[6]?' <span style="color:#B42318;font-weight:700">· นัด กฟภ.</span>':'')+'</div>'}).join('')+'</div>'}
   h+='</div>'}
  h+='</div></div>';
