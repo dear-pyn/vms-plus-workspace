@@ -1,7 +1,7 @@
 "use client";
 /** MTD-1271 · ใบรับมอบยานพาหนะ (PDF) จากขั้น 2 ตรวจรับยานพาหนะ — ร่างต้นแบบ 24 ธ.ค. 2569 (pending ยังไม่ผ่านเจ้าของงาน)
  *  เจ้าของงาน 24/12/2569: ออกเป็น PDF · หน้าตาเหมือนหน้าตรวจรับยานพาหนะ มีวันที่ มีข้อมูลชัดเจน ·
- *  ลายเซ็น = ชื่อผู้ลงนามที่เลือกไว้ตอนส่งคำขอลงนามแล้ว (ไม่ใช่เส้นเว้นว่าง) + วัน-เวลาที่ลงนามในระบบ
+ *  ลายเซ็น = ชื่อผู้ลงนามที่เลือกไว้ตอนส่งคำขอลงนามแล้ว (ไม่ใช่เส้นเว้นว่าง) + วันที่ลงนามในระบบ
  *  ยังไม่ลงนาม = "(รอลงนาม · ชื่อ)" ไม่มีวันที่ (EC-03 · ออกได้หรือไม่ = OQ-03) · ไม่เรียกระบบภายนอก
  *  ต้นแบบ: ปุ่ม "ดาวน์โหลด PDF" ใช้การพิมพ์ของเบราว์เซอร์ (บันทึกเป็น PDF) · ของจริงสร้างที่ BE */
 import { useState } from "react";
@@ -47,7 +47,7 @@ export function IntakeSheetButton({ vehicle, intake, data, staff, disabled }: { 
   const name = (id: string) => staff.find((s) => s.id === id)?.name ?? "";
   const signerOf = (side: "หน่วยงาน" | "กบค.", id: string) => {
     const a = intake?.approvals.find((x) => x.side === side);
-    return { side, name: name(a?.staffId ?? id), at: a?.result === "approved" ? a.at : undefined };
+    return { side, name: name(a?.staffId ?? id), at: a?.result === "approved" ? a.at?.split(" ")[0] : undefined  /* OQ-07 (เจ้าของงาน 25/12/2569): แสดงเฉพาะวันที่ ไม่แสดงเวลา */ };
   };
   const signers = [signerOf("หน่วยงาน", data.delivererId), signerOf("กบค.", data.receiverId)];
   const brandOf = (c: CheckItem) => (isBrandQty(c) ? ` · ${c.brand || "—"} · ${c.count || "—"}` : "");
@@ -62,7 +62,7 @@ export function IntakeSheetButton({ vehicle, intake, data, staff, disabled }: { 
     <>
       <Button variant="secondary" iconLeft="print" disabled={disabled} onClick={() => setOpen(true)}>พิมพ์ใบรับมอบยานพาหนะ (PDF)</Button>
       <Modal open={open} size="xl" onClose={() => setOpen(false)} title="ตัวอย่างใบรับมอบยานพาหนะ"
-        description="ชื่อผู้ลงนามคือผู้ที่เลือกไว้ตอนส่งคำขอลงนาม · วันที่ใต้ชื่อคือวัน-เวลาที่ลงนามในระบบ"
+        description="ชื่อผู้ลงนามคือผู้ที่เลือกไว้ตอนส่งคำขอลงนาม · วันที่ใต้ชื่อคือวันที่ลงนามในระบบ"
         footer={<><Button variant="secondary" onClick={() => setOpen(false)}>ปิด</Button><Button iconLeft="download" onClick={download}>ดาวน์โหลด PDF</Button></>}>
         {failed && <Alert title="ออกใบรับมอบไม่สำเร็จ">ระบบสร้างไฟล์ PDF ไม่ได้ในตอนนี้ ข้อมูลที่บันทึกไว้ไม่หาย กดดาวน์โหลดอีกครั้งได้</Alert>}
         <Sheet {...sheetProps} />

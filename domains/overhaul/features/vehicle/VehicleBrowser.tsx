@@ -188,8 +188,8 @@ export function VehicleBrowser<T extends VehicleRow & { fiscalYear?: number }>({
           </>
         }
       >
-        {/* A10 (กฟภ. 18 ธ.ค. 2569): เลือกประเภทยานพาหนะได้หลายค่า · ไม่เลือก = ทั้งหมด */}
-        <TagMultiSelect label={LABEL.type} placeholder="เลือกประเภทยานพาหนะ" options={opts("type")} value={draft.type} onChange={(type) => setDraft({ ...draft, type })} />
+        {/* A10 (กฟภ. 18 ธ.ค. 2569): เลือกประเภทยานพาหนะได้หลายค่า · ไม่เลือก = ทั้งหมด · มีตัวเลือก "ทั้งหมด" (เจ้าของงาน 25/12/2569 · MTD-1247 OQ-02 ข) */}
+        <TagMultiSelect label={LABEL.type} placeholder="ทั้งหมด" allLabel="ทั้งหมด" options={opts("type")} value={draft.type} onChange={(type) => setDraft({ ...draft, type })} />
         <SelectField label={LABEL.make} value={draft.make} onChange={(e) => setDraft({ ...draft, make: e.target.value, model: "" })} options={[{ value: "", label: "ทั้งหมด" }, ...opts("make").map((o) => ({ value: o, label: o }))]} />
         <SelectField
           label={LABEL.model}
