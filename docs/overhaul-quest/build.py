@@ -82,6 +82,9 @@ for i in items:
     elif kind in('partial','none') and cards: i['parent']=cards[0]; i['partial']=kind=='partial'
     elif kind in('decided','parked'):
         i['pending']=True; i['why']=('ตัดสินแล้วว่าไม่ทำ' if kind=='decided' else 'พักไว้ (API ยังไม่รองรับ)')+' · ดู '+cards[0]
+# ตัดข้อที่เจ้าของงานตอบแล้วว่าไม่ต้องทำเพิ่ม (หน้า 'รีวิว Overhaul กับ กฟภ.' 18/12) ไม่นับซ้ำกับการ์ดเดิม
+OWNER_NO_NEW={'OH-19':'ประกัน 180 วัน: เลือก ค กรอกเองแบบวันนี้ (MTD-791)','OH-16':'ใบรับรองความปลอดภัย: เลือก ก แนบไฟล์ที่ออกนอกระบบ','OH-15':'ตรวจไม่ผ่าน: เจ้าของงาน 18/12 ไม่ต้องเพิ่มทางย้อนกลับขั้นซ่อม'}
+drop|=set(OWNER_NO_NEW)
 items=[i for i in items if i['id'] not in drop]
 # ---- กำหนดเสร็จ (ร่าง) ----
 R_PRI={i['code']:(i['priority'] if i['priority'] else 50) for i in R['items']}

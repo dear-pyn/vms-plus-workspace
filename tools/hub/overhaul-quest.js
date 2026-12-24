@@ -888,7 +888,7 @@ window.OV_QUEST={
 "cat": "ทดสอบ",
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 37
+"rank": 36
 },
 {
 "id": "MTD-1055",
@@ -901,7 +901,7 @@ window.OV_QUEST={
 "cat": "Deploy/ติดตั้ง",
 "due": "2027-05-06",
 "dl": "D3",
-"rank": 71
+"rank": 68
 },
 {
 "id": "MTD-1056",
@@ -914,7 +914,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-05",
 "dl": "D2",
-"rank": 52
+"rank": 49
 },
 {
 "id": "MTD-1057",
@@ -927,7 +927,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-05",
 "dl": "D2",
-"rank": 53
+"rank": 50
 },
 {
 "id": "MTD-1058",
@@ -940,7 +940,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-09",
 "dl": "D2",
-"rank": 60
+"rank": 57
 },
 {
 "id": "MTD-1059",
@@ -953,7 +953,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-09",
 "dl": "D2",
-"rank": 61
+"rank": 58
 },
 {
 "id": "MTD-1060",
@@ -966,7 +966,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-10",
 "dl": "D2",
-"rank": 62
+"rank": 59
 },
 {
 "id": "MTD-1061",
@@ -979,7 +979,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-05",
 "dl": "D2",
-"rank": 54
+"rank": 51
 },
 {
 "id": "MTD-1062",
@@ -992,7 +992,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-05",
 "dl": "D2",
-"rank": 55
+"rank": 52
 },
 {
 "id": "MTD-1063",
@@ -1005,7 +1005,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-10",
 "dl": "D2",
-"rank": 63
+"rank": 60
 },
 {
 "id": "MTD-1064",
@@ -1018,7 +1018,7 @@ window.OV_QUEST={
 "cat": "เอกสารแผน",
 "due": "2027-02-05",
 "dl": "D2",
-"rank": 56
+"rank": 53
 },
 {
 "id": "MTD-1065",
@@ -1106,7 +1106,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-11",
 "dl": "D2",
-"rank": 64
+"rank": 61
 },
 {
 "id": "MTD-1071",
@@ -1179,7 +1179,7 @@ window.OV_QUEST={
 "cat": "Security scan",
 "due": "2027-02-08",
 "dl": "D2",
-"rank": 57
+"rank": 54
 },
 {
 "id": "MTD-1076",
@@ -1192,7 +1192,7 @@ window.OV_QUEST={
 "cat": "Security scan",
 "due": "2027-02-08",
 "dl": "D2",
-"rank": 58
+"rank": 55
 },
 {
 "id": "MTD-1077",
@@ -1205,7 +1205,7 @@ window.OV_QUEST={
 "cat": "Security scan",
 "due": "2027-02-08",
 "dl": "D2",
-"rank": 59
+"rank": 56
 },
 {
 "id": "MTD-1078",
@@ -1244,7 +1244,7 @@ window.OV_QUEST={
 "cat": "รายงานทดสอบ",
 "due": "2027-02-12",
 "dl": "D2",
-"rank": 66
+"rank": 63
 },
 {
 "id": "MTD-1081",
@@ -1257,7 +1257,7 @@ window.OV_QUEST={
 "cat": "ทดสอบ",
 "due": "2027-02-11",
 "dl": "D2",
-"rank": 65
+"rank": 62
 },
 {
 "id": "MTD-1082",
@@ -1270,7 +1270,7 @@ window.OV_QUEST={
 "cat": "ทดสอบ",
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 38
+"rank": 37
 },
 {
 "id": "X-1",
@@ -1285,7 +1285,7 @@ window.OV_QUEST={
 "partial": true,
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 39
+"rank": 38
 },
 {
 "id": "X-2",
@@ -1300,7 +1300,7 @@ window.OV_QUEST={
 "partial": true,
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 40
+"rank": 39
 },
 {
 "id": "X-3",
@@ -1315,7 +1315,7 @@ window.OV_QUEST={
 "partial": true,
 "due": "2027-01-28",
 "dl": "D1",
-"rank": 51
+"rank": 48
 },
 {
 "id": "X-4",
@@ -1328,7 +1328,7 @@ window.OV_QUEST={
 "cat": "ทดสอบ",
 "due": "2027-01-22",
 "dl": "D1",
-"rank": 49
+"rank": 47
 },
 {
 "id": "X-5",
@@ -1341,7 +1341,7 @@ window.OV_QUEST={
 "cat": "ทดสอบ",
 "due": "2027-05-13",
 "dl": "D4",
-"rank": 72
+"rank": 69
 },
 {
 "id": "X-6",
@@ -1354,7 +1354,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-12",
 "dl": "D2",
-"rank": 67
+"rank": 64
 },
 {
 "id": "X-7",
@@ -1367,7 +1367,7 @@ window.OV_QUEST={
 "cat": "เอกสารส่งมอบ",
 "due": "2027-02-12",
 "dl": "D2",
-"rank": 68
+"rank": 65
 },
 {
 "id": "v3-B2",
@@ -1405,7 +1405,7 @@ window.OV_QUEST={
 "md": null,
 "due": "2027-01-14",
 "dl": "D1",
-"rank": 33
+"rank": 32
 },
 {
 "id": "v3-B1",
@@ -1465,7 +1465,7 @@ window.OV_QUEST={
 ],
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 41
+"rank": 40
 },
 {
 "id": "v3-A7",
@@ -1683,7 +1683,7 @@ window.OV_QUEST={
 "md": null,
 "due": "2027-01-13",
 "dl": "D1",
-"rank": 29
+"rank": 28
 },
 {
 "id": "v3-A6",
@@ -1699,7 +1699,7 @@ window.OV_QUEST={
 "code": "A6",
 "md": null,
 "dl": "W",
-"rank": 73
+"rank": 70
 },
 {
 "id": "v3-P1",
@@ -1715,7 +1715,7 @@ window.OV_QUEST={
 "code": "P1",
 "md": null,
 "dl": "W",
-"rank": 74
+"rank": 71
 },
 {
 "id": "v3-N-01",
@@ -1731,7 +1731,7 @@ window.OV_QUEST={
 "code": "N-01",
 "md": null,
 "dl": "W",
-"rank": 75
+"rank": 72
 },
 {
 "id": "v3-N-04/05",
@@ -1749,7 +1749,7 @@ window.OV_QUEST={
 "parent": "MTD-863",
 "partial": true,
 "dl": "W",
-"rank": 76
+"rank": 73
 },
 {
 "id": "v3-N-09",
@@ -1767,7 +1767,7 @@ window.OV_QUEST={
 "parent": "MTD-863",
 "partial": false,
 "dl": "W",
-"rank": 77
+"rank": 74
 },
 {
 "id": "v3-N-10",
@@ -1785,7 +1785,7 @@ window.OV_QUEST={
 "parent": "MTD-92",
 "partial": false,
 "dl": "W",
-"rank": 78
+"rank": 75
 },
 {
 "id": "OH-01",
@@ -1803,7 +1803,7 @@ window.OV_QUEST={
 "note": "เลือกรถเข้าแผนมีแล้ว (MTD-24 Done) JO1 ผ่านด้วยดุลยพินิจ กบค. · เกณฑ์อัตโนมัติ P2 รอ กฟภ. ตอบ (OQ#5-6)",
 "partial": false,
 "dl": "W",
-"rank": 79
+"rank": 76
 },
 {
 "id": "OH-02",
@@ -1838,9 +1838,9 @@ window.OV_QUEST={
 "jo": "7.4.1",
 "note": "ขาด Serial หมายเลขเครน ชั่วโมงสะสม ภาพรถในแผน · ดึงจากทะเบียนเครื่องมือกล (MTD-711, MTD-626 ใกล้เคียง) · lean เสนอย้าย CR เฉพาะอ่าน VMMS",
 "partial": true,
-"due": "2027-01-12",
+"due": "2027-01-13",
 "dl": "D1",
-"rank": 28
+"rank": 29
 },
 {
 "id": "OH-04",
@@ -1858,7 +1858,7 @@ window.OV_QUEST={
 "note": "ไม่ใช่ข้อตรวจรับ P2 · มี MTD-794/90/708 ใกล้เคียง",
 "partial": true,
 "dl": "W",
-"rank": 80
+"rank": 77
 },
 {
 "id": "OH-08",
@@ -1876,7 +1876,7 @@ window.OV_QUEST={
 "note": "ส่วนเสริม P2 · 7.4.2(7) ผ่านด้วย OH-07/OH-18 · ไม่อยู่บนบอร์ด",
 "why": "ตัดสินแล้วว่าไม่ทำ · ดู MTD-857",
 "dl": "W",
-"rank": 81
+"rank": 78
 },
 {
 "id": "OH-10",
@@ -1894,7 +1894,7 @@ window.OV_QUEST={
 "note": "ตอนนี้ใช้ขั้น 2 ตรวจรับ 13 ข้อแทน · ต้องถาม กฟภ. เลือก ก) 0 MD ข) ช่องสรุปสภาพ ~2 MD ค) รายการเครน/บูม ~4-5 MD · ไม่มีการ์ดจริง",
 "partial": true,
 "dl": "W",
-"rank": 82
+"rank": 79
 },
 {
 "id": "OH-11",
@@ -1912,7 +1912,7 @@ window.OV_QUEST={
 "note": "ช่วยงานค้าง ไม่ใช่ข้อตรวจรับตรง P2 · MTD-858/1083 ใกล้เคียง · การ์ดใน FLO: MTD-858, MTD-1083",
 "partial": true,
 "dl": "W",
-"rank": 83
+"rank": 80
 },
 {
 "id": "OH-12",
@@ -1929,9 +1929,9 @@ window.OV_QUEST={
 "jo": "7.4.2",
 "note": "เพิ่มหมวดและต้นทุนแยกตัวรถ/เครื่องมือกล · MTD-91/791 Done เป็นฐาน · P0",
 "partial": true,
-"due": "2027-01-13",
+"due": "2027-01-14",
 "dl": "D1",
-"rank": 30
+"rank": 33
 },
 {
 "id": "OH-14",
@@ -1949,63 +1949,7 @@ window.OV_QUEST={
 "note": "ต่อจาก OH-13 · MTD-788/827 ครอบบางส่วน · MTD-827 ยัง To do · การ์ดใน FLO: MTD-788, MTD-827",
 "why": "พักไว้ (API ยังไม่รองรับ) · ดู MTD-788",
 "dl": "W",
-"rank": 84
-},
-{
-"id": "OH-15",
-"stage": "ส่งรถ/ติดตาม",
-"title": "ตรวจความปลอดภัยไม่ผ่าน ส่งกลับซ่อมต่อ",
-"src": "gap",
-"flo": null,
-"parent": null,
-"state": "nocard",
-"who": [],
-"pending": false,
-"round": 1,
-"md": 5.5,
-"jo": "7.4.2",
-"note": "ทางปฏิเสธของ 7.4.2(4) · MTD-93 Done เป็นฐาน · P0",
-"due": "2027-01-14",
-"dl": "D1",
-"rank": 34
-},
-{
-"id": "OH-16",
-"stage": "ส่งรถ/ติดตาม",
-"title": "บันทึกผลตรวจความปลอดภัยและออกใบรับรอง",
-"src": "gap",
-"flo": null,
-"parent": "MTD-613",
-"state": "nocard",
-"who": [],
-"pending": false,
-"round": 1,
-"md": 14.0,
-"jo": "7.4.2",
-"note": "แนบไฟล์ได้ แต่ยังไม่ออกใบรับรอง · รอแบบจาก กฟภ. (MTD-93, MTD-624 ใกล้เคียง)",
-"partial": false,
-"due": "2027-01-15",
-"dl": "D1",
-"rank": 42
-},
-{
-"id": "OH-19",
-"stage": "ประกัน/ติดตามหลัง",
-"title": "ประกันเริ่มต้น 180 วัน",
-"src": "gap",
-"flo": null,
-"parent": "MTD-791",
-"state": "nocard",
-"who": [],
-"pending": false,
-"round": 1,
-"md": 2.5,
-"jo": "7.4.2",
-"note": "ยังไม่ตั้งค่าเริ่มต้น 180 วัน (กัน 0 วันทำแล้ว 17/12) · MTD-791 Ready to test · การ์ดใน FLO: MTD-791",
-"partial": true,
-"due": "2027-01-18",
-"dl": "D1",
-"rank": 44
+"rank": 81
 },
 {
 "id": "OH-22",
@@ -2022,7 +1966,7 @@ window.OV_QUEST={
 "jo": "7.4.1",
 "note": "JO1 7.4.1 มีคำว่ายกเลิกแผน · ต้องรอเจ้าของงานตอบเงื่อนไขคืนอะไหล่/PO · งานใหญ่ ไม่มีการ์ด",
 "dl": "W",
-"rank": 85
+"rank": 82
 },
 {
 "id": "OH-26",
@@ -2038,9 +1982,9 @@ window.OV_QUEST={
 "md": 10.0,
 "jo": "7.4.1",
 "note": "ยังไม่มีฟังก์ชัน · ต้องได้นิยามคำว่าติดตามจาก กฟภ. (ค้างตั้งแต่ 18/12) · P0 รอบ 1 · ไม่มีการ์ด",
-"due": "2027-01-18",
+"due": "2027-01-15",
 "dl": "D1",
-"rank": 45
+"rank": 41
 },
 {
 "id": "OH-29",
@@ -2057,9 +2001,9 @@ window.OV_QUEST={
 "jo": "7.7",
 "note": "บางปุ่มยังเป็น admin-super · ตรวจที่ server (TECH-04) · MTD-92 Done · รอตัดสินว่าต้องแยกสิทธิ์บันทึกไหม · การ์ดใน FLO: MTD-92, MTD-805, MTD-564",
 "partial": true,
-"due": "2027-01-19",
+"due": "2027-01-18",
 "dl": "D1",
-"rank": 46
+"rank": 43
 },
 {
 "id": "OH-30",
@@ -2077,7 +2021,7 @@ window.OV_QUEST={
 "note": "ผลส่งแจ้งเตือนยังไม่ครบ 5 ผล (ฝั่งระบบ TECH-01 รองรับแล้ว) · P2 · MTD-863/857 ครอบบางส่วน · การ์ดใน FLO: MTD-863, MTD-857",
 "partial": true,
 "dl": "W",
-"rank": 86
+"rank": 83
 },
 {
 "id": "OH-32",
@@ -2094,9 +2038,9 @@ window.OV_QUEST={
 "jo": "7.4.2",
 "note": "ขาดรหัสทรัพย์สิน เลขตัวถัง ประเภท/ยี่ห้อเครื่องมือกล · MTD-265/340 Done เป็นฐาน",
 "partial": true,
-"due": "2027-01-20",
+"due": "2027-01-19",
 "dl": "D1",
-"rank": 47
+"rank": 44
 },
 {
 "id": "OH-33",
@@ -2131,7 +2075,7 @@ window.OV_QUEST={
 "partial": true,
 "due": "2027-02-01",
 "dl": "D3",
-"rank": 69
+"rank": 66
 },
 {
 "id": "7.4.1-5",
@@ -2148,9 +2092,9 @@ window.OV_QUEST={
 "jo": "7.4.1",
 "note": "observed: เมนูรถ -> แท็บประวัติซ่อม (MTD-248) · ยังไม่มีการ์ดตรวจรับ JO-40 · ต้องซ้อมและรัน TC MTD-18 ข้อดูข้อมูลซ่อม 1 ข้อ · การ์ดร่าง JO-40",
 "partial": true,
-"due": "2027-01-21",
+"due": "2027-01-20",
 "dl": "D1",
-"rank": 48
+"rank": 45
 },
 {
 "id": "7.5-1",
@@ -2167,9 +2111,9 @@ window.OV_QUEST={
 "jo": "7.5",
 "note": "ค้นชื่อได้ · ต้องเขียน TC เพิ่ม · การ์ดร่าง JO-45",
 "partial": true,
-"due": "2027-01-22",
+"due": "2027-01-21",
 "dl": "D1",
-"rank": 50
+"rank": 46
 },
 {
 "id": "7.5-6",
@@ -2188,7 +2132,7 @@ window.OV_QUEST={
 "partial": true,
 "due": "2027-03-11",
 "dl": "D3",
-"rank": 70
+"rank": 67
 },
 {
 "id": "MTD-942",
@@ -2204,7 +2148,7 @@ window.OV_QUEST={
 ],
 "due": "2027-01-13",
 "dl": "D1",
-"rank": 31
+"rank": 30
 },
 {
 "id": "MTD-943",
@@ -2217,7 +2161,7 @@ window.OV_QUEST={
 "cr": false,
 "due": "2027-01-13",
 "dl": "D1",
-"rank": 32
+"rank": 31
 },
 {
 "id": "MTD-446",
@@ -2230,7 +2174,7 @@ window.OV_QUEST={
 "cr": false,
 "due": "2027-01-14",
 "dl": "D1",
-"rank": 35
+"rank": 34
 },
 {
 "id": "MTD-194",
@@ -2243,7 +2187,7 @@ window.OV_QUEST={
 "cr": false,
 "due": "2027-01-14",
 "dl": "D1",
-"rank": 36
+"rank": 35
 },
 {
 "id": "MTD-828",
@@ -2256,7 +2200,7 @@ window.OV_QUEST={
 "cr": false,
 "due": "2027-01-15",
 "dl": "D1",
-"rank": 43
+"rank": 42
 }
 ],
 "open_questions": [
@@ -2471,7 +2415,7 @@ const nm=l=>NICK[l]||(PEOPLE[l]||l).split(' ')[0];
 const HOLS=new Set(['2026-12-31','2027-01-01','2027-04-06','2027-04-13','2027-04-14','2027-04-15','2027-05-03','2027-05-04']);
 const isOff=s=>{const w=pd(s).getUTCDay();return w===0||w===6||HOLS.has(s)};
 const prevWork=s=>{while(isOff(s))s=add(s,-1);return s};
-const DLN={D1:['P0','ส่ง 29 ม.ค.'],D2:['P1','ส่ง 15 ก.พ.'],D3:['P2','ส่ง 6 พ.ค.'],D4:['P3','ถึง 13 พ.ค.'],W:['—','รอตัดสิน']};
+const DLN={D1:['P0','ส่ง 29 ม.ค.'],D2:['P1','ส่ง 14 ก.พ.'],D3:['P2','ส่ง 6 พ.ค.'],D4:['P3','ถึง 13 พ.ค.'],W:['—','รอตัดสิน']};
 let cmode='w',selWho='',selState='',cm=0,selDay='',util=50,team=12,mdDef={nocard:4,todo:3,proto:2,doing:2,deploy:1};
 const est=i=>i.md!=null?i.md:(mdDef[i.k]!=null?mdDef[i.k]:2);
 const score=a=>{const c=a.filter(i=>ST[i.k][3]!==null&&!i.defect);return c.length?c.reduce((s,i)=>s+ST[i.k][3],0)/c.length*100:0};
@@ -2498,7 +2442,7 @@ function render(){
  const keep={sc:(root.querySelector('.qs-flow')||{}).scrollLeft||0,open:[...root.querySelectorAll('details[data-k]')].filter(d=>d.open).map(d=>d.dataset.k),foc:document.activeElement&&root.contains(document.activeElement)?document.activeElement.getAttribute('data-f'):null};
  const all=D.items,scope=all.filter(i=>i.k!=='pending'&&!i.defect),P=Math.round(score(all)),cnt={};ORDER.forEach(k=>cnt[k]=all.filter(i=>i.k===k).length);
  const fc=forecast(),o=open(),noas=o.filter(i=>!hasW(i)).length,wk=weekRows(),peak=wk.slice().sort((a,b)=>b.md/(b.cap||1)-a.md/(a.cap||1))[0];
- let h='<div class="qs-help"><b>อ่านหน้านี้ยังไง</b> ① สรุปว่าส่งทันไหม ② เส้นทาง E2E = คอลัมน์ตามขั้นของ flow ใต้ขั้นคือการ์ด (กรอบประแดง = ยังไม่เป็นการ์ด) ③ ปฏิทิน = งานต้องเสร็จวันไหน · <b>P0</b> ส่ง 29 ม.ค. · <b>P1</b> ส่ง 15 ก.พ. พร้อมเอกสาร · <b>P2</b> ส่ง 6 พ.ค. · <b>P3</b> หลังส่งมอบ · วันที่ที่มี "(ร่าง)" เป็นข้อเสนอของ Claude ทีมต้องยืนยัน</div>';
+ let h='<div class="qs-help"><b>อ่านหน้านี้ยังไง</b> ① สรุปว่าส่งทันไหม ② เส้นทาง E2E = คอลัมน์ตามขั้นของ flow ใต้ขั้นคือการ์ด (กรอบประแดง = ยังไม่เป็นการ์ด) ③ ปฏิทิน = งานต้องเสร็จวันไหน · <b>P0</b> ส่ง 29 ม.ค. · <b>P1</b> ส่ง 14 ก.พ. พร้อมเอกสาร · <b>P2</b> ส่ง 6 พ.ค. · <b>P3</b> หลังส่งมอบ · วันที่ที่มี "(ร่าง)" เป็นข้อเสนอของ Claude ทีมต้องยืนยัน</div>';
  // ---- สรุป PM
  h+='<div class="sec-head"><h2>สรุปสำหรับ PM</h2><span class="muted">ข้อมูล ณ '+fd(D.updated)+' · วันนี้ '+fd(TODAY)+'</span></div><div class="qs-top"><div class="qs-big"><div><b>เสร็จแล้ว '+cnt.done+'</b><span>ใบ</span></div><div><b>เหลือ '+o.length+'</b><span>ใบ</span></div><div><b class="g">รอตัดสิน '+cnt.pending+'</b><span>ไม่นับในเหลือ</span></div><div><b class="g">'+P+'%</b><span>ถ่วงน้ำหนักสถานะ (นับตามจำนวนใบ ไม่ใช่ตามขนาดงาน)</span></div></div>'
  +'<div class="qs-xp" role="img" aria-label="สัดส่วนสถานะ">'+['done','deploy','doing','proto','todo','nocard'].map(k=>{const n=scope.filter(i=>i.k===k).length;return n?'<i style="width:'+(n/scope.length*100)+'%;background:'+ST[k][1]+'" title="'+ST[k][0]+' '+n+'"></i>':''}).join('')+'</div>'
@@ -2515,12 +2459,12 @@ function render(){
  +'<li><b>มอบหมายคน + สร้างการ์ด</b> งานที่เหลือ '+noas+'/'+o.length+' ใบยังไม่มีผู้รับ · '+o.filter(i=>i.k==='nocard').length+' ใบยังไม่เป็นการ์ด <small>ขอบเขต: PM/BA · เสนอเสร็จ 28 ธ.ค.</small></li>'
  +'<li><b>ให้ dev ประเมิน MD</b> '+o.filter(i=>i.md==null).length+' ใบยังไม่มีประมาณการ (P1 ไม่มีเลยสักใบ) <small>เสนอ 30 ธ.ค.</small></li>'
  +'<li><b>ตัดขอบเขต P0</b> สัปดาห์ '+fs(peak.w)+' หนักสุด '+Math.round(peak.md)+' MD เทียบกำลัง '+Math.round(peak.cap)+' → เลื่อนอะไรไป P1/P2 <small>เสนอ 4 ม.ค.</small></li>'
- +'<li><b>ยืนยันกำหนดส่งกับ กฟภ.</b> ส่งมอบ <b>จันทร์ 15 ก.พ.</b> (เดิม 15 ก.พ. เป็นวันอาทิตย์) ต้องแจ้งล่วงหน้า 5 วันทำการ → <b>22 ม.ค.</b> (ถ้ายังส่ง 29 ม.ค.) · <b>5 ก.พ.</b> (ส่ง 15 ก.พ. · ช้าสุด 8 ก.พ.)</li>'
+ +'<li><b>ยืนยันกำหนดส่งกับ กฟภ.</b> 14 ก.พ. เป็นวันอาทิตย์ และต้องแจ้งล่วงหน้า 5 วันทำการ → <b>22 ม.ค.</b> (ส่ง 29 ม.ค.) · <b>5 ก.พ.</b> (ส่งศุกร์ 12 ก.พ.)</li>'
  +'<li><b>ขอสิทธิ์เครื่องสแกน Security</b> (Fortify SCA · Black Duck · WebInspect) จาก กฟภ. ก่อน 25 ม.ค.</li></ol></div><div><h3>ความเสี่ยงที่ทำให้ไม่ทัน</h3><ol>'
  +'<li><b>P0 เกินกำลัง</b> เหลือ '+fc.D1.a.length+' ใบ ≈ '+Math.round(fc.D1.md)+' MD เทียบกำลัง ~'+Math.round(capDay()*5)+' MD/สัปดาห์ และ SIT/UAT เหลือ 22–28 ม.ค.</li>'
  +'<li><b>คอขวดที่คน</b> Dear ถือ '+dear+' ใบ (เจ้าของการ์ดรีวิว v3 ทั้งหมด) ส่วน dev ยังไม่ถูกมอบหมาย</li>'
  +'<li><b>P1 วันอาทิตย์ + เอกสาร</b> '+p1.a.length+' ใบ ยังไม่มีประมาณการ '+p1.unk+' ใบ · KT, รายงานทดสอบ, Hard copy/Thumb drive/Time Sheet ยังไม่เสร็จ</li>'
- +'<li><b>รอ กฟภ.</b> '+w+' ใบรอตัดสิน · สิทธิ์ Security · กำหนดส่ง 15 ก.พ. ยังเป็นข้อเสนอ</li>'
+ +'<li><b>รอ กฟภ.</b> '+w+' ใบรอตัดสิน · สิทธิ์ Security · กำหนดส่ง 14 ก.พ. ยังเป็นข้อเสนอ</li>'
  +'<li><b>ค่าปรับ</b> ส่งช้า 0.20%/วันของวงเงิน JO (ข้อ 13.2) · แก้ defect เกิน 72 ชม. ปรับ 1,500 บาท/ชม.</li></ol></div></div>';
  // ---- กรองคน
  const pc={};all.forEach(i=>{if(i.k==='done')return;(i.who||[]).forEach(l=>pc[l]=(pc[l]||0)+1)});const none=all.filter(i=>i.k!=='done'&&i.k!=='pending'&&!hasW(i)).length;
