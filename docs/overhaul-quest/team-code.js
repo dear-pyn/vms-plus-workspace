@@ -105,6 +105,12 @@ function versions(){
  return '<div class="sec-head"><h2>เวอร์ชันและรุ่น</h2><span class="muted">BE + FE ใช้ชื่อ tag เดียวกัน · ไม่ใช้ v นำหน้า · วันที่เป็นร่าง</span></div><div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">รุ่น</th><th scope="col" style="text-align:left">ความหมาย</th><th scope="col" style="text-align:left">git</th></tr></thead><tbody>'
  +R.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td><td style="text-align:left;white-space:normal">'+esc(r[2])+'</td></tr>').join('')
  +'</tbody></table></div><p class="qs-note">ติด CI: ตอนนี้ UAT รับเฉพาะ tag แบบ 1.2.3 (ไม่รับ -rc.N) ต้องแก้ทั้ง BE และ FE · 1.0.0 ยังไม่มี tag ใน repo ต้อง tag ย้อนหลังจาก commit ที่ส่ง 23 ธ.ค.</p>'}
+function repair(){
+ const R=__REPAIR__;let warn=0,tot=0;
+ const ph=R.ph.map((p,ix)=>{const steps=p.cols.reduce((a,c)=>a+c.steps.length,0),w=p.cols.reduce((a,c)=>a+c.steps.filter(s=>s[2]).length,0);warn+=w;tot+=steps;
+  return '<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(w?'#D92D20':'#067647')+'">'+(ix+1)+'</span><div><b>'+esc(p.t)+'</b><small>'+steps+' ขั้น'+(w?' · <u>มีจุดที่ยังไม่มี/ไม่ตรง '+w+'</u>':'')+'</small></div></div><div class="qs-lg">'
+  +p.cols.map(c=>c.steps.map(s=>'<div class="qs-c k-'+(s[2]?'nocard':'todo')+'" style="--c:'+(s[2]?'#D92D20':'#475467')+';--bg:'+(s[2]?'#FEF3F2':'#F2F4F7')+'"><div class="qs-ct"><span class="qs-pill">'+esc(s[0])+(s[3]?' · ตัดสินใจ':'')+'</span></div><b>'+esc(s[1])+'</b>'+(c.st.length?'<small>สถานะ: '+esc(c.st.join(' / '))+'</small>':'')+'</div>').join('')).join('')+'</div></section>'}).join('');
+ return '<div class="sec-head"><h2>เส้นทาง E2E ของงานซ่อม</h2><span class="muted">จาก journey งานซ่อม · กรอบแดง = ยังไม่มี/ไม่ตรงในระบบ (มี ⚠)</span></div><p class="qs-note"><b>งานซ่อมยังไม่มีการ์ดใน FLO เลย</b> (ไม่มี epic งานซ่อมในบอร์ด) · แผน 48 การ์ดร่างยังไม่ได้สร้าง · '+tot+' ขั้น · '+warn+' จุดที่ต้องตัดสิน/สร้างการ์ด (G3–G7 · MTD ยังไม่มี) · ฉบับร่างรอเจ้าของงานทบทวน · '+esc(R.rev)+'</p><div class="qs-lanes">'+ph+'</div>'}
 function roadmap(){
  const open=all.concat(OTI).filter(i=>i.k!=='done'&&i.k!=='pending'&&i.dl);
  let h='<div class="sec-head"><h2>Road map: ขึ้น UAT → แก้ defect → Release</h2><span class="muted">วันที่ทั้งหมดเป็นร่างถอยหลังจากวันส่งมอบ ต้องยืนยันกับ กฟภ. · วันที่ใน milestone ใช้ชุดเดียวกับ "วันสำคัญที่ต้องปักหมุด"</span></div><div class="qs-rm">';
@@ -142,7 +148,7 @@ function calM(){
  return h+'</div>'}
 function render(){
  
- root.innerHTML=flow()+other()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
+ root.innerHTML=flow()+other()+repair()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
  +'<div class="qs-tg" role="group" aria-label="มุมมองปฏิทิน"><button type="button" data-cmode="w" aria-pressed="'+(cmode==='w')+'" class="'+(cmode==='w'?'on':'')+'">รายสัปดาห์</button><button type="button" data-cmode="m" aria-pressed="'+(cmode==='m')+'" class="'+(cmode==='m'?'on':'')+'">รายเดือน</button></div>'+(cmode==='w'?calW():calM())
  +'<p class="qs-note">ข้อมูลจาก FLO ณ '+fs(D.updated)+' · วันครบกำหนดทุกใบเป็นร่าง รอทีมยืนยัน · ส่งรอบ: P0 29 ม.ค. · P1 15 ก.พ. · P2 6 พ.ค.</p><p class="qs-note">ระบบประเมิน · Safety Inspection อยู่ในปฏิทินแล้ว: ตั้งวันตาม JO1 ในชีต timeline (UC-17 · UC-22) ซึ่งยังไม่ยืนยันกับ กฟภ. · กำลังทำ/รอทำ = รอบ P0 · ยังไม่เข้าบอร์ด = รอบ P2 · ป้าย ↩ = ชื่อการ์ดเกี่ยวกับตีกลับ/ปฏิเสธ/ยกเลิก</p>';
  }

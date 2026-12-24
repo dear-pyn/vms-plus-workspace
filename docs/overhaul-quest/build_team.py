@@ -14,8 +14,8 @@ header{background:linear-gradient(100deg,var(--brand-950),var(--brand-900) 55%%,
 button{font:inherit}
 %s</style></head><body><header><div class="inner"><h1>Overhaul · มุมมองทีม</h1><div>เส้นทาง E2E · วันสำคัญ · ปฏิทินงานที่ต้องเสร็จ</div></div></header>
 <main class="inner"><div id="tq-root"></div></main>
-<script>window.OV_QUEST=%s;window.OV_NICK=%s;</script><script>%s</script></body></html>'''%(root_css,open('quest.css').read(),data,json.dumps(nick,ensure_ascii=False),open('team-code.js').read().replace('__OTHER__',open('ov-other.json').read()).replace('__COL__',open('ov-col.json').read()))
+<script>window.OV_QUEST=%s;window.OV_NICK=%s;</script><script>%s</script></body></html>'''%(root_css,open('quest.css').read(),data,json.dumps(nick,ensure_ascii=False),open('team-code.js').read().replace('__OTHER__',open('ov-other.json').read()).replace('__COL__',open('ov-col.json').read()).replace('__REPAIR__',open('repair-e2e.json').read()))
 open('../../tools/hub/overhaul-team.html','w').write(html);print(len(html))
 
 # สำหรับแท็บในฮับ: ใช้ team-code.js ตรง ๆ (ข้อมูลมาจาก overhaul-quest.js)
-open('../../tools/hub/overhaul-team.js','w').write(open('team-code.js').read().replace('__OTHER__',open('ov-other.json').read()).replace('__COL__',open('ov-col.json').read()))
+open('../../tools/hub/overhaul-team.js','w').write(open('team-code.js').read().replace('__OTHER__',open('ov-other.json').read()).replace('__COL__',open('ov-col.json').read()).replace('__REPAIR__',open('repair-e2e.json').read()))
