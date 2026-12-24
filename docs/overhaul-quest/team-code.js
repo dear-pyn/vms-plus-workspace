@@ -164,6 +164,20 @@ function rcmap(){
   h+='<div class="qs-dv" style="border-top:5px solid '+l[1]+'"><div class="qs-dvh"><b>'+esc(l[0])+'</b></div><div class="qs-dvp"><b style="color:'+l[1]+'">'+a.length+'</b><small>ใบ'+(nc(a)?' · ยังไม่เป็นการ์ด '+nc(a):'')+'</small></div>'
   +(a.length?'<details'+(r==='over'||r==='rc.2'?' open':'')+'><summary style="cursor:pointer;font-size:13px">ดูรายการ</summary><ul style="max-height:320px;overflow:auto;margin:6px 0 0;padding-left:16px;display:grid;gap:3px;font-size:12.5px">'+a.map(i=>'<li>'+(i.due?'<b>'+fs(i.due)+'</b> ':'')+(i.flo?floA(i.flo):'<span class="qs-nc">ไม่มีการ์ด</span>')+' '+esc(i.title.length>60?i.title.slice(0,60)+'…':i.title)+'</li>').join('')+'</ul></details>':'')+'</div>'});
  return h+'</div>'}
+function gapall(){
+ const G=__GAP__,DN={JO:['เอกสาร · ทดสอบ · ส่งมอบ JO1 (PM/BA/QA)','JO'],MT:['บำรุงรักษาตามวาระ','MT'],RP:['งานซ่อม','RP'],SI:['Smart Inventory','SI'],TECH:['ระบบกลาง (แจ้งเตือน · ตัวรัน ฯลฯ)','TECH'],OH:['Overhaul (ข้อที่ขาดตาม JO1)','OH']};
+ const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';return e<='2027-01-04'?'rc.2':e<='2027-01-15'?'rc.3':e<='2027-01-29'?'rc.4':'over'};
+ const cols=['rc.2','rc.3','rc.4','over','later'],CN={'rc.2':'rc.2 · 4 ม.ค.','rc.3':'rc.3 · 15 ม.ค.','rc.4':'rc.4 · 29 ม.ค.',over:'เกิน freeze',later:'ไม่เข้า 1.1.0'},CC={'rc.2':'#3538CD','rc.3':'#067647','rc.4':'#B54708',over:'#B42318',later:'#667085'};
+ const T={},rows=Object.keys(DN);rows.forEach(d=>{T[d]={};cols.forEach(c=>T[d][c]=[])});
+ G.forEach(o=>{const d=o[0].split('-')[0];if(T[d])T[d][rcg(o)].push(o)});
+ const md=a=>a.reduce((s,o)=>s+o[3],0);
+ let h='<div class="sec-head"><h2>งานทั้งหมดของ JO1 ตาม rc</h2><span class="muted">รวมทุกโดเมน (ไม่ใช่แค่ Overhaul) · ใช้วันเสร็จ (dev) จากแผน lean 14/12 · MD = ทุกบทบาทรวมกัน</span></div>'
+ +'<p class="qs-note"><b>อ่านยังไง:</b> แต่ละช่อง = จำนวนการ์ด / MD ที่วันเสร็จตามแผนเดิมตกในช่วง rc นั้น · <b>เกิน freeze</b> = แผนเดิมวางให้เสร็จหลัง 29 ม.ค. (รอบ 26 ก.พ.) ถ้าจะส่ง 15 ก.พ. ต้องเลื่อนขึ้นมาหรือตัด · <b>ไม่เข้า 1.1.0</b> = P2/ไม่มีวัน/นอกแผน · ตัวเลข Overhaul ในตารางนี้คือการ์ด "ข้อที่ขาด" ซ้อนกับการ์ด E2E ด้านบนไม่ได้ ห้ามรวมกัน</p>'
+ +'<div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">โดเมน</th>'+cols.map(c=>'<th scope="col" style="color:'+CC[c]+'">'+CN[c]+'</th>').join('')+'<th scope="col">รวม</th></tr></thead><tbody>'
+ +rows.map(d=>{const a=cols.reduce((s,c)=>s+T[d][c].length,0);return '<tr><th scope="row">'+esc(DN[d][0])+'</th>'+cols.map(c=>{const x=T[d][c];return '<td class="n">'+(x.length?'<b>'+x.length+'</b> <small class="muted">/ '+Math.round(md(x))+' MD</small>':'<span class="muted">–</span>')+'</td>'}).join('')+'<td class="n"><b>'+a+'</b></td></tr>'}).join('')
+ +'<tr class="tot"><th scope="row">รวม</th>'+cols.map(c=>{const x=rows.reduce((s,d)=>s.concat(T[d][c]),[]);return '<td class="n"><b>'+x.length+'</b> <small>/ '+Math.round(md(x))+' MD</small></td>'}).join('')+'<td class="n"><b>'+G.length+'</b></td></tr></tbody></table></div>'
+ +'<div style="display:grid;gap:8px;margin-top:10px">'+rows.map(d=>'<details style="background:#fff;border:1px solid #EAECF0;border-radius:10px;padding:8px 12px"><summary style="cursor:pointer;font-weight:600">'+esc(DN[d][0])+' · รายการ</summary>'+cols.map(c=>T[d][c].length?'<div style="margin-top:8px"><b style="color:'+CC[c]+'">'+CN[c]+' ('+T[d][c].length+')</b><ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px;display:grid;gap:2px">'+T[d][c].sort((x,y)=>(x[2]||'9')<(y[2]||'9')?-1:1).map(o=>'<li>'+(o[2]?'<b>'+fs(o[2])+'</b> ':'')+'<span class="mono" style="font-size:11px">'+esc(o[0])+'</span> '+(o[5]?floA(o[5])+' ':'')+esc(o[4])+' <small class="muted">'+o[1]+' · '+o[3]+' MD</small></li>').join('')+'</ul></div>':'').join('')+'</details>').join('')+'</div>';
+ return h}
 function roadmap(){
  const open=all.concat(OTI).filter(i=>i.k!=='done'&&i.k!=='pending'&&i.dl);
  let h='<div class="sec-head"><h2>Road map: ขึ้น UAT → แก้ defect → Release</h2><span class="muted">วันที่ทั้งหมดเป็นร่างถอยหลังจากวันส่งมอบ ต้องยืนยันกับ กฟภ. · วันที่ใน milestone ใช้ชุดเดียวกับ "วันสำคัญที่ต้องปักหมุด"</span></div><div class="qs-rm">';
@@ -201,7 +215,7 @@ function calM(){
  return h+'</div>'}
 function render(){
  
- root.innerHTML=reltl()+rcmap()+flow()+other()+repair()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
+ root.innerHTML=reltl()+rcmap()+gapall()+flow()+other()+repair()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
  +'<div class="qs-tg" role="group" aria-label="มุมมองปฏิทิน"><button type="button" data-cmode="w" aria-pressed="'+(cmode==='w')+'" class="'+(cmode==='w'?'on':'')+'">รายสัปดาห์</button><button type="button" data-cmode="m" aria-pressed="'+(cmode==='m')+'" class="'+(cmode==='m'?'on':'')+'">รายเดือน</button></div>'+(cmode==='w'?calW():calM())
  +'<p class="qs-note">ข้อมูลจาก FLO ณ '+fs(D.updated)+' · วันครบกำหนดทุกใบเป็นร่าง รอทีมยืนยัน · ส่งรอบ: P0 29 ม.ค. · P1 15 ก.พ. · P2 6 พ.ค.</p><p class="qs-note">ระบบประเมิน · Safety Inspection อยู่ในปฏิทินแล้ว: ตั้งวันตาม JO1 ในชีต timeline (UC-17 · UC-22) ซึ่งยังไม่ยืนยันกับ กฟภ. · กำลังทำ/รอทำ = รอบ P0 · ยังไม่เข้าบอร์ด = รอบ P2 · ป้าย ↩ = ชื่อการ์ดเกี่ยวกับตีกลับ/ปฏิเสธ/ยกเลิก</p>';
  }
