@@ -24,11 +24,12 @@ const av1=l=>{const src=AV[l];return '<span class="qs-av" title="'+esc(PEOPLE[l]
 const hasW=i=>i.who&&i.who.length;
 const avs=i=>hasW(i)?'<span class="qs-avs">'+i.who.map(av1).join('')+'</span>':'<span class="qs-noas">'+(i.flo?'การ์ดยังไม่มี assignee':'ยังไม่มีผู้รับ')+'</span>';
 const floA=k=>'<a target="_blank" rel="noopener" href="https://flo.odt.co.th/products/205/items/'+esc(k.replace('MTD-',''))+'">'+esc(k)+'</a>';
-const link=i=>i.flo?floA(i.flo):(i.parent?'<span class="qs-nc">ยังไม่มีการ์ดของตัวเอง</span> <span class="qs-par">(ต่อจาก '+floA(i.parent)+')</span>':'<span class="qs-nc">ไม่มีการ์ด</span>');
+const link=i=>i.flo?floA(i.flo):(i.parent?'<span class="qs-nc">'+(i.partial?'การ์ดครอบแค่บางส่วน':'ยังไม่มีการ์ดของตัวเอง')+'</span> <span class="qs-par">('+(i.partial?'ดู ':'การ์ดใกล้เคียง ')+floA(i.parent)+')</span>':'<span class="qs-nc">ไม่มีการ์ด</span>');
 const vis=i=>(!selState||i.k===selState)&&(!selWho||(selWho==='_none'?!hasW(i):(i.who||[]).includes(selWho)));
 const prb=i=>i.dl&&i.dl!=='W'?'<span class="qs-pr p'+DLN[i.dl][0].slice(1)+'" title="'+DLN[i.dl][0]+' · '+DLN[i.dl][1]+(i.rank?' · ลำดับที่ '+i.rank:'')+'">'+DLN[i.dl][0]+(i.rank?' #'+i.rank:'')+'</span>':'';
 const GK=k=>(k==='deploy'||k==='proto')?'doing':k;
-const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'"><div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+(i.defect?' · Defect':'')+'</span>'+prb(i)+avs(i)+'</div><b>'+esc(i.title)+'</b><small>'+link(i)+(i.cat?' · '+esc(i.cat):'')+(i.code?' · รีวิว '+esc(i.code):'')+(i.jo?' · JO1 '+esc(i.jo):'')+(i.md?' · '+i.md+' MD':'')+'</small>'+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':(i.k==='pending'?'<em class="nd">ยังไม่กำหนดวัน</em>':''))+'</div>';
+const MI=k=>({ship:'🚩',end:'🏁',freeze:'🧊',uat:'🧪',ntf:'📣',cmt:'👥'}[k]||'🚩');
+const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'"><div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+(i.defect?' · Defect':'')+'</span>'+prb(i)+avs(i)+'</div><b>'+esc(i.title)+'</b><small>'+link(i)+(i.cat?' · '+esc(i.cat):'')+(i.code?' · รีวิว '+esc(i.code):'')+(i.jo?' · JO1 '+esc(i.jo):'')+(i.md?' · '+i.md+' MD':'')+'</small>'+(i.covers&&i.covers.length?'<small class="qs-par">ครอบคลุมข้อ: '+i.covers.map(esc).join(' · ')+'</small>':'')+(i.why?'<small class="qs-par">'+esc(i.why)+'</small>':'')+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':(i.k==='pending'?'<em class="nd">ยังไม่กำหนดวัน</em>':''))+'</div>';
 const open=()=>D.items.filter(i=>i.k!=='done'&&i.k!=='pending');
 function capDay(){return team*util/100}
 function forecast(){ // คิวต่อกันตามลำดับ P0>P1>P2>P3 ใช้กำลังรวม
@@ -104,6 +105,9 @@ function render(){
   +(dn.length?'<details class="qs-dn" data-k="dn'+ix+'"><summary>เสร็จแล้ว '+dn.length+' ใบ</summary>'+dn.map(i=>'<div class="qs-d1">'+(i.flo?floA(i.flo):'')+' '+esc(i.title)+(hasW(i)?' <small>('+i.who.map(nm).join(', ')+')</small>':'')+'</div>').join('')+'</details>':'')
   +(!op.length&&!dn.length?'<p class="muted qs-emp">ไม่มีตามตัวกรอง</p>':'')+'</div></div>'});
  h+='</div></div>';
+ // ---- วันสำคัญ
+ h+='<div class="sec-head"><h2>วันสำคัญที่ต้องปักหมุด</h2><span class="muted">Code freeze · UAT · แจ้งส่งมอบ · ส่งมอบ · นัดกรรมการตรวจรับ · วันที่ (ร่าง) ถอยหลังจากวันส่ง ต้องยืนยันกับ กฟภ.</span></div><div class="qs-kd">'
+ +D.milestones.slice().sort((a,b)=>a.d<b.d?-1:1).filter(m=>m.d>=TODAY).map(m=>'<div class="qs-kr k-'+m.k+'"><b>'+fs(m.d)+'</b><span>'+MI(m.k)+' '+esc(m.t)+'</span></div>').join('')+'</div>';
  // ---- calendar
  h+='<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">สลับรายสัปดาห์/รายเดือนได้ · วันที่เป็นร่าง ถอยหลังจากวันส่ง</span></div>'+cal();
  h+='<div class="sec-head"><h2>ยังไม่กำหนดวัน</h2><span class="muted">รอตัดสินหรือรอลูกค้าตอบ จึงยังวางลงปฏิทินไม่ได้</span></div><div class="qs-nd">'+all.filter(i=>!i.due&&i.k!=='done'&&vis(i)).map(card).join('')+'</div>';
@@ -123,7 +127,7 @@ function calW(){
   const md=its.reduce((s,i)=>s+est(i),0),cap=capDay()*[0,1,2,3,4].filter(k=>!isOff(add(w,k))).length,q=cap?md/cap:0,c=q>1.3?'no':q>1?'mid':'ok';
   const ph=D.phases.filter(p=>p.s<=e&&p.e>=w),ms=D.milestones.filter(m=>m.d>=w&&m.d<=e),now=TODAY>=w&&TODAY<=e;
   h+='<div class="qs-w'+(now?' now':'')+'"><div class="qs-wh"><b>'+fs(w)+' – '+fs(e)+'</b>'+(now?'<span class="qs-today">สัปดาห์นี้</span>':'')+'<small>'+(its.length?its.length+' งานต้องเสร็จ':'ไม่มีงานครบกำหนด')+'</small>'+(its.length?'<small class="qs-wl2 '+c+'">'+Math.round(md)+' / '+Math.round(cap)+' MD'+(q>1?' · เกินกำลัง':'')+'</small>':'')+'</div><div class="qs-wb">'
-  +ms.map(m=>'<div class="qs-ms '+m.k+'">🚩 '+fs(m.d)+' · '+esc(m.t)+'</div>').join('')
+  +ms.map(m=>'<div class="qs-ms '+m.k+'">'+MI(m.k)+' '+fs(m.d)+' · '+esc(m.t)+'</div>').join('')
   +ph.map(p=>'<span class="qs-ph" style="--c:'+p.c+'">'+esc(p.t)+'</span>').join('')
   +its.map(i=>'<div class="qs-ch" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'"><u>'+WD[pd(i.due).getUTCDay()]+' '+fs(i.due)+'</u><span>'+esc(i.title)+'</span><small>'+esc(i.flo||'ยังไม่มีการ์ด')+' · '+esc(i.stage)+' · '+ST[i.k][0]+' '+prb(i)+'</small>'+avs(i)+'</div>').join('')
   +'</div></div>'}
@@ -139,7 +143,7 @@ function calM(){
  h+='<div class="qs-dw">'+WD.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="qs-dg">'+'<div class="qs-dc empty"></div>'.repeat(first.getUTCDay());
  for(let d=1;d<=dim;d++){const s=mk(d),dow=pd(s).getUTCDay(),its=items.filter(i=>i.due===s),ms=D.milestones.filter(m=>m.d===s),pp=D.phases.filter(p=>p.s<=s&&p.e>=s);
   h+='<div class="qs-dc'+(isOff(s)?' off':'')+(s===TODAY?' today':'')+(selDay===s?' sel':'')+(its.length||ms.length?'':' blank')+'" data-day="'+s+'" tabindex="'+(its.length?0:-1)+'" role="button" aria-label="'+d+' '+MON[mo]+' มี '+its.length+' งานต้องเสร็จ"><div class="qs-dn1"><b>'+d+'</b><small class="qs-wl">'+WD[dow]+'</small>'+(HOLS.has(s)?'<small class="qs-hl">หยุด</small>':'')+(its.length?'<span class="qs-cn">'+its.length+'</span>':'')+'</div><div class="qs-pb">'+pp.map(p=>'<i style="background:'+p.c+'" title="'+esc(p.t)+'"></i>').join('')+'</div>'
-  +ms.map(m=>'<div class="qs-mf '+m.k+'">🚩 '+esc(m.t)+'</div>').join('')
+  +ms.map(m=>'<div class="qs-mf '+m.k+'">'+MI(m.k)+' '+esc(m.t)+'</div>').join('')
   +its.slice(0,4).map(i=>'<div class="qs-cc" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'" title="'+esc(i.title)+'"><u>'+esc(i.flo?i.flo.replace('MTD-',''):'—')+'</u> '+esc(i.title)+'</div>').join('')+(its.length>4?'<div class="qs-more">+ อีก '+(its.length-4)+' งาน</div>':'')+'</div>'}
  h+='</div>';
  if(selDay){const its=items.filter(i=>i.due===selDay);h+='<div class="qs-dd"><h3>ต้องเสร็จวันที่ '+fd(selDay)+' ('+its.length+' งาน)</h3><div class="qs-nd">'+(its.map(card).join('')||'<p class="muted">ไม่มีงานครบกำหนดวันนี้</p>')+'</div></div>'}

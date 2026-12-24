@@ -1,0 +1,3566 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overhaul · มุมมองทีม</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PEA Maintain Hub</title>
+<meta name="claude:search" content="ศูนย์รวมงานโครงการ Maintain-D: ต้นแบบหน้าจอ แผนและความคืบหน้า ใบสั่งงาน JO1 และร่างการ์ดช่องว่าง E2E ของ Overhaul งานซ่อม บำรุงรักษาตามวาระ และ ปจ.2 เป็นหน้าแท็บหลายส่วนพร้อมตัวกรอง คล้ายแดชบอร์ดโครงการ">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: VMS Plus look (packages/design-tokens/tokens.css) — gradient header band like the app topbar, white cards on gray-50, one column with tabs. Light only, as in the VMS Plus design system. */
+:root{
+  color-scheme:light;
+  --brand-950:#74045F; --brand-900:#A80689; --brand-800:#CF07AA; --brand-200:#FED8F6; --brand-100:#FEEBFB; --brand-50:#FFF5FD;
+  --gray-900:#161B26; --gray-700:#344054; --gray-600:#475467; --gray-500:#667085; --gray-300:#D0D5DD; --gray-200:#EAECF0; --gray-100:#F2F4F7; --gray-50:#F9FAFB;
+  --white:#FFFFFF;
+  --success-700:#067647; --success-200:#ABEFC6; --success-50:#ECFDF3;
+  --info-700:#3538CD; --info-600:#6172F3; --info-200:#C7D7FE; --info-50:#EEF4FF;
+  --warning-700:#B54708; --warning-600:#F79009; --warning-200:#FEDF89; --warning-50:#FFFAEB;
+  --error-600:#D92D20;
+  --shadow-xs:0 1px 2px rgba(10,13,18,.05);
+  --shadow-card:0 1px 2px rgba(16,24,40,.06),0 10px 30px rgba(16,24,40,.07);
+  --font:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}body{margin:0;background:var(--gray-50);color:var(--gray-900);font-family:var(--font);font-size:15px;line-height:1.6}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:600}h2{font-size:20px}h1{font-size:26px;font-weight:700}a{color:var(--brand-900)}.muted{color:var(--gray-600)}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+header{background:linear-gradient(100deg,var(--brand-950),var(--brand-900) 55%,var(--brand-800));color:#fff;padding:20px 0}
+.inner{max-width:1180px;margin:0 auto;padding:0 16px}main{padding-bottom:48px}
+button{font:inherit}
+.qs-top{background:var(--white);border:1px solid var(--gray-200);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-xs)}
+.qs-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.qs-big b{font-size:44px;line-height:1;color:var(--brand-900);font-variant-numeric:tabular-nums}.qs-big span{color:var(--gray-600);font-size:14px}
+.qs-xp{display:flex;height:14px;border-radius:99px;background:var(--gray-200);overflow:hidden}.qs-xp i{display:block;height:100%}
+.qs-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.qs-stat{font:inherit;display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--gray-300);border-radius:99px;padding:4px 12px 4px 10px;cursor:pointer;min-height:36px;font-size:13px}
+.qs-stat i{width:10px;height:10px;border-radius:50%;background:var(--c)}.qs-stat b{font-variant-numeric:tabular-nums}.qs-stat.on{background:var(--c);color:#fff;border-color:var(--c)}.qs-stat.on i{background:#fff}
+.qs-note{font-size:12.5px;color:var(--gray-600);margin:8px 0 0}
+.qs-ppl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.qs-p{font:inherit;display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--gray-300);border-radius:99px;padding:3px 12px 3px 4px;cursor:pointer;min-height:36px;font-size:13px}.qs-p small{color:var(--gray-600)}.qs-p.on{background:var(--brand-50);outline:2px solid var(--brand-900)}
+.qs-av{position:relative;width:26px;height:26px;border-radius:50%;background:var(--brand-100);display:inline-grid;place-items:center;overflow:hidden;border:2px solid var(--success-700);flex:none}.qs-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.qs-av b{font-size:11px;color:var(--brand-900)}.qs-avs{display:inline-flex;gap:2px}.qs-noas{font-size:11px;color:var(--error-600);font-weight:600}
+.qs-flow{position:relative;display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;align-items:flex-start}
+.qs-fi{position:relative;display:flex;gap:10px;width:max-content;align-items:flex-start}.qs-line{position:absolute;left:0;right:0;top:27px;height:3px;background:var(--gray-300)}.qs-flow:focus-visible{outline:2px solid var(--brand-900);outline-offset:2px}
+.qs-col{position:relative;flex:0 0 236px;display:flex;flex-direction:column;gap:8px}
+.qs-step{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;padding:8px 10px;display:grid;gap:4px;box-shadow:var(--shadow-xs)}
+.qs-dot{width:24px;height:24px;border-radius:50%;background:var(--brand-900);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}.qs-step{grid-template-columns:auto 1fr}.qs-step b{font-size:14px;align-self:center}.qs-sb,.qs-step small{grid-column:1/-1}
+.qs-sb{height:6px;border-radius:99px;background:var(--gray-200);overflow:hidden}.qs-sb i{display:block;height:100%;background:var(--success-700)}.qs-step small{color:var(--gray-600);font-size:12px}.qs-step u{color:var(--error-600);text-decoration:none;font-weight:600}
+.qs-cards{display:flex;flex-direction:column;gap:6px}
+.qs-c{background:var(--bg);border:1px solid var(--c);border-left-width:5px;border-radius:8px;padding:7px 9px;display:grid;gap:2px;font-size:13px}.qs-c.k-nocard{border-style:dashed;border-left-style:solid}
+.qs-ct{display:flex;justify-content:space-between;align-items:center;gap:6px}.qs-pill{font-size:11px;font-weight:600;color:var(--c)}
+.qs-c b{font-weight:600;line-height:1.35}.qs-c small{color:var(--gray-600);font-size:12px}.qs-c em{font-style:normal;font-size:12px;font-weight:600;color:var(--gray-900)}.qs-c em.nd{color:var(--gray-500);font-weight:400}.qs-nc{color:var(--error-600);font-weight:600}
+.qs-dn{background:var(--white);border:1px solid var(--gray-200);border-radius:8px;padding:6px 9px;font-size:12px}.qs-dn summary{cursor:pointer;color:var(--success-700);font-weight:600}.qs-d1{padding:3px 0;border-top:1px solid var(--gray-100);margin-top:3px;color:var(--gray-700)}.qs-emp{font-size:12px}
+.qs-cal{display:flex;flex-direction:column;gap:6px}
+.qs-w{display:grid;grid-template-columns:150px 1fr;gap:10px;background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:8px 10px}.qs-w.now{border-color:var(--brand-900);background:var(--brand-50)}
+.qs-wh{display:flex;flex-direction:column;gap:2px}.qs-wh b{font-size:13px}.qs-wh small{color:var(--gray-600);font-size:12px}.qs-today{font-size:11px;background:var(--brand-900);color:#fff;border-radius:99px;padding:0 8px;width:max-content}
+.qs-wb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.qs-ms{flex:1 0 100%;font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:var(--warning-50);color:var(--warning-700);border:1px solid var(--warning-200)}.qs-ms.end{background:var(--brand-100);color:var(--brand-950);border-color:var(--brand-200)}.qs-ms.maybe{font-weight:500;opacity:.8;border-style:dashed}
+.qs-ph{flex:1 0 100%;font-size:12px;color:var(--c);display:flex;align-items:center;gap:6px}.qs-ph::before{content:"";flex:none;width:18px;height:6px;border-radius:3px;background:var(--c)}
+.qs-ch{display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center;background:var(--bg);border:1px solid var(--c);border-left-width:4px;border-radius:8px;padding:4px 8px;font-size:12.5px;min-width:260px;max-width:100%}
+.qs-ch u{text-decoration:none;font-weight:700;color:var(--c);grid-row:1/3}.qs-ch small{grid-column:2;color:var(--gray-600);font-size:11.5px}.qs-ch .qs-av{grid-column:3;grid-row:1/3}
+.qs-nd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.qs-e2e{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.qs-e{background:#fff;border:1px solid var(--gray-200);border-left-width:4px;border-radius:8px;padding:8px 10px;display:grid;gap:2px;font-size:13px}.qs-e span{font-weight:600;font-size:12px}.qs-e.no{border-left-color:var(--error-600)}.qs-e.no span{color:var(--error-600)}.qs-e.mid{border-left-color:var(--warning-600)}.qs-e.mid span{color:var(--warning-700)}.qs-e.ok{border-left-color:var(--success-700)}.qs-e.ok span{color:var(--success-700)}.qs-e small{color:var(--gray-600);font-size:12px}
+.qs-oq{margin-top:12px}.qs-oq summary{cursor:pointer;font-weight:600}.qs-oq ul{margin-top:8px;padding-left:20px}
+@media(max-width:640px){.qs-w{grid-template-columns:1fr}.qs-big b{font-size:34px}.qs-ch{min-width:0;width:100%}}
+
+.qs-mc{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:12px}
+.qs-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.qs-mh>div{text-align:center}.qs-mh b{font-size:20px;display:block}.qs-mh small{color:var(--gray-600)}
+.qs-nav{font:inherit;font-size:22px;width:44px;height:44px;border-radius:10px;border:1px solid var(--gray-300);background:#fff;cursor:pointer}.qs-nav:disabled{opacity:.35;cursor:default}
+.qs-pl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-bottom:8px}.qs-pl span{color:var(--gray-700);display:flex;align-items:center;gap:6px}.qs-pl span::before{content:"";width:18px;height:6px;border-radius:3px;background:var(--c)}.qs-pl small{color:var(--gray-500)}
+.qs-dw,.qs-dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.qs-dw span{text-align:center;font-size:12px;font-weight:600;color:var(--gray-500);padding:2px 0}
+.qs-dc{min-height:128px;background:var(--white);border:1px solid var(--gray-200);border-radius:8px;padding:4px 5px;display:flex;flex-direction:column;gap:3px;cursor:pointer;overflow:hidden}.qs-dc.empty{border:0;background:none;cursor:default}
+.qs-dc.off{background:var(--gray-50)}.qs-dc.today{outline:2px solid var(--brand-900)}.qs-dc.sel{background:var(--brand-50);border-color:var(--brand-900)}.qs-dc:hover:not(.empty){border-color:var(--brand-200)}
+.qs-dn1{display:flex;align-items:center;gap:4px}.qs-dn1 b{font-size:14px}.qs-wl{display:none;color:var(--gray-500)}.qs-cn{margin-left:auto;background:var(--brand-900);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:0 7px}
+.qs-pb{display:flex;flex-direction:column;gap:2px}.qs-pb i{display:block;height:4px;border-radius:2px}
+.qs-mf{font-size:11px;font-weight:700;background:var(--warning-50);color:var(--warning-700);border:1px solid var(--warning-200);border-radius:5px;padding:1px 4px}.qs-mf.end{background:var(--brand-100);color:var(--brand-950);border-color:var(--brand-200)}.qs-mf.maybe{font-weight:500;border-style:dashed}
+.qs-cc{font-size:11px;line-height:1.3;background:var(--bg);border-left:3px solid var(--c);border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qs-cc u{text-decoration:none;font-weight:700;color:var(--c)}
+.qs-more{font-size:11px;color:var(--brand-900);font-weight:600}
+.qs-dd{margin-top:12px;border-top:1px solid var(--gray-200);padding-top:10px}.qs-dd h3{margin-bottom:8px}
+@media(max-width:760px){.qs-dw{display:none}.qs-dg{display:flex;flex-direction:column}.qs-dc.empty,.qs-dc.blank{display:none}.qs-dc{min-height:0}.qs-wl{display:inline}}
+.qs-cat{font-size:12px;font-weight:700;color:var(--gray-700);border-bottom:2px solid var(--gray-300);margin-top:6px;padding-bottom:2px}
+.qs-d1 small{color:var(--gray-500)}
+
+.qs-pr{font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;color:#fff;background:var(--gray-500);white-space:nowrap}.qs-pr.p0{background:var(--error-600)}.qs-pr.p1{background:#B54708}.qs-pr.p3{background:#475467}.qs-pr.p2{background:var(--info-600)}
+.qs-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.qs-dv{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.qs-dvh{display:flex;gap:8px;align-items:center;font-weight:600}.qs-dvh .qs-pr{font-size:13px;padding:1px 8px}.qs-dvp{display:flex;align-items:baseline;gap:8px}.qs-dvp b{font-size:30px;color:var(--brand-900)}.qs-dvp small{color:var(--gray-600)}
+.qs-dv ul{list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--gray-700);display:grid;gap:2px}.qs-bad{color:var(--error-600);font-weight:700}
+
+.qs-help{background:var(--info-50);border:1px solid var(--info-200);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--gray-700)}
+.qs-big{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end}.qs-big>div{display:flex;flex-direction:column}.qs-big b{font-size:30px;line-height:1.1;color:var(--gray-900)}.qs-big b.g{color:var(--gray-600);font-size:22px}.qs-big span{font-size:12px;color:var(--gray-600);max-width:200px}
+.qs-dv.ok{border-top:5px solid var(--success-700)}.qs-dv.mid{border-top:5px solid var(--warning-600)}.qs-dv.no{border-top:5px solid var(--error-600)}
+.qs-rag{font-weight:700;font-size:14px}.qs-rag.ok{color:var(--success-700)}.qs-rag.mid{color:var(--warning-700)}.qs-rag.no{color:var(--error-600)}.qs-dv small{color:var(--gray-600)}
+.qs-set{margin-top:10px;background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:8px 12px}.qs-set summary{cursor:pointer;font-weight:600;font-size:13px}.qs-sg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.qs-sg label{display:flex;flex-direction:column;font-size:13px;gap:3px}.qs-sg input{width:84px;font:inherit;padding:4px 6px;border:1px solid var(--gray-300);border-radius:6px}.qs-sg small{color:var(--gray-600);font-size:11.5px}
+.qs-ld{display:grid;gap:3px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:10px}.qs-lr{display:grid;grid-template-columns:120px 1fr 110px 180px;gap:8px;align-items:center;font-size:12.5px}.qs-lb{position:relative;height:14px;background:var(--gray-100);border-radius:4px}.qs-lb i{display:block;height:100%;border-radius:4px}.qs-lb i.ok{background:var(--success-700)}.qs-lb i.mid{background:var(--warning-600)}.qs-lb i.no{background:var(--error-600)}.qs-lb u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--gray-900)}.qs-lr b.no{color:var(--error-600)}.qs-lr b.mid{color:var(--warning-700)}.qs-lr small{color:var(--gray-600)}
+.qs-rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.qs-rk>div{background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:10px 14px}.qs-rk h3{margin-bottom:6px}.qs-rk ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}.qs-rk small{display:block;color:var(--gray-600)}
+.qs-tor{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.qs-tr{background:#fff;border:1px solid var(--gray-200);border-left:5px solid var(--c);border-radius:8px;padding:6px 10px;display:grid;gap:1px;font-size:13px}.qs-tr span{font-weight:700;font-size:12px;color:var(--c)}.qs-tr small{color:var(--gray-600);font-size:12px}
+.qs-par{color:var(--gray-600);font-size:11.5px}.qs-c em i{font-weight:400;color:var(--gray-500)}.qs-hl{font-size:10px;color:var(--error-600)}
+@media(max-width:760px){.qs-lr{grid-template-columns:1fr 1fr}.qs-lb{grid-column:1/-1}}
+
+.qs-tg{display:inline-flex;border:1px solid var(--gray-300);border-radius:10px;overflow:hidden;margin-bottom:10px}.qs-tg button{font:inherit;border:0;background:#fff;padding:8px 16px;cursor:pointer;min-height:40px;font-size:14px}.qs-tg button.on{background:var(--brand-900);color:#fff;font-weight:600}
+.qs-wl2{font-weight:700}.qs-wl2.ok{color:var(--success-700)}.qs-wl2.mid{color:var(--warning-700)}.qs-wl2.no{color:var(--error-600)}
+.qs-ch{grid-template-columns:auto 1fr auto}.qs-ch u{min-width:76px}
+
+.qs-lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:4px 0;color:var(--gray-700)}.qs-lg span{display:inline-flex;align-items:center;gap:5px}.qs-lg i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.qs-rail{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.qs-rl{display:none}
+.qs-st{font:inherit;text-align:left;background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:10px;display:grid;gap:5px;cursor:pointer;box-shadow:var(--shadow-xs)}.qs-st:hover{border-color:var(--brand-900)}.qs-st:focus-visible{outline:2px solid var(--brand-900)}
+.qs-sc{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}.qs-sc.sm{display:inline-grid;width:22px;height:22px;font-size:12px;vertical-align:middle}
+.qs-st b{font-size:14px}.qs-sbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--gray-200)}.qs-sbar i{display:block;height:100%}.qs-st small{font-size:12px;color:var(--gray-700);line-height:1.5}.qs-st small u{text-decoration:none;color:var(--error-600);font-weight:700}.qs-st em{font-style:normal;font-size:12px;font-weight:700}
+@media(min-width:1100px){.qs-rail{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.qs-rl{display:block;position:absolute;left:4%;right:4%;top:27px;height:4px;background:var(--gray-300);border-radius:2px}.qs-st{position:relative;z-index:1;padding:8px}.qs-st small{font-size:11px}}
+.qs-tw{overflow-x:auto;background:#fff;border:1px solid var(--gray-200);border-radius:12px}.qs-tb{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}.qs-tb th,.qs-tb td{padding:6px 8px;border-bottom:1px solid var(--gray-100);text-align:center;white-space:nowrap}.qs-tb thead th{background:var(--gray-50);font-size:12px;color:var(--gray-700);position:sticky;top:0}.qs-tb tbody th{text-align:left;font-weight:600}.qs-tb tbody tr[data-go]{cursor:pointer}.qs-tb tbody tr[data-go]:hover{background:var(--brand-50)}.qs-tb td.n{font-variant-numeric:tabular-nums}.qs-tb td.ok{color:var(--success-700);font-weight:700}.qs-tb td.bad{color:var(--error-600);font-weight:700;background:var(--error-50,#FEF3F2)}.qs-tb tr.tot th,.qs-tb tr.tot td{font-weight:700;border-top:2px solid var(--gray-300);background:var(--gray-50)}
+.qs-col.hl .qs-step{outline:3px solid var(--brand-900);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.qs-ec td.ec{white-space:normal;text-align:left;min-width:110px}.qs-ec td.na{color:var(--gray-400);text-align:center}.qs-ec td.no{color:#D92D20;font-weight:700;background:#FEF3F2;font-size:12px;text-align:center}
+.ecb{display:inline-flex;align-items:center;gap:4px;border:1.5px solid;border-radius:99px;padding:1px 7px;margin:2px;font-size:11px}.ecb i{width:8px;height:8px;border-radius:50%}
+
+.qs-gh{font-size:12px;font-weight:700;margin:8px 0 2px;padding-bottom:2px;border-bottom:2px solid}.qs-gh.g-doing{color:#B54708}.qs-gh.g-todo{color:#475467}.qs-gh.g-nocard{color:#D92D20}.qs-gh.g-pending{color:#667085}
+
+.qs-qw{max-height:520px;overflow:auto}.qs-q tbody th{white-space:normal;text-align:left;min-width:260px;font-weight:600}.qs-q small{font-weight:400;color:var(--gray-600)}.qs-q td{text-align:left}
+
+.qs-ms.freeze,.qs-mf.freeze{background:#EEF4FF;color:#3538CD;border-color:#C7D7FE}.qs-ms.uat,.qs-mf.uat{background:#F4F3FF;color:#5925DC;border-color:#D9D6FE}.qs-ms.ntf,.qs-mf.ntf{background:#FFF4ED;color:#B93815;border-color:#F9DBAF}.qs-ms.cmt,.qs-mf.cmt{background:#ECFDF3;color:#067647;border-color:#ABEFC6}
+.qs-kd{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:6px 0}.qs-kr{display:flex;gap:8px;align-items:baseline;background:#fff;border:1px solid var(--gray-200);border-left:5px solid var(--gray-400);border-radius:8px;padding:6px 10px;font-size:13px}.qs-kr b{white-space:nowrap}.qs-kr.k-ship{border-left-color:#B54708}.qs-kr.k-freeze{border-left-color:#3538CD}.qs-kr.k-uat{border-left-color:#5925DC}.qs-kr.k-ntf{border-left-color:#B93815}.qs-kr.k-cmt{border-left-color:#067647}.qs-kr.k-end{border-left-color:#1D2939}
+
+.qs-who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-700)}.qs-who .qs-av{grid-column:auto;grid-row:auto;width:22px;height:22px;font-size:11px}.qs-who .qs-av img{width:100%;height:100%;object-fit:cover}
+
+.qs-lanes{display:grid;gap:14px}.qs-lane{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-xs)}
+.qs-lh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.qs-lh>div:nth-child(2){display:grid}.qs-lh b{font-size:15px}.qs-lh small{color:var(--gray-600);font-size:12px}.qs-lh u{color:var(--error-600);text-decoration:none;font-weight:600}.qs-lh .qs-sb{width:120px;margin-left:auto}
+.qs-lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-items:start}
+.qs-pw{position:relative}.qs-rk{position:absolute;left:-6px;top:-6px;z-index:1;min-width:22px;height:22px;border-radius:99px;background:var(--gray-900);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.qs-dn2{margin-top:10px;border-top:1px dashed var(--gray-200);padding-top:8px}.qs-dn2 summary{cursor:pointer;color:var(--success-700);font-weight:600;font-size:13px;margin-bottom:8px}
+.qs-dcard{background:#F6FEF9;border:1px solid #ABEFC6;border-radius:8px;padding:8px 10px;display:grid;gap:3px}.qs-dcard em{font-style:normal;color:var(--success-700);font-size:12px;font-weight:600}.qs-dcard em i{font-style:normal;font-weight:400;color:var(--gray-600)}
+.qs-sortnote{margin:0 0 12px}
+/* E2E เป็นคอลัมน์ตามขั้น: เลื่อนซ้าย-ขวา · ในคอลัมน์เลื่อนขึ้น-ลง จึงไม่มีที่ว่างท้ายหน้า */
+.qs-lanes{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding:4px 2px 12px}
+.qs-lane{flex:0 0 272px;max-height:78vh;display:flex;flex-direction:column;padding:10px}
+.qs-lh{flex:0 0 auto;position:sticky;top:0;background:var(--white)}.qs-lh .qs-sb{width:100%;margin-left:0}
+.qs-lane>.qs-lg,.qs-lane>.qs-dn2{overflow-y:auto}
+.qs-lane>.qs-lg{grid-template-columns:1fr;padding-left:8px;padding-top:6px}
+.qs-dn2 .qs-lg{grid-template-columns:1fr}
+.qs-lane>.qs-dn2{flex:1 1 auto;min-height:0}
+.qs-lane{overflow-y:auto;display:block}.qs-lane>.qs-lg,.qs-lane>.qs-dn2{overflow:visible}
+.qs-lh{z-index:2;padding-bottom:6px}
+.qs-dcard em{display:block}.qs-dcard em i{display:inline;margin:0;padding:0;background:none;border:0}
+/* คอลัมน์ปล่อยยาว ไม่ scroll ในคอลัมน์ */
+.qs-lane{max-height:none;overflow:visible}.qs-lh{position:static}
+.qs-ep{display:block;font-size:11px;font-weight:600;color:var(--brand-900);background:var(--brand-50,#F4EBFF);border-radius:6px;padding:1px 6px;margin-bottom:4px;width:max-content;max-width:100%}.qs-ep u{text-decoration:none;font-weight:400;color:var(--gray-600);margin-left:4px}
+.qs-rj{display:inline-block;font-size:11px;font-weight:600;color:#B42318;background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:0 6px;margin:2px 0}
+.qs-ph2{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:0 6px;border:1px solid var(--gray-300);background:#fff;color:var(--gray-700)}
+.ph-dev{background:#FFFAEB;color:#B54708;border-color:#FEDF89}.ph-review,.ph-rtest{background:#EEF4FF;color:#3538CD;border-color:#C7D7FE}.ph-testing,.ph-uat,.ph-deploy{background:#F4EBFF;color:#6941C6;border-color:#D6BBFB}.ph-backlog{background:#F2F4F7;color:#475467}.ph-defect{background:#FEF3F2;color:#B42318;border-color:#FECDCA}
+.qs-rm{display:grid;gap:12px}.qs-rr{background:var(--white);border:1px solid var(--gray-200);border-left:5px solid var(--c);border-radius:12px;padding:10px 14px}.qs-rh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.qs-rh small{color:var(--gray-600)}
+.qs-rs{display:grid;grid-template-columns:120px 76px 1fr;gap:10px;align-items:start;padding:6px 8px;border-top:1px solid var(--gray-100)}.qs-rs.past{opacity:.55}.qs-rd{font-weight:700;font-variant-numeric:tabular-nums}.qs-rk2{font-size:12px;font-weight:700;color:var(--c);background:var(--bg);border-radius:6px;padding:0 6px;text-align:center;width:max-content}.qs-rt{font-size:14px}
+@media(max-width:640px){.qs-rs{grid-template-columns:1fr}}
+</style></head><body><header><div class="inner"><h1>Overhaul · มุมมองทีม</h1><div>เส้นทาง E2E · วันสำคัญ · ปฏิทินงานที่ต้องเสร็จ</div></div></header>
+<main class="inner"><div id="tq-root"></div></main>
+<script>window.OV_QUEST={
+"updated": "2026-12-23",
+"stages": [
+{
+"name": "วางแผน",
+"icon": "🗺️"
+},
+{
+"name": "PO",
+"icon": "📜"
+},
+{
+"name": "นัดหมาย",
+"icon": "📅"
+},
+{
+"name": "ส่งรถ/ติดตาม",
+"icon": "🚚"
+},
+{
+"name": "ปิดงาน",
+"icon": "🏁"
+},
+{
+"name": "อนุมัติ",
+"icon": "✅"
+},
+{
+"name": "ประกัน/ติดตามหลัง",
+"icon": "🛡️"
+},
+{
+"name": "อู่",
+"icon": "🔧"
+},
+{
+"name": "รายงาน/เอกสาร",
+"icon": "📄"
+},
+{
+"name": "ทดสอบ/ส่งมอบ",
+"icon": "👑"
+}
+],
+"items": [
+{
+"id": "MTD-208",
+"stage": "นัดหมาย",
+"title": "alert before warranty expired",
+"src": "flo",
+"flo": "MTD-208",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-19",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-5",
+"stage": "นัดหมาย",
+"title": "Notification flow",
+"src": "flo",
+"flo": "MTD-5",
+"state": "done",
+"who": [
+"V"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-249",
+"stage": "นัดหมาย",
+"title": "vehicle owner can view overhaul vehicle page (read-only)",
+"src": "flo",
+"flo": "MTD-249",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-26"
+},
+{
+"id": "MTD-35",
+"stage": "รายงาน/เอกสาร",
+"title": "ระดับยานพาหนะ",
+"src": "flo",
+"flo": "MTD-35",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-34",
+"stage": "รายงาน/เอกสาร",
+"title": "ระดับแผน",
+"src": "flo",
+"flo": "MTD-34",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-265",
+"stage": "ส่งรถ/ติดตาม",
+"title": "Overhaul ยานพาหนะที่ Overhaul — ตัวกรองปีงบประมาณ",
+"src": "flo",
+"flo": "MTD-265",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-20",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-2",
+"stage": "PO",
+"title": "เปลี่ยนการแสดงผลความคืบหน้า PO จากจำนวน completed เป็น progress bar…",
+"src": "flo",
+"flo": "MTD-2",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-3",
+"stage": "ส่งรถ/ติดตาม",
+"title": "เพิ่ม Tab “ยานพาหนะที่ Overhaul”",
+"src": "flo",
+"flo": "MTD-3",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-17",
+"stage": "รายงาน/เอกสาร",
+"title": "ออกรายงานแผน Overhaul และยานพาหนะที่ Overhaul เป็น Excel",
+"src": "flo",
+"flo": "MTD-17",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-24",
+"stage": "ส่งรถ/ติดตาม",
+"title": "Create-overhaul-plan",
+"src": "flo",
+"flo": "MTD-24",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-248",
+"stage": "ส่งรถ/ติดตาม",
+"title": "Overhaul จัดการ Overhaul > ยานพาหนะที่ Overhaul",
+"src": "flo",
+"flo": "MTD-248",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-19",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-79",
+"stage": "ปิดงาน",
+"title": "submit-close-job — กดปิดงานหรือย้อนกลับ",
+"src": "flo",
+"flo": "MTD-79",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-78",
+"stage": "ปิดงาน",
+"title": "set-warranty — ตั้งการรับประกันงานซ่อม",
+"src": "flo",
+"flo": "MTD-78",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-77",
+"stage": "ปิดงาน",
+"title": "enter-close-costs — ค่าแรง ค่าใช้จ่ายอื่น และตารางสรุป",
+"src": "flo",
+"flo": "MTD-77",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-76",
+"stage": "ปิดงาน",
+"title": "edit-part-rows — แก้จำนวน แก้ไขฟอร์ม และลบแถว",
+"src": "flo",
+"flo": "MTD-76",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-75",
+"stage": "ปิดงาน",
+"title": "add-machine-parts — เพิ่มอะไหล่หมวดเครื่องจักรกล",
+"src": "flo",
+"flo": "MTD-75",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-74",
+"stage": "ปิดงาน",
+"title": "add-body-parts — เพิ่มอะไหล่หมวดตัวรถ",
+"src": "flo",
+"flo": "MTD-74",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-25",
+"stage": "ปิดงาน",
+"title": "Overhaul หน้าปิดงาน-เพิ่มอะไหล่",
+"src": "flo",
+"flo": "MTD-25",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-73",
+"stage": "ปิดงาน",
+"title": "see-close-job — เปิดหน้าปิดงาน เห็นข้อมูลรถ ป้าย และแถบขั้นตอน",
+"src": "flo",
+"flo": "MTD-73",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-26",
+"stage": "อนุมัติ",
+"title": "Overhaul หน้ายืนยันการส่งอนุมัติงาน",
+"src": "flo",
+"flo": "MTD-26",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-16",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-250",
+"stage": "อนุมัติ",
+"title": "Overhaul หน้าอนุมัติปิดงาน (ผู้อนุมัติ)",
+"src": "flo",
+"flo": "MTD-250",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-20",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-27",
+"stage": "นัดหมาย",
+"title": "จัดการนัดหมาย",
+"src": "flo",
+"flo": "MTD-27",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-28",
+"stage": "อู่",
+"title": "อู่/ศูนย์บริการ",
+"src": "flo",
+"flo": "MTD-28",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"covers": [
+"ทะเบียนอู่/ศูนย์บริการ (สร้าง แก้ แสดง)",
+"ประเภทและยี่ห้อรถ/เครื่องมือกลที่อู่รับซ",
+"ที่อยู่อู่พร้อมรหัสไปรษณีย์",
+"พิกัดอู่และเปิดนำทาง Google Maps",
+"เบอร์โทรหลักของอู่"
+],
+"dl": null,
+"started": "2026-11-18",
+"done": "2026-11-26"
+},
+{
+"id": "MTD-798",
+"stage": "อู่",
+"title": "นำรายชื่ออู่ ร้าน และบริษัทที่ กบค. ใช้ประจำ 49 ราย เข้าระบบ",
+"src": "flo",
+"flo": "MTD-798",
+"state": "done",
+"who": [],
+"cr": false,
+"dl": null,
+"started": "2026-11-30",
+"done": "2026-12-09"
+},
+{
+"id": "MTD-799",
+"stage": "อู่",
+"title": "ช่องผู้รับจ้างเลือกจากข้อมูลอู่/ศูนย์บริการ (บำรุงรักษาตามวาระ ·…",
+"src": "flo",
+"flo": "MTD-799",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-30",
+"done": "2026-12-17"
+},
+{
+"id": "MTD-974",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ปิดปุ่มปฏิเสธ",
+"src": "flo",
+"flo": "MTD-974",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-11",
+"done": "2026-12-18"
+},
+{
+"id": "MTD-863",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ผู้เกี่ยวข้องได้รับแจ้งเตือนงาน Overhaul ในระบบจริงครบตามต้นแบบ…",
+"src": "flo",
+"flo": "MTD-863",
+"state": "doing",
+"who": [
+"V"
+],
+"cr": false,
+"covers": [
+"แจ้งเจ้าของรถเมื่อซ่อมเสร็จและตรวจผ่าน",
+"แจ้งผู้รับมอบเมื่อคืนรถตามนัด",
+"เปิดใช้แจ้งเตือนประกันใกล้หมด"
+],
+"due": "2027-01-05",
+"dl": "D1",
+"rank": 8
+},
+{
+"id": "MTD-858",
+"stage": "ส่งรถ/ติดตาม",
+"title": "กบค. ส่งคำขอเซ็นลงนามรับมอบยานพาหนะ…",
+"src": "flo",
+"flo": "MTD-858",
+"state": "doing",
+"who": [
+"K"
+],
+"cr": false,
+"due": "2027-01-05",
+"dl": "D1",
+"rank": 9
+},
+{
+"id": "MTD-788",
+"stage": "ส่งรถ/ติดตาม",
+"title": "กบค. เบิกอะไหล่ที่ขั้น 3 ผ่านกล่องเบิก 3 ขั้น (เลือก · ตรวจสอบ ·…",
+"src": "flo",
+"flo": "MTD-788",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"covers": [
+"ติดตามสถานะใบจองอะไหล่ Smart Inventory"
+],
+"dl": null,
+"started": "2026-11-30",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-789",
+"stage": "ส่งรถ/ติดตาม",
+"title": "กบค. จัดการคลังสำรอง: รายการ เพิ่ม แก้ไข ดูรายละเอียด และลบ",
+"src": "flo",
+"flo": "MTD-789",
+"state": "done",
+"who": [
+"V"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-01",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-790",
+"stage": "ปิดงาน",
+"title": "กบค. ระบุหมวดและราคาอะไหล่ที่เบิกจาก Smart Inventory ก่อนปิดงาน",
+"src": "flo",
+"flo": "MTD-790",
+"state": "done",
+"who": [
+"P"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-03",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-791",
+"stage": "ปิดงาน",
+"title": "กบค. ปิดงานขั้น 6 ตามลำดับใหม่ พร้อมค่าใช้จ่ายรายคันและแจ้งเตือนประกัน",
+"src": "flo",
+"flo": "MTD-791",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-02",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-793",
+"stage": "ส่งรถ/ติดตาม",
+"title": "กบค. ตรวจรับยานพาหนะขั้น 2 ด้วยวันที่ตรวจรับ และไปขั้น 3 เมื่อเซ็นครบ",
+"src": "flo",
+"flo": "MTD-793",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-01",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-794",
+"stage": "วางแผน",
+"title": "กบค. สร้างและดูแผนด้วยวงเงินงบประมาณ…",
+"src": "flo",
+"flo": "MTD-794",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-01",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-795",
+"stage": "รายงาน/เอกสาร",
+"title": "ผู้บริหารดู Dashboard Overhaul ด้วยคำและตัวเลขที่ปรับใหม่",
+"src": "flo",
+"flo": "MTD-795",
+"state": "done",
+"who": [
+"K"
+],
+"cr": false,
+"covers": [
+"Dashboard งาน Overhaul ของรถและเครื่องมื"
+],
+"dl": null,
+"started": "2026-12-01",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-796",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ปิดปุ่มหลักทุกฟอร์ม Overhaul เมื่อช่องบังคับยังไม่ครบ…",
+"src": "flo",
+"flo": "MTD-796",
+"state": "done",
+"who": [
+"V"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-01",
+"done": "2026-12-14"
+},
+{
+"id": "MTD-827",
+"stage": "ส่งรถ/ติดตาม",
+"title": "กบค. เห็นการเบิก ยกเลิกเบิก และรับคืนอะไหล่จากงาน Overhaul…",
+"src": "flo",
+"flo": "MTD-827",
+"state": "todo",
+"who": [],
+"cr": false,
+"due": "2027-01-06",
+"dl": "D1",
+"rank": 11
+},
+{
+"id": "MTD-857",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ผู้เกี่ยวข้องได้รับแจ้งเตือนทุกจุดที่ต้องดำเนินการต่อในงาน Overhaul…",
+"src": "flo",
+"flo": "MTD-857",
+"state": "todo",
+"who": [],
+"cr": false,
+"due": "2027-01-06",
+"dl": "D1",
+"rank": 12
+},
+{
+"id": "MTD-792",
+"stage": "ปิดงาน",
+"title": "กบค. แก้ขั้นปิดงานหลังผู้อนุมัติส่งกลับ แล้วส่งอนุมัติใหม่",
+"src": "flo",
+"flo": "MTD-792",
+"state": "todo",
+"who": [],
+"cr": false,
+"due": "2027-01-07",
+"dl": "D1",
+"rank": 14
+},
+{
+"id": "MTD-1135",
+"stage": "วางแผน",
+"title": "ผู้ที่ กบค. เลือกเปิดแจ้งเตือนแล้วดูหน้าแผนได้อย่างเดียว",
+"src": "flo",
+"flo": "MTD-1135",
+"state": "todo",
+"who": [
+"V"
+],
+"cr": true,
+"due": "2027-01-07",
+"dl": "D1",
+"rank": 15
+},
+{
+"id": "MTD-539",
+"stage": "PO",
+"title": "01-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ : Wording ไม่ตรงกัน",
+"src": "flo",
+"flo": "MTD-539",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-21",
+"done": "2026-12-22"
+},
+{
+"id": "MTD-699",
+"stage": "PO",
+"title": "02-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ/ตัวกรอง :…",
+"src": "flo",
+"flo": "MTD-699",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": "2026-12-21",
+"done": "2026-12-22"
+},
+{
+"id": "MTD-700",
+"stage": "PO",
+"title": "03-Purchase Order[สร้าง+แก้ไข]/Modal เพิ่มยานพาหนะ/ตัวกรอง : Badge…",
+"src": "flo",
+"flo": "MTD-700",
+"state": "todo",
+"who": [
+"Y"
+],
+"cr": false,
+"due": "2027-01-08",
+"dl": "D1",
+"rank": 17
+},
+{
+"id": "MTD-701",
+"stage": "PO",
+"title": "04-รายละเอียดแผน/ตารางรายการ Purchase Order : การ แสดง column…",
+"src": "flo",
+"flo": "MTD-701",
+"state": "todo",
+"who": [
+"Y"
+],
+"cr": false,
+"due": "2027-01-08",
+"dl": "D1",
+"rank": 18
+},
+{
+"id": "MTD-704",
+"stage": "PO",
+"title": "05-Purchase Order[สร้าง+แก้ไข]/Toast การเพิ่มยานพาหนะ",
+"src": "flo",
+"flo": "MTD-704",
+"state": "todo",
+"who": [
+"Y"
+],
+"cr": false,
+"due": "2027-01-11",
+"dl": "D1",
+"rank": 23
+},
+{
+"id": "MTD-538",
+"stage": "PO",
+"title": "00-All Screen, Modal, Toast ใช้คำว่า \"รถ\" หรือ \"ยานพาหนะ\" : Wording…",
+"src": "flo",
+"flo": "MTD-538",
+"state": "todo",
+"who": [
+"Y"
+],
+"cr": false,
+"due": "2027-01-12",
+"dl": "D1",
+"rank": 24
+},
+{
+"id": "MTD-92",
+"stage": "PO",
+"title": "คืนการจำกัดขอบเขตแผน Overhaul ตาม role และให้ PO detail…",
+"src": "flo",
+"flo": "MTD-92",
+"state": "done",
+"who": [
+"T"
+],
+"cr": false,
+"dl": null,
+"started": "2026-11-17",
+"done": "2026-11-23"
+},
+{
+"id": "MTD-1228",
+"stage": "ส่งรถ/ติดตาม",
+"title": "Integration คลังสำรอง: ค้นและเลือกอะไหล่จากคลังสำรองของ Overhaul…",
+"src": "flo",
+"flo": "MTD-1228",
+"state": "doing",
+"who": [
+"T"
+],
+"cr": false,
+"due": "2027-01-12",
+"dl": "D1",
+"rank": 25
+},
+{
+"id": "MTD-55",
+"stage": "รายงาน/เอกสาร",
+"title": "BE: API GET /overhaul/dashboard/plans + กติกาคำนวณ (ขั้นตอน,…",
+"src": "flo",
+"flo": "MTD-55",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-16"
+},
+{
+"id": "MTD-58",
+"stage": "รายงาน/เอกสาร",
+"title": "FE: donut รถในแผน, กราฟรถค้างขั้นตอนไหน, ซื้อใหม่เทียบ Overhaul",
+"src": "flo",
+"flo": "MTD-58",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-19"
+},
+{
+"id": "MTD-64",
+"stage": "รายงาน/เอกสาร",
+"title": "BE: API GET /overhaul/dashboard/vehicles (ค้นหา, กรองแผน, แบ่งหน้า,…",
+"src": "flo",
+"flo": "MTD-64",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-16"
+},
+{
+"id": "MTD-66",
+"stage": "รายงาน/เอกสาร",
+"title": "FE: การ์ดสรุป 6 ใบ + ยี่ห้อ Overhaul บ่อยสุด 3 อันดับ",
+"src": "flo",
+"flo": "MTD-66",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-16"
+},
+{
+"id": "MTD-67",
+"stage": "รายงาน/เอกสาร",
+"title": "FE: ตารางรถที่ Overhaul + สีสถานะ + แบ่งหน้า 10 คัน + ลิงก์ทะเบียน",
+"src": "flo",
+"flo": "MTD-67",
+"state": "done",
+"who": [
+"Y"
+],
+"cr": false,
+"dl": null,
+"started": null,
+"done": "2026-11-16"
+},
+{
+"id": "TC-sprint",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "เขียน TC + Execute test รายสปรินต์ (14 ใบ ปิดแล้ว)",
+"src": "test",
+"flo": null,
+"state": "done",
+"who": [],
+"cat": "ทดสอบ",
+"n": 14,
+"dl": null
+},
+{
+"id": "MTD-1052",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Integration test env. (Pass with condition)",
+"src": "test",
+"flo": "MTD-1052",
+"state": "done",
+"who": [
+"U"
+],
+"cat": "ทดสอบ",
+"dl": null,
+"started": "2026-12-15",
+"done": "2026-12-22"
+},
+{
+"id": "MTD-1054",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "เตรียมข้อมูลทดสอบ UAT",
+"src": "test",
+"flo": "MTD-1054",
+"state": "todo",
+"who": [],
+"cat": "ทดสอบ",
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 37
+},
+{
+"id": "MTD-1055",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "เอกสาร Warranty 1 ปี",
+"src": "test",
+"flo": "MTD-1055",
+"state": "todo",
+"who": [],
+"cat": "Deploy/ติดตั้ง",
+"due": "2027-05-06",
+"dl": "D3",
+"rank": 71
+},
+{
+"id": "MTD-1056",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "แผนดำเนินงานและ Timeline",
+"src": "test",
+"flo": "MTD-1056",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-05",
+"dl": "D2",
+"rank": 52
+},
+{
+"id": "MTD-1057",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "รายละเอียดบุคลากรและ Man-day",
+"src": "test",
+"flo": "MTD-1057",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-05",
+"dl": "D2",
+"rank": 53
+},
+{
+"id": "MTD-1058",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Deployment Plan / Phasing Plan",
+"src": "test",
+"flo": "MTD-1058",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-09",
+"dl": "D2",
+"rank": 60
+},
+{
+"id": "MTD-1059",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "แผน Implementation รายฟังก์ชัน",
+"src": "test",
+"flo": "MTD-1059",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-09",
+"dl": "D2",
+"rank": 61
+},
+{
+"id": "MTD-1060",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "นัดอบรมผู้พัฒนา (KT Source Code)",
+"src": "test",
+"flo": "MTD-1060",
+"state": "todo",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-10",
+"dl": "D2",
+"rank": 62
+},
+{
+"id": "MTD-1061",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Requirement Specification",
+"src": "test",
+"flo": "MTD-1061",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-05",
+"dl": "D2",
+"rank": 54
+},
+{
+"id": "MTD-1062",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Business Flow / User Flow",
+"src": "test",
+"flo": "MTD-1062",
+"state": "todo",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-05",
+"dl": "D2",
+"rank": 55
+},
+{
+"id": "MTD-1063",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "คู่มือผู้ใช้ (User Manual)",
+"src": "test",
+"flo": "MTD-1063",
+"state": "todo",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-10",
+"dl": "D2",
+"rank": 63
+},
+{
+"id": "MTD-1064",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Figma Hi-Fi / Design System",
+"src": "test",
+"flo": "MTD-1064",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-02-05",
+"dl": "D2",
+"rank": 56
+},
+{
+"id": "MTD-1065",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Source Code ใน Git กฟภ.",
+"src": "test",
+"flo": "MTD-1065",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-22"
+},
+{
+"id": "MTD-1066",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "System Architecture",
+"src": "test",
+"flo": "MTD-1066",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1067",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "API Specification",
+"src": "test",
+"flo": "MTD-1067",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1068",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "ER Diagram + Data Dictionary",
+"src": "test",
+"flo": "MTD-1068",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1069",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "API Collection (Postman)",
+"src": "test",
+"flo": "MTD-1069",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1070",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "อบรมผู้พัฒนา: อธิบาย Source Code",
+"src": "test",
+"flo": "MTD-1070",
+"state": "todo",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-11",
+"dl": "D2",
+"rank": 64
+},
+{
+"id": "MTD-1071",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Unit Test (รายงานรวม)",
+"src": "test",
+"flo": "MTD-1071",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "รายงานทดสอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1072",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Installation Plan",
+"src": "test",
+"flo": "MTD-1072",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "Deploy/ติดตั้ง",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1073",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "คู่มือติดตั้ง + คู่มือผู้ดูแลระบบ",
+"src": "test",
+"flo": "MTD-1073",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "เอกสารส่งมอบ",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1074",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Server Environment Configuration",
+"src": "test",
+"flo": "MTD-1074",
+"state": "done",
+"who": [
+"K"
+],
+"cat": "Deploy/ติดตั้ง",
+"dl": null,
+"started": "2026-12-14",
+"done": "2026-12-16"
+},
+{
+"id": "MTD-1075",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Fortify SCA (Source Code)",
+"src": "test",
+"flo": "MTD-1075",
+"state": "todo",
+"who": [],
+"cat": "Security scan",
+"due": "2027-02-08",
+"dl": "D2",
+"rank": 57
+},
+{
+"id": "MTD-1076",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Black Duck (Library)",
+"src": "test",
+"flo": "MTD-1076",
+"state": "todo",
+"who": [],
+"cat": "Security scan",
+"due": "2027-02-08",
+"dl": "D2",
+"rank": 58
+},
+{
+"id": "MTD-1077",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Fortify WebInspect (Web App)",
+"src": "test",
+"flo": "MTD-1077",
+"state": "todo",
+"who": [],
+"cat": "Security scan",
+"due": "2027-02-08",
+"dl": "D2",
+"rank": 59
+},
+{
+"id": "MTD-1078",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Test Plan",
+"src": "test",
+"flo": "MTD-1078",
+"state": "todo",
+"who": [],
+"cat": "เอกสารแผน",
+"due": "2027-01-08",
+"dl": "D1",
+"rank": 19
+},
+{
+"id": "MTD-1079",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Test Case Matrix",
+"src": "test",
+"flo": "MTD-1079",
+"state": "todo",
+"who": [],
+"cat": "รายงานทดสอบ",
+"due": "2027-01-08",
+"dl": "D1",
+"rank": 20
+},
+{
+"id": "MTD-1080",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "รายงานผล Functional/Unit/SIT/UAT",
+"src": "test",
+"flo": "MTD-1080",
+"state": "todo",
+"who": [],
+"cat": "รายงานทดสอบ",
+"due": "2027-02-12",
+"dl": "D2",
+"rank": 66
+},
+{
+"id": "MTD-1081",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "UAT บน UAT odds + กฟภ. ลงนาม",
+"src": "test",
+"flo": "MTD-1081",
+"state": "todo",
+"who": [],
+"cat": "ทดสอบ",
+"due": "2027-02-11",
+"dl": "D2",
+"rank": 65
+},
+{
+"id": "MTD-1082",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Non-Functional / Load Test",
+"src": "test",
+"flo": "MTD-1082",
+"state": "todo",
+"who": [],
+"cat": "ทดสอบ",
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 38
+},
+{
+"id": "X-1",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "เขียน TC ที่ยังไม่มี (อู่ เบิกอะไหล่ SI HR)",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "ทดสอบ",
+"parent": "MTD-1079",
+"partial": true,
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 39
+},
+{
+"id": "X-2",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "TC ผู้รับแจ้งเตือนนอกแผน 12 ข้อ",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "ทดสอบ",
+"parent": "MTD-258",
+"partial": true,
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 40
+},
+{
+"id": "X-3",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "รัน TC ที่ค้าง ~260 ข้อ",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "ทดสอบ",
+"parent": "MTD-1080",
+"partial": true,
+"due": "2027-01-28",
+"dl": "D1",
+"rank": 51
+},
+{
+"id": "X-4",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "ทดสอบ 5 ผลลัพธ์ของระบบภายนอก (SI · HR)",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "ทดสอบ",
+"due": "2027-01-22",
+"dl": "D1",
+"rank": 49
+},
+{
+"id": "X-5",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "PVT หลัง Go-Live (ถ้า กฟภ. กำหนด)",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "ทดสอบ",
+"due": "2027-05-13",
+"dl": "D4",
+"rank": 72
+},
+{
+"id": "X-6",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "ชุดส่งมอบ: Hard copy 1 ชุด + Thumb drive 5 อัน + Git",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-12",
+"dl": "D2",
+"rank": 67
+},
+{
+"id": "X-7",
+"stage": "ทดสอบ/ส่งมอบ",
+"title": "Time Sheet ส่งพร้อมงานต่อ JO",
+"src": "test",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cat": "เอกสารส่งมอบ",
+"due": "2027-02-12",
+"dl": "D2",
+"rank": 68
+},
+{
+"id": "v3-B2",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ใบเบิกที่ Smart Inventory ปฏิเสธ",
+"src": "review",
+"flo": "MTD-1233",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "B2",
+"md": null,
+"due": "2026-12-28",
+"dl": "D1",
+"rank": 1
+},
+{
+"id": "v3-D1",
+"stage": "นัดหมาย",
+"title": "เลือกผู้ส่ง/รับมอบ/อนุมัติ กรองตามหน่วยงาน + หน่วยงานไม่มีผู้ส่งมอบ",
+"src": "review",
+"flo": "MTD-1237",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "D1 · P2",
+"md": null,
+"due": "2027-01-14",
+"dl": "D1",
+"rank": 33
+},
+{
+"id": "v3-B1",
+"stage": "นัดหมาย",
+"title": "แก้ข้อมูลไม่ได้หลังผู้ลงนามปฏิเสธ",
+"src": "review",
+"flo": "MTD-1240",
+"state": "todo",
+"who": [
+"D"
+],
+"cr": false,
+"defect": true,
+"pending": false,
+"code": "B1",
+"md": null,
+"due": "2026-12-28",
+"dl": "D1",
+"rank": 2
+},
+{
+"id": "v3-A9",
+"stage": "PO",
+"title": "วันเริ่มสัญญา PO + จำนวนวัน",
+"src": "review",
+"flo": "MTD-1234",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A9",
+"md": null,
+"due": "2026-12-29",
+"dl": "D1",
+"rank": 3
+},
+{
+"id": "v3-A4",
+"stage": "ปิดงาน",
+"title": "ราคาประเมินเทียบค่าใช้จ่ายจริง (%) + อะไหล่ SI แยกจากซื้อเอง ตอนปิดงาน",
+"src": "review",
+"flo": "MTD-1242",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A4 · D3",
+"md": null,
+"covers": [
+"เทียบค่าใช้จ่าย Overhaul กับราคารถรายคัน"
+],
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 41
+},
+{
+"id": "v3-A7",
+"stage": "นัดหมาย",
+"title": "เห็นวันที่หน่วยงานเลือกที่ขั้น 1 และ 5",
+"src": "review",
+"flo": "MTD-1246",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A7",
+"md": null,
+"covers": [
+"กบค. เห็นวันที่หน่วยงานเลือกตอนตอบรับนัด"
+],
+"due": "2026-12-30",
+"dl": "D1",
+"rank": 4
+},
+{
+"id": "v3-A10",
+"stage": "วางแผน",
+"title": "กรองประเภทยานพาหนะหลายค่า",
+"src": "review",
+"flo": "MTD-1247",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A10",
+"md": null,
+"due": "2027-01-04",
+"dl": "D1",
+"rank": 5
+},
+{
+"id": "v3-A8",
+"stage": "นัดหมาย",
+"title": "กรอกเบอร์โทรผู้ลงนามเอง",
+"src": "review",
+"flo": "MTD-1235",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A8",
+"md": null,
+"due": "2027-01-05",
+"dl": "D1",
+"rank": 6
+},
+{
+"id": "v3-A11",
+"stage": "ปิดงาน",
+"title": "รูปก่อน/หลัง Overhaul ที่ขั้น 6",
+"src": "review",
+"flo": "MTD-1238",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A11",
+"md": null,
+"covers": [
+"แนบภาพรถ/เครื่องมือกล ก่อน-หลัง Overhaul"
+],
+"due": "2027-01-05",
+"dl": "D1",
+"rank": 7
+},
+{
+"id": "v3-A5",
+"stage": "ปิดงาน",
+"title": "ดูรายละเอียดบันทึกติดตามที่ขั้น 7",
+"src": "review",
+"flo": "MTD-1244",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A5",
+"md": null,
+"due": "2027-01-06",
+"dl": "D1",
+"rank": 10
+},
+{
+"id": "v3-E1",
+"stage": "วางแผน",
+"title": "เมนู 'จัดการงาน' ในแท็บยานพาหนะ",
+"src": "review",
+"flo": "MTD-1245",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "E1",
+"md": null,
+"due": "2027-01-07",
+"dl": "D1",
+"rank": 13
+},
+{
+"id": "v3-A1",
+"stage": "อู่",
+"title": "คะแนนประเมินอู่ในรายการอู่",
+"src": "review",
+"flo": "MTD-1232",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A1",
+"md": null,
+"covers": [
+"คะแนนเฉลี่ยอู่จากประวัติประเมิน"
+],
+"due": "2027-01-08",
+"dl": "D1",
+"rank": 16
+},
+{
+"id": "v3-A3",
+"stage": "ปิดงาน",
+"title": "ประวัติประเมินอู่ + ลิงก์จากขั้น 7",
+"src": "review",
+"flo": "MTD-1236",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A3",
+"md": null,
+"due": "2027-01-11",
+"dl": "D1",
+"rank": 21
+},
+{
+"id": "v3-A2",
+"stage": "อู่",
+"title": "Vendor ID ช่องแยก + ค้นหาได้",
+"src": "review",
+"flo": "MTD-1239",
+"state": "proto",
+"who": [
+"D"
+],
+"cr": true,
+"defect": false,
+"pending": false,
+"code": "A2",
+"md": null,
+"due": "2027-01-11",
+"dl": "D1",
+"rank": 22
+},
+{
+"id": "v3-B3",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ปุ่ม 'ถัดไป' ค้างหลังกด",
+"src": "review",
+"flo": "MTD-1243",
+"state": "todo",
+"who": [
+"D"
+],
+"cr": false,
+"defect": true,
+"pending": false,
+"code": "B3",
+"md": null,
+"due": "2027-01-12",
+"dl": "D1",
+"rank": 26
+},
+{
+"id": "v3-B4",
+"stage": "PO",
+"title": "ทูลทิปอู่แสดงไม่ถูก",
+"src": "review",
+"flo": "MTD-1241",
+"state": "todo",
+"who": [
+"D"
+],
+"cr": false,
+"defect": true,
+"pending": false,
+"code": "B4",
+"md": null,
+"due": "2027-01-13",
+"dl": "D1",
+"rank": 29
+},
+{
+"id": "v3-A6",
+"stage": "นัดหมาย",
+"title": "แม่แบบรายการตรวจรับตามประเภท/ยี่ห้อ/รุ่น",
+"src": "review",
+"flo": null,
+"state": "proto",
+"who": [],
+"cr": true,
+"defect": false,
+"pending": true,
+"code": "A6",
+"md": null,
+"dl": "W",
+"rank": 73
+},
+{
+"id": "v3-P1",
+"stage": "ปิดงาน",
+"title": "สูตรความคุ้มค่าซื้อรถใหม่ (30% vs 50%)",
+"src": "review",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cr": false,
+"defect": false,
+"pending": true,
+"code": "P1",
+"md": null,
+"dl": "W",
+"rank": 74
+},
+{
+"id": "v3-N-01",
+"stage": "ส่งรถ/ติดตาม",
+"title": "เชื่อม Safety Inspection เป็นสถานะวาระตรวจ",
+"src": "review",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cr": false,
+"defect": false,
+"pending": true,
+"code": "N-01",
+"md": null,
+"dl": "W",
+"rank": 75
+},
+{
+"id": "v3-N-04/05",
+"stage": "ประกัน/ติดตามหลัง",
+"title": "กรย. ไม่รับเตือนประกัน แต่ดู Dashboard อ่านอย่างเดียว",
+"src": "review",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cr": false,
+"defect": false,
+"pending": true,
+"code": "N-04/05",
+"md": null,
+"parent": "MTD-863",
+"partial": true,
+"dl": "W",
+"rank": 76
+},
+{
+"id": "v3-N-09",
+"stage": "ส่งรถ/ติดตาม",
+"title": "แจ้งเตือน 'กบค.' ส่งถึงคนที่สร้างแผน",
+"src": "review",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cr": false,
+"defect": false,
+"pending": true,
+"code": "N-09",
+"md": null,
+"parent": "MTD-863",
+"partial": false,
+"dl": "W",
+"rank": 77
+},
+{
+"id": "v3-N-10",
+"stage": "วางแผน",
+"title": "สิทธิ์จัดการแผน กลุ่ม upper dept",
+"src": "review",
+"flo": null,
+"state": "nocard",
+"who": [],
+"cr": false,
+"defect": false,
+"pending": true,
+"code": "N-10",
+"md": null,
+"parent": "MTD-92",
+"partial": false,
+"dl": "W",
+"rank": 78
+},
+{
+"id": "OH-01",
+"stage": "วางแผน",
+"title": "เกณฑ์คัดรถเข้าแผนและกันรถไม่พร้อม",
+"src": "gap",
+"flo": null,
+"parent": "MTD-24",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 10.0,
+"jo": "7.4.1",
+"note": "เลือกรถเข้าแผนมีแล้ว (MTD-24 Done) JO1 ผ่านด้วยดุลยพินิจ กบค. · เกณฑ์อัตโนมัติ P2 รอ กฟภ. ตอบ (OQ#5-6)",
+"partial": false,
+"dl": "W",
+"rank": 79
+},
+{
+"id": "OH-02",
+"stage": "วางแผน",
+"title": "รายการตรวจรายคันของรถในแผน",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 9.0,
+"jo": "7.4.1",
+"note": "ไม่มีรายการตรวจรายคัน มีแต่รายการรับมอบ 13 ข้อขั้น 2 · P0 รอบ 1 · มี MTD-793 ใกล้เคียงแต่ไม่ครอบ",
+"due": "2027-01-12",
+"dl": "D1",
+"rank": 27
+},
+{
+"id": "OH-03",
+"stage": "วางแผน",
+"title": "ภาพ เอกสาร เครื่องมือกลของรถในแผน",
+"src": "gap",
+"flo": null,
+"parent": "MTD-24",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 6.0,
+"jo": "7.4.1",
+"note": "ขาด Serial หมายเลขเครน ชั่วโมงสะสม ภาพรถในแผน · ดึงจากทะเบียนเครื่องมือกล (MTD-711, MTD-626 ใกล้เคียง) · lean เสนอย้าย CR เฉพาะอ่าน VMMS",
+"partial": true,
+"due": "2027-01-12",
+"dl": "D1",
+"rank": 28
+},
+{
+"id": "OH-04",
+"stage": "PO",
+"title": "ล็อกแก้แผนและ PO หลังเริ่มงาน",
+"src": "gap",
+"flo": null,
+"parent": "MTD-708",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 11.0,
+"jo": "7.4.1",
+"note": "ไม่ใช่ข้อตรวจรับ P2 · มี MTD-794/90/708 ใกล้เคียง",
+"partial": true,
+"dl": "W",
+"rank": 80
+},
+{
+"id": "OH-08",
+"stage": "นัดหมาย",
+"title": "เตือนเมื่อหน่วยงานไม่ตอบนัดเกินกำหนด",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 4.5,
+"jo": "7.4.2",
+"note": "ส่วนเสริม P2 · 7.4.2(7) ผ่านด้วย OH-07/OH-18 · ไม่อยู่บนบอร์ด",
+"why": "ตัดสินแล้วว่าไม่ทำ · ดู MTD-857",
+"dl": "W",
+"rank": 81
+},
+{
+"id": "OH-10",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ประเมินสภาพและวิเคราะห์อาการก่อนซ่อม",
+"src": "gap",
+"flo": null,
+"parent": "MTD-793",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 0.5,
+"jo": "7.4.2",
+"note": "ตอนนี้ใช้ขั้น 2 ตรวจรับ 13 ข้อแทน · ต้องถาม กฟภ. เลือก ก) 0 MD ข) ช่องสรุปสภาพ ~2 MD ค) รายการเครน/บูม ~4-5 MD · ไม่มีการ์ดจริง",
+"partial": true,
+"dl": "W",
+"rank": 82
+},
+{
+"id": "OH-11",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ผู้ลงนามไม่ตอบ เตือนซ้ำ เปลี่ยนผู้ลงนาม",
+"src": "gap",
+"flo": null,
+"parent": "MTD-858",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 8,
+"jo": "7.4.2",
+"note": "ช่วยงานค้าง ไม่ใช่ข้อตรวจรับตรง P2 · MTD-858/1083 ใกล้เคียง · การ์ดใน FLO: MTD-858, MTD-1083",
+"partial": true,
+"dl": "W",
+"rank": 83
+},
+{
+"id": "OH-12",
+"stage": "ส่งรถ/ติดตาม",
+"title": "บันทึกรายการซ่อมรถและเครื่องมือกล",
+"src": "gap",
+"flo": null,
+"parent": "MTD-791",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 11.0,
+"jo": "7.4.2",
+"note": "เพิ่มหมวดและต้นทุนแยกตัวรถ/เครื่องมือกล · MTD-91/791 Done เป็นฐาน · P0",
+"partial": true,
+"due": "2027-01-13",
+"dl": "D1",
+"rank": 30
+},
+{
+"id": "OH-14",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ยกเลิกหรือแก้ใบเบิกหลังจองแล้ว",
+"src": "gap",
+"flo": null,
+"parent": "MTD-788",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 2,
+"md": 9.5,
+"jo": "7.4.2",
+"note": "ต่อจาก OH-13 · MTD-788/827 ครอบบางส่วน · MTD-827 ยัง To do · การ์ดใน FLO: MTD-788, MTD-827",
+"why": "พักไว้ (API ยังไม่รองรับ) · ดู MTD-788",
+"dl": "W",
+"rank": 84
+},
+{
+"id": "OH-15",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ตรวจความปลอดภัยไม่ผ่าน ส่งกลับซ่อมต่อ",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 5.5,
+"jo": "7.4.2",
+"note": "ทางปฏิเสธของ 7.4.2(4) · MTD-93 Done เป็นฐาน · P0",
+"due": "2027-01-14",
+"dl": "D1",
+"rank": 34
+},
+{
+"id": "OH-16",
+"stage": "ส่งรถ/ติดตาม",
+"title": "บันทึกผลตรวจความปลอดภัยและออกใบรับรอง",
+"src": "gap",
+"flo": null,
+"parent": "MTD-613",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 14.0,
+"jo": "7.4.2",
+"note": "แนบไฟล์ได้ แต่ยังไม่ออกใบรับรอง · รอแบบจาก กฟภ. (MTD-93, MTD-624 ใกล้เคียง)",
+"partial": false,
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 42
+},
+{
+"id": "OH-19",
+"stage": "ประกัน/ติดตามหลัง",
+"title": "ประกันเริ่มต้น 180 วัน",
+"src": "gap",
+"flo": null,
+"parent": "MTD-791",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 2.5,
+"jo": "7.4.2",
+"note": "ยังไม่ตั้งค่าเริ่มต้น 180 วัน (กัน 0 วันทำแล้ว 17/12) · MTD-791 Ready to test · การ์ดใน FLO: MTD-791",
+"partial": true,
+"due": "2027-01-18",
+"dl": "D1",
+"rank": 44
+},
+{
+"id": "OH-22",
+"stage": "ส่งรถ/ติดตาม",
+"title": "ยกเลิกงานรายคันกลางทาง",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 14.0,
+"jo": "7.4.1",
+"note": "JO1 7.4.1 มีคำว่ายกเลิกแผน · ต้องรอเจ้าของงานตอบเงื่อนไขคืนอะไหล่/PO · งานใหญ่ ไม่มีการ์ด",
+"dl": "W",
+"rank": 85
+},
+{
+"id": "OH-26",
+"stage": "ประกัน/ติดตามหลัง",
+"title": "ติดตามการใช้งานรถหลัง Overhaul",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 10.0,
+"jo": "7.4.1",
+"note": "ยังไม่มีฟังก์ชัน · ต้องได้นิยามคำว่าติดตามจาก กฟภ. (ค้างตั้งแต่ 18/12) · P0 รอบ 1 · ไม่มีการ์ด",
+"due": "2027-01-18",
+"dl": "D1",
+"rank": 45
+},
+{
+"id": "OH-29",
+"stage": "อนุมัติ",
+"title": "สิทธิ์และขอบเขตข้อมูลตามบทบาท",
+"src": "gap",
+"flo": null,
+"parent": "MTD-92",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 7.0,
+"jo": "7.7",
+"note": "บางปุ่มยังเป็น admin-super · ตรวจที่ server (TECH-04) · MTD-92 Done · รอตัดสินว่าต้องแยกสิทธิ์บันทึกไหม · การ์ดใน FLO: MTD-92, MTD-805, MTD-564",
+"partial": true,
+"due": "2027-01-19",
+"dl": "D1",
+"rank": 46
+},
+{
+"id": "OH-30",
+"stage": "ส่งรถ/ติดตาม",
+"title": "แจ้งเตือนส่งไม่สำเร็จ ครบ 5 ผลลัพธ์",
+"src": "gap",
+"flo": null,
+"parent": "MTD-863",
+"state": "nocard",
+"who": [],
+"pending": true,
+"round": 1,
+"md": 7.5,
+"jo": "7.4.2",
+"note": "ผลส่งแจ้งเตือนยังไม่ครบ 5 ผล (ฝั่งระบบ TECH-01 รองรับแล้ว) · P2 · MTD-863/857 ครอบบางส่วน · การ์ดใน FLO: MTD-863, MTD-857",
+"partial": true,
+"dl": "W",
+"rank": 86
+},
+{
+"id": "OH-32",
+"stage": "รายงาน/เอกสาร",
+"title": "ค้นหาและกรองตามช่องที่ JO1 กำหนด",
+"src": "gap",
+"flo": null,
+"parent": "MTD-1247",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 5.0,
+"jo": "7.4.2",
+"note": "ขาดรหัสทรัพย์สิน เลขตัวถัง ประเภท/ยี่ห้อเครื่องมือกล · MTD-265/340 Done เป็นฐาน",
+"partial": true,
+"due": "2027-01-20",
+"dl": "D1",
+"rank": 47
+},
+{
+"id": "OH-33",
+"stage": "รายงาน/เอกสาร",
+"title": "ส่งออก PDF",
+"src": "gap",
+"flo": null,
+"parent": null,
+"state": "done",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 6.0,
+"jo": "7.4.2",
+"note": "JO1 เขียน Excel หรือ PDF · Excel มีแล้ว (MTD-17 Done) · PDF เป็นส่วนเสริม · ต้องรัน TC ดาวน์โหลด 10 ข้อ",
+"dl": null
+},
+{
+"id": "OH-34",
+"stage": "รายงาน/เอกสาร",
+"title": "รายงานและแบบฟอร์มตามแบบ กฟภ.",
+"src": "gap",
+"flo": null,
+"parent": "MTD-17",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 2,
+"md": 9.0,
+"jo": "7.4.2",
+"note": "ยังไม่ได้แบบฟอร์มจาก กฟภ. (ขอภายใน 18/12) · Excel มี แบบฟอร์มไม่มี · ไม่มีการ์ด · lean เสนอย้าย CR บางส่วน",
+"partial": true,
+"due": "2027-02-01",
+"dl": "D3",
+"rank": 69
+},
+{
+"id": "7.4.1-5",
+"stage": "วางแผน",
+"title": "แสดงประวัติซ่อมบำรุงของรถในแผน",
+"src": "gap",
+"flo": null,
+"parent": "MTD-24",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 4.0,
+"jo": "7.4.1",
+"note": "observed: เมนูรถ -> แท็บประวัติซ่อม (MTD-248) · ยังไม่มีการ์ดตรวจรับ JO-40 · ต้องซ้อมและรัน TC MTD-18 ข้อดูข้อมูลซ่อม 1 ข้อ · การ์ดร่าง JO-40",
+"partial": true,
+"due": "2027-01-21",
+"dl": "D1",
+"rank": 48
+},
+{
+"id": "7.5-1",
+"stage": "อู่",
+"title": "ชื่อทางการค้า/ชื่อจดทะเบียนอู่",
+"src": "gap",
+"flo": null,
+"parent": "MTD-28",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 1,
+"md": 0.5,
+"jo": "7.5",
+"note": "ค้นชื่อได้ · ต้องเขียน TC เพิ่ม · การ์ดร่าง JO-45",
+"partial": true,
+"due": "2027-01-22",
+"dl": "D1",
+"rank": 50
+},
+{
+"id": "7.5-6",
+"stage": "อู่",
+"title": "อีเมลอู่รับใบนัดและผลประเมินราคา",
+"src": "gap",
+"flo": null,
+"parent": "MTD-28",
+"state": "nocard",
+"who": [],
+"pending": false,
+"round": 2,
+"md": 8.5,
+"jo": "7.5",
+"note": "แสดงอีเมลในรายละเอียด (observed) · ส่งอีเมลจริง pending · MD นับที่ 7.5-7 · การ์ดร่าง RP-30",
+"partial": true,
+"due": "2027-03-11",
+"dl": "D3",
+"rank": 70
+},
+{
+"id": "MTD-942",
+"stage": "อู่",
+"title": "ฟอร์มประเมินที่เกิดตอนปิดงาน Overhaul (1)",
+"src": "flo",
+"flo": "MTD-942",
+"state": "doing",
+"who": [],
+"cr": false,
+"covers": [
+"ประเมินความพึงพอใจ/ผู้รับจ้าง เตือนซ้ำ"
+],
+"due": "2027-01-13",
+"dl": "D1",
+"rank": 31
+},
+{
+"id": "MTD-943",
+"stage": "อู่",
+"title": "ฟอร์มประเมินที่เกิดตอนปิดงาน Overhaul (2)",
+"src": "flo",
+"flo": "MTD-943",
+"state": "doing",
+"who": [],
+"cr": false,
+"due": "2027-01-13",
+"dl": "D1",
+"rank": 32
+},
+{
+"id": "MTD-446",
+"stage": "PO",
+"title": "กบค. กรอกเลขที่สัญญาบน PO Overhaul",
+"src": "flo",
+"flo": "MTD-446",
+"state": "doing",
+"who": [],
+"cr": false,
+"due": "2027-01-14",
+"dl": "D1",
+"rank": 35
+},
+{
+"id": "MTD-194",
+"stage": "อนุมัติ",
+"title": "หัวหน้าปฏิเสธการอนุมัติ",
+"src": "flo",
+"flo": "MTD-194",
+"state": "todo",
+"who": [],
+"cr": false,
+"due": "2027-01-14",
+"dl": "D1",
+"rank": 36
+},
+{
+"id": "MTD-828",
+"stage": "อนุมัติ",
+"title": "เพิ่มสถานะ ปฏิเสธการอนุมัติปิดงาน",
+"src": "flo",
+"flo": "MTD-828",
+"state": "todo",
+"who": [],
+"cr": false,
+"due": "2027-01-15",
+"dl": "D1",
+"rank": 43
+}
+],
+"open_questions": [
+"อยู่ UC ไหนของ JO1 (OQ-01 epic MTD-1231 ห้ามเดา) และ MTD-1135 ย้ายมา epic นี้ไหม",
+"ทุกการ์ดอยู่คอลัมน์ Backlog (สถานะ FLO = in_progress) และไม่มีใครใส่ estimate · ผู้รับผิดชอบเป็นเจ้าของงานคนเดียว ยังไม่ได้มอบหมาย dev",
+"คะแนนอู่ A1/A3: ที่มา/นับครั้งต่อ PO หรือต่อคัน/ต้องมี endpoint ตามอู่/พฤติกรรมเมื่อ flag MTD-1005 ปิด",
+"A2: Vendor ID เป็นตัวเดียวกับ vendor_id ของ Login Vendor ไหม และห้ามซ้ำไหม",
+"B2: ทีม SPIMS รับ Idempotency-Key ซ้ำไหม",
+"D1: ผู้รับมอบขั้น 5 กรองไหม (OQ-02) · 'หน่วยงานดูทะเบียน' = สังกัดรถหรือเขต/จังหวัด (OQ-04) · ต้องแก้ AC ใน MTD-1137/1145 ก่อน build · ต้นแบบขาดจอ HR 5 ผลลัพธ์",
+"P1 สูตรความคุ้มค่า 30% หรือ 50% ต้องถาม กฟภ.",
+"A6 รอ dev ประเมิน effort และต้องเช็กซ้ำกับ MTD-1171",
+"B3/B4 ต้องให้ QA ทำซ้ำบน UAT (ขั้น/หน้าที่เกิด)",
+"A3: AC-04 ขัดกับคำตอบ 'อู่ที่ลบแล้วยังดูประวัติได้' ต้องเคลียร์กับ dev",
+"D3 AC-06 (ลบแถวซื้อเองเข้าคลังสำรอง) มติแล้วแต่ต้นแบบยังไม่ทำ",
+"มติทั้งหมดเป็นของเจ้าของงาน ยังไม่มีการยืนยันจาก กฟภ. · ราคาไม่รวม VAT (A4) ยังไม่มีเอกสาร",
+"ภาพรีวิว 18 ภาพ: ไม่ได้เปิดดูภาพ เลขภาพจริงยังไม่ได้เติมในร่าง (อ้างด้วยรหัส A1-E1)",
+"กำหนดส่ง (ข้อเสนอ ยังไม่ยืนยัน PM): รอบ 1 29/01/2570 (ลำดับ 1-11), รอบ 2 ก่อน 06/05/2570 (A1 A3 A2)"
+],
+"deliveries": [
+{
+"id": "D1",
+"d": "2027-01-29",
+"t": "ส่งมอบ 29 ม.ค.",
+"p": "P0"
+},
+{
+"id": "D2",
+"d": "2027-02-14",
+"t": "ส่งมอบพร้อมเอกสาร 14 ก.พ.",
+"p": "P1"
+},
+{
+"id": "D3",
+"d": "2027-05-06",
+"t": "ส่งมอบรอบ 2 · 6 พ.ค.",
+"p": "P2"
+},
+{
+"id": "D4",
+"d": "2027-05-13",
+"t": "หลังส่งมอบ · สิ้นสุดสัญญา 13 พ.ค.",
+"p": "P3"
+}
+],
+"milestones": [
+{
+"d": "2027-01-15",
+"t": "Code freeze รอบ 29 ม.ค. (ร่าง) · ส่งหนังสือนัดกรรมการตรวจรับ",
+"k": "freeze"
+},
+{
+"d": "2027-01-18",
+"t": "เริ่ม UAT กับ กฟภ. รอบ 29 ม.ค. (ร่าง)",
+"k": "uat"
+},
+{
+"d": "2027-01-22",
+"t": "แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ · UAT ลงนาม (ร่าง)",
+"k": "ntf"
+},
+{
+"d": "2027-01-29",
+"t": "ส่งมอบ 29 ม.ค.",
+"k": "ship"
+},
+{
+"d": "2027-02-02",
+"t": "กรรมการตรวจรับ รอบ 29 ม.ค. (ร่าง · ต้องนัดกับ กฟภ.)",
+"k": "cmt"
+},
+{
+"d": "2027-02-05",
+"t": "Code freeze รอบ 14 ก.พ. (ร่าง) · แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ",
+"k": "freeze"
+},
+{
+"d": "2027-02-08",
+"t": "เริ่ม UAT รอบ 14 ก.พ. (ร่าง) ถึง 11 ก.พ. ลงนาม",
+"k": "uat"
+},
+{
+"d": "2027-02-16",
+"t": "กรรมการตรวจรับ รอบ 14 ก.พ. (ร่าง · ต้องนัดกับ กฟภ.)",
+"k": "cmt"
+},
+{
+"d": "2027-04-22",
+"t": "Code freeze รอบ 6 พ.ค. (ร่าง) · ส่งหนังสือนัดกรรมการ",
+"k": "freeze"
+},
+{
+"d": "2027-04-26",
+"t": "เริ่ม UAT รอบ 6 พ.ค. (ร่าง) ถึง 30 เม.ย.",
+"k": "uat"
+},
+{
+"d": "2027-04-27",
+"t": "แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ (ร่าง)",
+"k": "ntf"
+},
+{
+"d": "2027-05-11",
+"t": "กรรมการตรวจรับ รอบ 6 พ.ค. (ร่าง · ต้องนัดกับ กฟภ.)",
+"k": "cmt"
+},
+{
+"d": "2027-02-14",
+"t": "ส่งมอบพร้อมเอกสาร (วันอาทิตย์ · งานเสร็จ ศ. 12 ก.พ.)",
+"k": "ship"
+},
+{
+"d": "2027-05-06",
+"t": "ส่งมอบรอบ 2",
+"k": "ship"
+},
+{
+"d": "2027-05-13",
+"t": "สิ้นสุดสัญญา",
+"k": "end"
+}
+],
+"phases": [
+{
+"id": "cr",
+"t": "ทำการ์ดจากรีวิวลูกค้า (v3)",
+"s": "2026-12-28",
+"e": "2027-01-16",
+"c": "#A80689",
+"src": "ร่าง"
+},
+{
+"id": "r1",
+"t": "ทำข้อที่ขาดตาม JO1 รอบ 1",
+"s": "2027-01-05",
+"e": "2027-01-22",
+"c": "#3538CD",
+"src": "ร่าง"
+},
+{
+"id": "perf",
+"t": "Performance/Load test",
+"s": "2027-01-13",
+"e": "2027-01-15",
+"c": "#B54708",
+"src": "schedule.json"
+},
+{
+"id": "uat1",
+"t": "SIT + UAT รอบ 1",
+"s": "2027-01-22",
+"e": "2027-01-28",
+"c": "#067647",
+"src": "ร่าง"
+},
+{
+"id": "doc",
+"t": "จัดทำเอกสารส่งมอบ + Security scan",
+"s": "2027-01-25",
+"e": "2027-02-12",
+"c": "#0E9384",
+"src": "ร่าง"
+},
+{
+"id": "uat15",
+"t": "SIT + UAT ก่อนส่ง 14 ก.พ.",
+"s": "2027-02-01",
+"e": "2027-02-11",
+"c": "#067647",
+"src": "ร่าง"
+},
+{
+"id": "r2",
+"t": "ทำข้อรอบ 2",
+"s": "2027-02-15",
+"e": "2027-04-24",
+"c": "#6172F3",
+"src": "ร่าง"
+},
+{
+"id": "sit2",
+"t": "SIT รอบ 2",
+"s": "2027-04-26",
+"e": "2027-04-28",
+"c": "#B54708",
+"src": "schedule.json"
+},
+{
+"id": "uat2",
+"t": "UAT รอบ 2",
+"s": "2027-04-29",
+"e": "2027-05-03",
+"c": "#067647",
+"src": "schedule.json"
+}
+]
+};window.OV_NICK={"K": "KaewKaew", "V": "Pun", "P": "Petch", "N": "panudet", "S": "Ford", "H": "Dew", "Y": "Yew", "D": "Dear", "T": "Pond", "I": "Tek", "Q": "QA"};</script><script>/* มุมมองทีม: เส้นทาง E2E + วันสำคัญ + ปฏิทิน · สร้างโดย build_team.py */
+(()=>{
+const D=window.OV_QUEST,root=document.getElementById('tq-root');
+if(!D||!root)return;
+const NICK=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).nick||{}}catch(e){return window.OV_NICK||{}}})();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={done:['เสร็จแล้ว','#067647','#ECFDF3'],deploy:['รอทดสอบ','#3538CD','#EEF4FF'],doing:['กำลังทำ','#B54708','#FFFAEB'],proto:['ต้นแบบเสร็จ · ยังไม่เข้า dev','#A80689','#FFF5FD'],todo:['เป็นการ์ดแล้ว · รอทำ','#475467','#F2F4F7'],nocard:['ยังไม่เป็นการ์ด','#D92D20','#FEF3F2'],pending:['รอตัดสิน/รอลูกค้า','#667085','#fff'],back:['ยังไม่เข้าบอร์ด','#667085','#F2F4F7']};
+D.items.forEach(i=>{i.k=i.pending?'pending':(i.state==='off'?'todo':i.state)});
+const GK=k=>(k==='deploy'||k==='proto')?'doing':k;
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],WD=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10),add=(s,n)=>iso(new Date(pd(s).getTime()+n*864e5));
+const TODAY=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
+const fs=s=>{const d=pd(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const HOLS=new Set(['2026-12-31','2027-01-01','2027-04-06','2027-04-13','2027-04-14','2027-04-15','2027-05-03','2027-05-04']);
+const isOff=s=>{const w=pd(s).getUTCDay();return w===0||w===6||HOLS.has(s)};
+const MI=k=>({ship:'🚩',end:'🏁',freeze:'🧊',uat:'🧪',ntf:'📣',cmt:'👥'}[k]||'🚩');
+const DLN={D1:'ส่ง 29 ม.ค.',D2:'ส่ง 14 ก.พ.',D3:'ส่ง 6 พ.ค.',D4:'หลังส่งมอบ'};
+const floA=k=>'<a target="_blank" rel="noopener" href="https://flo.odt.co.th/products/205/items/'+esc(k.replace('MTD-',''))+'">'+esc(k)+'</a>';
+NICK.A=NICK.A||'Anu';
+const AV=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).avatar||{}}catch(e){return {}}})();
+const who=i=>i.who&&i.who.length?'<span class="qs-who">'+i.who.map(l=>'<span class="qs-av">'+(AV[l]?'<img src="'+esc(AV[l])+'" alt="" onerror="this.remove()">':'')+'<b>'+esc((NICK[l]||l)[0])+'</b></span><span>'+esc(NICK[l]||l)+'</span>').join(' ')+'</span>':'<span class="qs-noas">'+(i.flo?'การ์ดยังไม่มี assignee':'ยังไม่มีผู้รับ')+'</span>';
+const rnd=i=>i.dl&&DLN[i.dl]?'<span class="qs-pr p'+(+i.dl[1]-1)+'">'+DLN[i.dl]+'</span>':'';
+const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'">'+(i.ep?'<span class="qs-ep">Epic · '+esc(i.ep)+' <u>'+esc(i.epk)+'</u></span>':'')+'<div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+'</span>'+rnd(i)+(i.flo?phTag(i.flo):'')+rj(i)+'</div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'<span class="qs-nc">ยังไม่มีการ์ด</span>')+'</small>'+who(i)+''+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':'')+'</div>';
+let cmode='w',cm=0,selDay='';
+const all=D.items;
+const RO={D1:1,D2:2,D3:3,D4:4},ro=i=>i.k==='pending'?9:(RO[i.dl]||5);
+const pri=(x,y)=>ro(x)-ro(y)||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||((x.rank||999)-(y.rank||999));
+const dur=i=>i.done?'เสร็จ '+fs(i.done):'';
+const dcard=i=>'<div class="qs-c qs-dcard"><div class="qs-ct"><span class="qs-pill">เสร็จแล้ว</span></div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'ไม่มีการ์ดใน FLO')+'</small>'+who(i)+(dur(i)?'<em>'+dur(i)+'</em>':'')+'</div>';
+function flow(){
+ let h='<div class="sec-head"><h2>เส้นทาง E2E ของ Overhaul</h2><span class="muted">แต่ละขั้นเรียงตามลำดับความสำคัญ · กรอบประแดง = ยังไม่เป็นการ์ด</span></div>'
+ +'<p class="qs-note qs-sortnote"><b>เรียงยังไง:</b> ① รอบส่งมอบ <span class="qs-pr p0">P0 ส่ง 29 ม.ค.</span> → <span class="qs-pr p1">P1 ส่ง 14 ก.พ.</span> → <span class="qs-pr p2">P2 ส่ง 6 พ.ค.</span> → หลังส่งมอบ ② ถ้ารอบเดียวกัน เรียงตามวันครบกำหนด (ร่าง) ก่อนหลัง ③ รอตัดสินอยู่ท้ายสุด · เลขในวงกลม = ลำดับที่ควรทำ · สีป้ายบอกสถานะ</p><div class="qs-lanes">';
+ D.stages.forEach((s,ix)=>{const a=all.filter(i=>i.stage===s.name),dn=a.filter(i=>i.k==='done').sort((x,y)=>(y.done||'')<(x.done||'')?-1:1),op=a.filter(i=>i.k!=='done').sort(pri),nc=a.filter(i=>i.k==='nocard').length,p=a.length?Math.round(dn.length/a.length*100):0;
+  h+='<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(nc?'#D92D20':(op.length?'#B54708':'#067647'))+'">'+(ix+1)+'</span><div><b>'+esc(s.name)+'</b><small>เสร็จ '+dn.length+'/'+a.length+' ใบ'+(nc?' · <u>ยังไม่เป็นการ์ด '+nc+'</u>':'')+'</small></div><div class="qs-sb"><i style="width:'+p+'%"></i></div></div>'
+  +(op.length?'<div class="qs-lg">'+op.map((i,n)=>'<div class="qs-pw"><span class="qs-rk">'+(n+1)+'</span>'+card(i)+'</div>').join('')+'</div>':'')
+  +(dn.length?'<details class="qs-dn2" open><summary>เสร็จแล้ว '+dn.length+' ใบ</summary><div class="qs-lg">'+dn.map(dcard).join('')+'</div></details>':'')
+  +(!op.length&&!dn.length?'<p class="muted qs-emp">ไม่มีรายการ</p>':'')+'</section>'});
+ return h+'</div>'}
+const OT={
+"cols": [
+{
+"id": "ev",
+"name": "ระบบประเมิน",
+"epic": "MTD-441",
+"stages": [
+"โครงสร้าง · สัญญากลาง",
+"สร้างรายการประเมินเมื่องานเสร็จ",
+"ให้คะแนน (ประเมิน)",
+"ดูผล · พิมพ์ · แนบไฟล์",
+"แจ้งเตือน",
+"แดชบอร์ด · ตั้งค่า · ทบทวน"
+],
+"title": "ระบบประเมิน"
+},
+{
+"id": "saf",
+"name": "Safety Inspection (ตรวจ ปจ.2)",
+"epic": "MTD-613",
+"doneDefects": 63,
+"stages": [
+"สร้าง / แก้ไขแผน",
+"รายการ · รายละเอียดแผน",
+"อนุมัติแผน",
+"แผนเดินทาง",
+"ผู้รับจ้างบันทึกผลตรวจ",
+"พิจารณาผล · ปิดแผน",
+"ทะเบียน · ข้อมูลยานพาหนะ",
+"แจ้งเตือน"
+],
+"title": "Safety Inspection"
+}
+],
+"items": [
+{
+"g": "saf",
+"k": "MTD-625",
+"t": "F12 แจ้งเตือน (ผู้ดูแลยานพาหนะ และ กรย.)",
+"s": "doing",
+"w": "V",
+"st": 7
+},
+{
+"g": "saf",
+"k": "MTD-712",
+"t": "ข้อมูลยานพาหนะ: section ตรวจ ปจ.2 ครั้งล่าสุด (รายคัน · ดูประวัติ)",
+"s": "doing",
+"w": "V",
+"st": 6
+},
+{
+"g": "saf",
+"k": "MTD-621",
+"t": "F8 รายละเอียดแผนเดินทาง (ส่งออก ส่งอนุมัติปิดแผนเดินทาง ลบ)",
+"s": "doing",
+"w": "D",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-614",
+"t": "F1 สร้างแผนตรวจ ปจ.2",
+"s": "doing",
+"w": "A",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-615",
+"t": "F2 รายการแผนตรวจ ปจ.2",
+"s": "doing",
+"w": "A",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-616",
+"t": "F3 แก้ไข ลบ และยกเลิกแผน",
+"s": "doing",
+"w": "A",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-617",
+"t": "F4 อนุมัติแผน (ผู้อนุมัติที่ผู้ส่งเลือก)",
+"s": "doing",
+"w": "A",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-618",
+"t": "F5 รายละเอียดแผน",
+"s": "doing",
+"w": "A",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-619",
+"t": "F6 สร้างและแก้ไขแผนเดินทาง",
+"s": "doing",
+"w": "A",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-620",
+"t": "F7 อนุมัติแผนเดินทาง",
+"s": "doing",
+"w": "A",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-622",
+"t": "F9 ผู้รับจ้าง: บันทึกผลตรวจรายคัน",
+"s": "doing",
+"w": "A",
+"st": 4
+},
+{
+"g": "saf",
+"k": "MTD-623",
+"t": "F10 พิจารณาผลตรวจรายคัน",
+"s": "doing",
+"w": "A",
+"st": 5
+},
+{
+"g": "saf",
+"k": "MTD-624",
+"t": "F11 ทะเบียน ปจ.2",
+"s": "doing",
+"w": "A",
+"st": 6
+},
+{
+"g": "saf",
+"k": "MTD-952",
+"t": "F1 เพิ่มช่อง \"ปีงบประมาณ\" ในฟอร์มแผนตรวจ",
+"s": "doing",
+"w": "Y",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-1221",
+"t": "CR: ผู้อนุมัติเป็นคนที่ผู้ส่งเลือก 1 คน แทนหัวหน้า",
+"s": "doing",
+"w": "K",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-1218",
+"t": "CR: แก้ไขแผนแล้วส่งอนุมัติอีกครั้งต้องเลือกผู้อนุมัติ",
+"s": "doing",
+"w": "K",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-1099",
+"t": "Defect: คนสร้างแผนไม่รู้ว่ามีแผนเดินทางผู้รับจ้างรอตรวจ",
+"s": "doing",
+"w": "K",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-1136",
+"t": "Defect: อนุมัติแผนเดินทางโดยไม่มีผู้ดูแล แล้วไม่แจ้งเตือนนัดตรวจ",
+"s": "doing",
+"w": "V",
+"st": 7
+},
+{
+"g": "saf",
+"k": "MTD-1169",
+"t": "Defect: สถานะ \"รออนุมัติ (ผู้รับจ้างเสนอ)\" แสดงไม่ถูก",
+"s": "doing",
+"w": "K",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-807",
+"t": "F14 แจ้งเตือนเพิ่ม (ผู้รับจ้าง · หัวหน้า · คนสร้างแผน · นัดที่เปลี่ยน)",
+"s": "todo",
+"w": "I",
+"st": 7
+},
+{
+"g": "saf",
+"k": "MTD-1149",
+"t": "CR: ตรวจครบทุกคันแล้วต้องส่งผู้อนุมัติปิดแผนเดินทาง",
+"s": "todo",
+"w": "K",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-1152",
+"t": "CR: ใบตรวจ ปจ.2 เป็น 1 ทะเบียน 1 ใบ",
+"s": "todo",
+"w": "K",
+"st": 4
+},
+{
+"g": "saf",
+"k": "MTD-1086",
+"t": "CR: ส่งอนุมัติแล้วผู้ส่งเลือกผู้อนุมัติเองได้ แบบ Overhaul",
+"s": "todo",
+"w": "",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-1154",
+"t": "CR: แก้พิกัดยกแล้ว รอบตรวจเปลี่ยนตามในรอบถัดไป",
+"s": "todo",
+"w": "",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-1216",
+"t": "CR สร้างแผน: เลือกผู้อนุมัติเอง · วาระเป็นรายคัน",
+"s": "todo",
+"w": "",
+"st": 0
+},
+{
+"g": "saf",
+"k": "MTD-1217",
+"t": "CR อนุมัติแผนเดินทาง: ผู้อนุมัติคือคนที่ผู้ส่งเลือก",
+"s": "todo",
+"w": "",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-1219",
+"t": "CR ทะเบียน ปจ.2 เป็นรายทะเบียน",
+"s": "todo",
+"w": "",
+"st": 6
+},
+{
+"g": "saf",
+"k": "MTD-1220",
+"t": "CR รายการแผน: รออนุมัติปิดแผน · นับ ปจ.2 1 ใบต่อคัน",
+"s": "todo",
+"w": "",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-1222",
+"t": "CR แผนเดินทาง: เลือกผู้อนุมัติเองตอนส่ง",
+"s": "todo",
+"w": "",
+"st": 3
+},
+{
+"g": "saf",
+"k": "MTD-1223",
+"t": "CR พิจารณาผลตรวจ: ผลเป็นรายคัน",
+"s": "todo",
+"w": "",
+"st": 5
+},
+{
+"g": "saf",
+"k": "MTD-1224",
+"t": "CR ผู้รับจ้าง: ใบตรวจ 1 ทะเบียน 1 ใบ · ปิดแผนต้องส่งอนุมัติ",
+"s": "todo",
+"w": "",
+"st": 4
+},
+{
+"g": "saf",
+"k": "MTD-1225",
+"t": "CR รายละเอียดแผน: ผู้อนุมัติที่ผู้ส่งเลือก",
+"s": "todo",
+"w": "",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-626",
+"t": "F13 ข้อมูลยานพาหนะ: ปจ.2 ครั้งล่าสุด และเครื่องจักรกล",
+"s": "back",
+"w": "",
+"st": 6
+},
+{
+"g": "saf",
+"k": "MTD-1131",
+"t": "Integration notification: แจ้งเตือนงานตรวจ ปจ.2 ในระบบจริง",
+"s": "back",
+"w": "",
+"st": 7
+},
+{
+"g": "saf",
+"k": "MTD-1168",
+"t": "CR ส่งอนุมัติปิดแผน (แผนใหญ่) แทนแผนเสร็จสิ้นเอง",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "saf",
+"k": "MTD-1227",
+"t": "CR ผู้รับจ้างเห็นเมนูของบทบาทอื่น",
+"s": "back",
+"w": "",
+"st": 4
+},
+{
+"g": "saf",
+"k": "MTD-1051",
+"t": "Defect: ตอนส่งอนุมัติไม่มีให้เลือกผู้อนุมัติ",
+"s": "back",
+"w": "",
+"st": 2
+},
+{
+"g": "saf",
+"k": "MTD-1090",
+"t": "CR เปลี่ยนชื่อแท็บเป็น \"ตรวจ ปจ.2\"",
+"s": "done",
+"w": "Y",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-1091",
+"t": "CR คอลัมน์ \"จำนวนวันคงเหลือตามสัญญา\"",
+"s": "done",
+"w": "Y",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-1092",
+"t": "CR เรียงตามวันคงเหลือได้",
+"s": "done",
+"w": "Y",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-1093",
+"t": "CR เอาปุ่มตัวกรองออกจากรายการแผน",
+"s": "done",
+"w": "Y",
+"st": 1
+},
+{
+"g": "saf",
+"k": "MTD-973",
+"t": "UAT: บัญชีผู้รับจ้างทดสอบชี้ไปที่อู่ที่ไม่มีในข้อมูล",
+"s": "done",
+"w": "Y",
+"st": 4
+},
+{
+"g": "ev",
+"k": "MTD-722",
+"t": "กบค. ให้คะแนนผู้รับจ้าง 20 ข้อ บันทึกได้ครั้งเดียวต่อใบสั่งจ้าง",
+"s": "doing",
+"w": "I",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-721",
+"t": "กบค. เห็นใบสั่งจ้างที่ยังไม่ได้ประเมินพร้อมจำนวน",
+"s": "doing",
+"w": "I",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-723",
+"t": "กบค. เห็นใบที่ประเมินแล้ว เปิดดูผลรายข้อ พิมพ์ PDF",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-724",
+"t": "กบค. แนบ/ดาวน์โหลด/ลบแบบประเมินที่ลงนามแล้ว",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-725",
+"t": "กบค. ค้นหา กรอง เรียง แบ่งหน้ารายการประเมินผู้รับจ้าง",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-726",
+"t": "ผู้ดูแลเห็นงานที่ยังไม่ได้ประเมินความพึงพอใจ",
+"s": "doing",
+"w": "I",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-727",
+"t": "ผู้ดูแลประเมินความพึงพอใจ 11 ข้อ ต่อ 1 คันใน 1 งาน",
+"s": "doing",
+"w": "I",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-728",
+"t": "ผู้ดูแลเห็นงานที่ประเมินแล้ว เปิดดูผลอ่านอย่างเดียว",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-729",
+"t": "กบค. ดูงานที่ให้บริการและผลประเมิน อ่านอย่างเดียว",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-730",
+"t": "ผู้ดูแลค้นหา กรอง แบ่งหน้ารายการความพึงพอใจ",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-895",
+"t": "ไม่แสดง \"ผลระดับ\" ระหว่างที่ยังไม่เคาะเกณฑ์",
+"s": "doing",
+"w": "I",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-446",
+"t": "กบค. ใส่เลขสัญญาในใบสั่งจ้าง Overhaul ได้",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-447",
+"t": "S9-1 BE: เลขสัญญาในใบสั่งจ้าง",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-451",
+"t": "S9-5 FE: บัญชีทดสอบ กฎ กบค. และเมนู",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-585",
+"t": "EV-1b BE: seed คำถามประเมิน 31 ข้อ",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-444",
+"t": "EV-3a FE: ดาวให้คะแนน ป้ายจำนวนบนแท็บ",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-443",
+"t": "EV-2 BE: ย้ายตัวแปลง HTML เป็น PDF เป็นของกลาง",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-590",
+"t": "BE: scripts/sql วันที่สัญญาในใบสั่งจ้าง",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-709",
+"t": "BE: parity test scripts/sql ครอบ 028 และ 030",
+"s": "doing",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-936",
+"t": "สัญญากลางรับเหตุการณ์ \"งานเสร็จสิ้น\" จากทุก flow",
+"s": "doing",
+"w": "",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-940",
+"t": "แบบความพึงพอใจเมื่องานซ่อมเสร็จ (กบค./กรย. ซ่อมเอง)",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-941",
+"t": "กรย./กบค. ได้แบบประเมินผู้รับจ้างเมื่องานซ่อมที่ส่งอู่เสร็จ",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-942",
+"t": "ผู้ดูแลได้แบบความพึงพอใจเมื่อ Overhaul ปิดงานรายคัน",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-943",
+"t": "กบค. ได้แบบประเมินผู้รับจ้างเมื่อใบสั่งจ้าง Overhaul ปิดงาน",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-944",
+"t": "แบบความพึงพอใจเมื่องานบำรุงรักษารายคันเสร็จ",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-945",
+"t": "หน่วยงานที่สร้างแผนได้แบบประเมินผู้รับจ้างเมื่อแผนเดินทางเสร็จ",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-946",
+"t": "แบบประเมินเมื่อแผนเดินทางตรวจ ปจ.2 เสร็จสิ้น",
+"s": "doing",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-938",
+"t": "แจ้งเตือนผู้ดูแลทุกวันจนกว่าจะประเมิน",
+"s": "doing",
+"w": "",
+"st": 4
+},
+{
+"g": "ev",
+"k": "MTD-934",
+"t": "กบค. แก้เกณฑ์ของแดชบอร์ดความพึงพอใจ",
+"s": "doing",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-935",
+"t": "กบค. บันทึกตัวกรองและมุมมองแดชบอร์ดไว้ใช้ซ้ำ",
+"s": "doing",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-829",
+"t": "ยืนยันกับ PO: ผู้ดูแลเห็นแบบประเมินตามสังกัดรถ หรือเฉพาะคันที่ดูแล",
+"s": "back",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-862",
+"t": "ลบไฟล์แบบประเมินที่ลงนามจาก storage หลังพ้นระยะเก็บ",
+"s": "back",
+"w": "",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-864",
+"t": "ส่วนให้คะแนนของฟอร์มประเมินหน้าตาตรง Figma",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-872",
+"t": "ผู้รับจ้างงานซ่อมและบำรุงรักษามีที่เก็บ ส่งให้ระบบประเมินได้",
+"s": "back",
+"w": "",
+"st": 1
+},
+{
+"g": "ev",
+"k": "MTD-873",
+"t": "กบค. ดูแดชบอร์ดความพึงพอใจทุกหน่วยงาน",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-874",
+"t": "กบค. ดูแดชบอร์ดคะแนนบริษัทผู้รับจ้าง",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-875",
+"t": "กบค. แก้ไขคำถามแบบประเมินความพึงพอใจ",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-876",
+"t": "กรย. ประเมินผู้รับจ้างที่ กรย. ส่งซ่อม",
+"s": "back",
+"w": "",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-877",
+"t": "กองที่สร้างแผนบำรุงรักษาประเมินผู้รับจ้างที่กองจ้าง",
+"s": "back",
+"w": "",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-878",
+"t": "กรย. ดูงานที่ให้บริการและผลประเมิน อ่านอย่างเดียว",
+"s": "back",
+"w": "",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-879",
+"t": "รายการประเมินผู้รับจ้างแสดงหน่วยงานของผู้ประเมิน",
+"s": "back",
+"w": "",
+"st": 3
+},
+{
+"g": "ev",
+"k": "MTD-880",
+"t": "หน่วยงานที่สร้างแผน ปจ.2 ประเมินผู้รับจ้างตรวจ ปจ.2",
+"s": "back",
+"w": "",
+"st": 2
+},
+{
+"g": "ev",
+"k": "MTD-898",
+"t": "ทบทวนผล MVP ระบบประเมิน 1 เดือนหลังขึ้น PROD",
+"s": "back",
+"w": "",
+"st": 5
+},
+{
+"g": "ev",
+"k": "MTD-442",
+"t": "EV-1 BE: domain evaluation และตารางผลประเมิน",
+"s": "done",
+"w": "I",
+"st": 0
+},
+{
+"g": "ev",
+"k": "MTD-710",
+"t": "e2e: เมนู admin กบค. รายการที่ 9 \"ประเมินผู้รับจ้าง\"",
+"s": "done",
+"w": "",
+"st": 0
+}
+]
+};
+const COLM={
+"MTD-1099": "Ready to test",
+"MTD-625": "Ready to test",
+"MTD-895": "Ready to test",
+"MTD-730": "Ready to test",
+"MTD-729": "Ready to test",
+"MTD-728": "Ready to test",
+"MTD-727": "Ready to test",
+"MTD-726": "Ready to test",
+"MTD-725": "Ready to test",
+"MTD-724": "Ready to test",
+"MTD-723": "Ready to test",
+"MTD-722": "Ready to test",
+"MTD-721": "Ready to test",
+"MTD-709": "Ready to test",
+"MTD-585": "Ready to test",
+"MTD-451": "Ready to test",
+"MTD-444": "Ready to test",
+"MTD-443": "Ready to test",
+"MTD-447": "Ready to test",
+"MTD-590": "Ready to test",
+"MTD-446": "Ready to test",
+"MTD-1136": "Ready to test",
+"MTD-712": "Testing",
+"MTD-863": "Testing",
+"MTD-858": "Testing",
+"MTD-621": "Testing",
+"MTD-616": "Testing",
+"MTD-614": "Testing",
+"MTD-617": "Testing",
+"MTD-618": "Testing",
+"MTD-619": "Testing",
+"MTD-620": "Testing",
+"MTD-615": "Testing",
+"MTD-624": "Testing",
+"MTD-622": "Testing",
+"MTD-623": "Testing",
+"MTD-1232": "Backlog",
+"MTD-1233": "Backlog",
+"MTD-1234": "Backlog",
+"MTD-1235": "Backlog",
+"MTD-1236": "Backlog",
+"MTD-1237": "Backlog",
+"MTD-1238": "Backlog",
+"MTD-1239": "Backlog",
+"MTD-1240": "Backlog",
+"MTD-1241": "Backlog",
+"MTD-1242": "Backlog",
+"MTD-1243": "Backlog",
+"MTD-1244": "Backlog",
+"MTD-1245": "Backlog",
+"MTD-1246": "Backlog",
+"MTD-1247": "Backlog",
+"MTD-935": "Backlog",
+"MTD-946": "Backlog",
+"MTD-936": "Backlog",
+"MTD-945": "Backlog",
+"MTD-944": "Backlog",
+"MTD-943": "Backlog",
+"MTD-942": "Backlog",
+"MTD-941": "Backlog",
+"MTD-940": "Backlog",
+"MTD-938": "Backlog",
+"MTD-934": "Backlog",
+"MTD-700": "In progress",
+"MTD-538": "In progress",
+"MTD-1135": "In progress",
+"MTD-1169": "Ready for test (DEV)",
+"MTD-1218": "Ready for test (DEV)",
+"MTD-1221": "Ready for test (DEV)",
+"MTD-704": "Ready to Deploy (UAT)",
+"MTD-701": "Ready to Deploy (UAT)",
+"MTD-952": "Ready to Deploy (UAT)",
+"MTD-792": "To do",
+"MTD-1086": "To do",
+"MTD-1149": "To do",
+"MTD-1152": "To do",
+"MTD-1154": "To do",
+"MTD-1216": "To do",
+"MTD-1217": "To do",
+"MTD-1219": "To do",
+"MTD-1220": "To do",
+"MTD-1222": "To do",
+"MTD-1223": "To do",
+"MTD-1224": "To do",
+"MTD-1225": "To do",
+"MTD-807": "To do"
+};
+const PHM={'Backlog':'backlog','To do':'backlog','In progress':'dev','Review MR':'review','Ready to Review':'review','Ready to test':'rtest','Ready for test (DEV)':'rtest','Testing':'testing','Ready to Deploy (UAT)':'deploy','Ready for test (UAT)':'uat','Testing (UAT)':'uat','Defect':'defect'};
+const PHL={backlog:'ยังไม่เริ่ม (Backlog/To do)',dev:'Dev กำลังทำ',review:'รอ Review MR',rtest:'Dev เสร็จ · รอ test',testing:'กำลัง test',deploy:'รอขึ้น UAT',uat:'ทดสอบบน UAT',defect:'Defect'};
+const phase=k=>PHM[COLM[k]];
+const phTag=k=>phase(k)?'<span class="qs-ph2 ph-'+phase(k)+'" title="คอลัมน์บอร์ด FLO: '+esc(COLM[k])+'">'+PHL[phase(k)]+'</span>':'';
+const OS={doing:['กำลังทำ','#B54708','#FFFAEB'],todo:['รอทำ · อยู่บอร์ดแล้ว','#475467','#F2F4F7'],back:['ยังไม่เข้าบอร์ด','#667085','#fff'],done:['เสร็จแล้ว','#067647','#F6FEF9']};
+const OR={doing:1,todo:2,back:3,done:4};
+const epTag=(c)=>'<span class="qs-ep" title="Epic '+esc(c.epic)+'">Epic · '+esc(c.title)+' <u>'+esc(c.epic)+'</u></span>';
+const ocard=(i,c)=>'<div class="qs-c" style="--c:'+OS[i.s][1]+';--bg:'+OS[i.s][2]+'">'+epTag(c)+'<div class="qs-ct"><span class="qs-pill">'+OS[i.s][0]+'</span>'+phTag(i.k)+'</div><b>'+esc(i.t)+'</b><small>'+floA(i.k)+'</small>'+who({who:i.w?[i.w]:[],flo:i.k})+'</div>';
+const dcard2=(i,c)=>'<div class="qs-c qs-dcard">'+epTag(c)+'<div class="qs-ct"><span class="qs-pill">เสร็จแล้ว</span></div><b>'+esc(i.t)+'</b><small>'+floA(i.k)+'</small>'+who({who:i.w?[i.w]:[],flo:i.k})+'</div>';
+function other(){
+ let h='';
+ OT.cols.forEach(c=>{const l=OT.items.filter(i=>i.g===c.id);
+  h+='<div class="sec-head"><h2>เส้นทาง E2E ของ '+esc(c.title)+'</h2><span class="muted">Epic '+floA(c.epic)+' · แต่ละขั้นเรียง กำลังทำ → รอทำ → ยังไม่เข้าบอร์ด → เสร็จ (ยังไม่มีรอบส่งมอบ/วันครบกำหนด)'+(c.doneDefects?' · Defect ที่ปิดแล้ว '+c.doneDefects+' ใบ ไม่แสดงเป็นการ์ด':'')+'</span></div><div class="qs-lanes">';
+  c.stages.forEach((sn,ix)=>{const a=l.filter(i=>i.st===ix),srt=a.slice().sort((x,y)=>OR[x.s]-OR[y.s]),dn=a.filter(i=>i.s==='done').length,p=a.length?Math.round(dn/a.length*100):0,bk=a.filter(i=>i.s==='back').length;
+   h+='<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(bk?'#667085':'#B54708')+'">'+(ix+1)+'</span><div><b>'+esc(sn)+'</b><small>เสร็จ '+dn+'/'+a.length+' ใบ'+(bk?' · ยังไม่เข้าบอร์ด '+bk:'')+'</small></div><div class="qs-sb"><i style="width:'+p+'%"></i></div></div><div class="qs-lg">'
+   +srt.map((i,x)=>'<div class="qs-pw"><span class="qs-rk">'+(x+1)+'</span>'+(i.s==='done'?dcard2(i,c):ocard(i,c))+'</div>').join('')+'</div></section>'});
+  h+='</div>'});
+ return h}
+
+const RJ=/ปฏิเสธ|ตีกลับ|ส่งกลับ|ไม่อนุมัติ|ไม่ผ่าน|ยกเลิก/;
+const rj=i=>RJ.test(i.title||'')?'<span class="qs-rj" title="เคสปฏิเสธ / ตีกลับ / ยกเลิก">↩ เคสตีกลับ·ปฏิเสธ</span>':'';
+const wdays=(s,e)=>{const o=[];for(let d=s;d<=e;d=add(d,1)){if(!isOff(d))o.push(d)}return o};
+const spreadD=(l,s,e)=>{const dd=wdays(s,e);l.forEach((x,n)=>{x.due=dd[Math.min(dd.length-1,Math.floor(n*dd.length/Math.max(1,l.length)))]})};
+// งานอื่นใน JO1 (ระบบประเมิน · Safety Inspection) -> เข้าปฏิทิน: กำลังทำ/รอทำ = รอบ P0 (5–22 ม.ค. ร่าง) · ยังไม่เข้าบอร์ด = รอบ P2 (ก.พ.–เม.ย. ร่าง)
+const OTI=OT.items.filter(i=>i.s!=='done').map(i=>{const c=OT.cols.find(x=>x.id===i.g);return {id:i.k,title:i.t,flo:i.k,stage:c.title+' › '+c.stages[i.st],k:i.s==='back'?'back':i.s,who:i.w?[i.w]:[],ep:c.title,epk:c.epic,dl:i.s==='back'?'D3':'D1',_o:OR[i.s]*100+i.st}});
+(()=>{const core=OTI.filter(i=>i.dl==='D1').sort((x,y)=>x._o-y._o),later=OTI.filter(i=>i.dl==='D3').sort((x,y)=>x._o-y._o);spreadD(core,'2027-01-05','2027-01-22');spreadD(later,'2027-02-01','2027-04-23')})();
+const ROAD=[
+ {id:'R1',t:'Release 1 · ส่งมอบ 29 ม.ค. (P0)',dl:'D1',c:'#3538CD',st:[
+  ['2026-12-28','2027-01-15','dev','ทำงานให้ครบ scope รอบ 1 (การ์ดรีวิว v3 + ข้อที่ขาดของ JO1) · เหลือเวลา dev จริงถึงวัน code freeze'],
+  ['2027-01-13','2027-01-15','test','Performance / Load test'],
+  ['2027-01-15','2027-01-15','uat','🧊 Code freeze + ขึ้น UAT (build #1) · ส่งหนังสือนัดกรรมการตรวจรับ'],
+  ['2027-01-18','2027-01-22','uat','🧪 UAT กับ กฟภ. · เริ่ม "รับ defect" จากผลทดสอบ'],
+  ['2027-01-22','2027-01-22','def','✂️ ตัดรอบรับ defect เข้า R1 (cut-off) · UAT ลงนาม · 📣 แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ'],
+  ['2027-01-19','2027-01-27','def','🛠 เริ่มแก้ defect ทันทีที่เจอ · ขึ้น UAT build #2 (แก้ defect) 25 ม.ค. · SIT/regression 22–28 ม.ค.'],
+  ['2027-01-29','2027-01-29','rel','🚩 Release R1 · ส่งมอบ (Hard copy + Thumb drive + Git + Source + Time Sheet)'],
+  ['2027-02-02','2027-02-02','cmt','👥 กรรมการตรวจรับ R1 · defect ที่กรรมการเจอ ต้องแก้ภายใน 15 วัน (ข้อ 10) ≈ 17 ก.พ. ออกไปกับ R2'],
+ ]},
+ {id:'R2',t:'Release 2 · ส่งมอบ 14 ก.พ. (P1 · เอกสาร + ทดสอบ)',dl:'D2',c:'#B54708',st:[
+  ['2027-01-25','2027-02-12','dev','จัดทำเอกสารส่งมอบ + Security scan (Fortify SCA / Black Duck / WebInspect) · เริ่มต่อจาก R1 ไม่รอส่งมอบ'],
+  ['2027-02-05','2027-02-05','uat','🧊 Code freeze + ขึ้น UAT (build #3) · แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ'],
+  ['2027-02-08','2027-02-11','uat','🧪 UAT รอบ 14 ก.พ. · 11 ก.พ. ลงนาม · รับ defect ถึง 10 ก.พ. (cut-off)'],
+  ['2027-02-08','2027-02-12','def','🛠 แก้ defect จาก UAT รอบนี้ + defect ของกรรมการ R1 (≈ ก่อน 17 ก.พ.)'],
+  ['2027-02-14','2027-02-14','rel','🚩 Release R2 · ส่งมอบพร้อมเอกสาร (วันอาทิตย์ · งานเสร็จ ศ. 12 ก.พ.)'],
+  ['2027-02-16','2027-02-16','cmt','👥 กรรมการตรวจรับ R2 · defect แก้ภายใน 15 วัน ≈ 3 มี.ค.'],
+ ]},
+ {id:'R3',t:'Release 3 · ส่งมอบ 6 พ.ค. (P2 · ข้อรอบ 2)',dl:'D3',c:'#067647',st:[
+  ['2027-02-15','2027-04-23','dev','▶ เริ่มทำข้อรอบ 2 (งานที่ยังไม่เข้าบอร์ด · ตาม Epic ระบบประเมิน / Safety Inspection / ที่ขาดรอบ 2) ตั้งแต่ 15 ก.พ. หลังส่ง R2'],
+  ['2027-04-22','2027-04-22','uat','🧊 Code freeze + ขึ้น UAT (build #4) · ส่งหนังสือนัดกรรมการ'],
+  ['2027-04-26','2027-04-30','uat','🧪 SIT 26–28 เม.ย. · UAT 26–30 เม.ย. · 📣 แจ้งส่งมอบ 27 เม.ย. · รับ defect ถึง 29 เม.ย. (cut-off)'],
+  ['2027-04-27','2027-05-03','def','🛠 แก้ defect จาก SIT/UAT รอบนี้ ก่อนส่ง'],
+  ['2027-05-06','2027-05-06','rel','🚩 Release R3 · ส่งมอบรอบ 2'],
+  ['2027-05-11','2027-05-11','cmt','👥 กรรมการตรวจรับ R3 · แก้ defect ภายใน 15 วัน (เลยวันสิ้นสุดสัญญา 13 พ.ค. → ต้องตกลงกับ กฟภ.)'],
+  ['2027-05-13','2027-05-13','end','🏁 สิ้นสุดสัญญา · เริ่มนับรับประกัน 12 เดือนหลังตรวจรับ JO สุดท้าย'],
+ ]}];
+const RK={dev:['Dev','#B54708','#FFFAEB'],test:['ทดสอบ','#6941C6','#F4EBFF'],uat:['UAT','#067647','#ECFDF3'],def:['Defect','#B42318','#FEF3F2'],rel:['Release','#3538CD','#EEF4FF'],cmt:['ตรวจรับ','#475467','#F2F4F7'],end:['จบสัญญา','#475467','#F2F4F7']};
+function roadmap(){
+ const open=all.concat(OTI).filter(i=>i.k!=='done'&&i.k!=='pending'&&i.dl);
+ let h='<div class="sec-head"><h2>Road map: ขึ้น UAT → แก้ defect → Release</h2><span class="muted">วันที่ทั้งหมดเป็นร่างถอยหลังจากวันส่งมอบ ต้องยืนยันกับ กฟภ. · วันที่ใน milestone ใช้ชุดเดียวกับ "วันสำคัญที่ต้องปักหมุด"</span></div><div class="qs-rm">';
+ ROAD.forEach(r=>{const n=open.filter(i=>i.dl===r.dl).length;
+  h+='<section class="qs-rr" style="--c:'+r.c+'"><div class="qs-rh"><b>'+esc(r.t)+'</b><small>งานค้างตั้งใจเข้ารอบนี้ '+n+' ใบ (ในหน้านี้)</small></div>'
+  +r.st.map(s=>{const k=RK[s[2]],a=s[0],b=s[1],pass=b<TODAY;return '<div class="qs-rs'+(pass?' past':'')+'" style="--c:'+k[1]+';--bg:'+k[2]+'"><span class="qs-rd">'+(a===b?fs(a):fs(a)+' – '+fs(b))+'</span><span class="qs-rk2">'+k[0]+'</span><span class="qs-rt">'+esc(s[3])+'</span></div>'}).join('')+'</section>'});
+ return h+'</div><p class="qs-note">เริ่มแก้ defect: ทันทีที่ UAT เจอ (R1 เริ่ม 19 ม.ค.) · รับ defect เข้ารอบ: ถึงวัน cut-off ของแต่ละรอบ หลังจากนั้นเข้ารอบถัดไป · defect ที่กรรมการเจอ แก้ภายใน 15 วัน (TOR ข้อ 10) · งานใหม่เริ่มต่อ: เอกสาร/Security scan 25 ม.ค. · ข้อรอบ 2 เริ่ม 15 ก.พ.</p>'}
+function keydays(){
+ return '<div class="sec-head"><h2>วันสำคัญที่ต้องปักหมุด</h2><span class="muted">Code freeze · UAT · แจ้งส่งมอบ · ส่งมอบ · นัดกรรมการตรวจรับ · วันที่ (ร่าง) ถอยหลังจากวันส่ง ต้องยืนยันกับ กฟภ.</span></div><div class="qs-kd">'
+ +D.milestones.slice().sort((a,b)=>a.d<b.d?-1:1).filter(m=>m.d>=TODAY).map(m=>'<div class="qs-kr k-'+m.k+'"><b>'+fs(m.d)+'</b><span>'+MI(m.k)+' '+esc(m.t)+'</span></div>').join('')+'</div>'}
+const openDue=()=>all.concat(OTI).filter(i=>i.due&&i.k!=='done'&&i.k!=='pending');
+function calW(){
+ const items=openDue();let h='<div class="qs-cal">';
+ for(let w='2026-12-21';w<='2027-05-16';w=add(w,7)){const e=add(w,6),its=items.filter(i=>i.due>=w&&i.due<=e).sort((x,y)=>x.due<y.due?-1:1),ph=D.phases.filter(p=>p.s<=e&&p.e>=w),ms=D.milestones.filter(m=>m.d>=w&&m.d<=e),now=TODAY>=w&&TODAY<=e;
+  h+='<div class="qs-w'+(now?' now':'')+'"><div class="qs-wh"><b>'+fs(w)+' – '+fs(e)+'</b>'+(now?'<span class="qs-today">สัปดาห์นี้</span>':'')+'<small>'+(its.length?its.length+' งานต้องเสร็จ':'ไม่มีงานครบกำหนด')+'</small></div><div class="qs-wb">'
+  +ms.map(m=>'<div class="qs-ms '+m.k+'">'+MI(m.k)+' '+fs(m.d)+' · '+esc(m.t)+'</div>').join('')
+  +ph.map(p=>'<span class="qs-ph" style="--c:'+p.c+'">'+esc(p.t)+'</span>').join('')
+  +its.map(i=>'<div class="qs-ch" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'"><u>'+WD[pd(i.due).getUTCDay()]+' '+fs(i.due)+'</u><span>'+esc(i.title)+'</span><small>'+esc(i.flo||'ยังไม่มีการ์ด')+' · '+(i.ep?'Epic '+esc(i.ep)+' · ':'')+esc(i.stage)+' · '+ST[i.k][0]+' '+rnd(i)+'</small>'+rj(i)+who(i)+'</div>').join('')
+  +'</div></div>'}
+ return h+'</div>'}
+function calM(){
+ const y=2026+Math.floor((11+cm)/12),mo=(11+cm)%12,first=new Date(Date.UTC(y,mo,1)),dim=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+ const mk=d=>y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ const items=openDue(),inM=items.filter(i=>i.due.slice(0,7)===mk(1).slice(0,7));
+ let h='<div class="qs-mc"><div class="qs-mh"><button type="button" class="qs-nav" data-cm="-1" '+(cm<=0?'disabled':'')+' aria-label="เดือนก่อน">‹</button><div><b>'+MON[mo]+' '+(y+543)+'</b><small>'+inM.length+' งานต้องเสร็จในเดือนนี้</small></div><button type="button" class="qs-nav" data-cm="1" '+(cm>=5?'disabled':'')+' aria-label="เดือนถัดไป">›</button></div>';
+ h+='<div class="qs-pl">'+D.phases.filter(p=>p.s<=mk(dim)&&p.e>=mk(1)).map(p=>'<span style="--c:'+p.c+'">'+esc(p.t)+' <small>'+fs(p.s)+'–'+fs(p.e)+'</small></span>').join('')+'</div>';
+ h+='<div class="qs-dw">'+WD.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="qs-dg">'+'<div class="qs-dc empty"></div>'.repeat(first.getUTCDay());
+ for(let d=1;d<=dim;d++){const s=mk(d),its=items.filter(i=>i.due===s),ms=D.milestones.filter(m=>m.d===s),pp=D.phases.filter(p=>p.s<=s&&p.e>=s);
+  h+='<div class="qs-dc'+(isOff(s)?' off':'')+(s===TODAY?' today':'')+(selDay===s?' sel':'')+(its.length||ms.length?'':' blank')+'" data-day="'+s+'" tabindex="'+(its.length?0:-1)+'" role="button" aria-label="'+d+' '+MON[mo]+' มี '+its.length+' งานต้องเสร็จ"><div class="qs-dn1"><b>'+d+'</b><small class="qs-wl">'+WD[pd(s).getUTCDay()]+'</small>'+(HOLS.has(s)?'<small class="qs-hl">หยุด</small>':'')+(its.length?'<span class="qs-cn">'+its.length+'</span>':'')+'</div><div class="qs-pb">'+pp.map(p=>'<i style="background:'+p.c+'" title="'+esc(p.t)+'"></i>').join('')+'</div>'
+  +ms.map(m=>'<div class="qs-mf '+m.k+'">'+MI(m.k)+' '+esc(m.t)+'</div>').join('')
+  +its.slice(0,4).map(i=>'<div class="qs-cc" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'" title="'+esc(i.title)+'"><u>'+esc(i.flo?i.flo.replace('MTD-',''):'—')+'</u> '+esc(i.title)+'</div>').join('')+(its.length>4?'<div class="qs-more">+ อีก '+(its.length-4)+' งาน</div>':'')+'</div>'}
+ h+='</div>';
+ if(selDay){const its=items.filter(i=>i.due===selDay);h+='<div class="qs-dd"><h3>ต้องเสร็จวันที่ '+fs(selDay)+' ('+its.length+' งาน)</h3><div class="qs-nd">'+(its.map(card).join('')||'<p class="muted">ไม่มีงานครบกำหนดวันนี้</p>')+'</div></div>'}
+ else h+='<p class="qs-note">กดวันที่เพื่อดูงานของวันนั้น · แถบสีบนหัวเซลล์ = ช่วงงาน (ร่าง) · 🚩 = วันส่งมอบ · เทา = เสาร์-อาทิตย์/วันหยุด</p>';
+ return h+'</div>'}
+function render(){
+ 
+ root.innerHTML=flow()+other()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
+ +'<div class="qs-tg" role="group" aria-label="มุมมองปฏิทิน"><button type="button" data-cmode="w" aria-pressed="'+(cmode==='w')+'" class="'+(cmode==='w'?'on':'')+'">รายสัปดาห์</button><button type="button" data-cmode="m" aria-pressed="'+(cmode==='m')+'" class="'+(cmode==='m'?'on':'')+'">รายเดือน</button></div>'+(cmode==='w'?calW():calM())
+ +'<p class="qs-note">ข้อมูลจาก FLO ณ '+fs(D.updated)+' · วันครบกำหนดทุกใบเป็นร่าง รอทีมยืนยัน · ส่งรอบ: P0 29 ม.ค. · P1 14 ก.พ. · P2 6 พ.ค.</p><p class="qs-note">ระบบประเมิน · Safety Inspection อยู่ในปฏิทินแล้ว: ตั้งวันตาม JO1 ในชีต timeline (UC-17 · UC-22) ซึ่งยังไม่ยืนยันกับ กฟภ. · กำลังทำ/รอทำ = รอบ P0 · ยังไม่เข้าบอร์ด = รอบ P2 · ป้าย ↩ = ชื่อการ์ดเกี่ยวกับตีกลับ/ปฏิเสธ/ยกเลิก</p>';
+ }
+root.addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(c){selDay=selDay===c.dataset.day?'':c.dataset.day;render();return}
+ const b=e.target.closest('button');if(!b)return;if(b.dataset.cmode){cmode=b.dataset.cmode;selDay=''}else if(b.dataset.cm){cm=Math.max(0,Math.min(5,cm+Number(b.dataset.cm)));selDay=''}else return;render()});
+root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-day]')){e.preventDefault();e.target.click()}});
+render();
+})();
+</script></body></html>

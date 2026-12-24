@@ -1,0 +1,153 @@
+/* มุมมองทีม: เส้นทาง E2E + วันสำคัญ + ปฏิทิน · สร้างโดย build_team.py */
+(()=>{
+const D=window.OV_QUEST,root=document.getElementById('tq-root');
+if(!D||!root)return;
+const NICK=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).nick||{}}catch(e){return window.OV_NICK||{}}})();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={done:['เสร็จแล้ว','#067647','#ECFDF3'],deploy:['รอทดสอบ','#3538CD','#EEF4FF'],doing:['กำลังทำ','#B54708','#FFFAEB'],proto:['ต้นแบบเสร็จ · ยังไม่เข้า dev','#A80689','#FFF5FD'],todo:['เป็นการ์ดแล้ว · รอทำ','#475467','#F2F4F7'],nocard:['ยังไม่เป็นการ์ด','#D92D20','#FEF3F2'],pending:['รอตัดสิน/รอลูกค้า','#667085','#fff'],back:['ยังไม่เข้าบอร์ด','#667085','#F2F4F7']};
+D.items.forEach(i=>{i.k=i.pending?'pending':(i.state==='off'?'todo':i.state)});
+const GK=k=>(k==='deploy'||k==='proto')?'doing':k;
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],WD=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10),add=(s,n)=>iso(new Date(pd(s).getTime()+n*864e5));
+const TODAY=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
+const fs=s=>{const d=pd(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const HOLS=new Set(['2026-12-31','2027-01-01','2027-04-06','2027-04-13','2027-04-14','2027-04-15','2027-05-03','2027-05-04']);
+const isOff=s=>{const w=pd(s).getUTCDay();return w===0||w===6||HOLS.has(s)};
+const MI=k=>({ship:'🚩',end:'🏁',freeze:'🧊',uat:'🧪',ntf:'📣',cmt:'👥'}[k]||'🚩');
+const DLN={D1:'ส่ง 29 ม.ค.',D2:'ส่ง 15 ก.พ.',D3:'ส่ง 6 พ.ค.',D4:'หลังส่งมอบ'};
+const floA=k=>'<a target="_blank" rel="noopener" href="https://flo.odt.co.th/products/205/items/'+esc(k.replace('MTD-',''))+'">'+esc(k)+'</a>';
+NICK.A=NICK.A||'Anu';
+const AV=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).avatar||{}}catch(e){return {}}})();
+const who=i=>i.who&&i.who.length?'<span class="qs-who">'+i.who.map(l=>'<span class="qs-av">'+(AV[l]?'<img src="'+esc(AV[l])+'" alt="" onerror="this.remove()">':'')+'<b>'+esc((NICK[l]||l)[0])+'</b></span><span>'+esc(NICK[l]||l)+'</span>').join(' ')+'</span>':'<span class="qs-noas">'+(i.flo?'การ์ดยังไม่มี assignee':'ยังไม่มีผู้รับ')+'</span>';
+const rnd=i=>i.dl&&DLN[i.dl]?'<span class="qs-pr p'+(+i.dl[1]-1)+'">'+DLN[i.dl]+'</span>':'';
+const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'">'+(i.ep?'<span class="qs-ep">Epic · '+esc(i.ep)+' <u>'+esc(i.epk)+'</u></span>':'')+'<div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+'</span>'+rnd(i)+(i.flo?phTag(i.flo):'')+rj(i)+'</div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'<span class="qs-nc">ยังไม่มีการ์ด</span>')+'</small>'+who(i)+''+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':'')+'</div>';
+let cmode='w',cm=0,selDay='';
+const all=D.items;
+const RO={D1:1,D2:2,D3:3,D4:4},ro=i=>i.k==='pending'?9:(RO[i.dl]||5);
+const pri=(x,y)=>ro(x)-ro(y)||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||((x.rank||999)-(y.rank||999));
+const dur=i=>i.done?'เสร็จ '+fs(i.done):'';
+const dcard=i=>'<div class="qs-c qs-dcard"><div class="qs-ct"><span class="qs-pill">เสร็จแล้ว</span></div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'ไม่มีการ์ดใน FLO')+'</small>'+who(i)+(dur(i)?'<em>'+dur(i)+'</em>':'')+'</div>';
+function flow(){
+ let h='<div class="sec-head"><h2>เส้นทาง E2E ของ Overhaul</h2><span class="muted">แต่ละขั้นเรียงตามลำดับความสำคัญ · กรอบประแดง = ยังไม่เป็นการ์ด</span></div>'
+ +'<p class="qs-note qs-sortnote"><b>เรียงยังไง:</b> ① รอบส่งมอบ <span class="qs-pr p0">P0 ส่ง 29 ม.ค.</span> → <span class="qs-pr p1">P1 ส่ง 15 ก.พ.</span> → <span class="qs-pr p2">P2 ส่ง 6 พ.ค.</span> → หลังส่งมอบ ② ถ้ารอบเดียวกัน เรียงตามวันครบกำหนด (ร่าง) ก่อนหลัง ③ รอตัดสินอยู่ท้ายสุด · เลขในวงกลม = ลำดับที่ควรทำ · สีป้ายบอกสถานะ</p><div class="qs-lanes">';
+ D.stages.forEach((s,ix)=>{const a=all.filter(i=>i.stage===s.name),dn=a.filter(i=>i.k==='done').sort((x,y)=>(y.done||'')<(x.done||'')?-1:1),op=a.filter(i=>i.k!=='done').sort(pri),nc=a.filter(i=>i.k==='nocard').length,p=a.length?Math.round(dn.length/a.length*100):0;
+  h+='<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(nc?'#D92D20':(op.length?'#B54708':'#067647'))+'">'+(ix+1)+'</span><div><b>'+esc(s.name)+'</b><small>เสร็จ '+dn.length+'/'+a.length+' ใบ'+(nc?' · <u>ยังไม่เป็นการ์ด '+nc+'</u>':'')+'</small></div><div class="qs-sb"><i style="width:'+p+'%"></i></div></div>'
+  +(op.length?'<div class="qs-lg">'+op.map((i,n)=>'<div class="qs-pw"><span class="qs-rk">'+(n+1)+'</span>'+card(i)+'</div>').join('')+'</div>':'')
+  +(dn.length?'<details class="qs-dn2" open><summary>เสร็จแล้ว '+dn.length+' ใบ</summary><div class="qs-lg">'+dn.map(dcard).join('')+'</div></details>':'')
+  +(!op.length&&!dn.length?'<p class="muted qs-emp">ไม่มีรายการ</p>':'')+'</section>'});
+ return h+'</div>'}
+const OT=__OTHER__;
+const COLM=__COL__;
+const PHM={'Backlog':'backlog','To do':'backlog','In progress':'dev','Review MR':'review','Ready to Review':'review','Ready to test':'rtest','Ready for test (DEV)':'rtest','Testing':'testing','Ready to Deploy (UAT)':'deploy','Ready for test (UAT)':'uat','Testing (UAT)':'uat','Defect':'defect'};
+const PHL={backlog:'ยังไม่เริ่ม (Backlog/To do)',dev:'Dev กำลังทำ',review:'รอ Review MR',rtest:'Dev เสร็จ · รอ test',testing:'กำลัง test',deploy:'รอขึ้น UAT',uat:'ทดสอบบน UAT',defect:'Defect'};
+const phase=k=>PHM[COLM[k]];
+const phTag=k=>phase(k)?'<span class="qs-ph2 ph-'+phase(k)+'" title="คอลัมน์บอร์ด FLO: '+esc(COLM[k])+'">'+PHL[phase(k)]+'</span>':'';
+const OS={doing:['กำลังทำ','#B54708','#FFFAEB'],todo:['รอทำ · อยู่บอร์ดแล้ว','#475467','#F2F4F7'],back:['ยังไม่เข้าบอร์ด','#667085','#fff'],done:['เสร็จแล้ว','#067647','#F6FEF9']};
+const OR={doing:1,todo:2,back:3,done:4};
+const epTag=(c)=>'<span class="qs-ep" title="Epic '+esc(c.epic)+'">Epic · '+esc(c.title)+' <u>'+esc(c.epic)+'</u></span>';
+const ocard=(i,c)=>'<div class="qs-c" style="--c:'+OS[i.s][1]+';--bg:'+OS[i.s][2]+'">'+epTag(c)+'<div class="qs-ct"><span class="qs-pill">'+OS[i.s][0]+'</span>'+phTag(i.k)+'</div><b>'+esc(i.t)+'</b><small>'+floA(i.k)+'</small>'+who({who:i.w?[i.w]:[],flo:i.k})+'</div>';
+const dcard2=(i,c)=>'<div class="qs-c qs-dcard">'+epTag(c)+'<div class="qs-ct"><span class="qs-pill">เสร็จแล้ว</span></div><b>'+esc(i.t)+'</b><small>'+floA(i.k)+'</small>'+who({who:i.w?[i.w]:[],flo:i.k})+'</div>';
+function other(){
+ let h='';
+ OT.cols.forEach(c=>{const l=OT.items.filter(i=>i.g===c.id);
+  h+='<div class="sec-head"><h2>เส้นทาง E2E ของ '+esc(c.title)+'</h2><span class="muted">Epic '+floA(c.epic)+' · แต่ละขั้นเรียง กำลังทำ → รอทำ → ยังไม่เข้าบอร์ด → เสร็จ (ยังไม่มีรอบส่งมอบ/วันครบกำหนด)'+(c.doneDefects?' · Defect ที่ปิดแล้ว '+c.doneDefects+' ใบ ไม่แสดงเป็นการ์ด':'')+'</span></div><div class="qs-lanes">';
+  c.stages.forEach((sn,ix)=>{const a=l.filter(i=>i.st===ix),srt=a.slice().sort((x,y)=>OR[x.s]-OR[y.s]),dn=a.filter(i=>i.s==='done').length,p=a.length?Math.round(dn/a.length*100):0,bk=a.filter(i=>i.s==='back').length;
+   h+='<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(bk?'#667085':'#B54708')+'">'+(ix+1)+'</span><div><b>'+esc(sn)+'</b><small>เสร็จ '+dn+'/'+a.length+' ใบ'+(bk?' · ยังไม่เข้าบอร์ด '+bk:'')+'</small></div><div class="qs-sb"><i style="width:'+p+'%"></i></div></div><div class="qs-lg">'
+   +srt.map((i,x)=>'<div class="qs-pw"><span class="qs-rk">'+(x+1)+'</span>'+(i.s==='done'?dcard2(i,c):ocard(i,c))+'</div>').join('')+'</div></section>'});
+  h+='</div>'});
+ return h}
+
+const RJ=/ปฏิเสธ|ตีกลับ|ส่งกลับ|ไม่อนุมัติ|ไม่ผ่าน|ยกเลิก/;
+const rj=i=>RJ.test(i.title||'')?'<span class="qs-rj" title="เคสปฏิเสธ / ตีกลับ / ยกเลิก">↩ เคสตีกลับ·ปฏิเสธ</span>':'';
+const wdays=(s,e)=>{const o=[];for(let d=s;d<=e;d=add(d,1)){if(!isOff(d))o.push(d)}return o};
+const spreadD=(l,s,e)=>{const dd=wdays(s,e);l.forEach((x,n)=>{x.due=dd[Math.min(dd.length-1,Math.floor(n*dd.length/Math.max(1,l.length)))]})};
+// งานอื่นใน JO1 (ระบบประเมิน · Safety Inspection) -> เข้าปฏิทิน: กำลังทำ/รอทำ = รอบ P0 (5–22 ม.ค. ร่าง) · ยังไม่เข้าบอร์ด = รอบ P2 (ก.พ.–เม.ย. ร่าง)
+const OTI=OT.items.filter(i=>i.s!=='done').map(i=>{const c=OT.cols.find(x=>x.id===i.g);return {id:i.k,title:i.t,flo:i.k,stage:c.title+' › '+c.stages[i.st],k:i.s==='back'?'back':i.s,who:i.w?[i.w]:[],ep:c.title,epk:c.epic,dl:i.s==='back'?'D3':'D1',_o:OR[i.s]*100+i.st}});
+(()=>{const core=OTI.filter(i=>i.dl==='D1').sort((x,y)=>x._o-y._o),later=OTI.filter(i=>i.dl==='D3').sort((x,y)=>x._o-y._o);spreadD(core,'2027-01-05','2027-01-22');spreadD(later,'2027-02-01','2027-04-23')})();
+const ROAD=[
+ {id:'R1',t:'Release 1 · ส่งมอบ 29 ม.ค. (P0)',dl:'D1',c:'#3538CD',st:[
+  ['2026-12-28','2027-01-15','dev','ทำงานให้ครบ scope รอบ 1 (การ์ดรีวิว v3 + ข้อที่ขาดของ JO1) · เหลือเวลา dev จริงถึงวัน code freeze'],
+  ['2027-01-13','2027-01-15','test','Performance / Load test'],
+  ['2027-01-15','2027-01-15','uat','🧊 Code freeze = 1.1.0-rc.1 (P0 ครบ · ล็อก scope ส่ง 15 ก.พ.) + ขึ้น UAT (build #1) · ส่งหนังสือนัดกรรมการตรวจรับ'],
+  ['2027-01-18','2027-01-22','uat','🧪 UAT กับ กฟภ. · เริ่ม "รับ defect" จากผลทดสอบ'],
+  ['2027-01-22','2027-01-22','def','✂️ ตัดรอบรับ defect เข้า R1 (cut-off) · UAT ลงนาม · 📣 แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ'],
+  ['2027-01-19','2027-01-27','def','🛠 เริ่มแก้ defect ทันทีที่เจอ · ขึ้น UAT build #2 (แก้ defect) 25 ม.ค. · SIT/regression 22–28 ม.ค.'],
+  ['2027-01-29','2027-01-29','rel','🚩 Release R1 · ส่งมอบ (ถ้ายังส่ง · ถ้าไม่ส่ง = checkpoint rc.2 + ตัด release/1.1) (Hard copy + Thumb drive + Git + Source + Time Sheet)'],
+  ['2027-02-02','2027-02-02','cmt','👥 กรรมการตรวจรับ R1 · defect ที่กรรมการเจอ ต้องแก้ภายใน 15 วัน (ข้อ 10) ≈ 17 ก.พ. ออกไปกับ R2'],
+ ]},
+ {id:'R2',t:'Release 2 · ส่งมอบ จ. 15 ก.พ. = 1.1.0 (P1 · เอกสาร + ทดสอบ)',dl:'D2',c:'#B54708',st:[
+  ['2027-01-25','2027-02-12','dev','จัดทำเอกสารส่งมอบ + Security scan (Fortify SCA / Black Duck / WebInspect) · เริ่มต่อจาก R1 ไม่รอส่งมอบ'],
+  ['2027-01-29','2027-01-29','uat','🧊 Feature freeze + migration freeze = 1.1.0-rc.2 · ตัด release/1.1 (BE+FE) · main เปิดต่อสำหรับรอบ 6 พ.ค.'],
+  ['2027-02-05','2027-02-05','uat','🧊 Code freeze = 1.1.0-rc.3 บน release/1.1 · 📣 แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ · หลังนี้รับเฉพาะ defect High/Critical'],
+  ['2027-02-08','2027-02-11','uat','🧪 UAT บน rc.3 · rc.4 อ 9 ก.พ. (แก้ defect) · รับ defect ถึง พุธ 10 ก.พ. 12:00 (cut-off) · พฤ 11 ก.พ. ลงนาม'],
+  ['2027-02-08','2027-02-12','def','🛠 แก้ defect จาก UAT รอบนี้ บน release/1.1 แล้ว merge กลับ main ทุกครั้ง + defect ของกรรมการ R1 (≈ ก่อน 17 ก.พ.)'],
+  ['2027-02-12','2027-02-12','rel','🏷 tag 1.1.0 บน SHA เดียวกับ rc ที่ลงนาม (ห้ามมีโค้ดใหม่) · ยื่นขอ deploy PROD · เริ่มแพ็กเอกสาร'],
+  ['2027-02-15','2027-02-15','rel','🚩 Release 1.1.0 · PVT เช้า + ส่งมอบ (Hard copy + Thumb drive + Git + Source + Time Sheet) · วันจันทร์'],
+  ['2027-02-16','2027-02-16','cmt','👥 กรรมการตรวจรับ 1.1.0 · defect แก้ภายใน 15 วัน ≈ 2 มี.ค. → ออก 1.1.1 จาก release/1.1'],
+ ]},
+ {id:'R3',t:'Release 3 · ส่งมอบ 6 พ.ค. (P2 · ข้อรอบ 2)',dl:'D3',c:'#067647',st:[
+  ['2027-02-15','2027-04-23','dev','▶ เริ่มทำข้อรอบ 2 (งานที่ยังไม่เข้าบอร์ด · ตาม Epic ระบบประเมิน / Safety Inspection / ที่ขาดรอบ 2) ตั้งแต่ 15 ก.พ. หลังส่ง R2'],
+  ['2027-04-22','2027-04-22','uat','🧊 Code freeze + ขึ้น UAT (build #4) · ส่งหนังสือนัดกรรมการ'],
+  ['2027-04-26','2027-04-30','uat','🧪 SIT 26–28 เม.ย. · UAT 26–30 เม.ย. · 📣 แจ้งส่งมอบ 27 เม.ย. · รับ defect ถึง 29 เม.ย. (cut-off)'],
+  ['2027-04-27','2027-05-03','def','🛠 แก้ defect จาก SIT/UAT รอบนี้ ก่อนส่ง'],
+  ['2027-05-06','2027-05-06','rel','🚩 Release R3 · ส่งมอบรอบ 2'],
+  ['2027-05-11','2027-05-11','cmt','👥 กรรมการตรวจรับ R3 · แก้ defect ภายใน 15 วัน (เลยวันสิ้นสุดสัญญา 13 พ.ค. → ต้องตกลงกับ กฟภ.)'],
+  ['2027-05-13','2027-05-13','end','🏁 สิ้นสุดสัญญา · เริ่มนับรับประกัน 12 เดือนหลังตรวจรับ JO สุดท้าย'],
+ ]}];
+const RK={dev:['Dev','#B54708','#FFFAEB'],test:['ทดสอบ','#6941C6','#F4EBFF'],uat:['UAT','#067647','#ECFDF3'],def:['Defect','#B42318','#FEF3F2'],rel:['Release','#3538CD','#EEF4FF'],cmt:['ตรวจรับ','#475467','#F2F4F7'],end:['จบสัญญา','#475467','#F2F4F7']};
+function versions(){
+ const R=[['1.0.0','รุ่นที่ส่ง กฟภ. เมื่อ 23 ธ.ค.','—'],
+ ['1.0.x','hotfix หรือ defect ของรุ่นที่ส่งไปแล้ว','ตัดจาก release/1.0'],
+ ['1.1.0-rc.1 ถึง rc.5','รอบ 15 ก.พ.: rc.1 15 ม.ค. · rc.2 29 ม.ค. · rc.3 5 ก.พ. (code freeze) · rc.4 9 ก.พ. · rc.5 11 ก.พ. ถ้าจำเป็น','rc.2 ตัด release/1.1'],
+ ['1.1.0','tag วันที่ 12 ก.พ. · ส่งมอบวันจันทร์ที่ 15 ก.พ.','tag บน SHA เดียวกับ rc ที่ UAT ลงนาม ห้ามมีโค้ดใหม่'],
+ ['1.1.1','defect ที่กรรมการเจอหลังส่ง 15 ก.พ.','แก้ภายใน 15 วัน ≈ 2 มี.ค. · merge กลับ main']];
+ return '<div class="sec-head"><h2>เวอร์ชันและรุ่น</h2><span class="muted">BE + FE ใช้ชื่อ tag เดียวกัน · ไม่ใช้ v นำหน้า · วันที่เป็นร่าง</span></div><div class="qs-tw"><table class="qs-tb"><thead><tr><th scope="col" style="text-align:left">รุ่น</th><th scope="col" style="text-align:left">ความหมาย</th><th scope="col" style="text-align:left">git</th></tr></thead><tbody>'
+ +R.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th><td style="text-align:left;white-space:normal">'+esc(r[1])+'</td><td style="text-align:left;white-space:normal">'+esc(r[2])+'</td></tr>').join('')
+ +'</tbody></table></div><p class="qs-note">ติด CI: ตอนนี้ UAT รับเฉพาะ tag แบบ 1.2.3 (ไม่รับ -rc.N) ต้องแก้ทั้ง BE และ FE · 1.0.0 ยังไม่มี tag ใน repo ต้อง tag ย้อนหลังจาก commit ที่ส่ง 23 ธ.ค.</p>'}
+function roadmap(){
+ const open=all.concat(OTI).filter(i=>i.k!=='done'&&i.k!=='pending'&&i.dl);
+ let h='<div class="sec-head"><h2>Road map: ขึ้น UAT → แก้ defect → Release</h2><span class="muted">วันที่ทั้งหมดเป็นร่างถอยหลังจากวันส่งมอบ ต้องยืนยันกับ กฟภ. · วันที่ใน milestone ใช้ชุดเดียวกับ "วันสำคัญที่ต้องปักหมุด"</span></div><div class="qs-rm">';
+ ROAD.forEach(r=>{const n=open.filter(i=>i.dl===r.dl).length;
+  h+='<section class="qs-rr" style="--c:'+r.c+'"><div class="qs-rh"><b>'+esc(r.t)+'</b><small>งานค้างตั้งใจเข้ารอบนี้ '+n+' ใบ (ในหน้านี้)</small></div>'
+  +r.st.map(s=>{const k=RK[s[2]],a=s[0],b=s[1],pass=b<TODAY;return '<div class="qs-rs'+(pass?' past':'')+'" style="--c:'+k[1]+';--bg:'+k[2]+'"><span class="qs-rd">'+(a===b?fs(a):fs(a)+' – '+fs(b))+'</span><span class="qs-rk2">'+k[0]+'</span><span class="qs-rt">'+esc(s[3])+'</span></div>'}).join('')+'</section>'});
+ return h+'</div><p class="qs-note">เริ่มแก้ defect: ทันทีที่ UAT เจอ (R1 เริ่ม 19 ม.ค.) · รับ defect เข้ารอบ: ถึงวัน cut-off ของแต่ละรอบ หลังจากนั้นเข้ารอบถัดไป · defect ที่กรรมการเจอ แก้ภายใน 15 วัน (TOR ข้อ 10) · งานใหม่เริ่มต่อ: เอกสาร/Security scan 25 ม.ค. · ข้อรอบ 2 เริ่ม 15 ก.พ.</p>'}
+function keydays(){
+ return '<div class="sec-head"><h2>วันสำคัญที่ต้องปักหมุด</h2><span class="muted">Code freeze · UAT · แจ้งส่งมอบ · ส่งมอบ · นัดกรรมการตรวจรับ · วันที่ (ร่าง) ถอยหลังจากวันส่ง ต้องยืนยันกับ กฟภ.</span></div><div class="qs-kd">'
+ +D.milestones.slice().sort((a,b)=>a.d<b.d?-1:1).filter(m=>m.d>=TODAY).map(m=>'<div class="qs-kr k-'+m.k+'"><b>'+fs(m.d)+'</b><span>'+MI(m.k)+' '+esc(m.t)+'</span></div>').join('')+'</div>'}
+const openDue=()=>all.concat(OTI).filter(i=>i.due&&i.k!=='done'&&i.k!=='pending');
+function calW(){
+ const items=openDue();let h='<div class="qs-cal">';
+ for(let w='2026-12-21';w<='2027-05-16';w=add(w,7)){const e=add(w,6),its=items.filter(i=>i.due>=w&&i.due<=e).sort((x,y)=>x.due<y.due?-1:1),ph=D.phases.filter(p=>p.s<=e&&p.e>=w),ms=D.milestones.filter(m=>m.d>=w&&m.d<=e),now=TODAY>=w&&TODAY<=e;
+  h+='<div class="qs-w'+(now?' now':'')+'"><div class="qs-wh"><b>'+fs(w)+' – '+fs(e)+'</b>'+(now?'<span class="qs-today">สัปดาห์นี้</span>':'')+'<small>'+(its.length?its.length+' งานต้องเสร็จ':'ไม่มีงานครบกำหนด')+'</small></div><div class="qs-wb">'
+  +ms.map(m=>'<div class="qs-ms '+m.k+'">'+MI(m.k)+' '+fs(m.d)+' · '+esc(m.t)+'</div>').join('')
+  +ph.map(p=>'<span class="qs-ph" style="--c:'+p.c+'">'+esc(p.t)+'</span>').join('')
+  +its.map(i=>'<div class="qs-ch" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'"><u>'+WD[pd(i.due).getUTCDay()]+' '+fs(i.due)+'</u><span>'+esc(i.title)+'</span><small>'+esc(i.flo||'ยังไม่มีการ์ด')+' · '+(i.ep?'Epic '+esc(i.ep)+' · ':'')+esc(i.stage)+' · '+ST[i.k][0]+' '+rnd(i)+'</small>'+rj(i)+who(i)+'</div>').join('')
+  +'</div></div>'}
+ return h+'</div>'}
+function calM(){
+ const y=2026+Math.floor((11+cm)/12),mo=(11+cm)%12,first=new Date(Date.UTC(y,mo,1)),dim=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+ const mk=d=>y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ const items=openDue(),inM=items.filter(i=>i.due.slice(0,7)===mk(1).slice(0,7));
+ let h='<div class="qs-mc"><div class="qs-mh"><button type="button" class="qs-nav" data-cm="-1" '+(cm<=0?'disabled':'')+' aria-label="เดือนก่อน">‹</button><div><b>'+MON[mo]+' '+(y+543)+'</b><small>'+inM.length+' งานต้องเสร็จในเดือนนี้</small></div><button type="button" class="qs-nav" data-cm="1" '+(cm>=5?'disabled':'')+' aria-label="เดือนถัดไป">›</button></div>';
+ h+='<div class="qs-pl">'+D.phases.filter(p=>p.s<=mk(dim)&&p.e>=mk(1)).map(p=>'<span style="--c:'+p.c+'">'+esc(p.t)+' <small>'+fs(p.s)+'–'+fs(p.e)+'</small></span>').join('')+'</div>';
+ h+='<div class="qs-dw">'+WD.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="qs-dg">'+'<div class="qs-dc empty"></div>'.repeat(first.getUTCDay());
+ for(let d=1;d<=dim;d++){const s=mk(d),its=items.filter(i=>i.due===s),ms=D.milestones.filter(m=>m.d===s),pp=D.phases.filter(p=>p.s<=s&&p.e>=s);
+  h+='<div class="qs-dc'+(isOff(s)?' off':'')+(s===TODAY?' today':'')+(selDay===s?' sel':'')+(its.length||ms.length?'':' blank')+'" data-day="'+s+'" tabindex="'+(its.length?0:-1)+'" role="button" aria-label="'+d+' '+MON[mo]+' มี '+its.length+' งานต้องเสร็จ"><div class="qs-dn1"><b>'+d+'</b><small class="qs-wl">'+WD[pd(s).getUTCDay()]+'</small>'+(HOLS.has(s)?'<small class="qs-hl">หยุด</small>':'')+(its.length?'<span class="qs-cn">'+its.length+'</span>':'')+'</div><div class="qs-pb">'+pp.map(p=>'<i style="background:'+p.c+'" title="'+esc(p.t)+'"></i>').join('')+'</div>'
+  +ms.map(m=>'<div class="qs-mf '+m.k+'">'+MI(m.k)+' '+esc(m.t)+'</div>').join('')
+  +its.slice(0,4).map(i=>'<div class="qs-cc" style="--c:'+ST[i.k][1]+';--bg:'+ST[i.k][2]+'" title="'+esc(i.title)+'"><u>'+esc(i.flo?i.flo.replace('MTD-',''):'—')+'</u> '+esc(i.title)+'</div>').join('')+(its.length>4?'<div class="qs-more">+ อีก '+(its.length-4)+' งาน</div>':'')+'</div>'}
+ h+='</div>';
+ if(selDay){const its=items.filter(i=>i.due===selDay);h+='<div class="qs-dd"><h3>ต้องเสร็จวันที่ '+fs(selDay)+' ('+its.length+' งาน)</h3><div class="qs-nd">'+(its.map(card).join('')||'<p class="muted">ไม่มีงานครบกำหนดวันนี้</p>')+'</div></div>'}
+ else h+='<p class="qs-note">กดวันที่เพื่อดูงานของวันนั้น · แถบสีบนหัวเซลล์ = ช่วงงาน (ร่าง) · 🚩 = วันส่งมอบ · เทา = เสาร์-อาทิตย์/วันหยุด</p>';
+ return h+'</div>'}
+function render(){
+ 
+ root.innerHTML=flow()+other()+versions()+roadmap()+keydays()+'<div class="sec-head"><h2>ปฏิทิน: งานไหนต้องเสร็จเมื่อไร</h2><span class="muted">วันที่เป็นร่าง ถอยหลังจากวันส่ง รอทีมยืนยัน</span></div>'
+ +'<div class="qs-tg" role="group" aria-label="มุมมองปฏิทิน"><button type="button" data-cmode="w" aria-pressed="'+(cmode==='w')+'" class="'+(cmode==='w'?'on':'')+'">รายสัปดาห์</button><button type="button" data-cmode="m" aria-pressed="'+(cmode==='m')+'" class="'+(cmode==='m'?'on':'')+'">รายเดือน</button></div>'+(cmode==='w'?calW():calM())
+ +'<p class="qs-note">ข้อมูลจาก FLO ณ '+fs(D.updated)+' · วันครบกำหนดทุกใบเป็นร่าง รอทีมยืนยัน · ส่งรอบ: P0 29 ม.ค. · P1 15 ก.พ. · P2 6 พ.ค.</p><p class="qs-note">ระบบประเมิน · Safety Inspection อยู่ในปฏิทินแล้ว: ตั้งวันตาม JO1 ในชีต timeline (UC-17 · UC-22) ซึ่งยังไม่ยืนยันกับ กฟภ. · กำลังทำ/รอทำ = รอบ P0 · ยังไม่เข้าบอร์ด = รอบ P2 · ป้าย ↩ = ชื่อการ์ดเกี่ยวกับตีกลับ/ปฏิเสธ/ยกเลิก</p>';
+ }
+root.addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(c){selDay=selDay===c.dataset.day?'':c.dataset.day;render();return}
+ const b=e.target.closest('button');if(!b)return;if(b.dataset.cmode){cmode=b.dataset.cmode;selDay=''}else if(b.dataset.cm){cm=Math.max(0,Math.min(5,cm+Number(b.dataset.cm)));selDay=''}else return;render()});
+root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-day]')){e.preventDefault();e.target.click()}});
+render();
+})();

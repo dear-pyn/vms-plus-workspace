@@ -1,0 +1,12 @@
+{"checked":"2026-12-23","m":{
+"X-1":["partial","MTD-1079"],"X-2":["partial","MTD-258"],"X-3":["partial","MTD-1080"],"X-4":["none"],"X-5":["none"],"X-6":["none"],"X-7":["none"],
+"v3-A6":["none"],"v3-P1":["none"],"v3-N-01":["none"],"v3-N-04/05":["partial","MTD-863"],"v3-N-09":["none","MTD-863"],"v3-N-10":["none","MTD-92"],
+"v3-N-07/08":["match","MTD-942","MTD-943"],
+"OH-01":["none","MTD-24"],"OH-02":["none"],"OH-03":["partial","MTD-24"],"OH-04":["partial","MTD-708"],"OH-08":["decided","MTD-857"],
+"OH-10":["partial","MTD-793"],"OH-11":["partial","MTD-858"],"OH-12":["partial","MTD-791"],"OH-13":["match","MTD-788"],"OH-14":["parked","MTD-788"],
+"OH-15":["none"],"OH-16":["none","MTD-613"],"OH-17":["match","MTD-863"],"OH-18":["match","MTD-863"],"OH-19":["partial","MTD-791"],"OH-22":["none"],
+"OH-24":["match","MTD-863"],"OH-26":["none"],"OH-29":["partial","MTD-92"],"OH-30":["partial","MTD-863"],"OH-32":["partial","MTD-1247"],"OH-34":["partial","MTD-17"],
+"OH-36":["match","MTD-1246"],"7.4.1-5":["partial","MTD-24"],"7.4.2-5":["match","MTD-1238"],"7.4.2-6":["match","MTD-1242"],"7.4.2-11":["match","MTD-795"],
+"7.5-0":["match","MTD-28"],"7.5-1":["partial","MTD-28"],"7.5-2":["match","MTD-28"],"7.5-3":["match","MTD-28"],"7.5-4":["match","MTD-28"],"7.5-5":["match","MTD-28"],"7.5-6":["partial","MTD-28"],"7.5-7":["match","MTD-1232"]},
+"extra":{"MTD-942":["อู่","ฟอร์มประเมินที่เกิดตอนปิดงาน Overhaul (1)","doing"],"MTD-943":["อู่","ฟอร์มประเมินที่เกิดตอนปิดงาน Overhaul (2)","doing"],
+"MTD-446":["PO","กบค. กรอกเลขที่สัญญาบน PO Overhaul","doing"],"MTD-194":["อนุมัติ","หัวหน้าปฏิเสธการอนุมัติ","todo"],"MTD-828":["อนุมัติ","เพิ่มสถานะ ปฏิเสธการอนุมัติปิดงาน","todo"]}}
