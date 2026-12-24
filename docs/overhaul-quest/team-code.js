@@ -15,14 +15,14 @@ const fs=s=>{const d=pd(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
 const HOLS=new Set(['2026-12-31','2027-01-01','2027-04-06','2027-04-13','2027-04-14','2027-04-15','2027-05-03','2027-05-04']);
 const isOff=s=>{const w=pd(s).getUTCDay();return w===0||w===6||HOLS.has(s)};
 const MI=k=>({ship:'🚩',end:'🏁',freeze:'🧊',uat:'🧪',ntf:'📣',cmt:'👥'}[k]||'🚩');
-const DLN={D1:'ส่ง 29 ม.ค.',D2:'ส่ง 15 ก.พ.',D3:'ส่ง 6 พ.ค.',D4:'หลังส่งมอบ'};
+const DLN={D1:'P0 · เสร็จก่อน freeze 29 ม.ค.',D2:'P1 · ถ้าทัน (ส่ง 15 ก.พ.)',D3:'ส่ง 6 พ.ค.',D4:'หลังส่งมอบ'};
 const floA=k=>'<a target="_blank" rel="noopener" href="https://flo.odt.co.th/products/205/items/'+esc(k.replace('MTD-',''))+'">'+esc(k)+'</a>';
 NICK.A=NICK.A||'Anu';
 const AV=(()=>{try{return JSON.parse(document.getElementById('card-data').textContent).avatar||{}}catch(e){return {}}})();
 const who=i=>i.who&&i.who.length?'<span class="qs-who">'+i.who.map(l=>'<span class="qs-av">'+(AV[l]?'<img src="'+esc(AV[l])+'" alt="" onerror="this.remove()">':'')+'<b>'+esc((NICK[l]||l)[0])+'</b></span><span>'+esc(NICK[l]||l)+'</span>').join(' ')+'</span>':'<span class="qs-noas">'+(i.flo?'การ์ดยังไม่มี assignee':'ยังไม่มีผู้รับ')+'</span>';
 const rnd=i=>i.dl&&DLN[i.dl]?'<span class="qs-pr p'+(+i.dl[1]-1)+'">'+DLN[i.dl]+'</span>':'';
 const RCX=[['rc.2','2027-01-15','#3538CD','#EEF4FF'],['rc.3','2027-01-29','#067647','#ECFDF3']];
-const rcOf=i=>{if(i.k==='done')return ['done'];if(i.k==='pending')return ['wait'];if(!i.due||i.dl==='D3'||i.dl==='D4'||i.dl==='W'||i.k==='back')return ['later'];const r=RCX.find(x=>i.due<=x[1]);return r?[r[0]]:['over']};
+const rcOf=i=>{if(i.k==='done')return ['done'];if(i.k==='pending')return ['wait'];if(!i.due||i.dl==='D3'||i.dl==='D4'||i.dl==='W'||i.k==='back')return ['later'];const r=RCX.find(x=>i.due<=x[1]);return r?[r[0]]:[i.due>'2027-02-15'?'later':'over']};
 const RCL={done:['เสร็จแล้ว · อยู่ใน main (rc.1)','#067647','#ECFDF3'],'rc.2':['rc.2 · เริ่ม 4 ม.ค. ปิด 15 ม.ค.','#3538CD','#EEF4FF'],'rc.3':['rc.3 · ปิด 29 ม.ค. (feature freeze)','#067647','#ECFDF3'],over:['เกิน feature freeze 29 ม.ค. · ต้องย้ายวันหรือตัด','#B42318','#FEF3F2'],later:['ไม่เข้า 1.1.0 · รอบ 6 พ.ค. หรือหลังจากนั้น','#475467','#F2F4F7'],wait:['รอตัดสิน/รอ กฟภ. · ยังไม่เข้ารุ่นไหน','#667085','#F2F4F7']};
 const rcTag=i=>{const r=rcOf(i)[0],l=RCL[r];return r==='done'?'':'<span class="qs-ph2" style="background:'+l[2]+';color:'+l[1]+';border-color:'+l[1]+'55" title="'+esc(l[0])+'">→ '+esc(r==='over'?'เกิน freeze':r==='later'?'หลัง 1.1.0':r==='wait'?'รอตัดสิน':r)+'</span>'};
 const card=i=>'<div class="qs-c k-'+GK(i.k)+'" style="--c:'+ST[GK(i.k)][1]+';--bg:'+ST[GK(i.k)][2]+'">'+(i.ep?'<span class="qs-ep">Epic · '+esc(i.ep)+' <u>'+esc(i.epk)+'</u></span>':'')+'<div class="qs-ct"><span class="qs-pill">'+ST[i.k][0]+'</span>'+rnd(i)+rcTag(i)+(i.flo?phTag(i.flo):'')+rj(i)+'</div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'<span class="qs-nc">ยังไม่มีการ์ด</span>')+'</small>'+who(i)+''+(i.due?'<em>เสร็จภายใน '+fs(i.due)+' <i>(ร่าง)</i></em>':'')+'</div>';
@@ -34,7 +34,7 @@ const dur=i=>i.done?'เสร็จ '+fs(i.done):'';
 const dcard=i=>'<div class="qs-c qs-dcard"><div class="qs-ct"><span class="qs-pill">เสร็จแล้ว</span></div><b>'+esc(i.title)+'</b><small>'+(i.flo?floA(i.flo):'ไม่มีการ์ดใน FLO')+'</small>'+who(i)+(dur(i)?'<em>'+dur(i)+'</em>':'')+'</div>';
 function flow(){
  let h='<div class="sec-head"><h2>เส้นทาง E2E ของ Overhaul</h2><span class="muted">แต่ละขั้นเรียงตามลำดับความสำคัญ · กรอบประแดง = ยังไม่เป็นการ์ด</span></div>'
- +'<p class="qs-note qs-sortnote"><b>เรียงยังไง:</b> ① รอบส่งมอบ <span class="qs-pr p0">P0 ส่ง 29 ม.ค.</span> → <span class="qs-pr p1">P1 ส่ง 15 ก.พ.</span> → <span class="qs-pr p2">P2 ส่ง 6 พ.ค.</span> → หลังส่งมอบ ② ถ้ารอบเดียวกัน เรียงตามวันครบกำหนด (ร่าง) ก่อนหลัง ③ รอตัดสินอยู่ท้ายสุด · เลขในวงกลม = ลำดับที่ควรทำ · สีป้ายบอกสถานะ</p><div class="qs-lanes">';
+ +'<p class="qs-note qs-sortnote"><b>เรียงยังไง:</b> ① รอบส่งมอบ <span class="qs-pr p0">P0 เสร็จก่อน freeze 29 ม.ค.</span> → <span class="qs-pr p1">P1 ถ้าทัน ส่ง 15 ก.พ.</span> → <span class="qs-pr p2">P2 ส่ง 6 พ.ค.</span> → หลังส่งมอบ ② ถ้ารอบเดียวกัน เรียงตามวันครบกำหนด (ร่าง) ก่อนหลัง ③ รอตัดสินอยู่ท้ายสุด · เลขในวงกลม = ลำดับที่ควรทำ · สีป้ายบอกสถานะ</p><div class="qs-lanes">';
  D.stages.forEach((s,ix)=>{const a=all.filter(i=>i.stage===s.name),dn=a.filter(i=>i.k==='done').sort((x,y)=>(y.done||'')<(x.done||'')?-1:1),op=a.filter(i=>i.k!=='done').sort(pri),nc=a.filter(i=>i.k==='nocard').length,p=a.length?Math.round(dn.length/a.length*100):0;
   h+='<section class="qs-lane"><div class="qs-lh"><span class="qs-dot" style="background:'+(nc?'#D92D20':(op.length?'#B54708':'#067647'))+'">'+(ix+1)+'</span><div><b>'+esc(s.name)+'</b><small>เสร็จ '+dn.length+'/'+a.length+' ใบ'+(nc?' · <u>ยังไม่เป็นการ์ด '+nc+'</u>':'')+'</small></div><div class="qs-sb"><i style="width:'+p+'%"></i></div></div>'
   +(op.length?'<div class="qs-lg">'+op.map((i,n)=>'<div class="qs-pw"><span class="qs-rk">'+(n+1)+'</span>'+card(i)+'</div>').join('')+'</div>':'')
@@ -70,24 +70,21 @@ const spreadD=(l,s,e)=>{const dd=wdays(s,e);l.forEach((x,n)=>{x.due=dd[Math.min(
 const OTI=OT.items.filter(i=>i.s!=='done').map(i=>{const c=OT.cols.find(x=>x.id===i.g);return {id:i.k,title:i.t,flo:i.k,stage:c.title+' › '+c.stages[i.st],k:i.s==='back'?'back':i.s,who:i.w?[i.w]:[],ep:c.title,epk:c.epic,dl:i.s==='back'?'D3':'D1',_o:OR[i.s]*100+i.st}});
 (()=>{const core=OTI.filter(i=>i.dl==='D1').sort((x,y)=>x._o-y._o),later=OTI.filter(i=>i.dl==='D3').sort((x,y)=>x._o-y._o);spreadD(core,'2027-01-05','2027-01-22');spreadD(later,'2027-02-01','2027-04-23')})();
 const ROAD=[
- {id:'R1',t:'Release 1 · ส่งมอบ 29 ม.ค. (P0)',dl:'D1',c:'#3538CD',st:[
+ {id:'R1',t:'ช่วงที่ 1 · ทำงาน → ล็อก scope → Feature freeze (24 ธ.ค. – 29 ม.ค.) · P0 ต้องมี · P1 ถ้าทัน',dl:'D1',c:'#3538CD',st:[
   ['2026-12-24','2026-12-24','uat','🏷 1.1.0-rc.1 = build ปัจจุบันบน main (ยังไม่มี tag)'],
-  ['2027-01-04','2027-01-04','dev','▶ เริ่มรอบ rc.2 (วันแรกหลังปีใหม่) · ปิดรอบ + tag 1.1.0-rc.2 วันที่ 15 ม.ค.'],
-  ['2026-12-28','2027-01-15','dev','ทำงานให้ครบ scope รอบ 1 (การ์ดรีวิว v3 + ข้อที่ขาดของ JO1) · เหลือเวลา dev จริงถึงวัน code freeze'],
-  ['2027-01-13','2027-01-15','test','Performance / Load test'],
-  ['2027-01-15','2027-01-15','uat','🧊 ปิดรอบ + tag 1.1.0-rc.2 (P0 ครบ · ล็อก scope ส่ง 15 ก.พ.) + ขึ้น UAT (build #1) · ส่งหนังสือนัดกรรมการตรวจรับ'],
-  ['2027-01-18','2027-01-22','uat','🧪 UAT กับ กฟภ. · เริ่ม "รับ defect" จากผลทดสอบ'],
-  ['2027-01-22','2027-01-22','def','✂️ ตัดรอบรับ defect เข้า R1 (cut-off) · UAT ลงนาม · 📣 แจ้งกำหนดส่งมอบ กฟภ. ล่วงหน้า 5 วันทำการ'],
-  ['2027-01-19','2027-01-27','def','🛠 เริ่มแก้ defect ทันทีที่เจอ · ขึ้น UAT build #2 (แก้ defect) 25 ม.ค. · SIT/regression 22–28 ม.ค.'],
-  ['2027-01-29','2027-01-29','rel','🚩 Release R1 · ส่งมอบ (ถ้ายังส่ง · ถ้าไม่ส่ง = checkpoint rc.3 + ตัด release/1.1) (Hard copy + Thumb drive + Git + Source + Time Sheet)'],
-  ['2027-02-02','2027-02-02','cmt','👥 กรรมการตรวจรับ R1 · defect ที่กรรมการเจอ ต้องแก้ภายใน 15 วัน (ข้อ 10) ≈ 17 ก.พ. ออกไปกับ R2'],
+  ['2026-12-28','2026-12-28','def','🤝 นัด กฟภ./เจ้าของงาน ยืนยัน scope รอบ 15 ก.พ. (PEA deploy PROD กี่วันทำการ · Dev 8 หรือ 9)'],
+  ['2027-01-04','2027-01-15','dev','▶ รอบ rc.2: ทำ P0 (การ์ดรีวิว v3 + ข้อที่ขาดของ JO1) · merge เข้า main ทุกวัน (trunk-based)'],
+  ['2027-01-13','2027-01-15','test','Performance / Load test (ของที่เสร็จแล้ว)'],
+  ['2027-01-15','2027-01-15','uat','🧊 ปิดรอบ + tag 1.1.0-rc.2 · ล็อก scope ส่ง 15 ก.พ. (CR หลังนี้ = สลับของออกเท่า MD) · ขึ้น UAT ให้ QA/ทีมเทส'],
+  ['2027-01-18','2027-01-28','dev','ทำ P1 ที่ทัน + แก้บั๊กจาก rc.2 · SIT เฉพาะ P0 · เริ่มจัดทำเอกสารส่งมอบ'],
+  ['2027-01-22','2027-01-22','def','✂️ ตัดรอบเริ่มการ์ด P1: ที่ยังไม่เริ่ม = ไปรอบ 6 พ.ค. (ข้อตกลงภายในทีม ไม่ต้องนัด กฟภ.)'],
+  ['2027-01-29','2027-01-29','uat','🧊 Feature freeze + Migration freeze = 1.1.0-rc.3 · ตัด release/1.1 (BE+FE) · main เปิดต่อสำหรับรอบ 6 พ.ค. · ส่งสคริปต์ UAT + ข้อมูลเดโมให้ กฟภ. เตรียม'],
  ]},
- {id:'R2',t:'Release 2 · ส่งมอบ จ. 15 ก.พ. = 1.1.0 (P1 · เอกสาร + ทดสอบ)',dl:'D2',c:'#B54708',st:[
-  ['2027-01-25','2027-02-12','dev','จัดทำเอกสารส่งมอบ + Security scan (Fortify SCA / Black Duck / WebInspect) · เริ่มต่อจาก R1 ไม่รอส่งมอบ'],
-  ['2027-01-29','2027-01-29','uat','🧊 Feature freeze + migration freeze = 1.1.0-rc.3 · ตัด release/1.1 (BE+FE) · main เปิดต่อสำหรับรอบ 6 พ.ค.'],
+ {id:'R2',t:'ช่วงที่ 2 · Code freeze → UAT → ส่งมอบ จ. 15 ก.พ. = 1.1.0 (ส่งครั้งเดียว)',dl:'D2',c:'#B54708',st:[
+  ['2027-01-29','2027-02-12','dev','จัดทำเอกสารส่งมอบ + Security scan (Fortify SCA / Black Duck / WebInspect) บน release/1.1'],
   ['2027-02-05','2027-02-05','uat','🧊 Code freeze = 1.1.0-rc.4 บน release/1.1 · 📣 แจ้งส่งมอบ 5 วันทำการ · นัดกรรมการ · หลังนี้รับเฉพาะ defect High/Critical'],
   ['2027-02-08','2027-02-11','uat','🧪 UAT บน rc.4 · rc.5 อ 9 ก.พ. (แก้ defect) · รับ defect ถึง พุธ 10 ก.พ. 12:00 (cut-off) · พฤ 11 ก.พ. ลงนาม'],
-  ['2027-02-08','2027-02-12','def','🛠 แก้ defect จาก UAT รอบนี้ บน release/1.1 แล้ว merge กลับ main ทุกครั้ง + defect ของกรรมการ R1 (≈ ก่อน 17 ก.พ.)'],
+  ['2027-02-08','2027-02-12','def','🛠 แก้ defect จาก UAT รอบนี้ บน release/1.1 แล้ว merge กลับ main ทุกครั้ง'],
   ['2027-02-12','2027-02-12','rel','🏷 tag 1.1.0 บน SHA เดียวกับ rc ที่ลงนาม (ห้ามมีโค้ดใหม่) · ยื่นขอ deploy PROD · เริ่มแพ็กเอกสาร'],
   ['2027-02-15','2027-02-15','rel','🚩 Release 1.1.0 · PVT เช้า + ส่งมอบ (Hard copy + Thumb drive + Git + Source + Time Sheet) · วันจันทร์'],
   ['2027-02-16','2027-02-16','cmt','👥 กรรมการตรวจรับ 1.1.0 · defect แก้ภายใน 15 วัน ≈ 2 มี.ค. → ออก 1.1.1 จาก release/1.1'],
@@ -166,7 +163,7 @@ function rcmap(){
  return h+'</div>'}
 function gapall(){
  const G=__GAP__,DN={JO:['เอกสาร · ทดสอบ · ส่งมอบ JO1 (PM/BA/QA)','JO'],MT:['บำรุงรักษาตามวาระ','MT'],RP:['งานซ่อม','RP'],SI:['Smart Inventory','SI'],TECH:['ระบบกลาง (แจ้งเตือน · ตัวรัน ฯลฯ)','TECH'],OH:['Overhaul (ข้อที่ขาดตาม JO1)','OH']};
- const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';return e<='2027-01-15'?'rc.2':e<='2027-01-29'?'rc.3':'over'};
+ const rcg=o=>{const t=o[1],e=o[2];if((t!=='P0'&&t!=='P1')||!e)return 'later';return e<='2027-01-15'?'rc.2':e<='2027-01-29'?'rc.3':e<='2027-02-15'?'over':'later'};
  const cols=['rc.2','rc.3','over','later'],CN={'rc.2':'rc.2 · เริ่ม 4 ม.ค. ปิด 15 ม.ค.','rc.3':'rc.3 · ปิด 29 ม.ค.',over:'เกิน freeze',later:'ไม่เข้า 1.1.0'},CC={'rc.2':'#3538CD','rc.3':'#067647',over:'#B42318',later:'#667085'};
  const T={},rows=Object.keys(DN);rows.forEach(d=>{T[d]={};cols.forEach(c=>T[d][c]=[])});
  G.forEach(o=>{const d=o[0].split('-')[0];if(T[d])T[d][rcg(o)].push(o)});
@@ -184,7 +181,7 @@ function roadmap(){
  ROAD.forEach(r=>{const n=open.filter(i=>i.dl===r.dl).length;
   h+='<section class="qs-rr" style="--c:'+r.c+'"><div class="qs-rh"><b>'+esc(r.t)+'</b><small>งานค้างตั้งใจเข้ารอบนี้ '+n+' ใบ (ในหน้านี้)</small></div>'
   +r.st.map(s=>{const k=RK[s[2]],a=s[0],b=s[1],pass=b<TODAY;return '<div class="qs-rs'+(pass?' past':'')+'" style="--c:'+k[1]+';--bg:'+k[2]+'"><span class="qs-rd">'+(a===b?fs(a):fs(a)+' – '+fs(b))+'</span><span class="qs-rk2">'+k[0]+'</span><span class="qs-rt">'+esc(s[3])+'</span></div>'}).join('')+'</section>'});
- return h+'</div><p class="qs-note">เริ่มแก้ defect: ทันทีที่ UAT เจอ (R1 เริ่ม 19 ม.ค.) · รับ defect เข้ารอบ: ถึงวัน cut-off ของแต่ละรอบ หลังจากนั้นเข้ารอบถัดไป · defect ที่กรรมการเจอ แก้ภายใน 15 วัน (TOR ข้อ 10) · งานใหม่เริ่มต่อ: เอกสาร/Security scan 25 ม.ค. · ข้อรอบ 2 เริ่ม 15 ก.พ.</p>'}
+ return h+'</div><p class="qs-note">เริ่มแก้ defect: ทันทีที่ UAT เจอ (เริ่มได้ตั้งแต่ rc.2 ขึ้น UAT 15 ม.ค.) · รับ defect เข้ารอบ 15 ก.พ.: ถึง cut-off พุธ 10 ก.พ. 12:00 หลังจากนั้นเข้า 1.1.1 · defect ที่กรรมการเจอ แก้ภายใน 15 วัน (TOR ข้อ 10) ≈ 2 มี.ค. · เอกสาร/Security scan เริ่ม 29 ม.ค. · ข้อรอบ 2 เริ่ม 15 ก.พ.</p>'}
 function keydays(){
  return '<div class="sec-head"><h2>วันสำคัญที่ต้องปักหมุด</h2><span class="muted">Code freeze · UAT · แจ้งส่งมอบ · ส่งมอบ · นัดกรรมการตรวจรับ · วันที่ (ร่าง) ถอยหลังจากวันส่ง ต้องยืนยันกับ กฟภ.</span></div><div class="qs-kd">'
  +D.milestones.slice().sort((a,b)=>a.d<b.d?-1:1).filter(m=>m.d>=TODAY).map(m=>'<div class="qs-kr k-'+m.k+'"><b>'+fs(m.d)+'</b><span>'+MI(m.k)+' '+esc(m.t)+'</span></div>').join('')+'</div>'}
