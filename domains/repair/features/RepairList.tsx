@@ -38,7 +38,7 @@ const dkey = (d: string) => d.split("/").reverse().join("");
 const FILTER_ORDER = STATUSES;
 const KIND_LABEL: Record<Kind, string> = { overhaul: "เสนอเข้าแผน Overhaul", dispose: "เสนอจำหน่าย" };
 
-export function RepairList({ jobs, onOpen, onNew, onPropose }: { jobs: RepairJob[]; onOpen: (id: string) => void; onNew: () => void; onPropose: (id: string, kind: Kind, note: string) => void }) {
+export function RepairList({ jobs, onOpen, onNew, onPropose, onDashboard }: { /** RS-11 */ onDashboard?: () => void; jobs: RepairJob[]; onOpen: (id: string) => void; onNew: () => void; onPropose: (id: string, kind: Kind, note: string) => void }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("normal");
   const [open, setOpen] = useState(false);
@@ -94,7 +94,7 @@ export function RepairList({ jobs, onOpen, onNew, onPropose }: { jobs: RepairJob
 
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
-      <PageHeader crumbs={[{ label: "จัดการงานซ่อม" }]} title="จัดการงานซ่อม" />
+      <PageHeader crumbs={[{ label: "จัดการงานซ่อม" }]} title="จัดการงานซ่อม" actions={onDashboard ? <Button variant="secondary" iconLeft="monitoring" onClick={onDashboard}>ภาพรวมงานซ่อม</Button> : undefined} />
       <Tabs
         items={[
           { id: "normal", label: "ปกติ", count: normalRows.length },

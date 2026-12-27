@@ -12,7 +12,9 @@ export type StatusCode =
   | "waiting_med_head_approval" | "waiting_reporter_confirm_return_date" | "waiting_med_post_repair_inspection" | "waiting_med_closing_report"
   | "waiting_closing_approval"
   /** เพิ่มใหม่ (เจ้าของงาน 23 พ.ย. 2569): ไม่อนุมัติ → ผู้แจ้งกดยกเลิก → สถานะยกเลิก แล้วสร้างใบแจ้งซ่อมใหม่ */
-  | "cancelled";
+  | "cancelled"
+  /** เพิ่มใหม่ รอยืนยัน (25 ธ.ค. 2569 · RS-03 · EC-R25 · OQ-F1): ผู้พิจารณาส่งกลับแก้ไข → ผู้แจ้งแก้ใบเดิม (เลขเดิม) แล้วส่งใหม่กลับขั้นที่ตีกลับ — คู่กับ "ไม่อนุมัติ" (จบงาน) ที่คงไว้ */
+  | "returned_for_edit";
 
 /** observed = มีหน้าจอ/งานจริงในสถานะนี้บน UAT (20 พ.ย. 2569) · added = UAT มีแค่ชื่อสถานะ ไม่มีจอ → ต้นแบบเติม flow (รอยืนยัน) · unused = ยังไม่รู้ว่าใช้ตอนไหน */
 export type Evidence = "observed" | "added" | "unused";
@@ -22,6 +24,7 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "waiting_unit_head_approval", name: "รอหัวหน้าหน่วยงานอนุมัติ", tone: "warning", evidence: "observed" },
   { code: "self_repair_in_progress", name: "ดำเนินการซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "not_approved", name: "ไม่อนุมัติ", terminal: true, tone: "error", evidence: "added" },
+  { code: "returned_for_edit", name: "ส่งกลับแก้ไข", tone: "warning", evidence: "added" },
   { code: "returned_for_self_repair", name: "ส่งกลับต้นทางซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "waiting_ecd_review", name: "รอ กรย พิจารณา", tone: "warning", evidence: "added" },
   { code: "ecd_approved_self_repair", name: "กรย เห็นชอบ ซ่อมเอง", tone: "warning", evidence: "added" },
@@ -35,7 +38,7 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "repair_finished", name: "ซ่อมเสร็จ", tone: "success", evidence: "observed" },
   { code: "found_additional_symptoms", name: "เจออาการเพิ่ม", tone: "warning", evidence: "added" },
   { code: "job_closed", name: "ปิดงาน", terminal: true, tone: "gray", evidence: "observed" },
-  { code: "cancelled", name: "ยกเลิก", terminal: true, tone: "gray", evidence: "added" },
+  { code: "cancelled", name: "ยกเลิกแล้ว", terminal: true, tone: "gray", evidence: "added" },
   { code: "waiting_origin_confirm_pickup", name: "รอต้นทางยืนยันรับรถ", tone: "warning", evidence: "observed" },
   { code: "waiting_origin_pickup", name: "รอต้นทางรับรถกลับไปใช้งาน", tone: "warning", evidence: "unused" },
   { code: "waiting_med_reschedule_return", name: "รอ กบค. ส่งนัดหมายวันคืนรถใหม่อีกครั้ง", tone: "warning", evidence: "added" },
@@ -109,6 +112,8 @@ export const PEOPLE: Person[] = [
   { id: "p6", name: "นายต้นแบบ ผู้ส่งมอบ", position: "พขร.", unit: "กฟส.ตัวอย่าง", phone: "081-000-0005" },
   { id: "p7", name: "นางทดลอง หัวหน้า กบค.", position: "ผบค.", unit: "กบค", phone: "081-000-0006" },
   { id: "p8", name: "นายสาธิต กรย", position: "หผ.", unit: "กรย. เขต 1", phone: "081-000-0007" },
+  /* 25 ธ.ค. 2569 (RS-02): persona ผู้อนุมัติที่ไม่มีเบอร์ในข้อมูล HR — ไว้ทดสอบการแสดง "เบอร์โทร -" · ไม่มี role ให้ login (ดูได้ด้วย admin) */
+  { id: "p9", name: "นางสาวสมมติ ผู้ช่วยหัวหน้า กบค.", position: "ผชห.", unit: "กบค" },
 ];
 export const personOf = (id?: string) => PEOPLE.find((p) => p.id === id);
 

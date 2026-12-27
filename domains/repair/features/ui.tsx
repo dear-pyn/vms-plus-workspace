@@ -1,13 +1,17 @@
 "use client";
 /** ชิ้นส่วนที่ใช้ซ้ำในหน้างานซ่อม — ประกอบจาก packages/ui · หน้าตายึดภาพ UAT 20 พ.ย. 2569 */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Alert } from "@ui/Alert";
 import { Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { Combobox } from "@ui/Combobox";
 import { Floating } from "@ui/Floating";
 import { Icon } from "@ui/Icon";
+import { Modal } from "@ui/Modal";
+import { TextField } from "@ui/TextField";
 import { cx } from "@ui/cx";
-import { PEOPLE, statusOf, type StatusCode } from "../mock/data";
+import { PEOPLE, personOf, statusOf, type Person, type StatusCode } from "../mock/data";
+import { SLOW_AFTER_MS, approversPhase, canSendApproval, checkApproverPhone, phoneText, useExt, withoutSender, type ApproversPhase, type ApproversResult } from "./ext";
 
 /** ป้ายสถานะในตาราง (UAT: badge border · warning/brand/success/gray) */
 export function StatusPill({ status }: { status: StatusCode }) {
@@ -80,6 +84,112 @@ export function PersonPicker({ label, value, onChange, placeholder = "ค้น�
       className={className}
       options={list.map((p) => ({ value: p.id, label: p.name, sub: `${p.position}`, keywords: p.unit }))}
     />
+  );
+}
+
+/* ---------------- RS-01/02 ส่งอนุมัติ · เลือกผู้อนุมัติจาก HR/UserHub (5 ผล · EC-R23) ----------------
+ *  ผู้ส่งเลือกผู้อนุมัติ 1 คน (G7 · OQ-A1) · รายชื่อมาจาก ExtContext.approvers() เท่านั้น — ไม่ตกไปใช้ PEOPLE เมื่อโหมดไม่ใช่ "ปกติ" (K6)
+ *  ⚠ pending: ควรย้ายเป็นของกลางที่ packages/ui เมื่อเจ้าของงานยืนยัน (ต่อจาก PersonPicker · Overhaul StepSendApproval ใช้ Combobox ตรง ๆ) */
+export interface ApprovalPick {
+  phase: ApproversPhase; people: Person[]; error?: { code: string; text: string; retryable: boolean };
+  id: string; setId: (v: string) => void; person?: Person; phone: string; setPhone: (v: string) => void; phoneError: string; canSend: boolean; reload: () => void;
+}
+export function useApprovalPick({ senderId, initialId = "", enabled = true }: { senderId?: string; initialId?: string; enabled?: boolean }): ApprovalPick {
+  const ext = useExt();
+  const [res, setRes] = useState<ApproversResult | undefined>();
+  const [slow, setSlow] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [id, setIdRaw] = useState(initialId);
+  const [edited, setEdited] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    setRes(undefined);
+    setSlow(false);
+    const t = setTimeout(() => live && setSlow(true), SLOW_AFTER_MS);
+    ext.approvers().then((r) => {
+      if (!live) return;
+      clearTimeout(t);
+      setRes(r);
+      /* EC-R37: ผู้อนุมัติที่เลือกไว้ไม่อยู่ในรายชื่อแล้ว → ให้เลือกใหม่ */
+      if (r.outcome === "ok") setIdRaw((cur) => (cur && !withoutSender(r.people, senderId).some((p) => p.id === cur) ? "" : cur));
+    });
+    return () => { live = false; clearTimeout(t); };
+  }, [ext, tick, enabled, senderId]);
+  const people = res?.outcome === "ok" ? withoutSender(res.people, senderId) : [];
+  const phase = approversPhase(res, slow);
+  const person = people.find((p) => p.id === id);
+  const phone = edited ?? person?.phone ?? "";
+  return {
+    phase, people, error: res && res.outcome !== "ok" ? res.error : undefined,
+    id, setId: (v) => { setIdRaw(v); setEdited(null); }, person, phone, setPhone: setEdited,
+    phoneError: checkApproverPhone(phone), canSend: canSendApproval(phase, id, people, phone), reload: () => setTick((n) => n + 1),
+  };
+}
+
+export function ApprovalFields({ ap }: { ap: ApprovalPick }) {
+  const retry = <Button variant="secondary" size="sm" iconLeft="refresh" onClick={ap.reload}>ดึงรายชื่ออีกครั้ง</Button>;
+  return (
+    <div className="flex flex-col gap-4">
+      {ap.phase === "loading" && <p role="status" className="text-sm text-gray-600">กำลังดึงรายชื่อผู้อนุมัติ…</p>}
+      {ap.phase === "slow" && (
+        <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-gray-600">ใช้เวลานานกว่าปกติ {retry}</div>
+      )}
+      {ap.phase === "retry" && <Alert tone="error" title="ดึงรายชื่อผู้อนุมัติไม่สำเร็จ"><div className="flex flex-col items-start gap-2">{ap.error?.text}{retry}</div></Alert>}
+      {ap.phase === "reject" && <Alert tone="error" title="ไม่พบรายชื่อผู้อนุมัติของหน่วยงานนี้">{ap.error?.text}</Alert>}
+      {ap.phase === "unknown" && <Alert tone="warning" title="ไม่ทราบผลการดึงรายชื่อผู้อนุมัติ"><div className="flex flex-col items-start gap-2">{ap.error?.text}{retry}</div></Alert>}
+      <div className="md:w-1/2">
+        <Combobox
+          label="ผู้อนุมัติ"
+          icon="person"
+          placeholder="เลือกผู้อนุมัติ"
+          helper="เลือกได้ 1 คน"
+          emptyText="ไม่พบผู้อนุมัติ · เปลี่ยนคำค้นแล้วลองอีกครั้ง"
+          disabled={ap.phase !== "ok"}
+          value={ap.id}
+          onChange={ap.setId}
+          options={ap.people.map((p) => ({ value: p.id, label: p.name, sub: `${p.position} · ${p.unit}`, keywords: `${p.position} ${p.unit}` }))}
+        />
+      </div>
+      {ap.person && (
+        <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4">
+          <p className="text-sm text-black">{ap.person.name} · {ap.person.position} · {ap.person.unit}</p>
+          <p className="text-sm text-gray-600">เบอร์โทร {phoneText(ap.person.phone)}</p>
+          <div className="flex flex-wrap items-start gap-3">
+            <TextField className="w-72" label="เบอร์โทรผู้อนุมัติ" optional inputMode="tel" placeholder="ระบุเบอร์โทรผู้อนุมัติ" helper="แก้ในใบงานนี้เท่านั้น" value={ap.phone} error={ap.phoneError || undefined} onChange={(e) => ap.setPhone(e.target.value)} />
+            <span className="pt-8"><AddedTag /></span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** กล่องเลือกผู้อนุมัติแบบ Modal — ใช้ที่ "รับงานซ่อม → ส่งอนุมัติ" และ "แก้ไขผู้อนุมัติ" (เปิดแล้วจึงดึงรายชื่อ) */
+export function ApprovalModal({ title, description, confirmLabel = "ส่งอนุมัติ", cancelLabel = "ปิด", senderId, initialId, currentId, onClose, onConfirm }: {
+  title: string; description?: string; confirmLabel?: string; cancelLabel?: string; senderId?: string; initialId?: string;
+  /** ผู้อนุมัติปัจจุบัน — เลือกคนเดิมซ้ำไม่ได้ (แก้ไขผู้อนุมัติ) */ currentId?: string;
+  onClose: () => void; onConfirm: (pick: { id: string; phone: string }, person: Person) => void;
+}) {
+  const ap = useApprovalPick({ senderId, initialId });
+  const [busy, setBusy] = useState(false);
+  return (
+    <Modal open onClose={() => !busy && onClose()} title={title} description={description} cancelLabel={cancelLabel} confirmLabel={confirmLabel} confirmLoading={busy}
+      confirmDisabled={!ap.canSend || !ap.person || (!!currentId && ap.id === currentId)}
+      onConfirm={() => { if (!ap.person || busy) return; setBusy(true); onConfirm({ id: ap.id, phone: ap.phone }, ap.person); }}>
+      <ApprovalFields ap={ap} />
+    </Modal>
+  );
+}
+
+/** สถานะหลังส่ง: "รออนุมัติจาก {ชื่อ}" + ปุ่ม "แก้ไขผู้อนุมัติ" (เฉพาะผู้ส่ง · ยังไม่มีใครอนุมัติ) */
+export function ApprovalWaitingBar({ approverId, onEdit }: { approverId?: string; onEdit?: () => void }) {
+  const p = personOf(approverId);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+      <span className="text-sm text-black">รออนุมัติจาก {p?.name ?? "-"}</span>
+      {onEdit && <Button variant="tertiary" size="sm" iconLeft="edit" onClick={onEdit}>แก้ไขผู้อนุมัติ</Button>}
+    </div>
   );
 }
 

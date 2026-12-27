@@ -4,7 +4,7 @@
  *  ⚠ UAT ค้นหาอะไหล่แล้วไม่พบรายการเสมอ (20 พ.ย. 2569) → หน้าตาผลค้นหาฝั่งซ้ายเป็นของต้นแบบ (pending) ·
  *    การ์ดฝั่งขวายกจากงานที่ยืนยันเบิกแล้วใน UAT (ชื่อ · รหัส • จำนวน หน่วย | ราคา · คลังสำรอง : คงเหลือ · ราคา · x จำนวน)
  *  เงินใช้ currency() (MONEY-001) → "0.00 บาท" ต่างจาก UAT ที่แสดง "0 บาท" โดยตั้งใจ */
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { currency } from "@rules/currency.mjs";
 import { Button } from "@ui/Button";
 import { EmptyState } from "@ui/EmptyState";
@@ -17,6 +17,7 @@ import { Alert } from "@ui/Alert";
 import { COST_LIMIT_PCT, costRatio, type PartLine, type RepairJob } from "./model";
 import { vehicleOf } from "../mock/data";
 import { SectionBar } from "./ui";
+import { NO_ASSET_VALUE, assetCheck, useExt, type AssetResult } from "./ext";
 
 export function partTotals(lines: PartLine[]) {
   let stock = 0;
@@ -170,13 +171,45 @@ export function jobCost(j: Pick<RepairJob, "external" | "estimate" | "estimateDe
   return { cost: partTotals(lines).all, basis: j.parts ? "ค่าอะไหล่ที่เบิก" : "ค่าอะไหล่ที่เลือกไว้" };
 }
 
-/** เตือนค่าซ่อมเกิน 30% ของราคาที่ได้มา (JO1 7.2.3.1 · มติ 23 พ.ย. 2569) — แสดงเมื่อเกินเท่านั้น · ไม่บล็อกการส่ง (pending: บล็อกหรือไม่) */
+/** ดึงมูลค่าสินทรัพย์ผ่าน ext.assetValue (RS-20 · EC-R35) — undefined = กำลังดึง/ช้า · ล้มเหลว/ไม่ทราบผล = เกณฑ์ 30% ตรวจไม่ได้ (ไม่บล็อกการอนุมัติ) */
+export function useAssetValue(plate: string) {
+  const ext = useExt();
+  const [res, setRes] = useState<AssetResult | undefined>();
+  const [tick, setTick] = useState(0);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setRes(undefined);
+    setSlow(false);
+    const t = setTimeout(() => { if (live) setSlow(true); }, 1500);
+    ext.assetValue(plate).then((r) => { if (live && r) setRes(r); });
+    return () => { live = false; clearTimeout(t); };
+  }, [ext, plate, tick]);
+  const retry = useCallback(() => setTick((t) => t + 1), []);
+  return { res, slow, retry };
+}
+
+/** เตือนค่าซ่อมเกิน 30% ของราคาที่ได้มา (JO1 7.2.3.1 · มติ 23 พ.ย. 2569) — แสดงเมื่อเกินเท่านั้น · ไม่บล็อกการส่ง (pending: บล็อกหรือไม่)
+ *  RS-20: ถ้าดึงมูลค่าสินทรัพย์ไม่สำเร็จ แสดง "ตรวจเกณฑ์ 30% ไม่ได้" แทน (ไม่เดาว่าเกินหรือไม่) */
 export function CostAlert({ cost, basis, plate }: { cost: number; basis: string; plate: string }) {
-  const r = costRatio(cost, vehicleOf(plate).assetValue);
+  const { res, slow, retry } = useAssetValue(plate);
+  if (!res) return !slow ? null : <Alert tone="info" title="กำลังดึงมูลค่าสินทรัพย์…">ตรวจเกณฑ์ {COST_LIMIT_PCT}% ได้เมื่อได้มูลค่าสินทรัพย์ · ไม่กระทบการทำรายการ</Alert>;
+  if (res.outcome !== "ok") {
+    const c = assetCheck(res);
+    return (
+      <Alert tone="warning" title={c.canCheck ? "" : c.badge}>
+        <span className="flex flex-wrap items-center gap-3">
+          <span>{res.outcome === "reject" ? NO_ASSET_VALUE : res.error.text} · ไม่บล็อกการอนุมัติ ตรวจเกณฑ์เองจากราคาที่ได้มา</span>
+          {res.error.retryable && <Button variant="tertiaryBrand" size="sm" iconLeft="refresh" onClick={retry}>ดึงมูลค่าอีกครั้ง</Button>}
+        </span>
+      </Alert>
+    );
+  }
+  const r = costRatio(cost, res.value);
   if (!r.over) return null;
   return (
     <Alert tone="warning" title={`ค่าซ่อมเกิน ${COST_LIMIT_PCT}% ของราคาที่ได้มา — ควรพิจารณาจำหน่ายทรัพย์สิน`}>
-      {basis} {currency(r.cost)} บาท คิดเป็น {r.pct.toFixed(1)}% ของราคาที่ได้มา {currency(r.assetValue)} บาท
+      {basis} {currency(r.cost)} บาท คิดเป็น {r.pct.toFixed(1)}% ของราคาที่ได้มา {currency(r.assetValue)} บาท · มูลค่าสินทรัพย์ ณ {res.at} (แหล่ง: {res.source === "sap" ? "SAP" : "ข้อมูลจำลอง"})
     </Alert>
   );
 }

@@ -17,11 +17,11 @@ import { PageHeader } from "@ui/PageHeader";
 import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { TextArea } from "@ui/TextArea";
 import { personOf, vehicleOf, type StatusCode } from "../mock/data";
-import { nowBE, todayBE, type Appointment, type RepairJob, type Role } from "./model";
+import { ROLE_PERSON, canAct, isApprovalWait, nowBE, signRejectPatch, todayBE, type Appointment, type RepairJob, type Role } from "./model";
 import type { Act } from "./ProcessSteps";
 import { ProcessBody } from "./RepairDetail";
 import { RequestSummary } from "./RequestSummary";
-import { AddedNote, InfoPanel, SectionBar, StatusPill } from "./ui";
+import { AddedNote, AddedTag, InfoPanel, SectionBar, StatusPill } from "./ui";
 
 export type ReplyKind = "appt" | "return" | "signIntake" | "signPost" | "self";
 const KIND_LABEL: Record<ReplyKind, string> = { appt: "นัดหมายวันซ่อม", return: "นัดหมายวันคืนรถ", signIntake: "เซ็นลงนามการรับมอบรถ", signPost: "เซ็นลงนามการส่งคืนรถ", self: "งานซ่อมเอง" };
@@ -45,7 +45,8 @@ const APPROVER: Partial<Record<StatusCode, { role: Role; what: string }>> = {
   found_additional_symptoms: { role: "medHead", what: "ขออนุมัติอาการเพิ่ม" },
   waiting_closing_approval: { role: "medHead", what: "ขออนุมัติปิดงาน" },
 };
-export const approvalItems = (jobs: RepairJob[], role: Role) => jobs.filter((j) => { const a = APPROVER[j.status]; return !!a && (role === "admin" || a.role === role); });
+/** RS-01 (G7): สถานะรออนุมัติ (รับงาน/ปิดงาน) ที่ผู้ส่งเลือกผู้อนุมัติแล้ว = เห็นเฉพาะคนที่ถูกเลือก (admin เห็นทั้งหมด) · ที่เหลือตาม role เดิม */
+export const approvalItems = (jobs: RepairJob[], role: Role) => jobs.filter((j) => { const a = APPROVER[j.status]; return !!a && (role === "admin" || (isApprovalWait(j.status) && j.approverId ? canAct(role, j) : a.role === role)); });
 
 const apptOf = (j: RepairJob, k: ReplyKind) => (k === "appt" ? j.appt : k === "return" ? j.returnAppt : undefined);
 const range = (a?: Appointment) => (a ? (a.to && a.to !== a.from ? `${a.from} - ${a.to}` : a.from) : "-");
@@ -87,7 +88,7 @@ export function RepairReplyTable({ jobs, onOpen }: { jobs: RepairJob[]; onOpen: 
 export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; kind: ReplyKind; act: Act; onList: () => void; role: Role }) {
   const a = apptOf(job, kind);
   const [date, setDate] = useState(a?.from === a?.to ? a?.from ?? "" : "");
-  const [ask, setAsk] = useState<null | "accept" | "reject">(null);
+  const [ask, setAsk] = useState<null | "accept" | "reject" | "signReject">(null);
   const [reason, setReason] = useState("");
   const [alt, setAlt] = useState({ from: "", to: "", });
   const isAppt = kind === "appt" || kind === "return";
@@ -119,6 +120,15 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
     onList();
   };
   const can = role === "admin" || role === "origin";
+  /* RS-07: ผู้ลงนามปฏิเสธ + เหตุผลบังคับ → ล้างคำขอและลายเซ็นทั้งสองฝั่ง ปลดล็อกให้ กบค. แก้แล้วส่งคำขอใหม่ (EC-R26) */
+  const rejectSign = () => {
+    const which = kind === "signIntake" ? "intake" : "post";
+    const r = signRejectPatch(job, which, reason, ROLE_PERSON[role], nowBE());
+    if ("error" in r) return;
+    const who = personOf(which === "intake" ? job.intake?.delivererId : job.post?.delivererId)?.name ?? "ผู้ส่งมอบยานพาหนะ";
+    act(r, { log: `ผู้ลงนามปฏิเสธการลงนาม${which === "intake" ? "การรับมอบยานพาหนะ" : "การส่งคืนยานพาหนะ"}`, note: reason.trim(), toast: "ปฏิเสธการลงนามสำเร็จ", notify: [{ to: "med", text: `${who} ปฏิเสธการลงนาม ${job.no} เหตุผล: ${reason.trim()}`, tone: "error" }] });
+    onList();
+  };
 
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
@@ -134,7 +144,11 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
               <Button disabled={!inRange} onClick={() => setAsk("accept")}>ตอบรับนัดหมาย</Button>
             </>
           ) : kind !== "self" ? (
-            <Button iconLeft="draw" onClick={sign}>เซ็นลงนาม</Button>
+            <>
+              <AddedTag />
+              <Button variant="secondary" onClick={() => { setReason(""); setAsk("signReject"); }}>ปฏิเสธ</Button>
+              <Button iconLeft="draw" onClick={sign}>เซ็นลงนาม</Button>
+            </>
           ) : null)
         }
       />
@@ -166,6 +180,9 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
       )}
 
       <Modal open={ask === "accept"} onClose={() => setAsk(null)} variant="centered" icon="event_available" title="ตอบรับนัดหมาย" description={`ยืนยัน${kind === "appt" ? "นำรถเข้า" : "รับรถคืน"}วันที่ ${date}`} confirmLabel="ตอบรับนัดหมาย" onConfirm={() => { setAsk(null); accept(); }} />
+      <Modal open={ask === "signReject"} onClose={() => setAsk(null)} title="ปฏิเสธการลงนาม" confirmLabel="ปฏิเสธ" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setAsk(null); rejectSign(); }}>
+        <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
+      </Modal>
       <Modal open={ask === "reject"} onClose={() => setAsk(null)} title="ปฏิเสธนัดหมาย" confirmLabel="ปฏิเสธนัดหมาย" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setAsk(null); reject(); }}>
         <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
         <div className="flex flex-col gap-2">
@@ -185,7 +202,7 @@ export function RepairApprovalTable({ jobs, role, onOpen }: { jobs: RepairJob[];
     <section className="flex flex-col gap-4">
       <SectionBar>{`รออนุมัติ (${items.length})`}</SectionBar>
       {items.length === 0 ? (
-        <EmptyState kind="data-empty" title="ไม่มีงานที่รออนุมัติ" description="เมื่อมีเรื่องส่งอนุมัติมาถึงคุณ รายการจะแสดงที่นี่" />
+        <EmptyState kind="data-empty" title="ยังไม่มีรายการรออนุมัติ" description="รายการที่มีผู้ส่งให้คุณอนุมัติจะแสดงที่นี่" />
       ) : (
         <DataTable label="รายการรออนุมัติ" striped>
           <thead><tr><Th>หมายเลขเหตุการณ์</Th><Th>เรื่อง</Th><Th>ยานพาหนะ</Th><Th>ส่งเมื่อ</Th><Th>ผู้ส่ง</Th><Th>สถานะเหตุการณ์</Th><Th><span className="sr-only">ดู</span></Th></tr></thead>

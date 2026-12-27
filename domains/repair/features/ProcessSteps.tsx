@@ -4,7 +4,7 @@
  *  ขั้นที่ผ่านแล้วกดดูย้อนหลังได้ (อ่านอย่างเดียว) · ขั้นปัจจุบันแก้ได้เมื่อ role ทำงานนี้ได้
  *  observed: ฟอร์มขั้น 3–7 · ขั้น 1–2 แบบอ่าน (ล็อกแล้ว) · หน้ารอ "รอตอบกลับจากหน่วยงาน" ขั้น 5
  *  added (ต้นแบบเติม): ขั้น 1–2 แบบแก้ไข · ต้นทางขอเปลี่ยนนัด · อนุมัติอาการเพิ่ม · ไม่อนุมัติปิดงาน */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { currency } from "@rules/currency.mjs";
 import { Alert } from "@ui/Alert";
 import { Button } from "@ui/Button";
@@ -24,24 +24,69 @@ import { WARRANTY_MAX_DAYS, warrantyEnd } from "@overhaul/features/job/close";
 import { DateField, DateRangeField, parseThaiDate } from "@ui/DateField";
 import { Toggle } from "@ui/Toggle";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
-import { nowBE, num, todayBE, type Warranty, type Appointment, type DocCheck, type Notice, type PartLine, type RepairJob, type Role } from "./model";
+import { SOURCE_LABEL, ROLE_PERSON, activeApproval, addProgress, canDeleteProgress, changeApproverPatch, deleteProgress, editProgress, nowBE, num, progressId, roleOfPerson, sendApprovalPatch, smartLeftovers, spareLedgerEntries, spareReturnCount, todayBE, warrantyOnDefaults, type Warranty, type Appointment, type DocCheck, type Notice, type PartLine, type RepairJob, type Role, type SignReject } from "./model";
 import { ProgressBar } from "@ui/ProgressBar";
+import { RowMenu } from "@ui/RowMenu";
+import { RepairIntakeSheetButton } from "./RepairIntakeSheet";
 import { CostAlert, PartsPicker, jobCost, money, usedPartsCost } from "./parts";
-import { AddedNote, AddedTag, GridRow, GridTable, InfoPanel, PersonPicker, SectionBar, SignBlock, UploadBox } from "./ui";
+import { siNotSettled, withSources } from "./ext";
+import { addSpareLedger, loadSpareLedger } from "../mock/store";
+import { SiLinesStatus, SiRequisitionModal } from "./SiRequisition";
+import { AddedNote, AddedTag, ApprovalFields, ApprovalModal, ApprovalWaitingBar, GridRow, GridTable, InfoPanel, PersonPicker, SectionBar, SignBlock, UploadBox, useApprovalPick } from "./ui";
 
-export type Notify = { to: Role; text: string; tone?: Notice["tone"] };
-export type Act = (patch: Partial<RepairJob>, o?: { status?: StatusCode; log?: string; note?: string; toast?: string; notify?: Notify[] }) => void;
+/** id/toPersonId: แจ้งเตือนเฉพาะบุคคลที่ถูกเลือก (RS-01 · OQ-N1) — ไม่ใส่ = ตาม role */
+export type Notify = { to: Role; text: string; tone?: Notice["tone"]; id?: string; toPersonId?: string };
+export type Act = (patch: Partial<RepairJob>, o?: { status?: StatusCode; log?: string; note?: string; toast?: string; toastDesc?: string; toastTone?: "success" | "warning" | "error" | "info"; notify?: Notify[] }) => void;
 interface StepProps { job: RepairJob; edit: boolean; act: Act; role: Role }
 
 const HQ = "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9";
 export const Footer = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center justify-end gap-3">{children}</div>;
 
+/** ส่งอนุมัติครั้งแรก (RS-01): patch (approverId · approvals) + แจ้งเตือนเฉพาะผู้ที่ถูกเลือก (id ใหม่ทุกครั้ง) */
+export function approvalSend(job: RepairJob, kind: "accept" | "close", pick: { id: string; phone?: string }, role: Role, text: string): { patch: Partial<RepairJob>; notify: Notify[] } {
+  const noticeId = `${job.id}-ap-${Date.now()}`;
+  return {
+    patch: sendApprovalPatch(job, kind, pick, ROLE_PERSON[role], nowBE(), noticeId),
+    notify: [{ id: noticeId, to: roleOfPerson(pick.id) ?? "medHead", toPersonId: pick.id, text, tone: "warning" }],
+  };
+}
+
+/** สถานะ "รออนุมัติจาก {ชื่อ}" + แก้ไขผู้อนุมัติ (ผู้ส่ง = กบค. / admin) — แก้ไข = ยกเลิกการส่งเดิมแล้วเลือกใหม่ (EC-R24) */
+export function ApprovalWaiting({ job, role, act }: { job: RepairJob; role: Role; act: Act }) {
+  const [open, setOpen] = useState(false);
+  const cur = activeApproval(job);
+  const approverId = cur?.approverId ?? job.approverId;
+  const sender = role === "admin" || role === "med";
+  const text = job.status === "waiting_closing_approval" ? `คำขอปิดงาน ${job.no} รอการตอบรับ` : `ใบแจ้งซ่อม ${job.no} รอหัวหน้า กบค. อนุมัติ`;
+  return (
+    <>
+      <ApprovalWaitingBar approverId={approverId} onEdit={sender ? () => setOpen(true) : undefined} />
+      {open && (
+        <ApprovalModal
+          title="แก้ไขผู้อนุมัติ" description="ยกเลิกการส่งเดิมแล้วส่งให้ผู้อนุมัติคนใหม่" cancelLabel="ยกเลิก"
+          senderId={ROLE_PERSON[role]} currentId={approverId}
+          onClose={() => setOpen(false)}
+          onConfirm={(pick, person) => {
+            const noticeId = `${job.id}-ap-${Date.now()}`;
+            const r = changeApproverPatch(job, pick, ROLE_PERSON[role], nowBE(), noticeId);
+            setOpen(false);
+            if ("error" in r) return act({}, { toast: r.error === "acted" ? "ผู้อนุมัติดำเนินการแล้ว เปลี่ยนผู้อนุมัติไม่ได้" : "เปลี่ยนผู้อนุมัติไม่สำเร็จ", toastTone: "error" });
+            act(r.patch, { log: `เปลี่ยนผู้อนุมัติ → ${person.name}`, toast: "เปลี่ยนผู้อนุมัติสำเร็จ", notify: [{ id: noticeId, to: roleOfPerson(pick.id) ?? "medHead", toPersonId: pick.id, text, tone: "warning" }] });
+          }}
+        />
+      )}
+    </>
+  );
+}
 /* ---------------- 1 เบิกอะไหล่ ---------------- */
 export function StepParts({ job, edit, act }: StepProps) {
   const [lines, setLines] = useState<PartLine[]>(job.parts?.lines ?? job.requestedParts);
+  const [siOpen, setSiOpen] = useState(false);
   const locked = !!job.parts?.locked;
   if (locked || !edit)
-    return <PartsPicker readOnly lines={job.parts?.lines ?? []} footer={locked ? <p className="pt-2 text-xs text-gray-600">สถานะใบเบิก: รอสั่งซื้อ/เบิก (PENDING_ORDER)</p> : undefined} lockedText={locked ? undefined : "ยังไม่ได้เบิกอะไหล่"} />;
+    return <PartsPicker readOnly lines={job.parts?.lines ?? []} footer={locked ? <SiLinesStatus lines={job.parts?.lines ?? []} act={act} /> : undefined} lockedText={locked ? undefined : "ยังไม่ได้เบิกอะไหล่"} />;
+  /* ทาง "ยืนยันเบิกอะไหล่" เดิม (ล็อกใน VMS Plus ไม่ส่ง Smart Inventory) — แถวได้แหล่งที่มาตามยอดคลัง (RS-10) */
+  const mainStock = Object.fromEntries(lines.map((l) => [l.partId, partOf(l.partId).stock.main]));
   return (
     <div className="flex flex-col gap-6">
       <AddedNote>UAT มีแต่หน้าขั้นนี้แบบล็อกแล้ว — ต้นแบบเติมหน้าเลือกอะไหล่ก่อนยืนยันเบิก (ตั้งต้นจาก &quot;อะไหล่ที่ผู้แจ้งเลือกไว้&quot;) · เบิกแล้วแก้ไม่ได้</AddedNote>
@@ -49,8 +94,11 @@ export function StepParts({ job, edit, act }: StepProps) {
       <CostAlert plate={job.plate} {...jobCost({ ...job, parts: { lines, locked: false } })} />
       <Footer>
         <Button variant="secondary" onClick={() => act({ parts: { lines: [], locked: true } }, { log: "ไม่เบิกอะไหล่", toast: "บันทึกสำเร็จ" })}>ไม่เบิกอะไหล่</Button>
-        <Button disabled={!lines.length} onClick={() => act({ parts: { lines, locked: true } }, { log: `ยืนยันเบิกอะไหล่ ${lines.length} รายการ`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" })}>ยืนยันเบิกอะไหล่</Button>
+        <Button variant="secondary" disabled={!lines.length} onClick={() => act({ parts: { lines: withSources(lines, (id) => partOf(id).stock, mainStock), locked: true } }, { log: `ยืนยันเบิกอะไหล่ ${lines.length} รายการ`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" })}>ยืนยันเบิกอะไหล่</Button>
+        <AddedTag />
+        <Button disabled={!lines.length} iconLeft="send" onClick={() => setSiOpen(true)}>เบิกผ่าน Smart Inventory</Button>
       </Footer>
+      {siOpen && <SiRequisitionModal job={job} lines={lines} act={act} onClose={() => setSiOpen(false)} />}
     </div>
   );
 }
@@ -181,6 +229,18 @@ function InspectTable({ title, check, notes, onChange, readOnly }: { title: stri
   );
 }
 
+/** RS-07: ผู้ลงนามปฏิเสธ → กบค. แก้ข้อมูลแล้วส่งคำขอลงนามอีกครั้ง (แบบ A ของ MTD-1240 สมมติ · EC-R26 · OQ-F5) */
+function SignRejectAlert({ reject, canResend, onResend }: { reject: SignReject; canResend: boolean; onResend: () => void }) {
+  return (
+    <Alert tone="warning" title="ผู้ลงนามปฏิเสธ">
+      <div className="flex flex-col items-start gap-2">
+        <span>เหตุผล: {reject.reason} · แก้ข้อมูลแล้วส่งคำขอลงนามอีกครั้ง</span>
+        <span className="flex flex-wrap items-center gap-2"><AddedTag /><Button variant="secondary" size="sm" disabled={!canResend} onClick={onResend}>ส่งคำขอลงนาม</Button></span>
+      </div>
+    </Alert>
+  );
+}
+
 /* ---------------- 3 ตรวจสภาพก่อนซ่อม ---------------- */
 type Intake = NonNullable<RepairJob["intake"]>;
 export function StepIntake({ job, edit, act, role }: StepProps) {
@@ -192,8 +252,15 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
   const locked = !!s.signReq || s.signed[0] || s.signed[1];
   const ok = complete && s.signed[0] && s.signed[1];
   const cols = "2.4fr 0.8fr 0.8fr 0.9fr 0.9fr 2fr";
+  /* RS-07: ส่งคำขอลงนามอีกครั้งหลังผู้ลงนามปฏิเสธ (หลังแก้ข้อมูลแล้ว) */
+  const resend = () => {
+    const next = { ...s, signReq: true, signReject: undefined };
+    setS(next);
+    act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบยานพาหนะเซ็นลงนามการรับมอบยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${job.no}`, tone: "warning" }] });
+  };
   return (
     <div className="flex flex-col gap-8">
+      {s.signReject && !s.signReq && !ro && <SignRejectAlert reject={s.signReject} canResend={complete && !!s.delivererId} onResend={resend} />}
       <VehiclePanel job={job} />
       <section className="flex flex-col gap-4">
         <SectionBar>รายการเอกสารรับรถ</SectionBar>
@@ -235,13 +302,14 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
           onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ intake: next }, { log: "ยกเลิกคำขอเซ็นลงนามการรับมอบรถ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
           onSign: () => {
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]] });
-            const next = { ...s, signReq: true };
+            const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
             act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบรถเซ็นลงนามการรับมอบรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการรับมอบรถ ${job.no}`, tone: "warning" }] });
           },
         }}
         right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete, onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
       />
+      <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} /></div>
       {!ro && (
         <Footer>
           <Button disabled={!ok} onClick={() => act({ intake: { ...s, confirmed: true } }, { status: "repair_in_progress", log: "ยืนยันการตรวจสภาพก่อนซ่อม", toast: "ยืนยันการตรวจสภาพสำเร็จ" })}>ยืนยันการตรวจสภาพ</Button>
@@ -401,8 +469,14 @@ export function StepPost({ job, edit, act, role }: StepProps) {
   const complete = !!s.mileage && INSPECT_ITEMS.every((_, i) => s.check[i]);
   const locked = !!s.signReq || s.signed[0] || s.signed[1];
   const ok = complete && s.signed[0] && s.signed[1] && !!s.score && warrantyOk;
+  const resend = () => {
+    const next = { ...s, signReq: true, signReject: undefined };
+    setS(next);
+    act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการส่งคืนยานพาหนะ ${job.no}`, tone: "warning" }] });
+  };
   return (
     <div className="flex flex-col gap-8">
+      {s.signReject && !s.signReq && !ro && <SignRejectAlert reject={s.signReject} canResend={complete && !!s.delivererId} onResend={resend} />}
       <VehiclePanel job={job} mileage={false} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <TextField label="เลขไมล์ปัจจุบัน" inputMode="numeric" placeholder="ระบุเลขไมล์" readOnly={ro || locked} value={s.mileage} onChange={(e) => setS({ ...s, mileage: e.target.value.replace(/\D/g, "") })} />
@@ -419,7 +493,7 @@ export function StepPost({ job, edit, act, role }: StepProps) {
           onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ post: next }, { log: "ยกเลิกคำขอเซ็นลงนามการส่งคืนรถ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
           onSign: () => {
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]], signedAt: todayBE() });
-            const next = { ...s, signReq: true };
+            const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
             act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการส่งคืนรถ ${job.no}`, tone: "warning" }] });
           },
@@ -470,20 +544,26 @@ export function StepPost({ job, edit, act, role }: StepProps) {
 
 /* ---------------- 7 รายงานปิดงาน ---------------- */
 type Close = NonNullable<RepairJob["close"]>;
-export function StepClose({ job, edit, act }: StepProps) {
+export function StepClose({ job, edit, act, role }: StepProps) {
   const lines = job.parts?.lines ?? [];
   const [c, setC] = useState<Close>(job.close ?? { docs: {}, files: {}, oldParts: {}, partNotes: {} });
-  const [ask, setAsk] = useState<"send" | "approve" | "return" | null>(null);
+  const [ask, setAsk] = useState<"approve" | "return" | null>(null);
   const [reason, setReason] = useState("");
   const draft = job.status === "waiting_med_closing_report";
   const ro = !edit || !draft;
+  /* RS-01 (G7): ผู้ส่งเลือกผู้อนุมัติปิดงานเอง · ส่งกลับแก้ไขแล้วเติมผู้อนุมัติเดิมไว้ แก้ได้ (OQ-A2) */
+  const ap = useApprovalPick({ senderId: ROLE_PERSON[role], initialId: job.close?.result === "returned" ? job.approverId ?? "" : "", enabled: edit && draft });
+  const [sending, setSending] = useState(false);
   const costs = c.costs ?? { labor: "", travel: "", lodging: "", other: "" };
   const setCost = (k: keyof typeof costs, v: string) => setC({ ...c, costs: { ...costs, [k]: v } });
   const partsCost = usedPartsCost(job);
   const total = partsCost + money(costs.labor) + money(costs.travel) + money(costs.lodging) + money(costs.other);
   const ok = CLOSE_DOCS.every((_, i) => c.docs[i]) && !!costs.labor.trim();
   const v = vehicleOf(job.plate);
-  const cols = "2fr 1fr 1fr 1fr 1fr 1fr 1.3fr 1.6fr";
+  const cols = "2fr 1.3fr 1fr 1fr 1fr 1fr 1fr 1.3fr 1.6fr";
+  const leftover = Object.fromEntries(smartLeftovers(job).map((r) => [r.partId, r.qty]));
+  const returnN = spareReturnCount(job);
+  const unsettled = siNotSettled(lines);
   return (
     <div className="flex flex-col gap-8">
       {job.close?.result === "returned" && draft && <Alert tone="warning" title="ผู้อนุมัติส่งกลับแก้ไข">{job.close.returnReason}</Alert>}
@@ -497,13 +577,17 @@ export function StepClose({ job, edit, act }: StepProps) {
       </section>
       <section className="flex flex-col gap-4">
         <SectionBar>รายการสภาพวัสดุอะไหล่</SectionBar>
-        <GridTable cols={cols} head={["ชื่ออะไหล่", "ราคาต่อหน่วย", "จำนวนที่ใช้", "ราคารวมที่ใช้", "จำนวนที่คืน", "ราคารวมที่คืน", "จำนวนอะไหล่เก่า", "หมายเหตุ"]}>
+        <GridTable cols={cols} head={["ชื่ออะไหล่", "แหล่งที่มา", "ราคาต่อหน่วย", "จำนวนที่ใช้", "ราคารวมที่ใช้", "จำนวนที่คืน", "ราคารวมที่คืน", "จำนวนอะไหล่เก่า", "หมายเหตุ"]}>
           {lines.map((l, i) => {
             const p = partOf(l.partId);
             const used = job.post?.used[l.partId] ?? l.qty;
             return (
               <GridRow key={l.partId} cols={cols}>
                 <span className="px-1">{i + 1}. {p.name}</span>
+                <span className="flex flex-col gap-1 px-1">
+                  <span>{SOURCE_LABEL[l.source ?? "none"]}</span>
+                  {leftover[l.partId] ? <span className="text-xs text-gray-600">ของเหลือจาก Smart Inventory ไม่คืนอัตโนมัติ เพิ่มเข้าคลังสำรองเองได้</span> : null}
+                </span>
                 <span className="px-1">{currency(p.price)}</span>
                 <span className="px-1">{used}</span>
                 <span className="px-1">{currency(used * p.price)}</span>
@@ -515,6 +599,13 @@ export function StepClose({ job, edit, act }: StepProps) {
             );
           })}
         </GridTable>
+        {lines.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
+            <AddedTag />
+            <span>คืนเข้าคลังสำรอง {returnN} รายการ</span>
+            {job.status === "job_closed" && <SpareLedgerList jobNo={job.no} />}
+          </div>
+        )}
       </section>
       <section className="flex flex-col gap-4">
         <SectionBar extra={<AddedTag />} description="JO1 7.2.4.1 ข้อ 3 ค่าแรง · ค่าอะไหล่ · ยอดรวม · ศูนย์ต้นทุน/หมายเลขงาน">ค่าใช้จ่ายในการซ่อม</SectionBar>
@@ -557,7 +648,21 @@ export function StepClose({ job, edit, act }: StepProps) {
           ))}
         </GridTable>
       </section>
-      {edit && draft && <Footer><Button disabled={!ok} onClick={() => setAsk("send")}>ส่งอนุมัติ</Button></Footer>}
+      {edit && draft && (
+        <section className="flex flex-col gap-4">
+          <SectionBar>ส่งอนุมัติ</SectionBar>
+          <ApprovalFields ap={ap} />
+          <Footer>
+            <Button disabled={!ok || !ap.canSend || sending} loading={sending} onClick={() => {
+              if (!ap.person) return;
+              setSending(true);
+              const s = approvalSend(job, "close", { id: ap.id, phone: ap.phone }, role, `คำขอปิดงาน ${job.no} รอการตอบรับ`);
+              act({ close: { ...c, result: undefined }, ...s.patch }, { status: "waiting_closing_approval", log: `ส่งรายงานปิดงาน · ส่งอนุมัติ → ${ap.person.name}`, toast: "ส่งอนุมัติสำเร็จ", notify: s.notify });
+            }}>ส่งอนุมัติ</Button>
+          </Footer>
+        </section>
+      )}
+      {job.status === "waiting_closing_approval" && <ApprovalWaiting job={job} role={role} act={act} />}
       {edit && job.status === "waiting_closing_approval" && (
         <Footer>
           <AddedTag />
@@ -565,8 +670,16 @@ export function StepClose({ job, edit, act }: StepProps) {
           <Button onClick={() => setAsk("approve")}>อนุมัติปิดงาน</Button>
         </Footer>
       )}
-      <Modal open={ask === "send"} onClose={() => setAsk(null)} variant="centered" icon="send" title="ยืนยันการส่งอนุมัติปิดงาน" description={`ส่งรายงานปิดงาน ${job.no} ให้ผู้อนุมัติ`} confirmLabel="ส่งอนุมัติ" onConfirm={() => { setAsk(null); act({ close: { ...c, result: undefined } }, { status: "waiting_closing_approval", log: "ส่งรายงานปิดงาน · ส่งอนุมัติ", toast: "ส่งอนุมัติสำเร็จ", notify: [{ to: "medHead", text: `คำขอปิดงาน ${job.no} รอการตอบรับ`, tone: "warning" }] }); }} />
-      <Modal open={ask === "approve"} onClose={() => setAsk(null)} variant="centered" icon="task_alt" title="ยืนยันอนุมัติปิดงาน" description={`อนุมัติปิดงาน ${job.no} หรือไม่ ?`} confirmLabel="อนุมัติปิดงาน" onConfirm={() => { setAsk(null); act({}, { status: "job_closed", log: "อนุมัติปิดงาน", toast: "อนุมัติปิดงานสำเร็จ", notify: [{ to: "med", text: `ดำเนินการปิดงาน ${job.no} เรียบร้อยแล้ว`, tone: "success" }, { to: "origin", text: `งานซ่อม ${job.no} ปิดงานแล้ว`, tone: "success" }] }); }} />
+      <Modal open={ask === "approve"} onClose={() => setAsk(null)} variant="centered" icon="task_alt" title="ยืนยันอนุมัติปิดงาน" description={`อนุมัติปิดงาน ${job.no} หรือไม่ ?`} confirmLabel="อนุมัติปิดงาน" onConfirm={() => {
+        setAsk(null);
+        const entries = spareLedgerEntries(job, "close", nowBE());
+        if (entries.length) addSpareLedger(entries);
+        act({}, { status: "job_closed", log: entries.length ? `อนุมัติปิดงาน · คืนอะไหล่เข้าคลังสำรอง ${entries.length} รายการ` : "อนุมัติปิดงาน", toast: "อนุมัติปิดงานสำเร็จ", toastDesc: entries.length ? "คืนอะไหล่เข้าคลังสำรองสำเร็จ" : undefined, notify: [{ to: "med", text: `ดำเนินการปิดงาน ${job.no} เรียบร้อยแล้ว`, tone: "success" }, { to: "origin", text: `งานซ่อม ${job.no} ปิดงานแล้ว`, tone: "success" }] });
+      }}>
+        {/* EC-R28 (แบบ Overhaul EC-68): ปิดงานได้ แต่เตือนเมื่อใบเบิก SI ยังไม่เสร็จ */}
+        {unsettled.length > 0 && <Alert tone="warning" title="ใบเบิก Smart Inventory ยังไม่เสร็จ">มี {unsettled.length} รายการที่สถานะไม่ใช่ &quot;เบิกแล้ว&quot; · ปิดงานได้ แต่ควรดึงสถานะที่ขั้นเบิกอะไหล่ก่อน</Alert>}
+        {returnN > 0 && <p className="text-sm text-gray-700">คืนเข้าคลังสำรอง {returnN} รายการ</p>}
+      </Modal>
       <Modal open={ask === "return"} onClose={() => setAsk(null)} title="ส่งกลับแก้ไข" confirmLabel="ส่งกลับ" confirmDisabled={!reason.trim()} onConfirm={() => { setAsk(null); act({ close: { ...c, result: "returned", returnReason: reason.trim() } }, { status: "waiting_med_closing_report", log: "ไม่อนุมัติปิดงาน · ส่งกลับแก้ไข", note: reason.trim(), toast: "ส่งกลับแก้ไขสำเร็จ", notify: [{ to: "med", text: `คำขอปิดงาน ${job.no} ไม่ได้รับอนุมัติ เหตุผล: ${reason.trim()}`, tone: "error" }] }); }}>
         <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
       </Modal>
@@ -575,41 +688,75 @@ export function StepClose({ job, edit, act }: StepProps) {
 }
 
 
+/** ประวัติคืนอะไหล่เข้าคลังสำรองจากใบนี้ (RS-10 · อ่านจากบัญชีคืนของต้นแบบ) */
+function SpareLedgerList({ jobNo }: { jobNo: string }) {
+  const [rows, setRows] = useState<ReturnType<typeof loadSpareLedger>>([]);
+  useEffect(() => setRows(loadSpareLedger().filter((e) => e.jobNo === jobNo && e.id.endsWith(":close"))), [jobNo]);
+  if (!rows.length) return null;
+  return <ul aria-label="ประวัติคลังสำรอง" className="flex w-full flex-col gap-1">{rows.map((e) => <li key={e.id} className="text-xs text-gray-600">{e.note} · {partOf(e.partId).name} x {e.qty}</li>)}</ul>;
+}
+
 /** เพิ่มใหม่: บันทึกความคืบหน้าระหว่างซ่อม (ขั้น 4) — แบบ "ติดตามงานซ่อม" ของ Overhaul (ระบบใส่วันเวลาให้ · ความคืบหน้า % · หมายเหตุ)
  *  ที่มา: To-Be ข้อ 5 "อัปเดต progress ระหว่างซ่อม" (CLAUDE.md) · UAT ขั้น 4 มีแค่ผลตรวจอาการเพิ่ม */
 export function ProgressLog({ job, edit, act }: StepProps) {
   const rows = job.progress ?? [];
-  const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ detail: "", pct: "", note: "" });
+  /* RS-08: null = ปิดฟอร์ม · id ว่าง = เพิ่มใหม่ · มี id = แก้ไข (แก้ไม่เปลี่ยนเวลาเดิม เก็บ "แก้ไขเมื่อ" · ลบได้เมื่อมี ≥2 แถว) */
+  const [form, setForm] = useState<{ id: string; detail: string; pct: string; note: string } | null>(null);
+  const [del, setDel] = useState<{ id: string; at: string; detail: string } | null>(null);
+  const f = form ?? { id: "", detail: "", pct: "", note: "" };
   const pct = Number(f.pct);
   const ok = !!f.detail.trim() && f.pct !== "" && pct >= 0 && pct <= 100;
+  const cols = edit ? "1.2fr 2.4fr 1.6fr 1.6fr 0.5fr" : "1.2fr 2.4fr 1.6fr 1.6fr";
   return (
     <section className="flex flex-col gap-4">
       <SectionBar extra={<AddedTag />}>บันทึกความคืบหน้า</SectionBar>
       {rows.length === 0 ? (
         <div className="rounded-xl bg-gray-50 px-6 py-6 text-center text-sm text-gray-600">ยังไม่มีบันทึกความคืบหน้า</div>
       ) : (
-        <GridTable cols="1.2fr 2.4fr 1.6fr 1.6fr" head={["วันที่ / เวลา", "รายละเอียด", "ความคืบหน้า", "หมายเหตุ"]}>
+        <GridTable cols={cols} head={edit ? ["วันที่ / เวลา", "รายละเอียด", "ความคืบหน้า", "หมายเหตุ", ""] : ["วันที่ / เวลา", "รายละเอียด", "ความคืบหน้า", "หมายเหตุ"]}>
           {rows.map((r, i) => (
-            <GridRow key={i} cols="1.2fr 2.4fr 1.6fr 1.6fr">
-              <span className="px-1">{r.at}</span>
+            <GridRow key={progressId(r, i)} cols={cols}>
+              <span className="flex flex-col gap-1 px-1"><span>{r.at}</span>{r.editedAt && <span className="text-xs text-gray-600">แก้ไขเมื่อ {r.editedAt}</span>}</span>
               <span className="px-1">{r.detail}</span>
               <span className="px-1"><ProgressBar value={r.pct} label={`ความคืบหน้า ${r.pct}%`} /></span>
               <span className="px-1 text-gray-600">{r.note || "-"}</span>
+              {edit && (
+                <span className="flex justify-end">
+                  <RowMenu label={`จัดการบันทึกความคืบหน้า ${r.at}`} items={[
+                    { label: "แก้ไข", icon: "edit", onSelect: () => setForm({ id: progressId(r, i), detail: r.detail, pct: String(r.pct), note: r.note ?? "" }) },
+                    ...(canDeleteProgress(rows) ? [{ label: "ลบ", icon: "delete", danger: true, onSelect: () => setDel({ id: progressId(r, i), at: r.at, detail: r.detail }) }] : []),
+                  ]} />
+                </span>
+              )}
             </GridRow>
           ))}
         </GridTable>
       )}
       {edit && (
         <div>
-          <Button variant="secondary" iconLeft="add" onClick={() => { setF({ detail: "", pct: "", note: "" }); setOpen(true); }}>บันทึกความคืบหน้า</Button>
+          <Button variant="secondary" iconLeft="add" onClick={() => setForm({ id: "", detail: "", pct: "", note: "" })}>บันทึกความคืบหน้า</Button>
         </div>
       )}
-      <Modal open={open} onClose={() => setOpen(false)} title="บันทึกความคืบหน้า" confirmLabel="บันทึก" confirmDisabled={!ok} onConfirm={() => { setOpen(false); act({ progress: [...rows, { at: nowBE(), detail: f.detail.trim(), pct, note: f.note.trim() }] }, { log: `บันทึกความคืบหน้า ${pct}%`, note: f.detail.trim(), toast: "บันทึกความคืบหน้าสำเร็จ" }); }}>
-        <TextArea label="รายละเอียด" rows={3} placeholder="ระบุสิ่งที่ทำ เช่น ถอดกระบอกขาช้างเปลี่ยนซีล" value={f.detail} onChange={(e) => setF({ ...f, detail: e.target.value })} />
-        <TextField label="ความคืบหน้า" suffix="%" inputMode="numeric" placeholder="0-100" value={f.pct} error={f.pct !== "" && (pct < 0 || pct > 100) ? "กรุณาระบุ 0 ถึง 100" : undefined} onChange={(e) => setF({ ...f, pct: e.target.value.replace(/\D/g, "").slice(0, 3) })} />
-        <TextArea label="หมายเหตุ" optional rows={2} placeholder="ระบุหมายเหตุ" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+      <Modal open={!!form} onClose={() => setForm(null)} title={f.id ? "แก้ไขบันทึกความคืบหน้า" : "บันทึกความคืบหน้า"} confirmLabel="บันทึก" confirmDisabled={!ok} onConfirm={() => {
+        const v = { detail: f.detail, pct, note: f.note };
+        setForm(null);
+        if (f.id) {
+          const next = editProgress(rows, f.id, v, nowBE());
+          if (next) act({ progress: next }, { log: `แก้ไขบันทึกความคืบหน้า ${pct}%`, note: f.detail.trim(), toast: "บันทึกการแก้ไขสำเร็จ" });
+          return;
+        }
+        act({ progress: addProgress(rows, v, nowBE(), job.id) }, { log: `บันทึกความคืบหน้า ${pct}%`, note: f.detail.trim(), toast: "บันทึกความคืบหน้าสำเร็จ" });
+      }}>
+        <TextArea label="รายละเอียด" rows={3} placeholder="ระบุสิ่งที่ทำ เช่น ถอดกระบอกขาช้างเปลี่ยนซีล" value={f.detail} onChange={(e) => setForm({ ...f, detail: e.target.value })} />
+        <TextField label="ความคืบหน้า" suffix="%" inputMode="numeric" placeholder="0-100" value={f.pct} error={f.pct !== "" && (pct < 0 || pct > 100) ? "กรุณาระบุ 0 ถึง 100" : undefined} onChange={(e) => setForm({ ...f, pct: e.target.value.replace(/\D/g, "").slice(0, 3) })} />
+        <TextArea label="หมายเหตุ" optional rows={2} placeholder="ระบุหมายเหตุ" value={f.note} onChange={(e) => setForm({ ...f, note: e.target.value })} />
       </Modal>
+      <Modal open={!!del} onClose={() => setDel(null)} variant="centered" icon="delete" iconTone="error" title="ลบบันทึกความคืบหน้า" description={del ? `${del.at} · ${del.detail}` : undefined} confirmLabel="ลบบันทึก" confirmVariant="danger" onConfirm={() => {
+        const id = del!.id;
+        setDel(null);
+        const next = deleteProgress(rows, id);
+        if (next) act({ progress: next }, { log: "ลบบันทึกความคืบหน้า", toast: "ลบบันทึกความคืบหน้าสำเร็จ" });
+      }} />
     </section>
   );
 }
@@ -647,7 +794,7 @@ export function WarrantyField({ value = NO_WARRANTY_YET, onChange, readOnly, who
     );
   return (
     <div className="flex flex-col gap-4">
-      <Toggle checked={value.on} onChange={(on) => onChange({ ...value, on })} label="มีการรับประกันงานซ่อม" description={who === "med" ? "ประกันผลงานซ่อมของ กบค." : who === "ecd" ? "ประกันผลงานซ่อมของ กรย." : "ประกันผลงานของศูนย์บริการ/อู่ ตามใบเสนอราคา/ใบรับประกัน"} />
+      <Toggle checked={value.on} onChange={(on) => onChange(on ? warrantyOnDefaults({ ...value, on }, undefined, todayBE()) : { ...value, on })} label="มีการรับประกันงานซ่อม" description={who === "med" ? "ประกันผลงานซ่อมของ กบค." : who === "ecd" ? "ประกันผลงานซ่อมของ กรย." : "ประกันผลงานของศูนย์บริการ/อู่ ตามใบเสนอราคา/ใบรับประกัน"} />
       {value.on ? (
         <>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -661,6 +808,7 @@ export function WarrantyField({ value = NO_WARRANTY_YET, onChange, readOnly, who
               onChange={(e) => { const n = e.target.value.replace(/\D/g, "").slice(0, 4); onChange({ ...value, days: n ? Number(n) : null }); setErr((x) => ({ ...x, days: "" })); }}
               onBlur={() => setErr((x) => ({ ...x, days: daysError() }))}
               error={err.days || undefined}
+              helper="ค่าเริ่มต้น 180 วัน แก้ได้"
             />
             <TextField label="วันหมดอายุประกัน" autoFilled placeholder="คำนวณเมื่อระบุจำนวนวันที่รับประกัน" value={end} />
           </div>

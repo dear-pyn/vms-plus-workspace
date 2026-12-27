@@ -9,6 +9,7 @@ import { currency } from "@rules/currency.mjs";
 import { Alert } from "@ui/Alert";
 import { Button } from "@ui/Button";
 import { Checkbox } from "@ui/Checkbox";
+import { Pill } from "@ui/Badge";
 import { Modal } from "@ui/Modal";
 import { PageHeader } from "@ui/PageHeader";
 import { Pagination } from "@ui/Pagination";
@@ -21,19 +22,21 @@ import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { Icon } from "@ui/Icon";
 import { personOf, statusOf, type StatusCode } from "../mock/data";
-import { canAct, processStep, PROCESS_STEPS, todayBE, type RepairJob, type Role } from "./model";
-import { StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, type Act } from "./ProcessSteps";
+import { ROLES, ROLE_PERSON, canAct, canCancel, cancelFlowNext, cancelImpact, cancelPatch, lastReturn, nowBE, processStep, PROCESS_STEPS, returnForEditPatch, spareLedgerEntries, todayBE, type RepairJob, type Role } from "./model";
+import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useExt, type SiCancelResult } from "./ext";
+import { addSpareLedger } from "../mock/store";
+import { ApprovalWaiting, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
 import { RequestSummary } from "./RequestSummary";
 import { GarageSteps, inGarageFlow } from "./GarageSteps";
 import { CostAlert, jobCost, money, partTotals } from "./parts";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
-import { AddedNote, AddedTag, HeaderPill, PersonPicker } from "./ui";
+import { AddedNote, AddedTag, ApprovalModal, HeaderPill } from "./ui";
 
 type Tab = "process" | "info" | "repairs" | "log";
 type Method = "med" | "garage" | "ecd";
 const METHOD_LABEL: Record<Method, string> = { ecd: "ซ่อมโดย กรย.", med: "ซ่อมโดย กบค.", garage: "ซ่อมศูนย์บริการ/อู่ภายนอก" };
 
-export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: RepairJob; jobs: RepairJob[]; role: Role; act: Act; onList: () => void; onOpen: (id: string) => void }) {
+export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onResend }: { /** RS-15: ส่งแจ้งเตือนซ้ำ (id เดิม) */ onResend?: (noticeId: string) => void; job: RepairJob; jobs: RepairJob[]; role: Role; act: Act; onList: () => void; onOpen: (id: string) => void; /** RS-03: เปิดใบเดิมแก้ไข (เลขเดิม) */ onEdit?: (id: string) => void }) {
   const cur = processStep(job);
   const garage = inGarageFlow(job);
   const [tab, setTab] = useState<Tab>(cur || garage ? "process" : "info");
@@ -58,16 +61,68 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
   const estTotal = internal ? estParts + money(est.labor) + money(est.other) : money(est.quote);
   const estOk = internal ? !!est.labor.trim() : method === "garage" ? !!est.quote.trim() && money(est.quote) > 0 : false;
   const estimateDetail = method ? { method, parts: internal ? estParts : 0, labor: internal ? est.labor : "", other: internal ? est.other : "", total: estTotal } : undefined;
-  const [modal, setModal] = useState<null | "accept" | "return" | "closeNow" | "cancel">(null);
-  const [approver, setApprover] = useState("");
+  const [modal, setModal] = useState<null | "accept" | "return" | "returnEdit" | "closeNow" | "cancel">(null);
   const [reason, setReason] = useState("");
-  const mine = canAct(role, job.status);
+  const [touched, setTouched] = useState(false);
+  const mine = canAct(role, job);
+  const ext = useExt();
+  /* RS-06: ยกเลิกใบแจ้งซ่อมพร้อมเหตุผล — มีใบเบิก SI → ยกเลิกใบเบิกก่อน (5 ผล · EC-R29) แล้วจึงเปลี่ยนสถานะ */
+  const [cancelState, setCancelState] = useState<"idle" | "busy" | "unknown">("idle");
+  const [cancelNote, setCancelNote] = useState<{ tone: "error" | "warning"; title: string; text?: string } | null>(null);
+  const impact = cancelImpact(job);
+  const doCancel = async () => {
+    const plan = cancelPatch(job, reason, ROLE_PERSON[role], nowBE());
+    if ("error" in plan) return;
+    setCancelState("busy"); setCancelNote(null);
+    let lines = job.parts?.lines ?? [];
+    const results: SiCancelResult[] = [];
+    for (const doc of siDocsOf(lines)) {
+      const r = await ext.siCancel(doc);
+      results.push(r);
+      if (r.outcome !== "ok") break;
+      lines = applySiStatus(lines, doc, "CANCELLED", nowBE());
+    }
+    const next = cancelFlowNext(results);
+    const partsPatch = lines !== job.parts?.lines && job.parts ? { parts: { ...job.parts, lines } } : {};
+    if (next === "cancel-job") {
+      const entries = spareLedgerEntries(job, "cancel", nowBE());
+      if (entries.length) addSpareLedger(entries);
+      setModal(null); setCancelState("idle");
+      return act({ ...plan.patch, ...partsPatch }, { status: plan.status, log: entries.length ? `ยกเลิกใบแจ้งซ่อม · คืนอะไหล่เข้าคลังสำรอง ${entries.length} รายการ` : "ยกเลิกใบแจ้งซ่อม", note: reason.trim(), toast: "ยกเลิกใบแจ้งซ่อมสำเร็จ", notify: [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} ถูกยกเลิก เหตุผล: ${reason.trim()}`, tone: "info" }] });
+    }
+    const bad = results[results.length - 1];
+    const stuck = next === "stop-unknown" ? applySiStatus(lines, siDocsOf(lines)[0], "UNKNOWN", nowBE()) : lines;
+    if (Object.keys(partsPatch).length || next === "stop-unknown") act(job.parts ? { parts: { ...job.parts, lines: stuck } } : {}, {});
+    if (next === "stop-slow") return; // กำลังยกเลิก…: modal ปิดไม่ได้
+    setCancelState(next === "stop-unknown" ? "unknown" : "idle");
+    if (next === "stop-retry" && "error" in bad && bad.error) return act({}, { toast: "ยกเลิกใบเบิก Smart Inventory ไม่สำเร็จ", toastDesc: `${bad.error.text} · ใบแจ้งซ่อมยังไม่ถูกยกเลิก`, toastTone: "error" });
+    if (next === "stop-issued") return setCancelNote({ tone: "error", title: "ยกเลิกไม่ได้ อะไหล่ถูกเบิกจ่ายแล้ว", text: "บันทึกอะไหล่ที่ใช้หรือคืนก่อนยกเลิก" });
+    if (next === "stop-unknown") return setCancelNote({ tone: "warning", title: "ไม่ทราบผลการยกเลิกใบเบิก Smart Inventory", text: "ใบแจ้งซ่อมยังไม่ถูกยกเลิก · ดึงสถานะใบเบิกที่ขั้นเบิกอะไหล่ก่อนลองใหม่" });
+  };
+  const cancelBtn = canCancel(role, job) && s !== "not_approved" && (
+    <>
+      <AddedTag />
+      <Button variant="secondaryDanger" onClick={() => { setReason(""); setCancelNote(null); setCancelState("idle"); setModal("cancel"); }}>ยกเลิกใบแจ้งซ่อม</Button>
+    </>
+  );
   const isApproval = isUnitHead || isEcd || isMedReceive || isMedHead;
   const inProcess = cur !== null && cur <= 7;
   const viewing = view ?? (cur && cur <= 7 ? cur : 1);
 
   /* เจ้าของงาน 23 พ.ย. 2569: อนุมัติ = อนุมัติทันที · ไม่อนุมัติ = Modal ใส่เหตุผล (แบบ Overhaul) */
   const returnBtn = <Button variant="tertiaryDanger" onClick={() => { setReason(""); setModal("return"); }}>ไม่อนุมัติ</Button>;
+  /* RS-03 (เพิ่มใหม่ · รอยืนยัน C1/OQ-F1): "ส่งกลับแก้ไข" คู่กับ "ไม่อนุมัติ" เดิม (ไม่อนุมัติ = จบงาน คงตาม EC-R16) — ใบเดิม เลขเดิม ผู้แจ้งแก้แล้วส่งกลับขั้นนี้ */
+  const returnEditBtn = (
+    <>
+      <AddedTag />
+      <Button variant="secondary" onClick={() => { setReason(""); setTouched(false); setModal("returnEdit"); }}>ส่งกลับแก้ไข</Button>
+    </>
+  );
+  const sendBackForEdit = () => {
+    const r = returnForEditPatch(job, reason, ROLE_PERSON[role], nowBE());
+    if ("error" in r) return;
+    act(r.patch, { status: r.status, log: "ส่งกลับแก้ไข", note: reason.trim(), toast: "ส่งกลับแก้ไขสำเร็จ", notify: [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} ถูกส่งกลับแก้ไข เหตุผล: ${reason.trim()}`, tone: "warning" }] });
+  };
   const ecdApprove = () => {
     if (!method) return;
     const go: Record<Method, { status: StatusCode; to: Role; text: string }> = {
@@ -83,22 +138,26 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
     actions = isUnitHead ? (
       <>
         {returnBtn}
+        {returnEditBtn}
         <Button onClick={() => act({}, { status: "waiting_ecd_review", log: "หัวหน้าหน่วยงานอนุมัติ · ส่ง กรย พิจารณา", toast: "อนุมัติสำเร็จ", notify: [{ to: "ecd", text: `ใบแจ้งซ่อม ${job.no} รอ กรย พิจารณา`, tone: "warning" }] })}>อนุมัติ</Button>
       </>
     ) : isEcd ? (
       <>
         {returnBtn}
+        {returnEditBtn}
         <Button disabled={!method || !estOk} onClick={ecdApprove}>อนุมัติ</Button>
       </>
     ) : isMedHead ? (
       <>
         {returnBtn}
+        {returnEditBtn}
         <Button disabled={!method || !estOk} onClick={() => act({ method, estimateDetail }, { status: method === "med" ? "preparing_spare_parts" : "self_repair_in_progress", log: `อนุมัติ · ${method ? METHOD_LABEL[method] : ""}`, toast: "อนุมัติสำเร็จ", notify: method === "med" ? [{ to: "med", text: `${job.no} อนุมัติให้ กบค. ซ่อม รอเตรียมอะไหล่`, tone: "success" }, { to: "origin", text: `ใบแจ้งซ่อม ${job.no} ได้รับอนุมัติ`, tone: "success" }] : [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} อนุมัติให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม`, tone: "info" }] })}>อนุมัติ</Button>
       </>
     ) : (
       <>
         {returnBtn}
-        <Button iconLeft="build" disabled={!method || !estOk} onClick={() => { setApprover(""); setModal("accept"); }}>รับงานซ่อม</Button>
+        {returnEditBtn}
+        <Button iconLeft="build" disabled={!method || !estOk} onClick={() => setModal("accept")}>รับงานซ่อม</Button>
       </>
     );
   } else if (s === "not_approved" && (role === "admin" || role === "origin")) {
@@ -112,6 +171,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
     );
   }
 
+  if (cancelBtn) actions = <>{actions}{cancelBtn}</>;
   const tabs = [...(cur || garage ? [{ id: "process", label: "กระบวนการซ่อม" }] : []), { id: "info", label: "ข้อมูลการซ่อม" }, { id: "repairs", label: "ประวัติการซ่อม" }, { id: "log", label: "ประวัติการดำเนินการ" }];
 
   return (
@@ -120,6 +180,18 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
       {!mine && !statusOf(s).terminal && role !== "admin" && (
         <Alert tone="info" title="งานนี้รอผู้อื่นดำเนินการ">ต้นแบบ: เปลี่ยน role ที่แถบด้านบนเพื่อทำขั้นถัดไป</Alert>
       )}
+      {s === "returned_for_edit" && (() => {
+        const r = lastReturn(job);
+        return (
+          <Alert tone="warning" title="ใบแจ้งซ่อมถูกส่งกลับแก้ไข">
+            <div className="flex flex-col items-start gap-2">
+              <span>เหตุผล: {r?.reason ?? "-"} · โดย {personOf(r?.byId)?.name ?? "-"} {r?.at}</span>
+              <span className="flex flex-wrap items-center gap-2"><AddedTag />{mine && onEdit && <Button variant="secondary" size="sm" iconLeft="edit" onClick={() => onEdit(job.id)}>แก้ไขใบแจ้งซ่อม</Button>}</span>
+            </div>
+          </Alert>
+        );
+      })()}
+      {s === "waiting_med_head_approval" && <ApprovalWaiting job={job} role={role} act={act} />}
       {s !== "not_approved" && !(isApproval && mine && method) && <CostAlert plate={job.plate} {...jobCost(job)} />}
       <Tabs items={tabs} value={tab} onChange={(t) => setTab(t as Tab)} />
 
@@ -127,7 +199,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
       {tab === "process" && cur && (
         <div className="flex flex-col gap-6">
           <ProgressSteps steps={PROCESS_STEPS} current={cur} viewing={viewing} plainNumbers size="sm" onSelect={(n) => setView(n)} label="ขั้นตอนการทำงาน" />
-          <ProcessBody key={`${job.status}-${viewing}`} step={viewing} job={job} role={role} edit={mine && viewing === cur} act={(p, o) => { setView(null); act(p, o); }} />
+          <ProcessBody key={`${job.status}-${viewing}-${job.intake?.signReject?.at ?? ""}${job.post?.signReject?.at ?? ""}`} step={viewing} job={job} role={role} edit={mine && viewing === cur} act={(p, o) => { setView(null); act(p, o); }} />
         </div>
       )}
 
@@ -168,11 +240,24 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
       )}
 
       {tab === "repairs" && <RepairHistory job={job} jobs={jobs} onOpen={onOpen} />}
-      {tab === "log" && <ActionLog job={job} />}
+      {tab === "log" && <ActionLog job={job} onResend={onResend} />}
 
-      {/* รับงานซ่อม → ส่งอนุมัติเพื่อเปิดงานซ่อม (UAT) */}
-      <Modal open={modal === "accept"} onClose={() => setModal(null)} title="ส่งอนุมัติเพื่อเปิดงานซ่อม" cancelLabel="ปิด" confirmLabel="ส่งอนุมัติ" confirmDisabled={!approver} onConfirm={() => { setModal(null); act({ method, approverId: approver, estimateDetail }, { status: "waiting_med_head_approval", log: `กบค รับงานซ่อม · ${method ? METHOD_LABEL[method] : ""} · ส่งอนุมัติ`, toast: "ส่งอนุมัติสำเร็จ", notify: [{ to: "medHead", text: `ใบแจ้งซ่อม ${job.no} รอหัวหน้า กบค. อนุมัติ`, tone: "warning" }] }); }}>
-        <PersonPicker label="ผู้อนุมัติ" value={approver} onChange={setApprover} ids={["p7", "p3"]} />
+      {/* รับงานซ่อม → ส่งอนุมัติเพื่อเปิดงานซ่อม (UAT) · RS-01: ผู้ส่งเลือกผู้อนุมัติ 1 คนจาก HR (5 ผล) — คนที่ไม่ถูกเลือกไม่เห็นงานใน inbox */}
+      {modal === "accept" && (
+        <ApprovalModal
+          title="ส่งอนุมัติเพื่อเปิดงานซ่อม" senderId={ROLE_PERSON[role]}
+          onClose={() => setModal(null)}
+          onConfirm={(pick, person) => {
+            setModal(null);
+            const sent = approvalSend(job, "accept", pick, role, `ใบแจ้งซ่อม ${job.no} รอหัวหน้า กบค. อนุมัติ`);
+            act({ method, estimateDetail, ...sent.patch }, { status: "waiting_med_head_approval", log: `กบค รับงานซ่อม · ${method ? METHOD_LABEL[method] : ""} · ส่งอนุมัติ → ${person.name}`, toast: "ส่งอนุมัติสำเร็จ", notify: sent.notify });
+          }}
+        />
+      )}
+
+      {/* RS-03: ส่งกลับแก้ไข (ผู้แจ้งแก้ใบเดิมแล้วส่งใหม่กลับขั้นนี้) */}
+      <Modal open={modal === "returnEdit"} onClose={() => setModal(null)} title="ส่งกลับแก้ไข" description="ผู้แจ้งซ่อมจะแก้ใบเดิมแล้วส่งใหม่" confirmLabel="ส่งกลับแก้ไข" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); sendBackForEdit(); }}>
+        <TextArea label="เหตุผล" rows={4} placeholder="ระบุสิ่งที่ต้องแก้ไข" value={reason} error={touched && !reason.trim() ? "กรุณาระบุเหตุผลที่ส่งกลับแก้ไข" : undefined} onBlur={() => setTouched(true)} onChange={(e) => setReason(e.target.value)} />
       </Modal>
 
       {/* ส่งคืนงานซ่อม (UAT: เหตุผล · ปิด/ยืนยัน) + ต้นแบบเติมตัวเลือกผลการส่งคืน */}
@@ -180,8 +265,20 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen }: { job: Re
         <TextArea label="เหตุผลที่ไม่อนุมัติ" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
       </Modal>
 
-      <Modal open={modal === "cancel"} onClose={() => setModal(null)} title="ยกเลิกใบแจ้งซ่อม" cancelLabel="ปิด" description={`ยกเลิก ${job.no} แล้วแก้ไขต่อไม่ได้ หากยังต้องซ่อมให้สร้างใบแจ้งซ่อมใหม่`} confirmLabel="ยกเลิกใบแจ้งซ่อม" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); act({ closedEarly: reason.trim() }, { status: "cancelled", log: "ยกเลิกใบแจ้งซ่อม", note: reason.trim(), toast: "ยกเลิกใบแจ้งซ่อมสำเร็จ" }); }}>
-        <TextArea label="เหตุผลการยกเลิก" rows={4} placeholder="ระบุเหตุผลการยกเลิก" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Modal
+        open={modal === "cancel"} onClose={cancelState === "busy" ? () => {} : () => setModal(null)} hideCancel={cancelState === "busy"} cancelLabel="กลับ"
+        title="ยกเลิกใบแจ้งซ่อม" description={`${job.no} · ยกเลิกแล้วย้อนกลับไม่ได้`}
+        confirmLabel={cancelState === "busy" ? "กำลังยกเลิก…" : "ยกเลิกใบแจ้งซ่อม"} confirmVariant="danger" confirmLoading={cancelState === "busy"} confirmDisabled={!reason.trim() || cancelState === "busy"}
+        onConfirm={doCancel}
+      >
+        <div className="flex flex-col gap-4">
+          {impact.spareCount > 0 && <Alert tone="warning" title={`มีอะไหล่ที่เบิกแล้ว ${impact.spareCount} รายการ จะคืนเข้าคลังสำรอง`} />}
+          {impact.siDocs.length > 0 && <Alert tone="warning" title={`มีใบเบิก Smart Inventory ${impact.siDocs.length} ใบ ระบบจะส่งยกเลิกใบเบิกก่อน`} />}
+          <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผลการยกเลิก" value={reason} onChange={(e) => setReason(e.target.value)} />
+          {cancelState === "busy" && <p role="status" className="text-sm text-gray-600">กำลังยกเลิกใบเบิก Smart Inventory · ปิดกล่องนี้ไม่ได้จนกว่าจะเสร็จ (ต้นแบบ: เปลี่ยนโหมดที่ปุ่ม Mock · Prototype แล้วกดยืนยันใหม่หลังปิดโหมดช้า)</p>}
+          {cancelState === "unknown" && <span><Pill tone="gray">{SI_BADGE.UNKNOWN.label}</Pill></span>}
+          {cancelNote && <Alert tone={cancelNote.tone} title={cancelNote.title}>{cancelNote.text}</Alert>}
+        </div>
       </Modal>
 
       <Modal open={modal === "closeNow"} onClose={() => setModal(null)} title="ปิดงานทันที" description="งานจะสิ้นสุดที่ขั้นปัจจุบัน และแก้ไขต่อไม่ได้" confirmLabel="ปิดงาน" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); act({ closedEarly: reason.trim() }, { status: "job_closed", log: "ปิดงานทันที", note: reason.trim(), toast: "ปิดงานสำเร็จ" }); }}>
@@ -213,7 +310,12 @@ function body(step: number, p: { job: RepairJob; edit: boolean; act: Act; role: 
 function PreProcess({ job, mine, act }: { job: RepairJob; mine: boolean; act: Act }) {
   const s: StatusCode = job.status;
   if (s === "not_approved") return <Alert tone="error" title="ไม่อนุมัติ">{job.returnReason ?? "-"} · กดยกเลิกใบแจ้งซ่อม แล้วสร้างใบแจ้งซ่อมใหม่หากยังต้องซ่อม</Alert>;
-  if (s === "cancelled") return <Alert tone="info" title="ยกเลิกใบแจ้งซ่อมแล้ว">{job.returnReason ? `ไม่อนุมัติ: ${job.returnReason} · ` : ""}เหตุผลการยกเลิก: {job.closedEarly ?? "-"}</Alert>;
+  if (s === "cancelled") return (
+    <Alert tone="info" title="ยกเลิกแล้ว">
+      {job.returnReason ? `ไม่อนุมัติ: ${job.returnReason} · ` : ""}เหตุผล: {job.cancel?.reason ?? job.closedEarly ?? "-"}
+      {job.cancel ? ` · โดย ${personOf(job.cancel.byId)?.name ?? "-"} ${job.cancel.at}` : ""}
+    </Alert>
+  );
   if (s === "waiting_origin_pickup" || s === "waiting_reporter_confirm_return_date")
     return <AddedNote>สถานะ &quot;{statusOf(s).name}&quot; มีใน API แต่ยังไม่พบว่าเกิดตอนไหนใน UAT — ต้นแบบยังไม่ทำ flow (รอถาม กฟภ.)</AddedNote>;
   return null;
@@ -265,7 +367,7 @@ function RepairHistory({ job, jobs, onOpen }: { job: RepairJob; jobs: RepairJob[
 }
 
 /** แท็บ ประวัติการดำเนินการ (UAT: วันที่ / เวลา · ผู้ดำเนินการ · ตำแหน่ง / สังกัด · รายละเอียด · หมายเหตุ) */
-function ActionLog({ job }: { job: RepairJob }) {
+function ActionLog({ job, onResend }: { job: RepairJob; onResend?: (noticeId: string) => void }) {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const rows = [...job.history].reverse();
@@ -291,7 +393,31 @@ function ActionLog({ job }: { job: RepairJob }) {
         </tbody>
       </DataTable>
       <Pagination page={page} pageSize={size} total={rows.length} onPageChange={setPage} onPageSizeChange={(n) => { setSize(n); setPage(1); }} />
+      <NoticeHistory notices={job.notices ?? []} onResend={onResend} />
     </div>
+  );
+}
+
+/** RS-15 · EC-R32: ประวัติการแจ้งเตือน VMS ต่อใบ — ส่งไม่สำเร็จ/ไม่ทราบผลส่งซ้ำได้ (id เดิม ไม่ซ้ำ) · 4xx ไม่มีปุ่มส่งซ้ำ */
+function NoticeHistory({ notices, onResend }: { notices: NonNullable<RepairJob["notices"]>; onResend?: (noticeId: string) => void }) {
+  const rows = notices.filter((n) => n.delivery);
+  if (!rows.length) return null;
+  return (
+    <section className="flex flex-col gap-3" aria-label="ประวัติการแจ้งเตือน">
+      <h3 className="flex items-center gap-2 text-md font-semibold text-black">ประวัติการแจ้งเตือน <AddedTag /></h3>
+      <ul className="flex flex-col gap-2">
+        {rows.map((n) => {
+          const to = ROLES.find((r) => r.value === n.to)?.label ?? n.to;
+          const bad = n.delivery === "failed" || n.delivery === "unknown";
+          return (
+            <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3 text-sm">
+              <span className="flex min-w-0 flex-col"><span className="text-gray-900">{n.text}</span><span className={bad ? "text-error-700" : "text-gray-600"}>{n.at} · {deliveryText(to, n.delivery!, n.error)}</span></span>
+              {canResendNotice(n.delivery, n.error) && onResend && <Button variant="secondary" size="sm" iconLeft="refresh" onClick={() => onResend(n.id)}>ส่งแจ้งเตือนอีกครั้ง</Button>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

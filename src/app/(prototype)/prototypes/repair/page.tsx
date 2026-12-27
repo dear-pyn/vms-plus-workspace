@@ -2,6 +2,7 @@
 /** ต้นแบบงานซ่อม (แจ้งซ่อม) — ยึดระบบ UAT vms-plus-uat.odds.team/maintain-d/repair-utility-vehicle (ดู 20 พ.ย. 2569) + flow ที่ UAT ยังขาด (ป้าย "เพิ่มใหม่ · รอยืนยัน")
  *  เส้นทาง (hash): #/ รายการ · #/empty รายการว่าง · #/new แจ้งซ่อม · #/job/<id> รายละเอียด
  *    เพิ่มใหม่: #/reply ตอบรับนัดหมายงานซ่อม (หน่วยงานต้นทาง) · #/reply/<id>/<kind> · #/approvals อนุมัติงานซ่อม · กระดิ่งแจ้งเตือนตาม role
+ *    #/edit/<id> แก้ไขใบแจ้งซ่อมที่ถูกส่งกลับแก้ไข (ใบเดิม เลขเดิม · RS-03) · ปุ่มลอย Mock · Prototype จำลองผล HR (RS-02)
  *  แถบต้นแบบบน header: เลือก role (admin-super = เหมือน UAT เห็นทุกปุ่ม) · ล้างข้อมูลจำลอง
  *  ข้อมูลจำลองเก็บใน localStorage ของเบราว์เซอร์ (เฉพาะต้นแบบ) — ดูสรุปเทียบ UAT: public/content/repair-uat-baseline/review.md */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,14 +10,20 @@ import { AppShell } from "@ui/AppShell";
 import { Button } from "@ui/Button";
 import { ConfirmDialog } from "@ui/Modal";
 import { SelectField } from "@ui/SelectField";
-import { Toast } from "@ui/Toast";
+import { Toast, type ToastTone } from "@ui/Toast";
 import { mainNav } from "@/lib/nav";
 import { seedJobs } from "@repair/mock/jobs";
 import { REPAIR_KEY, mergedHref } from "@repair/mock/store";
-import { COST_LIMIT_PCT, ROLES, costRatio, nowBE, todayBE, type RepairJob, type Role } from "@repair/features/model";
+import { COST_LIMIT_PCT, ROLES, ROLE_PERSON, RETURN_TARGET_ROLE, costRatio, nowBE, resubmitStatus, todayBE, jobVersion, isStale, type Notice, type RepairJob, type Role } from "@repair/features/model";
 import { jobCost } from "@repair/features/parts";
 import { warrantyEnd, warrantyLeft } from "@overhaul/features/job/close";
-import { vehicleOf } from "@repair/mock/data";
+import { statusOf, vehicleOf } from "@repair/mock/data";
+import { ExtContext, applyDelivery } from "@repair/features/ext";
+import { repairExt } from "@repair/prototype/extCalls";
+import { RepairMockTools } from "@repair/prototype/RepairMockTools";
+import { consumeConflict } from "@repair/prototype/extMode";
+import { RepairDashboard } from "@repair/features/RepairDashboard";
+import { Modal } from "@ui/Modal";
 import type { Act } from "@repair/features/ProcessSteps";
 import { RepairDetail } from "@repair/features/RepairDetail";
 import { RepairList } from "@repair/features/RepairList";
@@ -25,16 +32,18 @@ import { RepairOverview } from "@repair/prototype/RepairOverview";
 import { ReplyPage, replyItems, type ReplyKind } from "@repair/features/RepairInbox";
 import { NotificationBell } from "@ui/NotificationPanel";
 
-type Route = { view: "list"; empty?: boolean } | { view: "new" } | { view: "job"; id: string } | { view: "reply" } | { view: "replyJob"; id: string; kind: ReplyKind } | { view: "approvals" } | { view: "overview" };
+type Route = { view: "list"; empty?: boolean } | { view: "new" } | { view: "edit"; id: string } | { view: "job"; id: string } | { view: "reply" } | { view: "replyJob"; id: string; kind: ReplyKind } | { view: "approvals" } | { view: "overview" } | { view: "dashboard" };
 const KEY = REPAIR_KEY;
-const ROLE_PERSON: Record<Role, string> = { admin: "p1", origin: "p6", unitHead: "p3", ecd: "p8", med: "p4", medHead: "p7" };
 
 function parse(h: string): Route {
   const x = h.replace(/^#/, "");
   if (x === "/new") return { view: "new" };
+  const ed = x.match(/^\/edit\/([^/]+)$/);
+  if (ed) return { view: "edit", id: decodeURIComponent(ed[1]) };
   if (x === "/empty") return { view: "list", empty: true };
   if (x === "/reply") return { view: "reply" };
   if (x === "/approvals") return { view: "approvals" };
+  if (x === "/dashboard") return { view: "dashboard" };
   const rj = x.match(/^\/reply\/([^/]+)\/(appt|return|signIntake|signPost|self)$/);
   if (rj) return { view: "replyJob", id: decodeURIComponent(rj[1]), kind: rj[2] as ReplyKind };
   if (x === "/overview" || x === "/cases") return { view: "overview" };
@@ -44,11 +53,13 @@ function parse(h: string): Route {
 const hrefOf = (r: Route) => {
   switch (r.view) {
     case "new": return "#/new";
+    case "edit": return `#/edit/${r.id}`;
     case "job": return `#/job/${r.id}`;
     case "reply": return "#/reply";
     case "replyJob": return `#/reply/${r.id}/${r.kind}`;
     case "approvals": return "#/approvals";
     case "overview": return "#/overview";
+    case "dashboard": return "#/dashboard";
     default: return r.empty ? "#/empty" : "#/";
   }
 };
@@ -60,7 +71,13 @@ export default function RepairPrototype() {
   const [role, setRole] = useState<Role>("admin");
   const [draft, setDraft] = useState<Draft>(newDraft);
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toastTone, setToastTone] = useState<ToastTone>("success");
+  const [toastDesc, setToastDesc] = useState<string | undefined>();
+  const setToast = (m: string | null, tone: ToastTone = "success", desc?: string) => { setToastTone(tone); setToastDesc(desc); setToastMsg(m); };
+  const toast = toastMsg;
+  /* RS-03: ร่างของใบที่กำลังแก้ไข (แยกจากร่างแจ้งซ่อมใหม่) */
+  const [editDraft, setEditDraft] = useState<{ id: string; draft: Draft } | null>(null);
   const [askReset, setAskReset] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [clearedIds, setClearedIds] = useState<string[]>([]);
@@ -111,18 +128,50 @@ export default function RepairPrototype() {
   }, [jobs, loaded]);
 
   const go = (r: Route) => { location.hash = hrefOf(r); };
-  const closeToast = useCallback(() => setToast(null), []);
+  const closeToast = useCallback(() => setToastMsg(null), []);
+  useEffect(() => {
+    if (!loaded || route.view !== "edit") return;
+    const j = jobs.find((x) => x.id === route.id);
+    if (j && editDraft?.id !== j.id) setEditDraft({ id: j.id, draft: draftFromJob(j) });
+  }, [loaded, route, jobs, editDraft]);
 
+  /* RS-15: ส่งแจ้งเตือน VMS ต่อใบ — ผลส่งเก็บที่ Notice.delivery · ล้มเหลว = บันทึกสำเร็จแต่เตือนว่าส่งไม่ถึง (ไม่ย้อนการบันทึก) */
+  const deliver = (jobId: string, noticeIds: string[], quiet = false) => {
+    for (const noticeId of noticeIds) {
+      setJobs((js) => js.map((j) => (j.id === jobId ? { ...j, notices: applyDelivery(j.notices ?? [], noticeId, { delivery: "sending" }) } : j)));
+      repairExt.notify({ noticeId }).then((r) => {
+        setJobs((js) => js.map((j) => (j.id === jobId ? { ...j, notices: applyDelivery(j.notices ?? [], noticeId, r) } : j)));
+        if (r.delivery === "failed") setToast("บันทึกสำเร็จ แต่ส่งแจ้งเตือนไม่สำเร็จ", "warning", r.error?.retryable ? "ส่งซ้ำได้จากแท็บประวัติการดำเนินการ" : r.error?.text);
+        else if (r.delivery === "unknown" && !quiet) setToast("บันทึกสำเร็จ แต่ยังไม่ทราบว่าแจ้งเตือนถึงผู้รับหรือไม่", "warning", "ตรวจสอบหรือส่งซ้ำได้จากแท็บประวัติการดำเนินการ");
+      });
+    }
+  };
+  /* RS-18: สองคนกดขั้นเดียวกัน — เวอร์ชันของใบ = จำนวนแถวประวัติ · เปิดสวิตช์ "จำลองมีคนแก้ก่อน" แล้วการบันทึกครั้งถัดไปจะชน */
+  const [conflict, setConflict] = useState<{ id: string } | null>(null);
+  const [reloadN, setReloadN] = useState(0);
   const act = (id: string): Act => (patch, o) => {
+    const cur = jobs.find((j) => j.id === id);
+    if (cur && consumeConflict()) {
+      const expected = jobVersion(cur);
+      const other = { at: nowBE(), byId: ROLE_PERSON.ecd, detail: "ผู้ใช้อื่นบันทึกขั้นตอนนี้ก่อน (จำลอง)" };
+      const after = jobVersion({ history: [...cur.history, other] });
+      if (isStale(expected, after)) {
+        setJobs((js) => js.map((j) => (j.id === id ? { ...j, history: [...j.history, other] } : j)));
+        setConflict({ id });
+        return;
+      }
+    }
+    const noticeIds = (o?.notify ?? []).map((n, k) => n.id ?? `${id}-${Date.now()}-${k}`);
     setJobs((js) => js.map((j) => {
       if (j.id !== id) return j;
       const next: RepairJob = { ...j, ...patch, updatedAt: todayBE() };
       if (o?.status) next.status = o.status;
       if (o?.log) next.history = [...j.history, { at: nowBE(), byId: ROLE_PERSON[role], detail: o.log, note: o.note }];
-      if (o?.notify?.length) next.notices = [...(j.notices ?? []), ...o.notify.map((n, k) => ({ id: `${j.id}-${Date.now()}-${k}`, at: nowBE(), to: n.to, text: n.text, tone: n.tone ?? "info" }))];
+      if (o?.notify?.length) next.notices = [...(next.notices ?? []), ...o.notify.map((n, k) => ({ id: noticeIds[k], at: nowBE(), to: n.to, toPersonId: n.toPersonId, text: n.text, tone: n.tone ?? "info" }))];
       return next;
     }));
-    if (o?.toast) setToast(o.toast);
+    if (o?.toast) setToast(o.toast, o.toastTone, o.toastDesc);
+    if (noticeIds.length) deliver(id, noticeIds);
   };
 
   const submit = (j: RepairJob) => {
@@ -131,17 +180,48 @@ export default function RepairPrototype() {
     const id = `job-new-${n}`;
     const c = jobCost(j);
     const over = costRatio(c.cost, vehicleOf(j.plate).assetValue).over;
-    setJobs((js) => [{ ...j, id, no, notices: [{ id: `${id}-n0`, at: nowBE(), to: "unitHead", text: `ใบแจ้งซ่อม ${no} รอหัวหน้าหน่วยงานอนุมัติ${over ? ` · ค่าซ่อมเกิน ${COST_LIMIT_PCT}% ของราคาที่ได้มา ควรพิจารณาจำหน่าย` : ""}`, tone: "warning" }] }, ...js]);
+    setJobs((js) => [{ ...j, id, no, approvals: j.approvals?.map((a) => ({ ...a, noticeId: `${id}-n0` })), notices: [{ id: `${id}-n0`, at: nowBE(), to: "unitHead", text: `ใบแจ้งซ่อม ${no} รอหัวหน้าหน่วยงานอนุมัติ${over ? ` · ค่าซ่อมเกิน ${COST_LIMIT_PCT}% ของราคาที่ได้มา ควรพิจารณาจำหน่าย` : ""}`, tone: "warning" }] }, ...js]);
     setDraft(newDraft());
     setToast(`แจ้งซ่อมสำเร็จ`);
     return no;
   };
 
+  /* RS-03: ผู้แจ้งแก้ใบเดิม (เลขเดิม) แล้วส่งใหม่กลับขั้นที่ส่งกลับ (EC-R25) · ประวัติส่งกลับเก็บทุกรอบ */
+  const resubmit = (id: string, j: RepairJob): string => {
+    const old = jobs.find((x) => x.id === id);
+    if (!old) return "-";
+    const to = resubmitStatus(old);
+    const at = nowBE();
+    const noticeId = `${id}-re-${Date.now()}`;
+    setJobs((js) => js.map((x) => x.id !== id ? x : {
+      ...x, plate: j.plate, carUsable: j.carUsable, requestMode: j.requestMode, repairParts: j.repairParts, attachments: j.attachments, budget: j.budget, reporterId: j.reporterId, receiverId: j.receiverId,
+      symptoms: j.symptoms, otherSymptom: j.otherSymptom, mileage: j.mileage, hours: j.hours, photos: j.photos, note: j.note, requestedParts: j.requestedParts, estimate: j.estimate, requestGarageId: j.requestGarageId, caretaker: j.caretaker, location: j.location, vehicleKind: j.vehicleKind,
+      status: to, updatedAt: todayBE(),
+      approvals: [...(x.approvals ?? []).map((a) => (a.kind === "request" && !a.cancelledAt ? { ...a, cancelledAt: at } : a)), ...(j.approvals ?? []).map((a) => ({ ...a, noticeId }))],
+      history: [...x.history, { at, byId: ROLE_PERSON[role], detail: `แก้ไขใบแจ้งซ่อม · ส่งใหม่กลับขั้น "${statusOf(to).name}"` }],
+      notices: [...(x.notices ?? []), { id: noticeId, at, to: RETURN_TARGET_ROLE[to] ?? "unitHead", text: `ใบแจ้งซ่อม ${x.no} แก้ไขแล้ว รอดำเนินการต่อ`, tone: "warning" as const }],
+    }));
+    setEditDraft(null);
+    setToast("ส่งใบแจ้งซ่อมสำเร็จ");
+    return old.no;
+  };
+
   const job = route.view === "job" ? jobs.find((j) => j.id === route.id) : undefined;
   let body = null;
   if (!loaded) body = <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>;
-  else if (route.view === "new") body = <RepairNew draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
-  else if (route.view === "overview") {
+  else if (route.view === "new") body = <RepairNew jobs={jobs} draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
+  else if (route.view === "edit") {
+    const ej = jobs.find((x) => x.id === route.id);
+    body = !ej || ej.status !== "returned_for_edit" ? (
+      <div className="flex flex-col items-center gap-4 py-20 text-sm text-gray-600">ใบแจ้งซ่อมนี้ไม่ได้อยู่ในสถานะส่งกลับแก้ไข<Button onClick={() => go({ view: "list" })}>กลับไปรายการ</Button></div>
+    ) : editDraft?.id !== ej.id ? (
+      <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>
+    ) : (
+      <RepairNew jobs={jobs} key={ej.id} editNo={ej.no} draft={editDraft.draft} setDraft={(d) => setEditDraft({ id: ej.id, draft: d })} onSubmit={(j) => resubmit(ej.id, j)} onList={() => go({ view: "job", id: ej.id })} onBack={() => go({ view: "job", id: ej.id })} />
+    );
+  } else if (route.view === "dashboard") {
+    body = <RepairDashboard jobs={jobs} onList={() => go({ view: "list" })} onOpen={(id) => go({ view: "job", id })} onToast={(m, d) => setToast(m, "success", d)} />;
+  } else if (route.view === "overview") {
     body = (
       <RepairOverview
         jobs={jobs}
@@ -151,7 +231,7 @@ export default function RepairPrototype() {
     );
   } else if (route.view === "job")
     body = job ? (
-      <RepairDetail key={`${job.id}-${job.status}-${role}`} job={job} jobs={jobs} role={role} act={act(job.id)} onList={() => go({ view: "list" })} onOpen={(id) => go({ view: "job", id })} />
+      <RepairDetail key={`${job.id}-${job.status}-${role}-${reloadN}`} onResend={(noticeId) => deliver(job.id, [noticeId])} job={job} jobs={jobs} role={role} act={act(job.id)} onList={() => go({ view: "list" })} onOpen={(id) => go({ view: "job", id })} onEdit={(id) => go({ view: "edit", id })} />
     ) : (
       <div className="flex flex-col items-center gap-4 py-20 text-sm text-gray-600">ไม่พบงานซ่อม<Button onClick={() => go({ view: "list" })}>กลับไปรายการ</Button></div>
     );
@@ -165,16 +245,16 @@ export default function RepairPrototype() {
       <div className="flex flex-col items-center gap-4 py-20 text-sm text-gray-600">ตอบรับรายการนี้แล้ว หรือรายการไม่อยู่ในสถานะที่รอตอบรับ<Button onClick={() => { location.href = mergedHref("agency", "repair"); }}>กลับไปรายการ</Button></div>
     );
   }
-  else body = <RepairList jobs={route.empty ? [] : jobs} onOpen={(id) => go({ view: "job", id })} onNew={() => go({ view: "new" })} onPropose={(id, kind, note) => act(id)({ proposal: { kind, at: nowBE(), byId: ROLE_PERSON[role], note } }, { log: kind === "overhaul" ? "เสนอเข้าแผน Overhaul (ค่าซ่อมเกิน 30%)" : "เสนอจำหน่าย (ค่าซ่อมเกิน 30%)", note, toast: kind === "overhaul" ? "เสนอเข้าแผน Overhaul สำเร็จ" : "เสนอจำหน่ายสำเร็จ" })} />;
+  else body = <RepairList onDashboard={() => go({ view: "dashboard" })} jobs={route.empty ? [] : jobs} onOpen={(id) => go({ view: "job", id })} onNew={() => go({ view: "new" })} onPropose={(id, kind, note) => act(id)({ proposal: { kind, at: nowBE(), byId: ROLE_PERSON[role], note } }, { log: kind === "overhaul" ? "เสนอเข้าแผน Overhaul (ค่าซ่อมเกิน 30%)" : "เสนอจำหน่าย (ค่าซ่อมเกิน 30%)", note, toast: kind === "overhaul" ? "เสนอเข้าแผน Overhaul สำเร็จ" : "เสนอจำหน่ายสำเร็จ" })} />;
 
   return (
     <AppShell
       nav={mainNav(process.env.NEXT_PUBLIC_BASE_PATH || "")}
-      activeId={route.view === "new" ? "repair-new" : route.view === "reply" || route.view === "replyJob" ? "overhaul-reply" : route.view === "approvals" ? "overhaul-approval" : "repair-list"}
+      activeId={route.view === "new" || route.view === "edit" ? "repair-new" : route.view === "reply" || route.view === "replyJob" ? "overhaul-reply" : route.view === "approvals" ? "overhaul-approval" : "repair-list"}
       notifications={(() => {
         /* แจ้งเตือนของ role ที่ login (admin-super เห็นทั้งหมด) · กดแล้วไปหน้าที่ต้องทำต่อ */
         /* แจ้งเตือนประกันใกล้หมด 30 / 15 วัน → เจ้าของยานพาหนะ และ กบค. (แบบ Overhaul) */
-        const warrantyNotices = jobs.flatMap((j) => {
+        const warrantyNotices: Notice[] = jobs.flatMap((j) => {
           const w = j.status === "job_closed" ? j.post?.warranty ?? j.external?.warranty : undefined;
           const left = w?.on ? warrantyLeft(w.start, w.days) : null;
           if (!w || left === null || left < 0 || left > 30) return [];
@@ -183,7 +263,7 @@ export default function RepairPrototype() {
           const tone = left <= 15 ? ("error" as const) : ("warning" as const);
           return (["med", "origin"] as const).map((to) => ({ id: `${j.id}-w${left <= 15 ? 15 : 30}-${to}`, at: `${todayBE()} 09:00`, to, text, tone }));
         });
-        const all = jobs.flatMap((j) => [...(j.notices ?? []), ...warrantyNotices.filter((n) => n.id.startsWith(`${j.id}-w`))].filter((n) => role === "admin" || n.to === role).map((n) => ({ n, j })));
+        const all = jobs.flatMap((j) => [...(j.notices ?? []), ...warrantyNotices.filter((n) => n.id.startsWith(`${j.id}-w`))].filter((n) => role === "admin" || (n.toPersonId ? n.toPersonId === ROLE_PERSON[role] : n.to === role)).map((n) => ({ n, j })));
         all.sort((a, b) => b.n.at.split(" ")[0].split("/").reverse().join("").localeCompare(a.n.at.split(" ")[0].split("/").reverse().join("")) || b.n.at.localeCompare(a.n.at));
         const items = all.filter(({ n }) => !clearedIds.includes(n.id)).map(({ n }) => ({ id: n.id, text: n.text, time: `${n.at} · ถึง ${ROLES.find((r) => r.value === n.to)?.label ?? n.to}`, status: n.tone, unread: !readIds.includes(n.id) }));
         return (
@@ -210,7 +290,20 @@ export default function RepairPrototype() {
         </div>
       }
     >
-      {body}
+      <ExtContext.Provider value={repairExt}>{body}</ExtContext.Provider>
+      <RepairMockTools onOverview={() => go({ view: "overview" })} onReset={() => setAskReset(true)} />
+      <Modal
+        open={!!conflict}
+        variant="centered"
+        icon="sync_problem"
+        title="ข้อมูลถูกแก้ไขแล้ว"
+        description="มีผู้ดำเนินการกับใบแจ้งซ่อมนี้ก่อนคุณ ข้อมูลที่คุณกรอกยังไม่ถูกบันทึก โหลดข้อมูลล่าสุดแล้วทำรายการอีกครั้ง"
+        confirmLabel="โหลดข้อมูลใหม่"
+        cancelLabel="ปิด"
+        footerAlign="fill"
+        onClose={() => setConflict(null)}
+        onConfirm={() => { setConflict(null); setReloadN((n) => n + 1); }}
+      />
       <ConfirmDialog
         open={!!leaveTo}
         title="คุณต้องการออกจากหน้านี้หรือไม่ ?"
@@ -228,7 +321,7 @@ export default function RepairPrototype() {
         onClose={() => setAskReset(false)}
         onConfirm={() => { setJobs(seedJobs()); setAskReset(false); setToast("ล้างข้อมูลจำลองสำเร็จ"); go({ view: "list" }); }}
       />
-      <Toast message={toast} description={toast === "แจ้งซ่อมสำเร็จ" ? "สร้างหมายเลขเหตุการณ์เรียบร้อยแล้ว" : undefined} onClose={closeToast} />
+      <Toast message={toast} tone={toastTone} description={toastDesc ?? (toast === "แจ้งซ่อมสำเร็จ" ? "สร้างหมายเลขเหตุการณ์เรียบร้อยแล้ว" : undefined)} onClose={closeToast} />
     </AppShell>
   );
 }

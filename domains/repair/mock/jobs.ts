@@ -71,6 +71,8 @@ export function seedJobs(): RepairJob[] {
   add("returned_for_self_repair", (j) => ({ ...j, returnReason: "อาการเสียเล็กน้อย หน่วยงานซ่อมเองได้" }));
   add("self_repair_in_progress", (j) => ({ ...j, method: "garage", requestGarageId: "G03", external: { garageId: "G03", garage: "อู่ตัวอย่าง นครปฐม", doneDate: "", cost: "", mileage: "", files: 0, stage: 2, inDate: j.createdAt, inMileage: String(j.mileage ?? 0), inPhotos: 2, quoteFiles: 1, quote: "6,500.00" }, progress: [{ at: `${j.createdAt} 14:00`, detail: "อู่ถอดตรวจระบบเบรก รออะไหล่", pct: 30 }] }));
   add("not_approved", (j) => ({ ...j, returnReason: "ยานพาหนะอยู่ระหว่างรอจำหน่าย" }));
+  /* เพิ่มใหม่ (RS-03 · รอยืนยัน): ถูกส่งกลับแก้ไขที่ขั้นหัวหน้าหน่วยงาน → ผู้แจ้งแก้ใบเดิมแล้วส่งใหม่ */
+  add("returned_for_edit", (j) => ({ ...j, returns: [{ reason: "กรุณาระบุอาการเสียให้ชัดเจนขึ้น", byId: "p3", at: `${j.createdAt} 10:20`, fromStatus: "waiting_unit_head_approval" }], history: [...j.history, { at: `${j.createdAt} 10:20`, byId: "p3", detail: "ส่งกลับแก้ไข", note: "กรุณาระบุอาการเสียให้ชัดเจนขึ้น" }] }));
   /* กระบวนการซ่อม */
   add("preparing_spare_parts", (j) => ({ ...j, method: "med", approverId: "p7" }));
   add("preparing_spare_parts", (j) => ({ ...upTo(j, 1), parts: { lines: [{ partId: "a1", qty: 1 }, { partId: "a3", qty: 1 }], locked: true } }));
@@ -100,16 +102,22 @@ export function seedJobs(): RepairJob[] {
   /* แจ้งเตือนตั้งต้นของงานที่รอคนอื่นทำต่อ */
   const NOTE: Partial<Record<StatusCode, [import("../features/model").Role, string, "warning"]>> = {
     waiting_unit_head_approval: ["unitHead", "ใบแจ้งซ่อม {no} รอหัวหน้าหน่วยงานอนุมัติ", "warning"],
+    returned_for_edit: ["origin", "ใบแจ้งซ่อม {no} ถูกส่งกลับแก้ไข เหตุผล: กรุณาระบุอาการเสียให้ชัดเจนขึ้น", "warning"],
     waiting_med_head_approval: ["medHead", "ใบแจ้งซ่อม {no} รอหัวหน้า กบค. อนุมัติ", "warning"],
     waiting_origin_confirm_appointment: ["origin", "นัดหมายวันซ่อม {no} รอการตอบรับ", "warning"],
     waiting_origin_confirm_pickup: ["origin", "นัดหมายวันคืนรถ {no} รอการตอบรับ", "warning"],
     found_additional_symptoms: ["medHead", "{no} พบอาการเพิ่ม รออนุมัติ", "warning"],
     waiting_closing_approval: ["medHead", "คำขอปิดงาน {no} รอการตอบรับ", "warning"],
   };
-  out.slice(0, 26).forEach((j) => {
+  out.slice(0, 27).forEach((j) => {
     const n = NOTE[j.status];
     if (n) j.notices = [{ id: `${j.id}-seed`, at: `${j.createdAt} 09:00`, to: n[0], text: n[1].replace("{no}", j.no), tone: n[2] }];
     if (j.intake?.signReq) j.notices = [{ id: `${j.id}-sign`, at: `${j.createdAt} 11:00`, to: "origin", text: `กรุณาเซ็นลงนามการรับมอบรถ ${j.no}`, tone: "warning" }];
+  });
+  /* RS-01: งานที่รอผู้อนุมัติ (รับงาน/ปิดงาน) มีประวัติการส่ง → แก้ไขผู้อนุมัติได้ */
+  out.forEach((j) => {
+    const kind = j.status === "waiting_med_head_approval" ? "accept" : j.status === "waiting_closing_approval" ? "close" : undefined;
+    if (kind) j.approvals = [{ kind, approverId: "p7", approverPhone: "081-000-0006", sentById: "p4", sentAt: `${j.createdAt} 10:00`, noticeId: `${j.id}-seed`, fromStatus: kind === "accept" ? "waiting_med_receive" : "waiting_med_closing_report" }];
   });
   if (out.length && !STATUSES.every((s) => out.some((j) => j.status === s.code))) throw new Error("seed ต้องมีครบทุกสถานะ");
   /* วันที่สร้างไล่จากใหม่ไปเก่า (งานแรกในอาร์เรย์ = ใหม่สุด) */
