@@ -382,7 +382,7 @@ export function StepWork({ job, edit, act, role }: StepProps) {
     );
   }
 
-  if (ro) return <div className="flex flex-col gap-8"><ProgressLog job={job} edit={false} act={act} role={role} /><WorkRead w={prev ?? { extraParts: [] }} /></div>;
+  if (ro) return <div className="flex flex-col gap-8">{SHOW_PROGRESS_LOG && <ProgressLog job={job} edit={false} act={act} role={role} />}<WorkRead w={prev ?? { extraParts: [] }} /></div>;
   const canDone = w.extra === false;
   const canExtra = w.extra === true && !!w.extraText?.trim() && w.withdraw !== undefined && (!w.withdraw || w.extraParts.length > 0);
   return (
@@ -392,7 +392,7 @@ export function StepWork({ job, edit, act, role }: StepProps) {
           {prev.extraText}{prev.extraReason ? ` · เหตุผล: ${prev.extraReason}` : ""}
         </Alert>
       )}
-      <ProgressLog job={job} edit act={act} role={role} />
+      {SHOW_PROGRESS_LOG && <ProgressLog job={job} edit act={act} role={role} />}
       <section className="flex flex-col gap-4">
         <SectionBar>ผลการตรวจสอบอาการเพิ่มเติม</SectionBar>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:w-[672px]">
@@ -727,6 +727,9 @@ function SpareLedgerList({ jobNo }: { jobNo: string }) {
   if (!rows.length) return null;
   return <ul aria-label="ประวัติคลังสำรอง" className="flex w-full flex-col gap-1">{rows.map((e) => <li key={e.id} className="text-xs text-gray-600">{e.note} · {partOf(e.partId).name} x {e.qty}</li>)}</ul>;
 }
+
+/** เจ้าของงาน 29 ธ.ค. 2569: "บันทึกความคืบหน้า ยังไม่ต้องมี" → ซ่อนจากหน้าจอ (โค้ด/ข้อมูลคงไว้ เปิดคืนได้) */
+const SHOW_PROGRESS_LOG = false;
 
 /** เพิ่มใหม่: บันทึกความคืบหน้าระหว่างซ่อม (ขั้น 4) — แบบ "ติดตามงานซ่อม" ของ Overhaul (ระบบใส่วันเวลาให้ · ความคืบหน้า % · หมายเหตุ)
  *  ที่มา: To-Be ข้อ 5 "อัปเดต progress ระหว่างซ่อม" (CLAUDE.md) · UAT ขั้น 4 มีแค่ผลตรวจอาการเพิ่ม */
