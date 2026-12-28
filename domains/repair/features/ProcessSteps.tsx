@@ -393,7 +393,7 @@ export function StepWork({ job, edit, act, role }: StepProps) {
       </Footer>
       {/* UAT มีกล่องนี้ซ่อนอยู่ในหน้าขั้น 4 (ผู้อนุมัติ · ปิด / ส่งอนุมัติ) */}
       <Modal open={ask} onClose={() => setAsk(false)} title="ส่งอนุมัติเพื่อเปิดงานซ่อม" cancelLabel="ปิด" confirmLabel="ส่งอนุมัติ" confirmDisabled={!approver} onConfirm={() => { setAsk(false); act({ work: { ...w, extraResult: undefined, extraReason: undefined }, approverId: approver }, { status: "found_additional_symptoms", log: "บันทึกอาการเพิ่ม · ส่งอนุมัติ", note: w.extraText, toast: "ส่งอนุมัติสำเร็จ", notify: [{ to: "medHead", text: `${job.no} พบอาการเพิ่ม รออนุมัติ`, tone: "warning" }] }); }}>
-        <PersonPicker label="ผู้อนุมัติ" value={approver} onChange={setApprover} ids={["p7", "p3"]} />
+        <div className="w-full"><PersonPicker className="w-full" label="ผู้อนุมัติ" value={approver} onChange={setApprover} ids={["p7", "p3"]} /></div>
       </Modal>
     </div>
   );
