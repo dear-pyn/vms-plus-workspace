@@ -100,9 +100,11 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onSubmitted, onBa
       { timeout: 8000 },
     );
   };
+  /* ส่งแล้ว: ร่างถูกล้างก่อนหน้านี้จะเปลี่ยนเส้นทาง — ไม่วาดฟอร์มซ้ำด้วยร่างว่าง (ไม่มียานพาหนะ) */
+  const [sent, setSent] = useState(false);
   const next = () => { setStep((s) => s + 1); window.scrollTo({ top: 0 }); };
 
-
+  if (sent) return null;
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
       <PageHeader crumbs={[{ label: "จัดการงานซ่อม", onClick: onList }, { label: editNo ? `แก้ไขใบแจ้งซ่อม ${editNo}` : "แจ้งซ่อม" }]} title={<span className="text-xl">{editNo ? `แก้ไขใบแจ้งซ่อม ${editNo}` : "แจ้งซ่อม"}</span>} />
@@ -253,7 +255,7 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onSubmitted, onBa
         cancelLabel="ไม่ใช่ตอนนี้"
         confirmLabel={editNo ? "ส่งใบแจ้งซ่อม" : "อนุมัติคำขอ"}
         footerAlign="fill"
-        onConfirm={() => { setAsk(false); onSubmit(toJob(d)); (onSubmitted ?? onList)(); }}
+        onConfirm={() => { setAsk(false); setSent(true); onSubmit(toJob(d)); (onSubmitted ?? onList)(); }}
       />
     </div>
   );
