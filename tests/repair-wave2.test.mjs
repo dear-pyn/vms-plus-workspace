@@ -123,7 +123,7 @@ test('RS-04: ต่อสาย — แผง Mock มีโหมด SI 13 ต�
   const calls = src('domains/repair/prototype/extCalls.ts');
   for (const f of ['siStock', 'siSend', 'siStatus', 'siCancel']) assert.match(calls, new RegExp(`async ${f}\\(`));
   const parts = src('domains/repair/features/SiRequisition.tsx');
-  for (const t of ['ยืนยันเบิก (', 'ดึงยอดอีกครั้ง', 'ยอดคงคลัง ณ', 'ดึงยอด Smart Inventory ไม่ได้', 'ไม่พบรหัสอะไหล่ใน Smart Inventory', 'กำลังดึงยอดคงคลัง', 'ไม่ทราบยอดคงคลังจาก Smart Inventory', 'ส่งใบเบิกไป Smart Inventory สำเร็จ', 'เลขที่เอกสาร', 'ดึงสถานะอีกครั้ง', 'กำลังส่ง…', 'AddedTag']) assert.ok(parts.includes(t), t);
+  for (const t of ['ยืนยันเบิกอะไหล่', 'ตรวจสอบรายการเบิกอะไหล่', 'ข้อมูลส่วนหัวใบเบิก', 'ผู้อนุมัติการเบิก', 'ดึงยอดอีกครั้ง', 'ยอดคงคลัง ณ', 'ดึงยอด Smart Inventory ไม่ได้', 'ไม่พบรหัสอะไหล่ใน Smart Inventory', 'กำลังดึงยอดคงคลัง', 'ไม่ทราบยอดคงคลังจาก Smart Inventory', 'ส่งใบเบิกไป Smart Inventory สำเร็จ', 'เลขที่เอกสาร', 'ดึงสถานะอีกครั้ง', 'กำลังส่ง…', 'AddedTag']) assert.ok(parts.includes(t), t);
   const steps = src('domains/repair/features/ProcessSteps.tsx');
   assert.match(steps, /SiRequisition/);
   assert.match(steps, /ยืนยันเบิกอะไหล่/, 'ทาง "ยืนยันเบิกใน VMS Plus" เดิมยังอยู่ (OQ-P1)');

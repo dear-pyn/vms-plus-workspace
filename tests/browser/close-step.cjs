@@ -1,17 +1,13 @@
 const {chromium}=require('playwright-core');const assert=require('node:assert/strict');
-/* ขั้น 6 ปิดงาน: รูปก่อน Overhaul (A11) · เทียบราคาประเมิน (A4) · ข้อความช่วยราคาซื้อเอง (D3) — feedback กฟภ. 18/12/2569 */
+/* ขั้น 6 ปิดงาน: ไม่มีส่วนรูป (เจ้าของงาน 28/12/2569 ย้ายไปขั้น 7) · เทียบราคาประเมิน (A4) · ข้อความช่วยราคาซื้อเอง (D3) — feedback กฟภ. 18/12/2569 */
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const base=(process.env.VMS_TEST_URL||'http://127.0.0.1:3021')+'/prototypes/overhaul/';
  await page.goto(base+'#/cases');await page.waitForLoadState('networkidle');await page.getByRole('heading',{name:'Overview',exact:true}).waitFor();
  const row=page.getByRole('row').filter({hasText:'รอปิดงาน (มาจากการนัดรับยานพาหนะ)'}).first();await row.getByRole('button',{name:'เปิด',exact:true}).click();
  await page.getByRole('heading',{name:'รายละเอียดงานที่ดำเนินการ',exact:true}).waitFor();
- /* A11 */
- await page.getByRole('heading',{name:'รูปสภาพยานพาหนะก่อน Overhaul',exact:true}).waitFor();
- /* A11 (22/12/2569): ต้องมีทั้งรูปก่อนและหลัง Overhaul · ก่อนอยู่เหนือหลัง */
- await page.getByRole('heading',{name:'รูปสภาพยานพาหนะหลัง Overhaul',exact:true}).waitFor();
- {const b=await page.getByRole('heading',{name:'รูปสภาพยานพาหนะก่อน Overhaul',exact:true}).boundingBox(),a=await page.getByRole('heading',{name:'รูปสภาพยานพาหนะหลัง Overhaul',exact:true}).boundingBox();assert.ok(b.y<a.y,'ก่อนอยู่เหนือหลัง');}
- assert.equal(await page.getByRole('list',{name:/รูปสภาพยานพาหนะก่อน Overhaul \d+ ไฟล์/}).count()+await page.getByText('ไม่มีรูปภาพ',{exact:true}).count()>=1,true);
+ /* เจ้าของงาน 28/12/2569: ขั้น 6 ไม่แสดงรูปก่อน/หลัง Overhaul (ไปแสดงอ่านอย่างเดียวที่ขั้น 7) */
+ for(const t of ['รูปสภาพยานพาหนะก่อน Overhaul','รูปสภาพยานพาหนะหลัง Overhaul']) assert.equal(await page.getByRole('heading',{name:t,exact:true}).count(),0,'ขั้น 6 ต้องไม่มี '+t);
  /* A4 · EC-79: แสดงอย่างเดียว ไม่มี Alert เตือนราคา */
  const cmp=page.getByRole('list',{name:'เทียบราคาประเมินกับค่าใช้จ่ายจริง'}).or(page.locator('dl[aria-label="เทียบราคาประเมินกับค่าใช้จ่ายจริง"]'));
  await cmp.waitFor();for(const t of ['ราคาประเมิน Overhaul','ค่าใช้จ่ายจริง','ส่วนต่าง (%)']) assert.equal(await cmp.getByText(t,{exact:true}).count(),1,t);
