@@ -45,7 +45,7 @@ import type { PendingClose } from "@overhaul/features/po/types";
 import { AgencyList, AgencyReply, awaitingReply, type AgencyAnswer, type AgencyItem } from "@overhaul/features/job/AgencyPages";
 import { ApprovalList, ApprovalReview, awaitingApproval, type ApprovalDecision } from "@overhaul/features/job/ApprovalPages";
 import { Tabs } from "@ui/Tabs";
-import { RepairApprovalTable, RepairReplyTable, RepairSignTable, approvalItems, replyItems } from "@repair/features/RepairInbox";
+import { RepairApprovalTable, RepairReplyTable, RepairSignTable, approvalItems, replyItems, signItems } from "@repair/features/RepairInbox";
 import { loadRepairJobs, repairHref } from "@repair/mock/store";
 import { approversOf } from "@overhaul/features/job/StepSendApproval";
 import { nowStamp } from "@overhaul/features/shared/time";
@@ -81,7 +81,7 @@ type Route =
   | { view: "poEdit"; id: string; po: string; from?: string }
   | { view: "job"; po: string; plate: string }
   | { view: "oldNotice"; po: string; plate: string; notice: "appointment1" | "appointment5" | "approval" }
-  | { view: "pendingSign" }
+  | { view: "pendingSign"; type?: "repair" }
   | { view: "approve"; po: string; plate: string; staff: string }
   | { view: "agency"; type?: "repair" }
   | { view: "cases" }
@@ -136,7 +136,8 @@ function parse(hash: string): Route {
   if (sm) return { view: "job", po: decodeURIComponent(sm[1]), plate: decodeURIComponent(sm[2]) }; // เจ้าของงาน 16 พ.ย. 2569: ไม่มีหน้าสรุปรายคัน — ลิงก์เก่าไปหน้างานรายคัน
   const oldNotice = h.match(/^\/old-notice\/(appointment1|appointment5|approval)\/([^/]+)\/([^/]+)$/);
   if (oldNotice) return { view: "oldNotice", notice: oldNotice[1] as "appointment1" | "appointment5" | "approval", po: decodeURIComponent(oldNotice[2]), plate: decodeURIComponent(oldNotice[3]) };
-  if (h === "/pending-sign") return { view: "pendingSign" };
+  if (h === "/pending-sign" || h === "/pending-sign?type=overhaul") return { view: "pendingSign" };
+  if (h === "/pending-sign?type=repair") return { view: "pendingSign", type: "repair" };
   const ap = h.match(/^\/approve\/([^/]+)\/([^/]+)\/([^/]+)$/);
   if (ap) return { view: "approve", po: decodeURIComponent(ap[1]), plate: decodeURIComponent(ap[2]), staff: decodeURIComponent(ap[3]) };
   const pv = h.match(/^\/plan\/([^/]+)\/view(?:\?as=(.+))?$/);
@@ -162,7 +163,7 @@ function href(r: Route): string {
     case "poEdit": return `/plan/${r.id}/po/${r.po}/edit${r.from ? `?from=${r.from}` : ""}`;
     case "job": return `/job/${r.po}/${encodeURIComponent(r.plate)}`;
     case "oldNotice": return `/old-notice/${r.notice}/${encodeURIComponent(r.po)}/${encodeURIComponent(r.plate)}`;
-    case "pendingSign": return "/pending-sign";
+    case "pendingSign": return r.type ? `/pending-sign?type=${r.type}` : "/pending-sign";
     case "approve": return `/approve/${r.po}/${encodeURIComponent(r.plate)}/${r.staff}`;
     case "agency": return r.type ? `/agency?type=${r.type}` : "/agency";
     case "approval": return r.type ? `/approval?type=${r.type}` : "/approval";
@@ -673,8 +674,12 @@ export default function OverhaulPrototype() {
       .filter((a) => a.sentAt && !a.result)
       .map((a) => ({ job, approval: a })));
     const mine = requests.filter(({ approval }) => approval.staffId === signerMe);
+    const repairJobs = loadRepairJobs();
+    const tabs = <Tabs items={[{ id: "overhaul", label: "Overhaul", count: mine.length }, { id: "repair", label: "งานซ่อม", count: signItems(repairJobs).length }]} value={route.type ?? "overhaul"} onChange={(t) => go({ view: "pendingSign", type: t === "repair" ? "repair" : undefined })} />;
     body = <section className="flex flex-col gap-6 p-6">
       <h1 className="text-2xl font-semibold">รอเซ็นลงนาม</h1>
+      {tabs}
+      {route.type === "repair" ? <RepairSignTable jobs={repairJobs} onOpen={(id, kind) => { location.href = repairHref(`#/reply/${id}/${kind}`); }} /> : <>
       <SelectField label="จำลองผู้ลงนาม" value={signerMe} onChange={(e) => setSignerMe(e.target.value)}
         placeholder="เลือกผู้ลงนาม"
         options={staff.map((member) => ({ value: member.id, label: member.name }))} />
@@ -685,7 +690,7 @@ export default function OverhaulPrototype() {
           </Button>
         </li>
       ))}</ul> : <EmptyState kind="data-empty" title={signerMe ? "ไม่มีคำขอที่รอเซ็นลงนาม" : "เลือกผู้ลงนามเพื่อดูคำขอ"} />}
-      <RepairSignTable jobs={loadRepairJobs()} onOpen={(id, kind) => { location.href = repairHref(`#/reply/${id}/${kind}`); }} />
+      </>}
     </section>;
   } else if (route.view === "approve" && jobs.some((j) => j.poId === route.po && j.plate === route.plate)) {
     // เจ้าของงาน 17 พ.ย. 2569: ผู้ส่งมอบยานพาหนะ/ผู้รับมอบยานพาหนะ กดแจ้งเตือน → หน้าเซ็นลงนามการรับมอบยานพาหนะ (ปุ่มเดียว "เซ็นลงนาม")
