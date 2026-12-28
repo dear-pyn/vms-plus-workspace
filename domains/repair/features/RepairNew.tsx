@@ -22,7 +22,7 @@ import { BUDGETS, COST_CENTERS, SYMPTOMS, VEHICLES, personOf, vehicleOf, type Bu
 import { GEO_DENIED, geoText, locationOf, nowBE, todayBE, type PartLine, type RepairJob } from "./model";
 import { Alert } from "@ui/Alert";
 import { PHONE_9_10_ERROR, checkApproverExt, checkApproverPhone } from "./ext";
-import { CostAlert, PartsPicker, jobCost } from "./parts";
+import { CostAlert, SuggestedParts, jobCost } from "./parts";
 import { loadGarages } from "../mock/store";
 import { AddedNote, AddedTag } from "./ui";
 
@@ -232,7 +232,7 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
 
       {step === 3 && (
         <div className="pt-4">
-          <PartsPicker lines={d.parts} onChange={(p) => set({ parts: p })} />
+          <SuggestedParts lines={d.parts} onChange={(p) => set({ parts: p })} />
           {v && <div className="pt-4"><CostAlert plate={v.plate} {...jobCost(toJob(d))} /></div>}
         </div>
       )}

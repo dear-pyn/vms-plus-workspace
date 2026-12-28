@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { currency } from "@rules/currency.mjs";
 import { Button } from "@ui/Button";
+import { Pill } from "@ui/Badge";
 import { EmptyState } from "@ui/EmptyState";
 import { Icon } from "@ui/Icon";
 import { NumberInput } from "@ui/NumberInput";
@@ -24,7 +25,7 @@ export function partTotals(lines: PartLine[]) {
   let buy = 0;
   for (const l of lines) {
     const p = partOf(l.partId);
-    const have = Math.min(l.qty, p.stock.main + p.stock.spare);
+    const have = Math.min(l.qty, l.source === "smart" ? p.stock.main : l.source === "spare" ? p.stock.spare : p.stock.main + p.stock.spare);
     stock += have * p.price;
     buy += (l.qty - have) * p.price;
   }
@@ -120,6 +121,112 @@ export function PartsPicker({ lines, onChange, readOnly, lockedText, subtitle = 
           {footer}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** อะไหล่ที่แนะนำ (แจ้งซ่อมขั้น 3) — หน้าตาตามกล่องเบิกอะไหล่ของ Overhaul แต่วางในหน้า ไม่อยู่ใน modal
+ *  (เจ้าของงาน 28 ธ.ค. 2569 "อะไหล่แนะนำ ขอเป็นแบบ overhaul เลย แต่ไม่ต้องอยู่ใน modal ก็ได้")
+ *  ซ้าย "คลังอะไหล่": ค้นหา → การ์ดแยกตามแหล่ง (Smart Inventory / คลังสำรอง) + คงเหลือ + ปุ่ม + · ขวา "อะไหล่ที่ต้องการใช้งาน": จำนวน · รวมรายการ · ส่วนที่ขาดตั้งเป็นจัดซื้อ
+ *  คลังสำรองขอได้ไม่เกินยอดคงเหลือ (EC-104 ของ Overhaul) · วิธีจัดหาส่วนที่ขาดเลือกตอนเบิกจริงในกระบวนการซ่อมขั้น 1 */
+type Src = "smart" | "spare";
+const SRC_LABEL: Record<Src, string> = { smart: "Smart Inventory", spare: "คลังสำรอง" };
+const lineSrc = (l: PartLine): Src => (l.source === "spare" ? "spare" : "smart");
+export function SuggestedParts({ lines, onChange }: { lines: PartLine[]; onChange: (l: PartLine[]) => void }) {
+  const [q, setQ] = useState("");
+  const k = q.trim().toLowerCase();
+  const matched = k ? PARTS.filter((p) => p.name.toLowerCase().includes(k) || p.code.includes(k)) : [];
+  const shown = matched.flatMap((p) => [
+    ...(p.stock.main > 0 || p.stock.spare === 0 ? [{ p, src: "smart" as Src }] : []),
+    ...(p.stock.spare > 0 ? [{ p, src: "spare" as Src }] : []),
+  ]);
+  const avail = (p: Part, src: Src) => (src === "smart" ? p.stock.main : p.stock.spare);
+  const find = (id: string, src: Src) => lines.find((l) => l.partId === id && lineSrc(l) === src);
+  const set = (id: string, src: Src, qty: number) => {
+    const p = partOf(id);
+    const n = src === "spare" ? Math.min(qty, p.stock.spare) : qty;
+    if (n <= 0) return onChange(lines.filter((l) => !(l.partId === id && lineSrc(l) === src)));
+    if (find(id, src)) return onChange(lines.map((l) => (l.partId === id && lineSrc(l) === src ? { ...l, qty: n } : l)));
+    onChange([...lines, { partId: id, qty: n, source: src }]);
+  };
+  const t = partTotals(lines);
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)]">
+      <section className="flex min-h-[560px] flex-col gap-4 rounded-xl border border-gray-200 p-6" aria-label="คลังอะไหล่">
+        <SectionBar>คลังอะไหล่</SectionBar>
+        <SearchInput value={q} onChange={setQ} placeholder="ค้นหาชื่อหรือรหัสอะไหล่" aria-label="ค้นหาชื่อหรือรหัสอะไหล่" />
+        {shown.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState kind="data-empty" title={k ? "ไม่พบอะไหล่" : "ค้นหาอะไหล่"} description={k ? "ลองค้นหาด้วยชื่อหรือรหัสอื่น" : "พิมพ์ชื่อหรือรหัสอะไหล่ เพื่อดูรายการจาก Smart Inventory และคลังสำรอง"} />
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {shown.map(({ p, src }) => {
+              const sel = find(p.id, src);
+              const full = src === "spare" && (sel?.qty ?? 0) >= p.stock.spare;
+              return (
+                <li key={`${src}-${p.id}`} className="flex items-start gap-3 rounded-xl border border-gray-200 p-4">
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-black">{p.name}</span>
+                    <span className="text-xs text-gray-600">{p.code} • {currency(p.price)} บาท / {p.unit}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                      <Pill tone={src === "smart" ? "info" : "warning"}>{SRC_LABEL[src]}</Pill>
+                      คงเหลือ {avail(p, src)} {p.unit}
+                    </span>
+                  </div>
+                  <Button variant={sel ? "secondary" : "primary"} size="sm" iconOnly="add" disabled={full} aria-label={`เพิ่ม ${p.name} จาก${SRC_LABEL[src]}`} onClick={() => set(p.id, src, (sel?.qty ?? 0) + 1)} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <section className="flex min-h-[560px] flex-col gap-4 rounded-xl border border-gray-200 p-6" aria-label="อะไหล่ที่ต้องการใช้งาน">
+        <SectionBar description="ระบุจำนวนที่ต้องการของแต่ละรายการ">อะไหล่ที่ต้องการใช้งาน</SectionBar>
+        {lines.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState kind="data-empty" title="ยังไม่ได้เลือกอะไหล่" description="ค้นหาอะไหล่จากฝั่งคลัง แล้วกด + เพื่อเพิ่มรายการ" />
+          </div>
+        ) : (
+          <ul className="flex flex-1 flex-col gap-3">
+            {lines.map((l) => {
+              const p = partOf(l.partId);
+              const src = lineSrc(l);
+              const have = Math.min(l.qty, avail(p, src));
+              const missing = l.qty - have;
+              return (
+                <li key={`${src}-${l.partId}`} className="flex flex-col gap-2 rounded-xl border border-gray-200 p-4">
+                  <div className="flex items-start gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-sm font-semibold text-black">{p.name}</span>
+                      <span className="text-xs text-gray-600">{p.code} • {currency(p.price)} บาท / {p.unit}</span>
+                    </div>
+                    <Button variant="tertiary" iconOnly="delete" aria-label={`ลบ ${p.name} จาก${SRC_LABEL[src]}`} onClick={() => set(l.partId, src, 0)} />
+                  </div>
+                  <p className="text-xs text-gray-600"><b>{SRC_LABEL[src]}</b> · เบิกจากคลัง {have} {p.unit}{missing > 0 && <> · <span className="font-semibold text-warning-700">ซื้อเพิ่ม {missing} {p.unit}</span></>}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1">
+                    <div className="text-sm text-gray-700">
+                      <span className="mr-1">รวมรายการ</span>
+                      <strong className="tabular-nums text-black">{currency(l.qty * p.price)} บาท</strong>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span aria-hidden className="text-xs text-gray-600">จำนวนที่ต้องการ</span>
+                      <NumberInput label={`จำนวนที่ต้องการ ${p.name} จาก${SRC_LABEL[src]}`} value={l.qty} min={1} max={src === "spare" ? p.stock.spare : undefined} onChange={(n) => set(l.partId, src, n)} />
+                      <span className="text-xs text-gray-600">{p.unit}</span>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className="flex flex-col gap-2 border-t border-gray-200 pt-4">
+          <SectionBar>รวมค่าอะไหล่</SectionBar>
+          <Row k="เบิกจากคลัง" v={t.stock} />
+          <Row k="ต้องจัดซื้อ" v={t.buy} />
+          <Row k="รวมทั้งหมด" v={t.all} strong />
+        </div>
+      </section>
     </div>
   );
 }
