@@ -680,9 +680,6 @@ export default function OverhaulPrototype() {
       <h1 className="text-2xl font-semibold">รอเซ็นลงนาม</h1>
       {tabs}
       {route.type === "repair" ? <RepairSignTable jobs={repairJobs} onOpen={(id, kind) => { location.href = repairHref(`#/reply/${id}/${kind}`); }} /> : <>
-      <SelectField label="จำลองผู้ลงนาม" value={signerMe} onChange={(e) => setSignerMe(e.target.value)}
-        placeholder="เลือกผู้ลงนาม"
-        options={staff.map((member) => ({ value: member.id, label: member.name }))} />
       {mine.length ? <ul className="flex flex-col gap-3">{mine.map(({ job, approval }) => (
         <li key={approval.requestId ?? `${job.poId}:${job.plate}:${approval.side}`}>
           <Button variant="secondary" onClick={() => go({ view: "approve", po: job.poId, plate: job.plate, staff: signerMe })}>
@@ -878,6 +875,14 @@ export default function OverhaulPrototype() {
           { value: "dept", label: `ต้นแบบ · ผู้ใช้หน่วยงาน ${unit} (ในขอบเขต)` },
           { value: "none", label: "ต้นแบบ · ผู้ใช้นอกขอบเขต ไม่ได้ถูกเลือก" },
         ]} />
+    );
+  }
+  /* เจ้าของงาน 29 ธ.ค. 2569: "จำลองผู้ลงนาม" เป็นเครื่องมือต้นแบบ — อยู่แถบต้นแบบด้านบน ไม่อยู่ในหน้าจอ */
+  if (route.view === "pendingSign" && route.type !== "repair") {
+    prototypeBar = (
+      <SelectField aria-label="ต้นแบบ: จำลองผู้ลงนาม" className="w-96 max-md:w-48" icon="science" value={signerMe} onChange={(e) => setSignerMe(e.target.value)}
+        placeholder="ต้นแบบ · เลือกผู้ลงนาม"
+        options={staff.map((member) => ({ value: member.id, label: `ต้นแบบ · ${member.name}` }))} />
     );
   }
   if (route.view === "agency" || route.view === "agencyJob" || route.view === "approval" || route.view === "approvalJob") {
