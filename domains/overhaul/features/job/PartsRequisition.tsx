@@ -375,14 +375,14 @@ export function AddRequisition({ vehicle: v, onClose, onAdd }: { vehicle: ReqVeh
 }
 
 /** หัวข้อแผงแบบงานซ่อม (repair ui.tsx SectionBar) */
-const emptyHeader = (): RequisitionHeader => ({
+export const emptyHeader = (): RequisitionHeader => ({
   docCopy: "", docTo: "", depStamp1: "", depStamp2: "", depStamp3: "",
   reciptNo: "", reciptDate: "", sendTo: "", sendDetail: "", headerText: "",
 });
 
 /** ความยาวสูงสุดตามคู่มือ API SPIMS v1.0 ข้อ 4.3 (DocTo · HeaderText 500 · อื่น 255) · ReciptDate BE แปลงเป็น yyyy-MM-dd (ห้ามส่ง "-") */
 const HEADER_MAX: Record<keyof RequisitionHeader, number> = { docCopy: 255, docTo: 500, depStamp1: 255, depStamp2: 255, depStamp3: 255, reciptNo: 255, reciptDate: 255, sendTo: 255, sendDetail: 255, headerText: 500 };
-function headerErrors(h: RequisitionHeader): Partial<Record<keyof RequisitionHeader, string>> {
+export function headerErrors(h: RequisitionHeader): Partial<Record<keyof RequisitionHeader, string>> {
   const e: Partial<Record<keyof RequisitionHeader, string>> = {};
   for (const k of Object.keys(HEADER_MAX) as (keyof RequisitionHeader)[]) if (h[k].length > HEADER_MAX[k]) e[k] = `ระบุได้ไม่เกิน ${HEADER_MAX[k].toLocaleString()} ตัวอักษร`;
   for (const k of ["depStamp1", "depStamp2", "depStamp3"] as const) if (h[k].includes(";")) e[k] = "ห้ามใช้เครื่องหมาย ;";
@@ -391,7 +391,7 @@ function headerErrors(h: RequisitionHeader): Partial<Record<keyof RequisitionHea
   if (h.docCopy && !/^\d+$/.test(h.docCopy)) e.docCopy = "กรุณาระบุเป็นตัวเลข";
   return e;
 }
-function HeaderForm({ value: h, errors, onChange }: { value: RequisitionHeader; errors: Partial<Record<keyof RequisitionHeader, string>>; onChange: (h: RequisitionHeader) => void }) {
+export function HeaderForm({ value: h, errors, onChange }: { value: RequisitionHeader; errors: Partial<Record<keyof RequisitionHeader, string>>; onChange: (h: RequisitionHeader) => void }) {
   const f = (k: keyof RequisitionHeader, label: string, opt = true) => (
     <TextField label={label} optional={opt} value={h[k]} error={errors[k]} onChange={(e) => onChange({ ...h, [k]: e.target.value })} />
   );

@@ -7,6 +7,14 @@ import { Alert } from "@ui/Alert";
 import { Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { Modal } from "@ui/Modal";
+import { ProgressSteps } from "@ui/ProgressSteps";
+import { SelectField } from "@ui/SelectField";
+import { CellStack, DataTable, Td, Th } from "@ui/Table";
+import { currency } from "@rules/currency.mjs";
+import { REQ_APPROVERS } from "@overhaul/prototype/PrototypeStock";
+import { CURRENT_USER_AGENCY } from "@overhaul/features/job/intake";
+import { HeaderForm, emptyHeader, headerErrors } from "@overhaul/features/job/PartsRequisition";
+import type { RequisitionApprovers, RequisitionHeader } from "@overhaul/features/po/types";
 import { partOf, vehicleOf } from "../mock/data";
 import { SI_BADGE, SLOW_AFTER_MS, applySiSent, applySiStatus, canConfirmSend, keepSiStatus, sendEffect, siDocsOf, siFailureToast, siStockPhase, useExt, withSources, type SiStockResult } from "./ext";
 import { SOURCE_LABEL, nowBE, type PartLine, type RepairJob } from "./model";
@@ -43,7 +51,16 @@ export function SiRequisitionModal({ job, lines, act, onClose }: { job: RepairJo
   }, [ext, tick, idsKey]);
   const phase = siStockPhase(stock, slow);
   const siMap = stock?.outcome === "ok" || stock?.outcome === "unknown" ? stock.stock : undefined;
-  const rows = withSources(lines, (id) => partOf(id).stock, siMap);
+  /* แหล่งอะไหล่เลือกมาจากหน้าขั้น 1 แล้ว (step 1 ของ Overhaul) — โมดัลนี้เป็น step 2–3: ตรวจสอบรายการ · ข้อมูลส่วนหัว */
+  const rows = lines.map((l) => (l.source ? l : withSources([l], (id) => partOf(id).stock, siMap)[0]));
+  const availOf = (l: PartLine) => { const p = partOf(l.partId); return l.source === "spare" ? p.stock.spare : l.source === "self" ? 0 : (siMap?.[l.partId] ?? p.stock.main); };
+  const [step, setStep] = useState<2 | 3>(2);
+  const [header, setHeader] = useState<RequisitionHeader>(emptyHeader);
+  const headerErr = headerErrors(header);
+  const headerBlocked = !!Object.keys(headerErr).length || !header.sendTo.trim() || !header.sendDetail.trim();
+  const [approvers, setApprovers] = useState<RequisitionApprovers>({ inspectorId: "", storeHeadId: "", approverId: "" });
+  const apIds = [approvers.inspectorId, approvers.storeHeadId, approvers.approverId];
+  const approversOk = apIds.every(Boolean) && new Set(apIds).size === 3;
   const count = (s: PartLine["source"]) => rows.filter((r) => r.source === s).length;
   const busy = state === "sending";
   const refetch = <Button variant="secondary" size="sm" iconLeft="refresh" disabled={busy} onClick={() => setTick((n) => n + 1)}>ดึงยอดอีกครั้ง</Button>;
@@ -76,39 +93,67 @@ export function SiRequisitionModal({ job, lines, act, onClose }: { job: RepairJo
     setNote({ tone: "warning", title: "ยังไม่ทราบสถานะใบเบิก", text: "กรุณาดึงสถานะอีกครั้ง" });
   };
 
+  const sendable = canConfirmSend(rows, phase, busy) && state !== "unknown";
+  const pool = [...REQ_APPROVERS.inspector, ...REQ_APPROVERS.storeHead, ...REQ_APPROVERS.approver].filter((o) => o.agency === CURRENT_USER_AGENCY);
+  const total = rows.reduce((sum, r) => sum + partOf(r.partId).price * r.qty, 0);
   return (
     <Modal
-      open size="lg" onClose={busy ? () => {} : onClose} hideCancel={busy}
-      title="เบิกอะไหล่" description={`${v.plate} ${v.provinceShort} · ${v.brand} ${v.model}`}
-      confirmLabel={busy ? "กำลังส่ง…" : `ยืนยันเบิก (${rows.length} รายการ)`} confirmLoading={busy}
-      confirmDisabled={!canConfirmSend(rows, phase, busy) || state === "unknown"} onConfirm={confirm}
+      open size="xl" onClose={busy ? () => {} : step === 3 ? () => setStep(2) : onClose} hideCancel={busy}
+      title={step === 3 ? "ข้อมูลส่วนหัวใบเบิก" : "ตรวจสอบรายการเบิกอะไหล่"} description={`${v.plate} ${v.provinceShort} · ${v.brand} ${v.model}`}
+      cancelLabel={step === 3 ? "ย้อนกลับ" : "ยกเลิก"}
+      confirmLabel={step === 3 ? (busy ? "กำลังส่ง…" : "ยืนยันเบิกอะไหล่") : "ถัดไป"} confirmLoading={busy}
+      confirmDisabled={step === 3 ? !sendable || headerBlocked : !sendable || !approversOk}
+      onConfirm={() => (step === 3 ? void confirm() : setStep(3))}
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <AddedTag />
-          {(stock?.outcome === "ok" || stock?.outcome === "unknown") && <span className="text-sm text-gray-700">ยอดคงคลัง ณ {stock.at}</span>}
-          {(phase === "ok" || phase === "unknown" || phase === "retry" || phase === "slow") && refetch}
-        </div>
-        {phase === "loading" && <p role="status" className="text-sm text-gray-600">กำลังดึงยอดคงคลัง…</p>}
-        {phase === "slow" && <p role="status" className="text-sm text-gray-600">ใช้เวลานานกว่าปกติ · ยืนยันเบิกไม่ได้จนกว่าจะได้ยอดคงคลัง</p>}
-        {stock?.outcome === "retry" && <Alert tone="error" title="ดึงยอด Smart Inventory ไม่ได้">แสดงเฉพาะคลังสำรอง · อะไหล่ที่คลังสำรองไม่พอจะเป็นรายการจัดซื้อ</Alert>}
-        {stock?.outcome === "reject" && <Alert tone="error" title="ไม่พบรหัสอะไหล่ใน Smart Inventory">ตรวจรหัสอะไหล่หรือเลือกจากคลังสำรอง</Alert>}
-        {stock?.outcome === "unknown" && <Alert tone="warning" title="ไม่ทราบยอดคงคลังจาก Smart Inventory">ยอดที่แสดงอาจไม่เป็นปัจจุบัน</Alert>}
-        <GridTable cols="2.4fr 0.8fr 1.2fr 1.4fr" head={["อะไหล่", "จำนวน", "ยอด Smart Inventory", "แหล่งที่มา"]}>
-          {rows.map((r) => {
-            const p = partOf(r.partId);
-            const si = siMap ? siMap[r.partId] : undefined;
-            return (
-              <GridRow key={r.partId} cols="2.4fr 0.8fr 1.2fr 1.4fr">
-                <span className="px-1">{p.name}</span>
-                <span className="px-1">{r.qty} {p.unit}</span>
-                <span className="px-1 text-gray-600">{si === undefined ? "-" : `${si} ${p.unit}`}</span>
-                <span className="px-1">{SOURCE_LABEL[r.source]}{r.source === "self" && <span className="text-gray-600"> (รายการจัดซื้อ)</span>}</span>
-              </GridRow>
-            );
-          })}
-        </GridTable>
-        <p className="text-xs text-gray-600">ส่ง Smart Inventory {count("smart")} รายการ · คลังสำรอง {count("spare")} รายการ · จัดหาเอง {count("self")} รายการ</p>
+      <div className="flex flex-col gap-5">
+        <ProgressSteps steps={["เลือกอะไหล่", "ตรวจสอบรายการ", "ข้อมูลส่วนหัว"]} current={step} size="sm" plainNumbers label="ขั้นตอนเบิกอะไหล่" />
+        {step === 3 ? <HeaderForm value={header} errors={headerErr} onChange={setHeader} /> : (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              {(stock?.outcome === "ok" || stock?.outcome === "unknown") && <span className="text-sm text-gray-700">ยอดคงคลัง ณ {stock.at}</span>}
+              {(phase === "ok" || phase === "unknown" || phase === "retry" || phase === "slow") && refetch}
+            </div>
+            {phase === "loading" && <p role="status" className="text-sm text-gray-600">กำลังดึงยอดคงคลัง…</p>}
+            {phase === "slow" && <p role="status" className="text-sm text-gray-600">ใช้เวลานานกว่าปกติ · ยืนยันเบิกไม่ได้จนกว่าจะได้ยอดคงคลัง</p>}
+            {stock?.outcome === "retry" && <Alert tone="error" title="ดึงยอด Smart Inventory ไม่ได้">แสดงเฉพาะคลังสำรอง · อะไหล่ที่คลังสำรองไม่พอจะเป็นรายการซื้อเพิ่ม</Alert>}
+            {stock?.outcome === "reject" && <Alert tone="error" title="ไม่พบรหัสอะไหล่ใน Smart Inventory">ตรวจรหัสอะไหล่หรือเลือกจากคลังสำรอง</Alert>}
+            {stock?.outcome === "unknown" && <Alert tone="warning" title="ไม่ทราบยอดคงคลังจาก Smart Inventory">ยอดที่แสดงอาจไม่เป็นปัจจุบัน</Alert>}
+            <DataTable label="สรุปรายการเบิกอะไหล่" striped cols={[280, 130, 170, 170, 170, 140]}>
+              <thead><tr><Th>ชื่ออะไหล่</Th><Th className="text-right">ราคาต่อหน่วย</Th><Th>จำนวนที่ต้องการ</Th><Th>เบิกจากคลัง</Th><Th>ซื้อเพิ่ม</Th><Th className="text-right">ราคารวม</Th></tr></thead>
+              <tbody>{rows.map((r) => {
+                const p = partOf(r.partId);
+                const got = Math.min(r.qty, availOf(r));
+                const missing = r.qty - got;
+                return (
+                  <tr key={`${r.partId}-${r.source}`}>
+                    <Td><CellStack main={p.name} sub={`${p.code} · ${SOURCE_LABEL[r.source ?? "smart"]}`} /></Td>
+                    <Td className="text-right tabular-nums">{currency(p.price)}</Td>
+                    <Td><strong className="tabular-nums text-black">{r.qty} {p.unit}</strong></Td>
+                    <Td><strong className="tabular-nums text-black">{got} {p.unit}</strong></Td>
+                    <Td>{missing > 0 ? <strong className="tabular-nums text-warning-700">{missing} {p.unit}</strong> : <span className="text-gray-600">—</span>}</Td>
+                    <Td className="text-right tabular-nums">{currency(p.price * r.qty)}</Td>
+                  </tr>
+                );
+              })}</tbody>
+            </DataTable>
+            <p className="text-xs text-gray-600">ราคารวมทั้งหมด {currency(total)} บาท · ส่ง Smart Inventory {count("smart")} รายการ · คลังสำรอง {count("spare")} รายการ · จัดหาเอง {count("self")} รายการ</p>
+            <section className="border-t border-gray-200 pt-5" aria-label="ผู้อนุมัติการเบิก">
+              <h3 className="text-md font-semibold text-black">ผู้อนุมัติการเบิก</h3>
+              <p className="text-sm text-gray-600">เลือกผู้อนุมัติให้ครบ 3 คน และต้องไม่ซ้ำกัน</p>
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {([["inspectorId", "ผู้ตรวจ"], ["storeHeadId", "หัวหน้าคลังพัสดุ"], ["approverId", "ผู้อนุมัติ"]] as const).map(([key, label]) => {
+                  const dup = !!approvers[key] && apIds.filter((x) => x === approvers[key]).length > 1;
+                  return (
+                    <SelectField key={key} label={label} placeholder={`เลือก${label}`} value={approvers[key]}
+                      onChange={(e) => setApprovers((a) => ({ ...a, [key]: e.target.value }))}
+                      options={pool.map((o) => ({ value: o.id, label: `${o.name} · ${o.role}` }))}
+                      error={dup ? "เลือกคนนี้ไปแล้ว ผู้อนุมัติต้องไม่ซ้ำกัน" : undefined} />
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        )}
         {state === "sending" && (
           <div role="status" className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <Pill tone="info">{SI_BADGE.SENDING.label}</Pill>
@@ -120,7 +165,7 @@ export function SiRequisitionModal({ job, lines, act, onClose }: { job: RepairJo
         {state === "unknown" && (
           <div role="status" className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <Pill tone="gray">{SI_BADGE.UNKNOWN.label}</Pill>
-            <span className="text-sm text-gray-700">ไม่ทราบว่า Smart Inventory รับใบเบิกแล้วหรือไม่ · ดึงสถานะก่อนกดยืนยันอีกครั้ง เพื่อไม่ให้เกิดใบเบิกซ้ำ</span>
+            <span className="text-sm text-gray-700">ไม่ทราบว่า Smart Inventory รับใบเบิกแล้วหรือไม่ · ดึงสถานะก่อนกดยืนยันอีกครั้ง เพื่อไม่ให้เบิกซ้ำ</span>
             <div><Button variant="secondary" size="sm" iconLeft="refresh" onClick={checkUnknown}>ดึงสถานะอีกครั้ง</Button></div>
           </div>
         )}
