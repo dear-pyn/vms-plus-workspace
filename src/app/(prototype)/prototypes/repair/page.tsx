@@ -182,7 +182,7 @@ export default function RepairPrototype() {
     const over = costRatio(c.cost, vehicleOf(j.plate).assetValue).over;
     setJobs((js) => [{ ...j, id, no, approvals: j.approvals?.map((a) => ({ ...a, noticeId: `${id}-n0` })), notices: [{ id: `${id}-n0`, at: nowBE(), to: "unitHead", text: `ใบแจ้งซ่อม ${no} รอหัวหน้าหน่วยงานอนุมัติ${over ? ` · ค่าซ่อมเกิน ${COST_LIMIT_PCT}% ของราคาที่ได้มา ควรพิจารณาจำหน่าย` : ""}`, tone: "warning" }] }, ...js]);
     setDraft(newDraft());
-    setToast(`แจ้งซ่อมสำเร็จ`);
+    setToast("แจ้งซ่อมสำเร็จ", "success", `เลขที่ ${no} · ส่งให้หัวหน้าหน่วยงานอนุมัติแล้ว ติดตามสถานะได้ที่รายการแจ้งซ่อม`);
     return no;
   };
 
@@ -202,14 +202,14 @@ export default function RepairPrototype() {
       notices: [...(x.notices ?? []), { id: noticeId, at, to: RETURN_TARGET_ROLE[to] ?? "unitHead", text: `ใบแจ้งซ่อม ${x.no} แก้ไขแล้ว รอดำเนินการต่อ`, tone: "warning" as const }],
     }));
     setEditDraft(null);
-    setToast("ส่งใบแจ้งซ่อมสำเร็จ");
+    setToast("ส่งใบแจ้งซ่อมสำเร็จ", "success", `เลขที่ ${old.no} · ส่งกลับขั้น "${statusOf(to).name}" แล้ว`);
     return old.no;
   };
 
   const job = route.view === "job" ? jobs.find((j) => j.id === route.id) : undefined;
   let body = null;
   if (!loaded) body = <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>;
-  else if (route.view === "new") body = <RepairNew draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
+  else if (route.view === "new") body = <RepairNew draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onSubmitted={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
   else if (route.view === "edit") {
     const ej = jobs.find((x) => x.id === route.id);
     body = !ej || ej.status !== "returned_for_edit" ? (
@@ -217,7 +217,7 @@ export default function RepairPrototype() {
     ) : editDraft?.id !== ej.id ? (
       <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>
     ) : (
-      <RepairNew key={ej.id} editNo={ej.no} draft={editDraft.draft} setDraft={(d) => setEditDraft({ id: ej.id, draft: d })} onSubmit={(j) => resubmit(ej.id, j)} onList={() => go({ view: "job", id: ej.id })} onBack={() => go({ view: "job", id: ej.id })} />
+      <RepairNew key={ej.id} editNo={ej.no} draft={editDraft.draft} setDraft={(d) => setEditDraft({ id: ej.id, draft: d })} onSubmit={(j) => resubmit(ej.id, j)} onSubmitted={() => go({ view: "list" })} onList={() => go({ view: "job", id: ej.id })} onBack={() => go({ view: "job", id: ej.id })} />
     );
   } else if (route.view === "dashboard") {
     body = <RepairDashboard jobs={jobs} onList={() => go({ view: "list" })} onOpen={(id) => go({ view: "job", id })} onToast={(m, d) => setToast(m, "success", d)} />;

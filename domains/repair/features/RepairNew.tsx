@@ -73,11 +73,10 @@ function toJob(d: Draft): RepairJob {
   };
 }
 
-export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }: { draft: Draft; setDraft: (d: Draft) => void; onSubmit: (j: RepairJob) => string; onList: () => void; onBack: () => void; /** มีค่า = แก้ไขใบแจ้งซ่อมเดิมแล้วส่งใหม่ */ editNo?: string }) {
+export function RepairNew({ draft, setDraft, onSubmit, onList, onSubmitted, onBack, editNo }: { draft: Draft; setDraft: (d: Draft) => void; onSubmit: (j: RepairJob) => string; onList: () => void; /** หลังส่งสำเร็จ — ไปหน้ารวมรายการ (แจ้งผ่าน Toast ไม่มีหน้าสรุป) */ onSubmitted?: () => void; onBack: () => void; /** มีค่า = แก้ไขใบแจ้งซ่อมเดิมแล้วส่งใหม่ */ editNo?: string }) {
   const [step, setStep] = useState(1);
   const [garages] = useState(loadGarages);
   const [ask, setAsk] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
   const d = draft;
   const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
   const v = d.plate ? vehicleOf(d.plate) : null;
@@ -103,22 +102,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
   };
   const next = () => { setStep((s) => s + 1); window.scrollTo({ top: 0 }); };
 
-  if (done) {
-    return (
-      <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
-        <ProgressSteps steps={STEPS} current={5} plainNumbers size="sm" />
-        <div className="mx-auto flex w-full max-w-120 flex-col items-center gap-4 rounded-xl border border-gray-200 px-8 py-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-success-50 text-success-600"><Icon name="check_circle" size={32} /></span>
-          <p className="text-sm text-gray-700">{editNo ? "ส่งใบแจ้งซ่อมใหม่เรียบร้อย เลขที่ใบแจ้งซ่อม" : "ส่งเรื่องเรียบร้อย เลขที่ใบแจ้งซ่อม"}</p>
-          <p className="text-xl font-semibold text-black">{done}</p>
-          <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-900">{editNo ? "ส่งกลับไปยังขั้นที่ส่งกลับแก้ไขแล้ว" : `ส่งขออนุมัติแล้ว — รอ ${head?.name} อนุมัติ`}</span>
-          <p className="text-xs text-gray-600">ใบแจ้งซ่อมจะยังไม่เดินต่อจนกว่าหัวหน้าจะอนุมัติ · เมื่ออนุมัติแล้วจะไปยัง &quot;งานคัดแยก กรย.&quot; อัตโนมัติ</p>
-          <Button block onClick={onList}>ดูสถานะเรื่องของฉัน</Button>
-          <Button block variant="secondary" onClick={() => { setDraft(newDraft()); setStep(1); setDone(null); }}>แจ้งซ่อมเรื่องใหม่</Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
@@ -270,7 +253,7 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
         cancelLabel="ไม่ใช่ตอนนี้"
         confirmLabel={editNo ? "ส่งใบแจ้งซ่อม" : "อนุมัติคำขอ"}
         footerAlign="fill"
-        onConfirm={() => { setAsk(false); setDone(onSubmit(toJob(d))); }}
+        onConfirm={() => { setAsk(false); onSubmit(toJob(d)); (onSubmitted ?? onList)(); }}
       />
     </div>
   );
