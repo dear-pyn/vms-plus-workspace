@@ -239,24 +239,21 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
 
       {step === 4 && (
         <div className="flex flex-col gap-6 pt-4">
-          <section className="flex flex-col gap-4">
-            <SectionBar extra={<AddedTag />} description="JO1 7.2.3.1 ผู้ดูแลยานพาหนะเห็นชอบก่อนส่งผู้อนุมัติ · เบอร์ผู้อนุมัติแก้ได้ในใบงานนี้เท่านั้น (ไม่เขียนกลับ HR)">ผู้ดูแลยานพาหนะและผู้อนุมัติ</SectionBar>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <PersonPicker label={<>ผู้ดูแลยานพาหนะ <span className="font-normal text-gray-500">(ถ้ามี)</span></>} value={d.caretakerId} onChange={(x) => set({ caretakerId: x, caretakerAck: x ? d.caretakerAck : false })} />
-              <div className="flex flex-col justify-end gap-2 pb-2">
-                <Checkbox label="ผู้ดูแลยานพาหนะเห็นชอบแล้ว" checked={d.caretakerAck} disabled={!d.caretakerId} onChange={(on) => set({ caretakerAck: on })} />
-              </div>
-              <div className="flex flex-col gap-1">
-                <PersonPicker label="ผู้อนุมัติ" value={approverId} ids={[HEAD_ID, "p7"]} onChange={(x) => set({ approverId: x || HEAD_ID, approverPhone: undefined, approverExt: undefined })} />
-                <span className="text-sm text-gray-700">{head?.position} · {head?.unit}</span>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <TextField label="เบอร์ภายใน" optional inputMode="numeric" placeholder="ระบุเบอร์ภายใน" helper="แก้ในใบงานนี้เท่านั้น" value={d.approverExt ?? ""} error={extError || undefined} onChange={(e) => set({ approverExt: e.target.value })} />
-                <TextField label="เบอร์โทรผู้อนุมัติ" optional inputMode="tel" placeholder="ระบุเบอร์โทรผู้อนุมัติ" helper="แก้ในใบงานนี้เท่านั้น" value={phone} error={phoneError ? PHONE_9_10_ERROR : undefined} onChange={(e) => set({ approverPhone: e.target.value })} />
-              </div>
-            </div>
-          </section>
           <RequestSummary job={toJob(d)} receiverFull top={v ? <CostAlert plate={v.plate} {...jobCost(toJob(d))} /> : undefined} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <PersonPicker label={<>ผู้ดูแลยานพาหนะ <span className="font-normal text-gray-500">(ถ้ามี)</span></>} value={d.caretakerId} onChange={(x) => set({ caretakerId: x, caretakerAck: x ? d.caretakerAck : false })} />
+            <div className="flex flex-col justify-end gap-2 pb-2">
+              <Checkbox label="ผู้ดูแลยานพาหนะเห็นชอบแล้ว" checked={d.caretakerAck} disabled={!d.caretakerId} onChange={(on) => set({ caretakerAck: on })} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <PersonPicker label="ผู้อนุมัติ" value={approverId} ids={[HEAD_ID, "p7"]} onChange={(x) => set({ approverId: x || HEAD_ID, approverPhone: undefined, approverExt: undefined })} />
+              <span className="text-sm text-gray-700">{head?.position} · {head?.unit}</span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <TextField label="เบอร์ภายใน" optional inputMode="numeric" placeholder="ระบุเบอร์ภายใน" helper="แก้ในใบงานนี้เท่านั้น" value={d.approverExt ?? ""} error={extError || undefined} onChange={(e) => set({ approverExt: e.target.value })} />
+              <TextField label="เบอร์โทรผู้อนุมัติ" optional inputMode="tel" placeholder="ระบุเบอร์โทรผู้อนุมัติ" helper="แก้ในใบงานนี้เท่านั้น" value={phone} error={phoneError ? PHONE_9_10_ERROR : undefined} onChange={(e) => set({ approverPhone: e.target.value })} />
+            </div>
+          </div>
         </div>
       )}
 
