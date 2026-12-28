@@ -344,30 +344,6 @@ export function warrantyOnDefaults(w: Warranty, originConfirmDate: string | unde
 }
 const beParts = (d: string) => { const [dd, mm, yy] = d.split("/").map(Number); return Number.isFinite(dd + mm + yy) ? Date.UTC(yy - 543, mm - 1, dd) : NaN; };
 const beFmt = (t: number) => { const d = new Date(t); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear() + 543}`; };
-/** ใบปิดงานของยานพาหนะคันนี้ที่ยังอยู่ในระยะรับประกัน (วันหมด = เริ่ม + จำนวนวัน แบบ Overhaul) — แจ้งซ่อมซ้ำเตือนไม่บล็อก */
-export function activeWarrantyJob(jobs: Pick<RepairJob, "id" | "no" | "plate" | "status" | "post" | "external">[], plate: string, today: string, exceptId?: string): { no: string; until: string } | undefined {
-  const t = beParts(today);
-  for (const j of jobs) {
-    if (j.plate !== plate || j.id === exceptId || j.status !== "job_closed") continue;
-    const w = j.post?.warranty ?? j.external?.warranty;
-    if (!w?.on || !w.days || !w.start) continue;
-    const end = beParts(w.start) + w.days * 86_400_000;
-    if (Number.isFinite(end) && end >= t) return { no: j.no, until: beFmt(end) };
-  }
-  return undefined;
-}
-
-/* ---------------- RS-12 เตือนงานค้างของยานพาหนะ (EC-R33 · OQ-R2) ---------------- */
-export const DUP_BADGES = { repair: "มีใบแจ้งซ่อมค้าง", overhaul: "อยู่ในแผน Overhaul" } as const;
-const CLOSED_STATUS = new Set<StatusCode>(["job_closed", "cancelled", "not_approved"]);
-export const openJobsOf = <J extends Pick<RepairJob, "id" | "plate" | "status">>(jobs: J[], plate: string, exceptId?: string): J[] => jobs.filter((j) => j.plate === plate && j.id !== exceptId && !CLOSED_STATUS.has(j.status));
-export interface DupItem { label: string; jobId?: string; no?: string }
-/** รวมงานค้างในโมดูลงานซ่อมกับงานข้ามโมดูล (ข้อมูลข้ามโมดูลในต้นแบบเป็นค่าคงที่) — ไม่มี = null */
-export function dupWarning(jobs: Pick<RepairJob, "id" | "no" | "plate" | "status">[], cross: Record<string, { label: string }[]>, plate: string, exceptId?: string): { count: number; items: DupItem[] } | null {
-  const items: DupItem[] = [...openJobsOf(jobs, plate, exceptId).map((j) => ({ label: DUP_BADGES.repair, jobId: j.id, no: j.no })), ...(cross[plate] ?? [])];
-  return items.length ? { count: items.length, items } : null;
-}
-
 /* ---------------- RS-13 พิกัดที่ยานพาหนะเสีย (EC-R36 · OQ-R3) ---------------- */
 export const GEO_DENIED = "ไม่ได้รับสิทธิ์ตำแหน่ง กรุณาระบุเอง";
 export const geoText = (lat: number, lng: number) => `${lat.toFixed(4)}, ${lng.toFixed(4)}`;

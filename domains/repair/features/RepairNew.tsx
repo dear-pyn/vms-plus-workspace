@@ -18,7 +18,7 @@ import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { cx } from "@ui/cx";
 import { BUDGETS, COST_CENTERS, SYMPTOMS, VEHICLES, personOf, vehicleOf, type BudgetType } from "../mock/data";
-import { DUP_BADGES, GEO_DENIED, activeWarrantyJob, dupWarning, geoText, locationOf, nowBE, todayBE, type PartLine, type RepairJob } from "./model";
+import { GEO_DENIED, geoText, locationOf, nowBE, todayBE, type PartLine, type RepairJob } from "./model";
 import { Alert } from "@ui/Alert";
 import { PHONE_9_10_ERROR, checkApproverExt, checkApproverPhone } from "./ext";
 import { CostAlert, PartsPicker, jobCost } from "./parts";
@@ -45,8 +45,6 @@ export interface Draft {
   locationText?: string; lat?: number; lng?: number;
 }
 
-/** งานค้างข้ามโมดูล (ต้นแบบ = ค่าคงที่ · ระบบจริงมาจากแผน Overhaul) — RS-12 */
-const CROSS_OPEN: Record<string, { label: string }[]> = { "80-1004": [{ label: DUP_BADGES.overhaul }] };
 export const newDraft = (): Draft => ({ plate: "", carUsable: true, requestMode: "self", repairParts: [], attachments: 0, budget: { type: "" }, reporterId: "p1", receiverId: "", symptoms: [], otherSymptom: "", mileage: "", hours: "", photos: 0, note: "", parts: [], estimate: "", requestGarageId: "", caretakerId: "", caretakerAck: false });
 
 /** แก้ไขใบแจ้งซ่อมที่ถูกส่งกลับแก้ไข (JO1 7.2.2 "สามารถแก้ไข/ยกเลิกการแจ้งซ่อมได้ กรณีถูกตีกลับหรือไม่อนุมัติ") — เติมฟอร์มจากใบเดิม */
@@ -74,7 +72,7 @@ function toJob(d: Draft): RepairJob {
   };
 }
 
-export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, jobs = [] }: { /** ใบทั้งหมด — ใช้เตือนงานค้าง/ประกัน (RS-12 · RS-09) */ jobs?: RepairJob[]; draft: Draft; setDraft: (d: Draft) => void; onSubmit: (j: RepairJob) => string; onList: () => void; onBack: () => void; /** มีค่า = แก้ไขใบแจ้งซ่อมเดิมแล้วส่งใหม่ */ editNo?: string }) {
+export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }: { draft: Draft; setDraft: (d: Draft) => void; onSubmit: (j: RepairJob) => string; onList: () => void; onBack: () => void; /** มีค่า = แก้ไขใบแจ้งซ่อมเดิมแล้วส่งใหม่ */ editNo?: string }) {
   const [step, setStep] = useState(1);
   const [garages] = useState(loadGarages);
   const [ask, setAsk] = useState(false);
@@ -94,8 +92,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
   const extError = checkApproverExt(d.approverExt);
   const ok4 = (!d.caretakerId || d.caretakerAck) && !phoneError && !extError;
   const [geoMsg, setGeoMsg] = useState("");
-  const dup = v ? dupWarning(jobs, CROSS_OPEN, v.plate, editNo ? jobs.find((j) => j.no === editNo)?.id : undefined) : null;
-  const war = v ? activeWarrantyJob(jobs, v.plate, todayBE()) : undefined;
   const useHere = () => {
     if (!navigator.geolocation) { setGeoMsg(GEO_DENIED); return; }
     navigator.geolocation.getCurrentPosition(
@@ -136,18 +132,8 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
             value={d.plate}
             onChange={(p) => set({ plate: p, repairParts: [] })}
             placeholder="ค้นหายานพาหนะด้วยหมายเลขทะเบียน"
-            options={VEHICLES.map((x) => { const dw = dupWarning(jobs, CROSS_OPEN, x.plate); return { value: x.plate, label: `${x.plate} ${x.province} ${x.brand} ${x.model}`, sub: dw ? [...new Set(dw.items.map((i) => i.label))].join(" · ") : undefined }; })}
+            options={VEHICLES.map((x) => ({ value: x.plate, label: `${x.plate} ${x.province} ${x.brand} ${x.model}` }))}
           />
-          {dup && (
-            <Alert tone="warning" title={`ยานพาหนะนี้มีงานค้าง ${dup.count} รายการ`}>
-              {dup.items.map((i) => (i.no ? `${i.label} ${i.no}` : i.label)).join(" · ")} · ตรวจสอบก่อนส่ง ระบบไม่บล็อกการแจ้งซ่อม <AddedTag />
-            </Alert>
-          )}
-          {war && (
-            <Alert tone="info" title="ยานพาหนะนี้ยังอยู่ในระยะรับประกันงานซ่อม">
-              จากใบแจ้งซ่อม {war.no} ถึงวันที่ {war.until} · พิจารณาเคลมกับผู้ซ่อมเดิมก่อน ระบบไม่บล็อกการแจ้งซ่อม <AddedTag />
-            </Alert>
-          )}
           {v && (
             <dl className="grid grid-cols-1 gap-4 rounded-xl bg-gray-50 p-6 md:grid-cols-3" aria-label="สรุปข้อมูลยานพาหนะ">
               {[["ทะเบียน", `${v.plate} ${v.province}`], ["จังหวัด", v.province], ["ช่างคุมรถ", v.mechanic || "-"]].map(([k, val]) => (

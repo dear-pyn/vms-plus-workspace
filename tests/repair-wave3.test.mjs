@@ -6,7 +6,7 @@ import * as ext from '../domains/repair/features/ext.ts';
 import * as mode from '../domains/repair/prototype/extMode.ts';
 import * as dash from '../domains/repair/features/dashboard.ts';
 
-/* Wave 3 งานซ่อม (25/12/2569): RS-09 ประกัน · RS-11 Dashboard · RS-12 เตือนงานค้าง · RS-13 พิกัด/เช่า · RS-15 แจ้งเตือนส่งไม่สำเร็จ ·
+/* Wave 3 งานซ่อม (25/12/2569): RS-09 ค่าเริ่มต้นประกัน · RS-11 Dashboard · RS-13 พิกัด · RS-15 แจ้งเตือนส่งไม่สำเร็จ ·
    RS-16 ข้อเสนอ · RS-17 อู่ · RS-18 ชนกัน · RS-19 PDF · RS-20 มูลค่าสินทรัพย์ — ⚠ pending ทั้งหมด (OQ-C1 C2 C3 R1..R5 N1 N2) */
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const NOW = '25/12/2569 10:00';
@@ -18,27 +18,6 @@ test('RS-09: เปิดสวิตช์ประกัน = ค่าเร�
   assert.deepEqual(model.warrantyOnDefaults({ on: true, start: '', days: null }, undefined, '25/12/2569'), { on: true, start: '25/12/2569', days: 180 });
   assert.deepEqual(model.warrantyOnDefaults({ on: true, start: '01/12/2569', days: 90 }, '20/12/2569', '25/12/2569'), { on: true, start: '01/12/2569', days: 90 });
 });
-test('RS-09: หาใบที่ยังอยู่ในประกันของยานพาหนะคันเดียวกัน (เตือนไม่บล็อก EC-R34)', () => {
-  const closed = (id, plate, start, days, extra = {}) => ({ id, no: `N-${id}`, plate, status: 'job_closed', post: { warranty: { on: true, start, days } }, ...extra });
-  const jobs = [closed('a', '80-1001', '01/12/2569', 180), closed('b', '80-1001', '01/01/2569', 30), closed('c', '80-1002', '01/12/2569', 180), { id: 'd', no: 'N-d', plate: '80-1001', status: 'repair_in_progress' }];
-  const w = model.activeWarrantyJob(jobs, '80-1001', '25/12/2569');
-  assert.equal(w.no, 'N-a'); assert.equal(w.until, '30/05/2570');
-  assert.equal(model.activeWarrantyJob(jobs, '80-1003', '25/12/2569'), undefined);
-  assert.equal(model.activeWarrantyJob(jobs, '80-1001', '25/12/2569', 'a'), undefined, 'ไม่นับใบตัวเอง');
-  assert.equal(model.activeWarrantyJob([closed('e', '80-1001', '01/12/2569', 180, { post: undefined, external: { warranty: { on: true, start: '01/12/2569', days: 10 } } })], '80-1001', '25/12/2569'), undefined, 'หมดแล้ว');
-});
-
-/* RS-12 */
-test('RS-12: งานค้างของยานพาหนะ (ในโมดูล + ข้ามโมดูล) เตือนไม่บล็อก', () => {
-  const jobs = [{ id: 'a', no: 'N-a', plate: 'P1', status: 'repair_in_progress' }, { id: 'b', no: 'N-b', plate: 'P1', status: 'job_closed' }, { id: 'c', no: 'N-c', plate: 'P1', status: 'cancelled' }, { id: 'd', no: 'N-d', plate: 'P2', status: 'waiting_ecd_review' }];
-  assert.deepEqual(model.openJobsOf(jobs, 'P1').map((j) => j.id), ['a']);
-  assert.deepEqual(model.openJobsOf(jobs, 'P1', 'a'), []);
-  const w = model.dupWarning(jobs, { P1: [{ label: 'อยู่ในแผน Overhaul' }] }, 'P1');
-  assert.equal(w.count, 2); assert.equal(w.items.length, 2);
-  assert.equal(model.dupWarning(jobs, {}, 'P9'), null);
-  assert.equal(model.DUP_BADGES.repair, 'มีใบแจ้งซ่อมค้าง'); assert.equal(model.DUP_BADGES.overhaul, 'อยู่ในแผน Overhaul');
-});
-
 /* RS-13 */
 test('RS-13: พิกัด — ข้อความไม่บังคับ · ใช้ตำแหน่งปัจจุบัน/ปฏิเสธสิทธิ์', () => {
   assert.equal(model.geoText(13.7563, 100.5018), '13.7563, 100.5018');
@@ -135,7 +114,7 @@ test('ต่อสาย Wave 3: แผง Mock มีแจ้งเตือ�
   const sheet = src('domains/repair/features/RepairIntakeSheet.tsx');
   for (const t of ['พิมพ์ใบรับยานพาหนะ', 'ตัวอย่าง · รอแบบฟอร์ม กฟภ.']) assert.ok(sheet.includes(t), t);
   const n = src('domains/repair/features/RepairNew.tsx');
-  for (const t of ['ตำแหน่งที่รถเสีย', 'ระบุสถานที่ เช่น อำเภอ จังหวัด', 'ใช้ตำแหน่งปัจจุบัน', 'ยานพาหนะนี้มีงานค้าง', 'ตรวจสอบก่อนส่ง ระบบไม่บล็อกการแจ้งซ่อม', 'ยานพาหนะนี้ยังอยู่ในระยะรับประกันงานซ่อม']) assert.ok(n.includes(t), t);
+  for (const t of ['ตำแหน่งที่รถเสีย', 'ระบุสถานที่ เช่น อำเภอ จังหวัด', 'ใช้ตำแหน่งปัจจุบัน']) assert.ok(n.includes(t), t);
   const detail = src('domains/repair/features/RepairDetail.tsx');
   for (const t of ['ส่งแจ้งเตือนอีกครั้ง', 'มูลค่าสินทรัพย์']) assert.ok((detail + src('domains/repair/features/parts.tsx') + src('domains/repair/features/ui.tsx')).includes(t), t);
   const steps = src('domains/repair/features/ProcessSteps.tsx');

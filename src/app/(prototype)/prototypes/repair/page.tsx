@@ -209,7 +209,7 @@ export default function RepairPrototype() {
   const job = route.view === "job" ? jobs.find((j) => j.id === route.id) : undefined;
   let body = null;
   if (!loaded) body = <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>;
-  else if (route.view === "new") body = <RepairNew jobs={jobs} draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
+  else if (route.view === "new") body = <RepairNew draft={draft} setDraft={setDraft} onSubmit={submit} onList={() => go({ view: "list" })} onBack={() => (dirty ? setLeaveTo("#/") : go({ view: "list" }))} />;
   else if (route.view === "edit") {
     const ej = jobs.find((x) => x.id === route.id);
     body = !ej || ej.status !== "returned_for_edit" ? (
@@ -217,7 +217,7 @@ export default function RepairPrototype() {
     ) : editDraft?.id !== ej.id ? (
       <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังโหลดข้อมูล…</div>
     ) : (
-      <RepairNew jobs={jobs} key={ej.id} editNo={ej.no} draft={editDraft.draft} setDraft={(d) => setEditDraft({ id: ej.id, draft: d })} onSubmit={(j) => resubmit(ej.id, j)} onList={() => go({ view: "job", id: ej.id })} onBack={() => go({ view: "job", id: ej.id })} />
+      <RepairNew key={ej.id} editNo={ej.no} draft={editDraft.draft} setDraft={(d) => setEditDraft({ id: ej.id, draft: d })} onSubmit={(j) => resubmit(ej.id, j)} onList={() => go({ view: "job", id: ej.id })} onBack={() => go({ view: "job", id: ej.id })} />
     );
   } else if (route.view === "dashboard") {
     body = <RepairDashboard jobs={jobs} onList={() => go({ view: "list" })} onOpen={(id) => go({ view: "job", id })} onToast={(m, d) => setToast(m, "success", d)} />;
