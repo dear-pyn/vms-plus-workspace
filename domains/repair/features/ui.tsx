@@ -70,19 +70,22 @@ export function PlainTitle({ children, extra }: { children: ReactNode; extra?: R
 }
 
 /** ช่องเลือกพนักงาน (UAT: ไอคอน person · "ค้นหาชื่อ-นามสกุล, รหัสพนักงาน") */
-export function PersonPicker({ label, value, onChange, placeholder = "ค้นหาชื่อ-นามสกุล, รหัสพนักงาน", info, disabled, ids, className }: { label?: ReactNode; value: string; onChange: (v: string) => void; placeholder?: string; info?: { title: string; text: string }; disabled?: boolean; ids?: string[]; className?: string }) {
+export function PersonPicker({ label, value, onChange, placeholder = "ค้นหาชื่อ-นามสกุล, รหัสพนักงาน, หน่วยงาน", info, disabled, ids, className }: { label?: ReactNode; value: string; onChange: (v: string) => void; placeholder?: string; info?: { title: string; text: string }; disabled?: boolean; ids?: string[]; className?: string }) {
   const list = PEOPLE.filter((p) => !ids || ids.includes(p.id));
   return (
     <Combobox
       label={label}
       info={info}
       icon="person"
+      minChars={3}
+      emptyText="ไม่พบรายชื่อ"
       value={value}
       onChange={onChange}
       placeholder={placeholder}
       disabled={disabled}
       className={className}
-      options={list.map((p) => ({ value: p.id, label: p.name, sub: `${p.position}`, keywords: p.unit }))}
+      /* แผงตัวเลือกเหมือน Overhaul (StepSendApproval): ชื่อ + "ตำแหน่ง · หน่วยงาน" · พิมพ์ ≥ 3 ตัวอักษรจึงแสดงรายการ · ค้นด้วยชื่อ/หน่วยงานได้ */
+      options={list.map((p) => ({ value: p.id, label: p.name, sub: [p.position, p.unit].filter(Boolean).join(" · "), keywords: `${p.id} ${p.unit}` }))}
     />
   );
 }
