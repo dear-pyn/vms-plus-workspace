@@ -30,7 +30,7 @@ import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
 import type { Photo } from "@overhaul/features/po/types";
 import { RowMenu } from "@ui/RowMenu";
 import { RepairIntakeSheetButton } from "./RepairIntakeSheet";
-import { CostAlert, PartsPicker, jobCost, money, usedPartsCost } from "./parts";
+import { CostAlert, PartsPicker, SuggestedParts, jobCost, money, usedPartsCost } from "./parts";
 import { siNotSettled, withSources } from "./ext";
 import { addSpareLedger, loadSpareLedger } from "../mock/store";
 import { SiLinesStatus, SiRequisitionModal } from "./SiRequisition";
@@ -58,7 +58,7 @@ export function ApprovalWaiting({ job, role, act }: { job: RepairJob; role: Role
   const [open, setOpen] = useState(false);
   const cur = activeApproval(job);
   const approverId = cur?.approverId ?? job.approverId;
-  const sender = role === "admin" || role === "med";
+  const sender = role === "admin" || role === "med" || (role === "ecd" && job.method === "ecd");
   const text = job.status === "waiting_closing_approval" ? `คำขอปิดงาน ${job.no} รอการตอบรับ` : `ใบแจ้งซ่อม ${job.no} รอหัวหน้า กบค. อนุมัติ`;
   return (
     <>
@@ -92,11 +92,11 @@ export function StepParts({ job, edit, act }: StepProps) {
   return (
     <div className="flex flex-col gap-6">
       <AddedNote>UAT มีแต่หน้าขั้นนี้แบบล็อกแล้ว — ต้นแบบเติมหน้าเลือกอะไหล่ก่อนยืนยันเบิก (ตั้งต้นจาก &quot;อะไหล่ที่ผู้แจ้งเลือกไว้&quot;) · เบิกแล้วแก้ไม่ได้</AddedNote>
-      <PartsPicker lines={lines} onChange={setLines} subtitle="จำนวนที่เกินยอดในคลัง จะถูกตั้งเป็นรายการจัดซื้อให้อัตโนมัติ" />
+      <SuggestedParts requisition lines={lines} onChange={setLines} />
       <CostAlert plate={job.plate} {...jobCost({ ...job, parts: { lines, locked: false } })} />
       <Footer>
         <Button variant="secondary" onClick={() => act({ parts: { lines: [], locked: true } }, { log: "ไม่เบิกอะไหล่", toast: "บันทึกสำเร็จ" })}>ไม่เบิกอะไหล่</Button>
-        <Button variant="secondary" disabled={!lines.length} onClick={() => act({ parts: { lines: withSources(lines, (id) => partOf(id).stock, mainStock), locked: true } }, { log: `ยืนยันเบิกอะไหล่ ${lines.length} รายการ`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" })}>ยืนยันเบิกอะไหล่</Button>
+        <Button variant="secondary" disabled={!lines.length} onClick={() => act({ parts: { lines: lines.map((l) => (l.source ? l : withSources([l], (id) => partOf(id).stock, mainStock)[0])), locked: true } }, { log: `ยืนยันเบิกอะไหล่ ${lines.length} รายการ`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" })}>ยืนยันเบิกอะไหล่</Button>
         <AddedTag />
         <Button disabled={!lines.length} iconLeft="send" onClick={() => setSiOpen(true)}>เบิกผ่าน Smart Inventory</Button>
       </Footer>

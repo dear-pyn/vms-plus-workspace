@@ -132,7 +132,7 @@ export function PartsPicker({ lines, onChange, readOnly, lockedText, subtitle = 
 type Src = "smart" | "spare";
 const SRC_LABEL: Record<Src, string> = { smart: "Smart Inventory", spare: "คลังสำรอง" };
 const lineSrc = (l: PartLine): Src => (l.source === "spare" ? "spare" : "smart");
-export function SuggestedParts({ lines, onChange }: { lines: PartLine[]; onChange: (l: PartLine[]) => void }) {
+export function SuggestedParts({ lines, onChange, requisition }: { lines: PartLine[]; onChange: (l: PartLine[]) => void; /** ขั้นเบิกอะไหล่ (กระบวนการซ่อม) — ข้อความเป็นรายการที่จะเบิก ไม่ใช่รายการคาดว่าต้องใช้ */ requisition?: boolean }) {
   const [q, setQ] = useState("");
   const k = q.trim().toLowerCase();
   const matched = k ? PARTS.filter((p) => p.name.toLowerCase().includes(k) || p.code.includes(k)) : [];
@@ -182,7 +182,7 @@ export function SuggestedParts({ lines, onChange }: { lines: PartLine[]; onChang
         )}
       </section>
       <section className="flex min-h-[560px] flex-col gap-4 rounded-xl border border-gray-200 p-6" aria-label="อะไหล่ที่ต้องการใช้งาน">
-        <SectionBar description="ระบุจำนวนที่ต้องการของแต่ละรายการ · เป็นรายการที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก">อะไหล่ที่ต้องการใช้งาน</SectionBar>
+        <SectionBar description={requisition ? "ระบุจำนวนที่ต้องการเบิกของแต่ละรายการ · จำนวนที่เกินคลังสำรองจะเป็นรายการซื้อเพิ่ม" : "ระบุจำนวนที่ต้องการของแต่ละรายการ · เป็นรายการที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก"}>อะไหล่ที่ต้องการใช้งาน</SectionBar>
         {lines.length === 0 ? (
           <div className="flex flex-1 items-center justify-center">
             <EmptyState kind="data-empty" title="ยังไม่ได้เลือกอะไหล่" description="ค้นหาอะไหล่จากฝั่งคลัง แล้วกด + เพื่อเพิ่มรายการ" />

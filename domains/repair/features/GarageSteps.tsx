@@ -29,7 +29,7 @@ import { AddedNote, AddedTag, SectionBar } from "./ui";
 import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
 
 type Ext = NonNullable<RepairJob["external"]>;
-export const GARAGE_FLOW = ["self_repair_in_progress", "ecd_approved_self_repair", "returned_for_self_repair", "waiting_ecd_action"] as const;
+export const GARAGE_FLOW = ["self_repair_in_progress", "ecd_approved_self_repair", "returned_for_self_repair"] as const;
 export const inGarageFlow = (j: RepairJob) => (GARAGE_FLOW as readonly string[]).includes(j.status) || (j.status === "job_closed" && !!j.external);
 
 const startExt = (j: RepairJob): Ext => j.external ?? {
@@ -40,7 +40,7 @@ const startExt = (j: RepairJob): Ext => j.external ?? {
 export function GarageSteps({ job, mine, act, role }: { job: RepairJob; mine: boolean; act: Act; role: Role }) {
   /* RS-05 (G5): กรย. / ต้นทางซ่อมเอง = ไม่เลือกอู่ · บันทึกผลซ่อม + ค่าแรง + อะไหล่ แล้วปิดงาน */
   const selfBy = selfRepairBy(job);
-  const ecd = job.status === "waiting_ecd_action" || job.method === "ecd" || selfBy === "origin";
+  const ecd = selfBy === "origin";
   const steps = ecd ? ["นำรถเข้าซ่อม", "ดำเนินการซ่อม", "ส่งคืนรถและปิดงาน"] : ["นำยานพาหนะเข้าอู่", "ดำเนินการซ่อม", "รับรถคืนและปิดงาน"];
   const closed = job.status === "job_closed";
   const cur = closed ? 4 : job.external?.stage ?? 1;
@@ -50,7 +50,7 @@ export function GarageSteps({ job, mine, act, role }: { job: RepairJob; mine: bo
   return (
     <div className="flex flex-col gap-6">
       <ProgressSteps steps={steps} current={cur} viewing={viewing} plainNumbers size="sm" onSelect={(n) => setView(n)} label="ขั้นตอนการซ่อม" />
-      <AddedNote>UAT ไม่มีหน้าบันทึกงาน{ecd ? "ที่ กรย. ซ่อมเอง" : "ซ่อมศูนย์บริการ/อู่ภายนอก"} — ต้นแบบทำเป็น 3 ขั้นแบบหน้าจัดการงานซ่อมของ กบค. (รอยืนยัน)</AddedNote>
+      <AddedNote>UAT ไม่มีหน้าบันทึกงาน{ecd ? "ที่ต้นทางซ่อมเอง" : "ซ่อมศูนย์บริการ/อู่ภายนอก"} — ต้นแบบทำเป็น 3 ขั้นแบบหน้าจัดการงานซ่อมของ กบค. (รอยืนยัน)</AddedNote>
       {job.status === "returned_for_self_repair" && job.returnReason && <Alert tone="warning" title="ส่งกลับให้ต้นทางซ่อมเอง">{job.returnReason}</Alert>}
       {!ecd && <ExtraSteps job={job} mine={mine} act={act} cur={cur} />}
       <Body key={`${job.status}-${viewing}-${cur}`} step={viewing} job={job} ecd={ecd} selfBy={selfBy} edit={edit} role={role} act={(p, o) => { setView(null); act(p, o); }} />

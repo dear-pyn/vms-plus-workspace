@@ -116,7 +116,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   const ecdApprove = () => {
     if (!method) return;
     const go: Record<Method, { status: StatusCode; to: Role; text: string }> = {
-      ecd: { status: "waiting_ecd_action", to: "ecd", text: `${job.no} กรย. อนุมัติซ่อมเอง รอ กรย ดำเนินการ` },
+      ecd: { status: "waiting_ecd_action", to: "ecd", text: `${job.no} กรย. อนุมัติซ่อมเอง รอ กรย ดำเนินการ (กระบวนการซ่อม 7 ขั้น)` },
       med: { status: "waiting_med_receive", to: "med", text: `ใบแจ้งซ่อม ${job.no} ส่งต่อจาก กรย. รอ กบค รับเรื่อง` },
       garage: { status: "ecd_approved_self_repair", to: "origin", text: `ใบแจ้งซ่อม ${job.no} กรย. เห็นชอบให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม` },
     };

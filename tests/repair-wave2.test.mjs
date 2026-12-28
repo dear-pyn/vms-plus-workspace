@@ -219,7 +219,12 @@ test('RS-06: ยกเลิกใบเบิกไม่สำเร็จ/ไ
 
 /* ---------------- RS-05 ซ่อมเอง 3 ฝ่าย + ขั้นอู่เพิ่ม (EC-R38) ---------------- */
 test('RS-05: ใครซ่อมเอง — กรย. · ต้นทาง · อู่ไม่ใช่ซ่อมเอง', () => {
-  assert.equal(model.selfRepairBy({ status: 'waiting_ecd_action', method: 'ecd' }), 'ecd');
+  /* 28/12/2569: กรย. ซ่อมเอง = กระบวนการ 7 ขั้นเหมือน กบค. (ไม่ใช่หน้า 3 ขั้น) */
+  assert.equal(model.selfRepairBy({ status: 'waiting_ecd_action', method: 'ecd' }), null);
+  assert.equal(model.processStep({ status: 'waiting_ecd_action', method: 'ecd' }), 1);
+  assert.equal(model.canAct('ecd', { status: 'preparing_spare_parts', method: 'ecd' }), true);
+  assert.equal(model.canAct('med', { status: 'preparing_spare_parts', method: 'ecd' }), false);
+  assert.equal(model.canAct('med', { status: 'preparing_spare_parts', method: 'med' }), true);
   assert.equal(model.selfRepairBy({ status: 'returned_for_self_repair' }), 'origin');
   assert.equal(model.selfRepairBy({ status: 'self_repair_in_progress', method: 'garage' }), null);
   assert.equal(model.selfRepairBy({ status: 'self_repair_in_progress', method: 'garage', external: { garageId: 'g1' } }), null);

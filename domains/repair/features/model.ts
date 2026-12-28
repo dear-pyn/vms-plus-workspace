@@ -116,6 +116,7 @@ export const PROCESS_STEPS = ["เบิกอะไหล่", "นัดหม
 /** สถานะที่อยู่ในกระบวนการซ่อมของ กบค. → ขั้นปัจจุบัน (8 = ครบทุกขั้น) */
 export function processStep(j: RepairJob): number | null {
   switch (j.status) {
+    case "waiting_ecd_action": return 1; /* สถานะเดิม (ก่อน 28 ธ.ค.) — เทียบเท่าเริ่มกระบวนการซ่อมของ กรย. */
     case "preparing_spare_parts": return j.parts?.locked ? 2 : 1;
     case "waiting_origin_confirm_appointment": return 2;
     case "ready_to_proceed": return 3;
@@ -127,7 +128,7 @@ export function processStep(j: RepairJob): number | null {
     case "waiting_med_post_repair_inspection": return 6;
     case "waiting_med_closing_report":
     case "waiting_closing_approval": return 7;
-    case "job_closed": return j.method === "med" && j.intake ? 8 : null;
+    case "job_closed": return (j.method === "med" || j.method === "ecd") && j.intake ? 8 : null;
     default: return null;
   }
 }
@@ -167,11 +168,14 @@ export const approvalKindOf = (s: StatusCode): "accept" | "close" | undefined =>
 
 /** ทำงานต่อได้ไหม — admin ทำได้ทุกอย่าง · สถานะรออนุมัติ (รับงาน/ปิดงาน) ที่ผู้ส่งเลือกผู้อนุมัติแล้ว = เฉพาะคนที่ถูกเลือก (คนอื่นไม่เห็นงานใน inbox · RS-01)
  *  target เป็นสถานะ = ตาม role อย่างเดียว (ที่เรียกเดิม) · เป็นใบงาน = ดู approverId ด้วย */
-export function canAct(role: Role, target: StatusCode | Pick<RepairJob, "status" | "approverId">, personId: string = ROLE_PERSON[role]): boolean {
+export function canAct(role: Role, target: StatusCode | Pick<RepairJob, "status" | "approverId" | "method">, personId: string = ROLE_PERSON[role]): boolean {
   if (role === "admin") return true;
   const s = typeof target === "string" ? target : target.status;
   if (typeof target !== "string" && isApprovalWait(s) && target.approverId) return personId === target.approverId;
-  return !!ACTOR[s]?.includes(role);
+  /* ซ่อมโดย กรย. (เจ้าของงานยืนยัน 28 ธ.ค. 2569): ใช้กระบวนการ 7 ขั้นเดียวกับ กบค. — ขั้นที่ กบค. ทำ กรย. ทำแทน · ผู้อนุมัติยังเป็นหัวหน้า กบค. */
+  const roles = ACTOR[s] ?? [];
+  if (typeof target !== "string" && target.method === "ecd" && processStep(target as RepairJob) !== null) return roles.map((r): Role => (r === "med" ? "ecd" : r)).includes(role);
+  return roles.includes(role);
 }
 
 export function todayBE(d = new Date()) {
@@ -310,8 +314,7 @@ export function cancelFlowNext(results: { outcome: "ok" | "retry" | "reject" | "
 /* ---------------- RS-05 ซ่อมเอง 3 ฝ่าย + ขั้นอู่เพิ่ม (G5 · EC-R38 · OQ-F2) ---------------- */
 /** ซ่อมเองโดยใคร (กรย. · ต้นทาง · กบค.) — อู่ภายนอก = null */
 export function selfRepairBy(j: Pick<RepairJob, "status" | "method" | "external">): "ecd" | "med" | "origin" | null {
-  if (j.status === "waiting_ecd_action" || (j.method === "ecd" && j.status !== "job_closed")) return "ecd";
-  if (j.status === "returned_for_self_repair") return "origin";
+    if (j.status === "returned_for_self_repair") return "origin";
   if (j.method === "med" && j.status === "repair_in_progress") return "med";
   return null;
 }
