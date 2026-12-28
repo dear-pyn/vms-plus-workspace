@@ -239,15 +239,14 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
       {step === 4 && (
         <div className="flex flex-col gap-6 pt-4">
           <RequestSummary job={toJob(d)} receiverFull top={v ? <CostAlert plate={v.plate} {...jobCost(toJob(d))} /> : undefined} />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="flex flex-col gap-1">
               <PersonPicker label="ผู้อนุมัติ" value={approverId} ids={[HEAD_ID, "p7"]} onChange={(x) => set({ approverId: x || HEAD_ID, approverPhone: undefined, approverExt: undefined })} />
               <span className="text-sm text-gray-700">{head?.position} · {head?.unit}</span>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <TextField label="เบอร์ภายใน" optional inputMode="numeric" placeholder="ระบุเบอร์ภายใน" helper="แก้ในใบงานนี้เท่านั้น" value={d.approverExt ?? ""} error={extError || undefined} onChange={(e) => set({ approverExt: e.target.value })} />
-              <TextField label="เบอร์โทรผู้อนุมัติ" optional inputMode="tel" placeholder="ระบุเบอร์โทรผู้อนุมัติ" helper="แก้ในใบงานนี้เท่านั้น" value={phone} error={phoneError ? PHONE_9_10_ERROR : undefined} onChange={(e) => set({ approverPhone: e.target.value })} />
-            </div>
+            {/* เบอร์โทร: ดึงจากข้อมูลรายชื่อที่เลือก (อ่านอย่างเดียว) · ถ้าข้อมูลไม่มีเบอร์ → กรอกเองได้ · เบอร์ภายในกรอกเองเสมอ (ไม่เขียนกลับ HR) */}
+            <TextField label="เบอร์โทรผู้อนุมัติ" optional inputMode="tel" placeholder="ระบุเบอร์โทรผู้อนุมัติ" readOnly={!!head?.phone} helper={head?.phone ? "ดึงจากข้อมูลรายชื่อที่เลือก" : "ไม่พบเบอร์ในข้อมูลรายชื่อ — กรอกเองได้"} value={phone} error={phoneError ? PHONE_9_10_ERROR : undefined} onChange={(e) => set({ approverPhone: e.target.value })} />
+            <TextField label="เบอร์ภายใน" optional inputMode="numeric" placeholder="ระบุเบอร์ภายใน" helper="กรอกเอง (3–6 หลัก) · ใช้ในใบงานนี้เท่านั้น" value={d.approverExt ?? ""} error={extError || undefined} onChange={(e) => set({ approverExt: e.target.value })} />
           </div>
         </div>
       )}
