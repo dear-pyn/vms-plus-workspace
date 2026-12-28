@@ -29,7 +29,7 @@ export function SiBadge({ status }: { status: NonNullable<PartLine["si"]>["statu
   return <Pill tone={b.tone}>{b.label}</Pill>;
 }
 
-export function SiRequisitionModal({ job, lines, act, onClose }: { job: RepairJob; lines: PartLine[]; act: Act; onClose: () => void }) {
+export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job: RepairJob; lines: PartLine[]; act: Act; onClose: () => void; /** รายการที่เบิกไปแล้ว — เบิกเพิ่มต่อท้าย (ไม่ล็อกรายการ) */ existing?: PartLine[] }) {
   const ext = useExt();
   const v = vehicleOf(job.plate);
   const [stock, setStock] = useState<SiStockResult | undefined>();
@@ -65,10 +65,11 @@ export function SiRequisitionModal({ job, lines, act, onClose }: { job: RepairJo
   const busy = state === "sending";
   const refetch = <Button variant="secondary" size="sm" iconLeft="refresh" disabled={busy} onClick={() => setTick((n) => n + 1)}>ดึงยอดอีกครั้ง</Button>;
 
-  const save = (next: PartLine[], docNo: string | undefined) => {
+  const save = (added: PartLine[], docNo: string | undefined) => {
+    const next = existing?.length ? [...existing, ...added] : added;
     act({ parts: { lines: next, locked: true } }, docNo
-      ? { log: `เบิกอะไหล่ ${next.length} รายการ · ส่งใบเบิกไป Smart Inventory ${docNo}`, toast: "ส่งใบเบิกไป Smart Inventory สำเร็จ", toastDesc: `เลขที่เอกสาร ${docNo}` }
-      : { log: `เบิกอะไหล่ ${next.length} รายการ (คลังสำรอง/จัดซื้อ ไม่ส่ง Smart Inventory)`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" });
+      ? { log: `${existing?.length ? "เบิกอะไหล่เพิ่ม" : "เบิกอะไหล่"} ${added.length} รายการ · ส่งใบเบิกไป Smart Inventory ${docNo}`, toast: "ส่งใบเบิกไป Smart Inventory สำเร็จ", toastDesc: `เลขที่เอกสาร ${docNo}` }
+      : { log: `${existing?.length ? "เบิกอะไหล่เพิ่ม" : "เบิกอะไหล่"} ${added.length} รายการ (คลังสำรอง/จัดซื้อ ไม่ส่ง Smart Inventory)`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" });
   };
   const confirm = async () => {
     const smart = rows.filter((r) => r.source === "smart");
@@ -199,7 +200,7 @@ export function SiLinesStatus({ lines, act, canFetch = true }: { lines: PartLine
           const p = partOf(l.partId);
           const loading = !!l.si?.docNo && busy === l.si.docNo;
           return (
-            <GridRow key={l.partId} cols="2fr 0.8fr 1.2fr 2fr">
+            <GridRow key={`${l.partId}-${l.source}-${l.si?.docNo ?? ""}`} cols="2fr 0.8fr 1.2fr 2fr">
               <span className="px-1">{p.name}</span>
               <span className="px-1">{l.qty} {p.unit}</span>
               <span className="px-1">{SOURCE_LABEL[l.source ?? "none"]}</span>

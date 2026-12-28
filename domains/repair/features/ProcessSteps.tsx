@@ -24,13 +24,13 @@ import { WARRANTY_MAX_DAYS, warrantyEnd } from "@overhaul/features/job/close";
 import { DateField, DateRangeField, parseThaiDate } from "@ui/DateField";
 import { Toggle } from "@ui/Toggle";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
-import { SOURCE_LABEL, ROLE_PERSON, activeApproval, addProgress, canDeleteProgress, changeApproverPatch, deleteProgress, editProgress, nowBE, num, progressId, roleOfPerson, sendApprovalPatch, smartLeftovers, spareLedgerEntries, spareReturnCount, todayBE, warrantyOnDefaults, type Warranty, type Appointment, type DocCheck, type Notice, type PartLine, type RepairJob, type Role, type SignReject } from "./model";
+import { SOURCE_LABEL, ROLE_PERSON, activeApproval, canAct, addProgress, canDeleteProgress, changeApproverPatch, deleteProgress, editProgress, nowBE, num, progressId, roleOfPerson, sendApprovalPatch, smartLeftovers, spareLedgerEntries, spareReturnCount, todayBE, warrantyOnDefaults, type Warranty, type Appointment, type DocCheck, type Notice, type PartLine, type RepairJob, type Role, type SignReject } from "./model";
 import { ProgressBar } from "@ui/ProgressBar";
 import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
 import type { Photo } from "@overhaul/features/po/types";
 import { RowMenu } from "@ui/RowMenu";
 import { RepairIntakeSheetButton } from "./RepairIntakeSheet";
-import { CostAlert, PartsPicker, SuggestedParts, jobCost, money, usedPartsCost } from "./parts";
+import { CostAlert, PartsPicker, PartsReadList, SuggestedParts, jobCost, money, usedPartsCost } from "./parts";
 import { siNotSettled, withSources } from "./ext";
 import { addSpareLedger, loadSpareLedger } from "../mock/store";
 import { SiLinesStatus, SiRequisitionModal } from "./SiRequisition";
@@ -81,12 +81,39 @@ export function ApprovalWaiting({ job, role, act }: { job: RepairJob; role: Role
   );
 }
 /* ---------------- 1 เบิกอะไหล่ ---------------- */
-export function StepParts({ job, edit, act }: StepProps) {
+/** เบิกอะไหล่เพิ่มได้จนกว่าจะเริ่มซ่อม (เจ้าของงาน 29 ธ.ค. 2569: ไม่ล็อกรายการหลังยืนยันเบิก — เหมือน Overhaul เบิกได้หลายครั้ง) */
+const ADD_PARTS_STATUS = ["preparing_spare_parts", "waiting_ecd_action", "waiting_origin_confirm_appointment", "ready_to_proceed"];
+export function StepParts({ job, edit, act, role }: StepProps) {
   const [lines, setLines] = useState<PartLine[]>(job.parts?.lines ?? job.requestedParts);
+  const [more, setMore] = useState<PartLine[] | null>(null);
   const [siOpen, setSiOpen] = useState(false);
   const locked = !!job.parts?.locked;
-  if (locked || !edit)
-    return <PartsPicker readOnly lines={job.parts?.lines ?? []} footer={locked ? <SiLinesStatus lines={job.parts?.lines ?? []} act={act} /> : undefined} lockedText={locked ? undefined : "ยังไม่ได้เบิกอะไหล่"} />;
+  if (locked) {
+    const done = job.parts?.lines ?? [];
+    const canAdd = canAct(role, job) && ADD_PARTS_STATUS.includes(job.status);
+    return (
+      <div className="flex flex-col gap-6">
+        {more === null ? (
+          <>
+            <PartsReadList requisitioned lines={done} />
+            <SiLinesStatus lines={done} act={act} />
+            {canAdd && <Footer><Button variant="secondary" iconLeft="add" onClick={() => setMore([])}>เบิกอะไหล่เพิ่ม</Button></Footer>}
+          </>
+        ) : (
+          <>
+            <SuggestedParts requisition lines={more} onChange={setMore} />
+            <Footer>
+              <Button variant="secondary" onClick={() => setMore(null)}>ยกเลิก</Button>
+              <Button disabled={!more.length} onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
+            </Footer>
+            {siOpen && <SiRequisitionModal job={job} lines={more} existing={done} act={(p, o) => { setMore(null); setSiOpen(false); act(p, o); }} onClose={() => setSiOpen(false)} />}
+          </>
+        )}
+      </div>
+    );
+  }
+  if (!edit)
+    return <PartsPicker readOnly lines={[]} lockedText="ยังไม่ได้เบิกอะไหล่" />;
   /* ทาง "ยืนยันเบิกอะไหล่" เดิม (ล็อกใน VMS Plus ไม่ส่ง Smart Inventory) — แถวได้แหล่งที่มาตามยอดคลัง (RS-10) */
   const mainStock = Object.fromEntries(lines.map((l) => [l.partId, partOf(l.partId).stock.main]));
   return (

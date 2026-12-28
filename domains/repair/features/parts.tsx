@@ -240,7 +240,7 @@ function Row({ k, v, strong }: { k: string; v: number; strong?: boolean }) {
   );
 }
 
-export function PartsReadList({ lines }: { lines: PartLine[] }) {
+export function PartsReadList({ lines, requisitioned }: { lines: PartLine[]; /** เบิกแล้ว — ไม่แสดงหมายเหตุ "คาดว่าต้องใช้" */ requisitioned?: boolean }) {
   if (!lines.length) return <div className="rounded-xl bg-gray-50 px-6 py-8 text-center text-sm text-gray-600">ไม่มีรายการอะไหล่ที่เลือกไว้</div>;
   const t = partTotals(lines);
   const th = "px-3 py-2 text-left text-xs font-semibold text-gray-600";
@@ -251,7 +251,7 @@ export function PartsReadList({ lines }: { lines: PartLine[] }) {
         <table className="w-full min-w-[720px] border-collapse" aria-label="สรุปอะไหล่ที่แนะนำ">
           <thead className="bg-gray-50">
             <tr>
-              <th className={th}>ชื่ออะไหล่</th><th className={th}>แหล่งที่คาดว่าจะเบิก</th>
+              <th className={th}>ชื่ออะไหล่</th><th className={th}>{requisitioned ? "แหล่งที่มา" : "แหล่งที่คาดว่าจะเบิก"}</th>
               <th className={cx(th, "text-right")}>ราคา/หน่วย</th><th className={cx(th, "text-right")}>จำนวนที่ต้องการ</th>
               <th className={cx(th, "text-right")}>เบิกจากคลัง</th><th className={cx(th, "text-right")}>ซื้อเพิ่ม</th><th className={cx(th, "text-right")}>รวม (บาท)</th>
             </tr>
@@ -283,7 +283,7 @@ export function PartsReadList({ lines }: { lines: PartLine[] }) {
           </tfoot>
         </table>
       </div>
-      <p className="text-xs text-gray-600">รายการนี้เป็นอะไหล่ที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก — ช่างยืนยันและเบิกจริงอีกครั้งในขั้นตอนซ่อม</p>
+      {!requisitioned && <p className="text-xs text-gray-600">รายการนี้เป็นอะไหล่ที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก — ช่างยืนยันและเบิกจริงอีกครั้งในขั้นตอนซ่อม</p>}
     </div>
   );
 }
