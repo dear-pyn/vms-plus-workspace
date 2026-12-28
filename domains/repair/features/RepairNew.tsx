@@ -18,7 +18,7 @@ import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { cx } from "@ui/cx";
 import { BUDGETS, COST_CENTERS, SYMPTOMS, VEHICLES, personOf, vehicleOf, type BudgetType } from "../mock/data";
-import { DUP_BADGES, GEO_DENIED, RENTED_ALERT, activeWarrantyJob, dupWarning, geoText, locationOf, nowBE, todayBE, type PartLine, type RepairJob } from "./model";
+import { DUP_BADGES, GEO_DENIED, activeWarrantyJob, dupWarning, geoText, locationOf, nowBE, todayBE, type PartLine, type RepairJob } from "./model";
 import { Alert } from "@ui/Alert";
 import { PHONE_9_10_ERROR, checkApproverExt, checkApproverPhone } from "./ext";
 import { CostAlert, PartsPicker, jobCost } from "./parts";
@@ -41,8 +41,8 @@ export interface Draft {
   estimate: string; requestGarageId: string;
   /** RS-14 (รอยืนยัน OQ-A4/A5): ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง · เบอร์ผู้อนุมัติที่แก้ในใบงานนี้ (undefined = ใช้ตามข้อมูล HR · ไม่เขียนกลับ HR) */
   caretakerId: string; caretakerAck: boolean; approverPhone?: string; /** JO1 7.2.3.1 เลือก/เปลี่ยนผู้อนุมัติ (undefined = หัวหน้าหน่วยงานตั้งต้น) + แก้เฉพาะเบอร์ภายใน/เบอร์โทร */ approverId?: string; approverExt?: string;
-  /** RS-13 (รอยืนยัน OQ-R3/R4): ตำแหน่งที่ยานพาหนะเสีย (ไม่บังคับ) · ยานพาหนะเช่า (เส้นทางซ่อมรอยืนยัน — ไม่เปลี่ยน flow) */
-  locationText?: string; lat?: number; lng?: number; rented?: boolean;
+  /** RS-13 (รอยืนยัน OQ-R3): ตำแหน่งที่ยานพาหนะเสีย (ไม่บังคับ) */
+  locationText?: string; lat?: number; lng?: number;
 }
 
 /** งานค้างข้ามโมดูล (ต้นแบบ = ค่าคงที่ · ระบบจริงมาจากแผน Overhaul) — RS-12 */
@@ -55,7 +55,7 @@ export function draftFromJob(j: RepairJob): Draft {
     plate: j.plate, carUsable: j.carUsable, requestMode: j.requestMode, repairParts: j.repairParts, attachments: j.attachments, budget: j.budget, reporterId: j.reporterId, receiverId: j.receiverId,
     symptoms: j.symptoms, otherSymptom: j.otherSymptom ?? "", mileage: j.mileage ? String(j.mileage) : "", hours: j.hours ? String(j.hours) : "", photos: j.photos, note: j.note ?? "", parts: j.requestedParts,
     estimate: j.estimate ?? "", requestGarageId: j.requestGarageId ?? "",
-    locationText: j.location?.text, lat: j.location?.lat, lng: j.location?.lng, rented: j.vehicleKind === "rented",
+    locationText: j.location?.text, lat: j.location?.lat, lng: j.location?.lng,
     caretakerId: j.caretaker?.id ?? "", caretakerAck: !!j.caretaker?.acked, approverPhone: j.approvals?.filter((a) => a.kind === "request").pop()?.approverPhone, approverId: j.approvals?.filter((a) => a.kind === "request").pop()?.approverId, approverExt: j.approvals?.filter((a) => a.kind === "request").pop()?.approverExt,
   };
 }
@@ -65,7 +65,7 @@ function toJob(d: Draft): RepairJob {
     id: "draft", no: "-", createdAt: todayBE(), updatedAt: todayBE(), status: "waiting_unit_head_approval", plate: d.plate, carUsable: d.carUsable, requestMode: d.requestMode,
     repairParts: d.repairParts, attachments: d.attachments, budget: d.budget as RepairJob["budget"], reporterId: d.reporterId, receiverId: d.receiverId, symptoms: d.symptoms,
     otherSymptom: d.otherSymptom, mileage: Number(d.mileage || 0), hours: Number(d.hours || 0), photos: d.photos, note: d.note, requestedParts: d.parts,
-    location: locationOf({ text: d.locationText ?? "", lat: d.lat, lng: d.lng }), vehicleKind: d.rented ? "rented" : undefined,
+    location: locationOf({ text: d.locationText ?? "", lat: d.lat, lng: d.lng }),
     estimate: d.requestMode === "self" ? d.estimate || undefined : undefined, requestGarageId: d.requestMode === "self" ? d.requestGarageId || undefined : undefined,
     history: [{ at: nowBE(), byId: d.reporterId, detail: "แจ้งซ่อม" }],
     caretaker: d.caretakerId ? { id: d.caretakerId, acked: d.caretakerAck, at: d.caretakerAck ? nowBE() : undefined } : undefined,
@@ -224,11 +224,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
               <TextField label="ตำแหน่ง" optional placeholder="ระบุสถานที่ เช่น อำเภอ จังหวัด" helper={d.lat !== undefined && d.lng !== undefined ? `พิกัด ${geoText(d.lat, d.lng)}` : undefined} error={geoMsg || undefined} value={d.locationText ?? ""} onChange={(e) => set({ locationText: e.target.value })} />
               <div className="pt-7"><Button variant="secondary" iconLeft="my_location" onClick={useHere}>ใช้ตำแหน่งปัจจุบัน</Button></div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <CheckboxRow checked={!!d.rented} onChange={(on) => set({ rented: on })}>ยานพาหนะเช่า</CheckboxRow>
-              <AddedTag />
-            </div>
-            {d.rented && <Alert tone="warning" title={RENTED_ALERT}>ต้นแบบยังใช้เส้นทางซ่อมเดิมไปก่อน · ไม่เปลี่ยนขั้นตอนจนกว่า กฟภ. ยืนยัน (OQ-R4)</Alert>}
           </section>
         </div>
       )}

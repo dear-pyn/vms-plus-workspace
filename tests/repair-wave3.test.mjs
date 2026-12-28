@@ -40,10 +40,9 @@ test('RS-12: งานค้างของยานพาหนะ (ในโ�
 });
 
 /* RS-13 */
-test('RS-13: พิกัด — ข้อความไม่บังคับ · ใช้ตำแหน่งปัจจุบัน/ปฏิเสธสิทธิ์ · ยานพาหนะเช่ามี Alert', () => {
+test('RS-13: พิกัด — ข้อความไม่บังคับ · ใช้ตำแหน่งปัจจุบัน/ปฏิเสธสิทธิ์', () => {
   assert.equal(model.geoText(13.7563, 100.5018), '13.7563, 100.5018');
   assert.equal(model.GEO_DENIED, 'ไม่ได้รับสิทธิ์ตำแหน่ง กรุณาระบุเอง');
-  assert.equal(model.RENTED_ALERT, 'ยานพาหนะเช่า: เส้นทางซ่อมรอยืนยันกับ กฟภ.');
   assert.deepEqual(model.locationOf({ text: ' อ.เมือง ', lat: 1, lng: 2 }), { text: 'อ.เมือง', lat: 1, lng: 2 });
   assert.equal(model.locationOf({ text: '  ' }), undefined, 'ว่าง = ไม่เก็บ');
 });

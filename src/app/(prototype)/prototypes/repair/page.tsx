@@ -195,7 +195,7 @@ export default function RepairPrototype() {
     const noticeId = `${id}-re-${Date.now()}`;
     setJobs((js) => js.map((x) => x.id !== id ? x : {
       ...x, plate: j.plate, carUsable: j.carUsable, requestMode: j.requestMode, repairParts: j.repairParts, attachments: j.attachments, budget: j.budget, reporterId: j.reporterId, receiverId: j.receiverId,
-      symptoms: j.symptoms, otherSymptom: j.otherSymptom, mileage: j.mileage, hours: j.hours, photos: j.photos, note: j.note, requestedParts: j.requestedParts, estimate: j.estimate, requestGarageId: j.requestGarageId, caretaker: j.caretaker, location: j.location, vehicleKind: j.vehicleKind,
+      symptoms: j.symptoms, otherSymptom: j.otherSymptom, mileage: j.mileage, hours: j.hours, photos: j.photos, note: j.note, requestedParts: j.requestedParts, estimate: j.estimate, requestGarageId: j.requestGarageId, caretaker: j.caretaker, location: j.location,
       status: to, updatedAt: todayBE(),
       approvals: [...(x.approvals ?? []).map((a) => (a.kind === "request" && !a.cancelledAt ? { ...a, cancelledAt: at } : a)), ...(j.approvals ?? []).map((a) => ({ ...a, noticeId }))],
       history: [...x.history, { at, byId: ROLE_PERSON[role], detail: `แก้ไขใบแจ้งซ่อม · ส่งใหม่กลับขั้น "${statusOf(to).name}"` }],

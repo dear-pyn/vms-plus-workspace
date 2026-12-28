@@ -106,7 +106,6 @@ export interface RepairJob {
   /** RS-06 (Wave 2): ยกเลิกใบแจ้งซ่อมพร้อมเหตุผล */ cancel?: { reason: string; byId: string; at: string; fromStatus: StatusCode; returnedSpare?: number };
   /** RS-14: ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง */ caretaker?: { id?: string; acked: boolean; at?: string };
   /** RS-13 (Wave 3) */ location?: { text: string; lat?: number; lng?: number };
-  vehicleKind?: "owned" | "rented";
   /** RS-05 (Wave 2): ซ่อมเองโดย กรย./กบค./ต้นทาง บันทึกผลแล้วปิดงาน */ selfResult?: { byRole: "ecd" | "med" | "origin"; result: string; labor: string; noParts?: boolean };
   /** RS-20 (Wave 3) */ assetValueSource?: { source: "mock" | "sap"; state: "ok" | "retry" | "reject" | "slow" | "unknown"; at?: string };
 }
@@ -369,9 +368,8 @@ export function dupWarning(jobs: Pick<RepairJob, "id" | "no" | "plate" | "status
   return items.length ? { count: items.length, items } : null;
 }
 
-/* ---------------- RS-13 พิกัดที่ยานพาหนะเสีย + เส้นรถเช่า (EC-R36 · OQ-R3/R4) ---------------- */
+/* ---------------- RS-13 พิกัดที่ยานพาหนะเสีย (EC-R36 · OQ-R3) ---------------- */
 export const GEO_DENIED = "ไม่ได้รับสิทธิ์ตำแหน่ง กรุณาระบุเอง";
-export const RENTED_ALERT = "ยานพาหนะเช่า: เส้นทางซ่อมรอยืนยันกับ กฟภ.";
 export const geoText = (lat: number, lng: number) => `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
 export function locationOf(v: { text: string; lat?: number; lng?: number }): RepairJob["location"] | undefined {
   const text = v.text.trim();

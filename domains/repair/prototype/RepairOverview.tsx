@@ -83,7 +83,7 @@ const SPECS: Spec[] = [
   { group: G.wave, title: "RS-05 ซ่อมโดย กรย. / อู่ — บันทึกผลการซ่อม · ขั้นอู่เพิ่ม (เสนอราคา/อนุมัติจ้าง/ตรวจรับ) · ปิดงานซ่อม", src: "added", role: "ecd", status: "waiting_ecd_action", note: "EC-R30" },
   { group: G.wave, title: "RS-09 แจ้งซ่อมซ้ำในระยะรับประกัน — Alert เตือนไม่บล็อก · ค่าเริ่มต้นประกัน 180 วัน แก้ได้", src: "added", role: "origin", hash: "#/new", note: "เลือกยานพาหนะที่มีใบปิดงานและประกันยังไม่หมด · EC-R34" },
   { group: G.wave, title: "RS-12 ยานพาหนะมีงานค้าง — Alert + ป้ายในรายการยานพาหนะ (ไม่บล็อก)", src: "added", role: "origin", hash: "#/new", note: "ลองเลือก 80-1004 (อยู่ในแผน Overhaul) · EC-R33" },
-  { group: G.wave, title: "RS-13 ตำแหน่งที่รถเสีย (ใช้ตำแหน่งปัจจุบัน / ปฏิเสธสิทธิ์) · ยานพาหนะเช่า", src: "added", role: "origin", hash: "#/new", note: "EC-R36 · OQ-R3/R4" },
+  { group: G.wave, title: "RS-13 ตำแหน่งที่รถเสีย (ใช้ตำแหน่งปัจจุบัน / ปฏิเสธสิทธิ์)", src: "added", role: "origin", hash: "#/new", note: "EC-R36 · OQ-R3" },
   { group: G.wave, title: "RS-11 ภาพรวมงานซ่อม (Dashboard) — ตัวกรอง ภาค/เขต/หน่วยงาน/วันที่ · ส่งออก Excel/PDF · ไม่พบข้อมูล · RS-16 ยานพาหนะที่ถูกเสนอ", src: "added", role: "admin", hash: "#/dashboard", note: "ตัวกรองให้ไม่มีผล = หน้าว่าง · OQ-R1" },
   { group: G.wave, title: "RS-15 ส่งแจ้งเตือนไม่สำเร็จ — toast + ประวัติการแจ้งเตือน (แท็บประวัติการดำเนินการ) · ส่งอีกครั้ง id เดิม", src: "added", role: "med", status: "waiting_med_closing_report", note: "Mock · Prototype › แจ้งเตือน VMS · แล้วกดส่งอนุมัติ · EC-R32" },
   { group: G.wave, title: "RS-17 อู่ — คะแนน · ลิงก์ข้อมูลอู่ (Overhaul) · ปุ่มนำทาง (ซ่อนเมื่อไม่มีพิกัด)", src: "added", role: "origin", status: "ecd_approved_self_repair", note: "OQ-R6" },
