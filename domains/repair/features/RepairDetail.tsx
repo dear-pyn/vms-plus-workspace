@@ -50,7 +50,10 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   const isEcd = s === "waiting_ecd_review";
   const isMedReceive = s === "waiting_med_receive" || s === "waiting_med_review";
   const isMedHead = s === "waiting_med_head_approval";
-  const methodOptions: Method[] = isEcd ? ["ecd", "med", "garage"] : isMedReceive || isMedHead ? ["med", "garage"] : [];
+  /* เจ้าของงาน 28 ธ.ค. 2569: ตัวเลือกวิธีซ่อมขึ้นกับ role ที่ login — กรย. เลือกได้ ซ่อมโดย กรย./กบค./อู่ · กบค. เลือกได้ กบค./อู่ (ไม่เห็น "ซ่อมโดย กรย.") · admin เห็นตามขั้นของใบ */
+  const stepOptions: Method[] = isEcd ? ["ecd", "med", "garage"] : isMedReceive || isMedHead ? ["med", "garage"] : [];
+  const roleOptions: Method[] | null = role === "ecd" ? ["ecd", "med", "garage"] : role === "med" || role === "medHead" ? ["med", "garage"] : null;
+  const methodOptions: Method[] = roleOptions ? stepOptions.filter((m) => roleOptions.includes(m)) : stepOptions;
   /* EC-R02: หัวหน้า กบค. เห็นวิธีซ่อม + ราคาประเมินที่รับงานไว้ · เปลี่ยนได้ */
   const [method, setMethod] = useState<Method | undefined>(isMedHead && (job.method === "med" || job.method === "garage") ? job.method : undefined);
   /* ประเมินค่าซ่อมก่อนอนุมัติ/รับงาน — ซ่อมโดย กบค. / กรย. = ค่าอะไหล่ + ค่าแรง + อื่น ๆ · อู่ = ราคาตามใบเสนอราคา (ใช้เทียบ 30%) */
