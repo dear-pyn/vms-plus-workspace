@@ -25,7 +25,7 @@ import { personOf, statusOf, type StatusCode } from "../mock/data";
 import { ROLES, ROLE_PERSON, canAct, canCancel, cancelFlowNext, cancelImpact, cancelPatch, lastReturn, nowBE, processStep, PROCESS_STEPS, spareLedgerEntries, todayBE, type RepairJob, type Role } from "./model";
 import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useExt, type SiCancelResult } from "./ext";
 import { addSpareLedger } from "../mock/store";
-import { ApprovalWaiting, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
+import { ApprovalWaiting, BackContext, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
 import { RequestSummary } from "./RequestSummary";
 import { GarageSteps, inGarageFlow } from "./GarageSteps";
 import { CostAlert, jobCost, money, partTotals } from "./parts";
@@ -175,6 +175,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
       {s !== "not_approved" && !(isApproval && mine && method) && <CostAlert plate={job.plate} {...jobCost(job)} />}
       <Tabs items={tabs} value={tab} onChange={(t) => setTab(t as Tab)} />
 
+      <BackContext.Provider value={onList}>
       {tab === "process" && garage && <GarageSteps job={job} mine={mine} act={act} role={role} />}
       {tab === "process" && cur && (
         <div className="flex flex-col gap-6">
@@ -182,6 +183,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
           <ProcessBody key={`${job.status}-${viewing}-${job.intake?.signReject?.at ?? ""}${job.post?.signReject?.at ?? ""}`} step={viewing} job={job} role={role} edit={mine && viewing === cur} act={(p, o) => { setView(null); act(p, o); }} />
         </div>
       )}
+      </BackContext.Provider>
 
       {tab === "info" && (
         <RequestSummary

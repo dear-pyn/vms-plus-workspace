@@ -4,7 +4,7 @@
  *  ขั้นที่ผ่านแล้วกดดูย้อนหลังได้ (อ่านอย่างเดียว) · ขั้นปัจจุบันแก้ได้เมื่อ role ทำงานนี้ได้
  *  observed: ฟอร์มขั้น 3–7 · ขั้น 1–2 แบบอ่าน (ล็อกแล้ว) · หน้ารอ "รอตอบกลับจากหน่วยงาน" ขั้น 5
  *  added (ต้นแบบเติม): ขั้น 1–2 แบบแก้ไข · ต้นทางขอเปลี่ยนนัด · อนุมัติอาการเพิ่ม · ไม่อนุมัติปิดงาน */
-import { useEffect, useState, type ReactNode } from "react";
+import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { currency } from "@rules/currency.mjs";
 import { Alert } from "@ui/Alert";
 import { Button } from "@ui/Button";
@@ -42,7 +42,18 @@ export type Act = (patch: Partial<RepairJob>, o?: { status?: StatusCode; log?: s
 interface StepProps { job: RepairJob; edit: boolean; act: Act; role: Role }
 
 const HQ = "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9";
-export const Footer = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center justify-end gap-3">{children}</div>;
+/** ปุ่ม "ย้อนกลับ" ท้ายขั้น (กลับหน้ารายการ) — RepairDetail ใส่ให้ · เหมือน Overhaul: ซ้าย ย้อนกลับ (secondary lg) · ขวาปุ่มหลัก (lg) · ไม่มีเส้นคั่น */
+export const BackContext = createContext<(() => void) | undefined>(undefined);
+export const Footer = ({ children }: { children: ReactNode }) => {
+  const back = useContext(BackContext);
+  const lg = Children.map(children, (c) => (isValidElement(c) && c.type === Button && !(c.props as { size?: string }).size ? cloneElement(c as ReactElement<{ size?: string }>, { size: "lg" }) : c));
+  return (
+    <div className={`flex flex-wrap items-center gap-3 ${back ? "justify-between" : "justify-end"}`}>
+      {back && <Button variant="secondary" size="lg" onClick={back}>ย้อนกลับ</Button>}
+      <div className="flex flex-wrap items-center justify-end gap-3">{lg}</div>
+    </div>
+  );
+};
 
 /** ส่งอนุมัติครั้งแรก (RS-01): patch (approverId · approvals) + แจ้งเตือนเฉพาะผู้ที่ถูกเลือก (id ใหม่ทุกครั้ง) */
 export function approvalSend(job: RepairJob, kind: "accept" | "close", pick: { id: string; phone?: string }, role: Role, text: string): { patch: Partial<RepairJob>; notify: Notify[] } {

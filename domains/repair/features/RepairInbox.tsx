@@ -5,7 +5,7 @@
  *  1) "ตอบรับนัดหมายงานซ่อม" (หน่วยงานต้นทาง) — แบบ AgencyPages ของ Overhaul:
  *     นัดหมายวันซ่อม / นัดหมายวันคืนรถ → เลือกวันที่ในช่วงที่ กบค. เสนอ → ตอบรับ · ปฏิเสธ = เหตุผล (บังคับ) + ช่วงวันที่สะดวก (ถ้ามี)
  *     เซ็นลงนามการรับมอบรถ / การส่งคืนรถ → ดูรายการตรวจแล้วกด "เซ็นลงนาม" (แบบ IntakeApproval ของ Overhaul)
- *     งานซ่อมเอง (ส่งกลับต้นทาง · กรย เห็นชอบ · ดำเนินการซ่อมเอง) → ไปหน้ารายละเอียด
+ *     (เจ้าของงาน 29 ธ.ค. 2569: เมนูนี้มีแต่นัดหมาย/เซ็นลงนาม — งานซ่อมเอง · กรย เห็นชอบ ไม่อยู่ในเมนูนี้ ไปเปิดจากรายการแจ้งซ่อม)
  *  2) "อนุมัติงานซ่อม" (หัวหน้าหน่วยงาน · หัวหน้า กบค.) — แบบ ApprovalPages ของ Overhaul รวมทุกเรื่องที่รออนุมัติ
  *  UAT แทนทั้งหมดนี้ด้วยปุ่มให้ กบค. กดแทน ("ต้นทางยืนยัน" · "เซ็นลงนาม") หรือไม่มีเมนูให้ผู้อนุมัติ */
 import { useState } from "react";
@@ -33,7 +33,6 @@ export function replyItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind
     if (j.status === "waiting_origin_confirm_pickup") out.push({ job: j, kind: "return" });
     if (j.status === "ready_to_proceed" && j.intake?.signReq && !j.intake.signed[0]) out.push({ job: j, kind: "signIntake" });
     if (j.status === "waiting_med_post_repair_inspection" && j.post?.signReq && !j.post.signed[0]) out.push({ job: j, kind: "signPost" });
-    if (j.status === "returned_for_self_repair" || j.status === "ecd_approved_self_repair" || j.status === "self_repair_in_progress") out.push({ job: j, kind: "self" });
   }
   return out;
 }
