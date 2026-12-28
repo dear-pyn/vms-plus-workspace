@@ -61,7 +61,6 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
   const [approvers, setApprovers] = useState<RequisitionApprovers>({ inspectorId: "", storeHeadId: "", approverId: "" });
   const apIds = [approvers.inspectorId, approvers.storeHeadId, approvers.approverId];
   const approversOk = apIds.every(Boolean) && new Set(apIds).size === 3;
-  const count = (s: PartLine["source"]) => rows.filter((r) => r.source === s).length;
   const busy = state === "sending";
 
   const save = (added: PartLine[], docNo: string | undefined) => {
@@ -95,7 +94,6 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
 
   const sendable = canConfirmSend(rows, phase, busy) && state !== "unknown";
   const pool = [...REQ_APPROVERS.inspector, ...REQ_APPROVERS.storeHead, ...REQ_APPROVERS.approver].filter((o) => o.agency === CURRENT_USER_AGENCY);
-  const total = rows.reduce((sum, r) => sum + partOf(r.partId).price * r.qty, 0);
   return (
     <Modal
       open size="xl" onClose={busy ? () => {} : step === 3 ? () => setStep(2) : onClose} hideCancel={busy}
@@ -135,17 +133,19 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
                 );
               })}</tbody>
             </DataTable>
-            <p className="text-xs text-gray-600">ราคารวมทั้งหมด {currency(total)} บาท · ส่ง Smart Inventory {count("smart")} รายการ · คลังสำรอง {count("spare")} รายการ · จัดหาเอง {count("self")} รายการ</p>
             <section className="border-t border-gray-200 pt-5" aria-label="ผู้อนุมัติการเบิก">
               <h3 className="text-md font-semibold text-black">ผู้อนุมัติการเบิก</h3>
               <p className="text-sm text-gray-600">เลือกผู้อนุมัติให้ครบ 3 คน และต้องไม่ซ้ำกัน</p>
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-                {([["inspectorId", "ผู้ตรวจ"], ["storeHeadId", "หัวหน้าคลังพัสดุ"], ["approverId", "ผู้อนุมัติ"]] as const).map(([key, label]) => {
+                {([["inspectorId", "inspector", "ผู้ตรวจ"], ["storeHeadId", "storeHead", "หัวหน้าคลังพัสดุ"], ["approverId", "approver", "ผู้อนุมัติ"]] as const).map(([key, list, label]) => {
                   const dup = !!approvers[key] && apIds.filter((x) => x === approvers[key]).length > 1;
                   return (
                     <SelectField key={key} label={label} placeholder={`เลือก${label}`} value={approvers[key]}
                       onChange={(e) => setApprovers((a) => ({ ...a, [key]: e.target.value }))}
-                      options={pool.map((o) => ({ value: o.id, label: `${o.name} · ${o.role}` }))}
+                      options={[...pool]
+                        .sort((x, y) => (REQ_APPROVERS[list].some((o) => o.id === y.id) ? 1 : 0) - (REQ_APPROVERS[list].some((o) => o.id === x.id) ? 1 : 0))
+                        .map((o) => ({ value: o.id, label: `${o.name} · ${o.role}` }))}
+                      helper={pool.length === 0 ? "ไม่พบรายชื่อ" : undefined}
                       error={dup ? "เลือกคนนี้ไปแล้ว ผู้อนุมัติต้องไม่ซ้ำกัน" : undefined} />
                   );
                 })}
