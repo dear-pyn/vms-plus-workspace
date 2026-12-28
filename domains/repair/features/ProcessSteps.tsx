@@ -167,14 +167,13 @@ function ApptForm({ value, onChange, readOnly, kind }: { value: Appointment; onC
 }
 
 /** หน้ารอหน่วยงานตอบ (UAT ขั้น 5: ภาพว่าง + "รอตอบกลับจากหน่วยงาน" + แก้ไขนัดหมาย + ต้นทางยืนยัน)
- *  หน่วยงานตอบเองจากเมนู "ตอบรับนัดหมายงานซ่อม" (แบบ Overhaul) — ไม่มีข้อความบอกทางนี้ในหน้านัดหมาย (เจ้าของงาน 29 ธ.ค. 2569) — ปุ่ม "ต้นทางยืนยัน" ใน UAT เป็นทางลัดให้ กบค. กดแทน จึงแสดงเฉพาะ role admin-super (EC-R01) */
-function WaitingReply({ onEdit, onConfirm, appt, shortcut }: { onEdit: () => void; onConfirm: () => void; appt: Appointment; shortcut: boolean }) {
+ *  หน่วยงานตอบเองจากเมนู "ตอบรับนัดหมายงานซ่อม" (แบบ Overhaul) — ไม่มีข้อความบอกทางนี้ในหน้านัดหมาย (เจ้าของงาน 29 ธ.ค. 2569) — เหมือน Overhaul: หน้ารอตอบกลับมีปุ่ม "แก้ไขนัดหมาย" อย่างเดียว ตัดปุ่ม "ต้นทางยืนยัน" (ทางลัดของ UAT) ออก (เจ้าของงาน 29 ธ.ค. 2569) */
+function WaitingReply({ onEdit, appt }: { onEdit: () => void; appt: Appointment }) {
   return (
     <div className="flex flex-col items-center gap-4 py-8">
       <EmptyState kind="data-empty" title="รอตอบกลับจากหน่วยงาน" description={`นัดหมาย ${appt.from}${appt.to && appt.to !== appt.from ? ` - ${appt.to}` : ""} · ${appt.place}`} />
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button variant="secondary" onClick={onEdit}>แก้ไขนัดหมาย</Button>
-        {shortcut && <Button onClick={onConfirm}>ต้นทางยืนยัน</Button>}
       </div>
     </div>
   );
@@ -189,9 +188,7 @@ export function StepAppointment({ job, edit, act, role }: StepProps) {
     return (
       <WaitingReply
         appt={job.appt!}
-        shortcut={role === "admin"}
         onEdit={() => setEditing(true)}
-        onConfirm={() => act({ appt: { ...job.appt!, reply: { ok: true, at: nowBE() } } }, { status: "ready_to_proceed", log: "ต้นทางยืนยันนัดหมายวันซ่อม (กบค. กดแทน)", toast: "ยืนยันนัดหมายสำเร็จ" })}
       />
     );
   const can = edit && (job.status === "preparing_spare_parts" || editing);
@@ -458,9 +455,7 @@ export function StepReturn({ job, edit, act, role }: StepProps) {
     return (
       <WaitingReply
         appt={job.returnAppt!}
-        shortcut={role === "admin"}
         onEdit={() => setEditing(true)}
-        onConfirm={() => act({ returnAppt: { ...job.returnAppt!, reply: { ok: true, at: nowBE() } } }, { status: "waiting_med_post_repair_inspection", log: "ต้นทางยืนยันรับรถ (กบค. กดแทน)", toast: "ยืนยันนัดหมายสำเร็จ" })}
       />
     );
   const can = edit && (job.status === "repair_finished" || job.status === "waiting_med_reschedule_return" || editing);
