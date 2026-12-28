@@ -96,9 +96,7 @@ export function StepParts({ job, edit, act }: StepProps) {
       <CostAlert plate={job.plate} {...jobCost({ ...job, parts: { lines, locked: false } })} />
       <Footer>
         <Button variant="secondary" onClick={() => act({ parts: { lines: [], locked: true } }, { log: "ไม่เบิกอะไหล่", toast: "บันทึกสำเร็จ" })}>ไม่เบิกอะไหล่</Button>
-        <Button variant="secondary" disabled={!lines.length} onClick={() => act({ parts: { lines: lines.map((l) => (l.source ? l : withSources([l], (id) => partOf(id).stock, mainStock)[0])), locked: true } }, { log: `ยืนยันเบิกอะไหล่ ${lines.length} รายการ`, toast: "ยืนยันเบิกอะไหล่สำเร็จ" })}>ยืนยันเบิกอะไหล่</Button>
-        <AddedTag />
-        <Button disabled={!lines.length} iconLeft="send" onClick={() => setSiOpen(true)}>เบิกผ่าน Smart Inventory</Button>
+        <Button disabled={!lines.length} onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
       </Footer>
       {siOpen && <SiRequisitionModal job={job} lines={lines} act={act} onClose={() => setSiOpen(false)} />}
     </div>
