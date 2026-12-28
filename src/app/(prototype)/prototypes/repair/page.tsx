@@ -29,7 +29,7 @@ import { RepairDetail } from "@repair/features/RepairDetail";
 import { RepairList } from "@repair/features/RepairList";
 import { RepairNew, draftFromJob, newDraft, type Draft } from "@repair/features/RepairNew";
 import { RepairOverview } from "@repair/prototype/RepairOverview";
-import { ReplyPage, replyItems, type ReplyKind } from "@repair/features/RepairInbox";
+import { ReplyPage, allReplyItems, type ReplyKind } from "@repair/features/RepairInbox";
 import { NotificationBell } from "@ui/NotificationPanel";
 
 type Route = { view: "list"; empty?: boolean } | { view: "new" } | { view: "edit"; id: string } | { view: "job"; id: string } | { view: "reply" } | { view: "replyJob"; id: string; kind: ReplyKind } | { view: "approvals" } | { view: "overview" } | { view: "dashboard" };
@@ -238,7 +238,7 @@ export default function RepairPrototype() {
   else if (route.view === "reply" || route.view === "approvals") body = <div role="status" className="flex min-h-[50vh] items-center justify-center text-sm text-gray-600">กำลังไปเมนูรวม…</div>; // redirect ใน useEffect
   else if (route.view === "replyJob") {
     const j = jobs.find((x) => x.id === route.id);
-    const still = j && replyItems([j]).some((x) => x.kind === route.kind);
+    const still = j && allReplyItems([j]).some((x) => x.kind === route.kind);
     body = j && still ? (
       <ReplyPage key={`${j.id}-${route.kind}-${role}`} job={j} kind={route.kind} role={role} act={act(j.id)} onList={() => { location.href = mergedHref("agency", "repair"); }} />
     ) : (
@@ -273,7 +273,7 @@ export default function RepairPrototype() {
               setReadIds((r) => [...r, id]);
               const hit = all.find(({ n }) => n.id === id);
               if (!hit) return;
-              const reply = replyItems([hit.j])[0];
+              const reply = allReplyItems([hit.j])[0];
               if (hit.n.to === "origin" && reply) go(reply.kind === "self" ? { view: "job", id: hit.j.id } : { view: "replyJob", id: hit.j.id, kind: reply.kind });
               else go({ view: "job", id: hit.j.id });
             }}

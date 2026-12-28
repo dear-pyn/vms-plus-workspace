@@ -26,16 +26,26 @@ import { AddedNote, AddedTag, InfoPanel, SectionBar, StatusPill } from "./ui";
 export type ReplyKind = "appt" | "return" | "signIntake" | "signPost" | "self";
 const KIND_LABEL: Record<ReplyKind, string> = { appt: "นัดหมายวันซ่อม", return: "นัดหมายวันคืนรถ", signIntake: "เซ็นลงนามการรับมอบรถ", signPost: "เซ็นลงนามการส่งคืนรถ", self: "งานซ่อมเอง" };
 
+/** เมนู "ตอบรับนัดหมาย": นัดหมายวันซ่อม / วันคืนรถ เท่านั้น (เจ้าของงาน 29 ธ.ค. 2569) */
 export function replyItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind }[] {
   const out: { job: RepairJob; kind: ReplyKind }[] = [];
   for (const j of jobs) {
     if (j.status === "waiting_origin_confirm_appointment") out.push({ job: j, kind: "appt" });
     if (j.status === "waiting_origin_confirm_pickup") out.push({ job: j, kind: "return" });
+  }
+  return out;
+}
+/** เมนู "รอเซ็นลงนาม": เซ็นลงนามการรับมอบรถ / การส่งคืนรถ (แยกจากตอบรับนัดหมาย) */
+export function signItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind }[] {
+  const out: { job: RepairJob; kind: ReplyKind }[] = [];
+  for (const j of jobs) {
     if (j.status === "ready_to_proceed" && j.intake?.signReq && !j.intake.signed[0]) out.push({ job: j, kind: "signIntake" });
     if (j.status === "waiting_med_post_repair_inspection" && j.post?.signReq && !j.post.signed[0]) out.push({ job: j, kind: "signPost" });
   }
   return out;
 }
+/** ทุกเรื่องที่หน่วยงานต้นทางต้องตอบ (ใช้ตัดสินว่าหน้าตอบรับ/เซ็นยังมีงานค้างไหม) */
+export const allReplyItems = (jobs: RepairJob[]) => [...replyItems(jobs), ...signItems(jobs)];
 
 const APPROVER: Partial<Record<StatusCode, { role: Role; what: string }>> = {
   waiting_unit_head_approval: { role: "unitHead", what: "ขออนุมัติแจ้งซ่อม" },
@@ -71,6 +81,37 @@ export function RepairReplyTable({ jobs, onOpen }: { jobs: RepairJob[]; onOpen: 
                   <Td>{KIND_LABEL[kind]}</Td>
                   <Td><CellStack main={<span className="font-semibold">{v.plate} {v.provinceShort}</span>} sub={v.type} /></Td>
                   <Td>{range(apptOf(job, kind))}</Td>
+                  <Td><StatusPill status={job.status} /></Td>
+                  <Td className="text-right"><Button variant="tertiary" iconOnly="quick_reference_all" aria-label={`เปิด ${job.no}`} onClick={() => onOpen(job.id, kind)} /></Td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </section>
+  );
+}
+
+/** รายการรอเซ็นลงนามของงานซ่อม — แสดงในเมนู "รอเซ็นลงนาม" */
+export function RepairSignTable({ jobs, onOpen }: { jobs: RepairJob[]; onOpen: (id: string, kind: ReplyKind) => void }) {
+  const items = signItems(jobs);
+  return (
+    <section className="flex flex-col gap-4">
+      <SectionBar>{`งานซ่อม · รอเซ็นลงนาม (${items.length})`}</SectionBar>
+      {items.length === 0 ? (
+        <EmptyState kind="data-empty" title="ไม่มีงานซ่อมที่รอเซ็นลงนาม" />
+      ) : (
+        <DataTable label="รายการงานซ่อมรอเซ็นลงนาม" striped>
+          <thead><tr><Th>หมายเลขเหตุการณ์</Th><Th>เรื่อง</Th><Th>ยานพาหนะ</Th><Th>สถานะเหตุการณ์</Th><Th><span className="sr-only">เปิด</span></Th></tr></thead>
+          <tbody>
+            {items.map(({ job, kind }) => {
+              const v = vehicleOf(job.plate);
+              return (
+                <tr key={job.id + kind}>
+                  <Td className="font-semibold">{job.no}</Td>
+                  <Td>{KIND_LABEL[kind]}</Td>
+                  <Td><CellStack main={<span className="font-semibold">{v.plate} {v.provinceShort}</span>} sub={v.type} /></Td>
                   <Td><StatusPill status={job.status} /></Td>
                   <Td className="text-right"><Button variant="tertiary" iconOnly="quick_reference_all" aria-label={`เปิด ${job.no}`} onClick={() => onOpen(job.id, kind)} /></Td>
                 </tr>

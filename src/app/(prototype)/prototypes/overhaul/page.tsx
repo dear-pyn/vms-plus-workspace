@@ -45,7 +45,7 @@ import type { PendingClose } from "@overhaul/features/po/types";
 import { AgencyList, AgencyReply, awaitingReply, type AgencyAnswer, type AgencyItem } from "@overhaul/features/job/AgencyPages";
 import { ApprovalList, ApprovalReview, awaitingApproval, type ApprovalDecision } from "@overhaul/features/job/ApprovalPages";
 import { Tabs } from "@ui/Tabs";
-import { RepairApprovalTable, RepairReplyTable, approvalItems, replyItems } from "@repair/features/RepairInbox";
+import { RepairApprovalTable, RepairReplyTable, RepairSignTable, approvalItems, replyItems } from "@repair/features/RepairInbox";
 import { loadRepairJobs, repairHref } from "@repair/mock/store";
 import { approversOf } from "@overhaul/features/job/StepSendApproval";
 import { nowStamp } from "@overhaul/features/shared/time";
@@ -685,6 +685,7 @@ export default function OverhaulPrototype() {
           </Button>
         </li>
       ))}</ul> : <EmptyState kind="data-empty" title={signerMe ? "ไม่มีคำขอที่รอเซ็นลงนาม" : "เลือกผู้ลงนามเพื่อดูคำขอ"} />}
+      <RepairSignTable jobs={loadRepairJobs()} onOpen={(id, kind) => { location.href = repairHref(`#/reply/${id}/${kind}`); }} />
     </section>;
   } else if (route.view === "approve" && jobs.some((j) => j.poId === route.po && j.plate === route.plate)) {
     // เจ้าของงาน 17 พ.ย. 2569: ผู้ส่งมอบยานพาหนะ/ผู้รับมอบยานพาหนะ กดแจ้งเตือน → หน้าเซ็นลงนามการรับมอบยานพาหนะ (ปุ่มเดียว "เซ็นลงนาม")
