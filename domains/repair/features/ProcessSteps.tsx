@@ -290,7 +290,7 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
   const resend = () => {
     const next = { ...s, signReq: true, signReject: undefined };
     setS(next);
-    act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบยานพาหนะเซ็นลงนามการรับมอบยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${job.no}`, tone: "warning" }] });
+    act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบยานพาหนะเซ็นลงนามการรับมอบยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${job.no}`, tone: "warning" }] });
   };
   return (
     <div className="flex flex-col gap-8">
@@ -329,7 +329,7 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
       <SignBlock
         title="ลงนามการรับมอบรถ"
         readOnly={ro}
-        hint={!ro && !complete ? "ตรวจสภาพให้ครบทุกรายการ (เอกสารรับรถ + รายละเอียดการตรวจสภาพ) และแนบรูปสภาพยานพาหนะก่อนเซ็นลงนาม" : undefined}
+        hint={!ro && !complete ? "ตรวจสภาพให้ครบทุกรายการ (เอกสารรับรถ + รายละเอียดการตรวจสภาพ) และแนบรูปสภาพยานพาหนะก่อนเซ็นลงนาม" : !ro && !s.signed[0] ? "ผู้รับมอบ (กบค.) เซ็นลงนามได้หลังผู้ส่งมอบรถเซ็นลงนามแล้ว · ระบบส่งแจ้งเตือนถึงผู้ส่งมอบรถที่เลือกเมื่อกด \"ส่งให้เซ็นลงนาม\"" : undefined}
         left={{
           label: "ผู้ส่งมอบรถ", placeholder: "เลือกผู้ส่งมอบรถ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
           remote: role !== "admin", requested: s.signReq, ready: complete,
@@ -338,10 +338,10 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]] });
             const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
-            act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบรถเซ็นลงนามการรับมอบรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการรับมอบรถ ${job.no}`, tone: "warning" }] });
+            act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบรถเซ็นลงนามการรับมอบรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการรับมอบรถ ${job.no}`, tone: "warning" }] });
           },
         }}
-        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete, onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
+        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete && s.signed[0], onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
       />
       <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} /></div>
       {!ro && (
@@ -504,7 +504,7 @@ export function StepPost({ job, edit, act, role }: StepProps) {
   const resend = () => {
     const next = { ...s, signReq: true, signReject: undefined };
     setS(next);
-    act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการส่งคืนยานพาหนะ ${job.no}`, tone: "warning" }] });
+    act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนยานพาหนะอีกครั้ง", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการส่งคืนยานพาหนะ ${job.no}`, tone: "warning" }] });
   };
   return (
     <div className="flex flex-col gap-8">
@@ -518,7 +518,7 @@ export function StepPost({ job, edit, act, role }: StepProps) {
       <SignBlock
         title="ลงนามการส่งคืนรถ (วันที่หน่วยงานเซ็น = วันปิดงาน)"
         readOnly={ro}
-        hint={!ro && !complete ? "ระบุเลขไมล์และตรวจสภาพหลังซ่อมให้ครบทุกรายการก่อนเซ็นลงนาม" : undefined}
+        hint={!ro && !complete ? "ระบุเลขไมล์และตรวจสภาพหลังซ่อมให้ครบทุกรายการก่อนเซ็นลงนาม" : !ro && !s.signed[0] ? "ผู้รับมอบ (กบค.) เซ็นลงนามได้หลังผู้ส่งมอบรถเซ็นลงนามแล้ว · ระบบส่งแจ้งเตือนถึงผู้ส่งมอบรถที่เลือกเมื่อกด \"ส่งให้เซ็นลงนาม\"" : undefined}
         left={{
           label: "ผู้ส่งมอบรถ", placeholder: "เลือกผู้ส่งมอบรถ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
           remote: role !== "admin", requested: s.signReq, signedAt: s.signedAt, ready: complete,
@@ -527,10 +527,10 @@ export function StepPost({ job, edit, act, role }: StepProps) {
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]], signedAt: todayBE() });
             const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
-            act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: "origin", text: `กรุณาเซ็นลงนามการส่งคืนรถ ${job.no}`, tone: "warning" }] });
+            act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการส่งคืนรถ ${job.no}`, tone: "warning" }] });
           },
         }}
-        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete, onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
+        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete && s.signed[0], onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
       />
       <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="JO1 งานซ่อมไม่ได้ระบุรูปหลังซ่อม (งานบำรุงรักษาระบุ ก่อน/หลัง) — ใส่เป็น (ถ้ามี)" photos={s.photos ?? []} readOnly={ro} onChange={(photos) => setS({ ...s, photos })} />
       <section className="flex flex-col gap-4">

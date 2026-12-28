@@ -14,7 +14,7 @@ import { Toast, type ToastTone } from "@ui/Toast";
 import { mainNav } from "@/lib/nav";
 import { seedJobs } from "@repair/mock/jobs";
 import { REPAIR_KEY, mergedHref } from "@repair/mock/store";
-import { COST_LIMIT_PCT, ROLES, ROLE_PERSON, RETURN_TARGET_ROLE, costRatio, nowBE, resubmitStatus, todayBE, jobVersion, isStale, type Notice, type RepairJob, type Role } from "@repair/features/model";
+import { COST_LIMIT_PCT, ROLES, ROLE_PERSON, RETURN_TARGET_ROLE, roleOfPerson, costRatio, nowBE, resubmitStatus, todayBE, jobVersion, isStale, type Notice, type RepairJob, type Role } from "@repair/features/model";
 import { jobCost } from "@repair/features/parts";
 import { warrantyEnd, warrantyLeft } from "@overhaul/features/job/close";
 import { statusOf, vehicleOf } from "@repair/mock/data";
@@ -263,7 +263,7 @@ export default function RepairPrototype() {
           const tone = left <= 15 ? ("error" as const) : ("warning" as const);
           return (["med", "origin"] as const).map((to) => ({ id: `${j.id}-w${left <= 15 ? 15 : 30}-${to}`, at: `${todayBE()} 09:00`, to, text, tone }));
         });
-        const all = jobs.flatMap((j) => [...(j.notices ?? []), ...warrantyNotices.filter((n) => n.id.startsWith(`${j.id}-w`))].filter((n) => role === "admin" || (n.toPersonId ? n.toPersonId === ROLE_PERSON[role] : n.to === role)).map((n) => ({ n, j })));
+        const all = jobs.flatMap((j) => [...(j.notices ?? []), ...warrantyNotices.filter((n) => n.id.startsWith(`${j.id}-w`))].filter((n) => role === "admin" || (n.toPersonId ? n.toPersonId === ROLE_PERSON[role] || (!roleOfPerson(n.toPersonId) && n.to === role) : n.to === role)).map((n) => ({ n, j })));
         all.sort((a, b) => b.n.at.split(" ")[0].split("/").reverse().join("").localeCompare(a.n.at.split(" ")[0].split("/").reverse().join("")) || b.n.at.localeCompare(a.n.at));
         const items = all.filter(({ n }) => !clearedIds.includes(n.id)).map(({ n }) => ({ id: n.id, text: n.text, time: `${n.at} · ถึง ${ROLES.find((r) => r.value === n.to)?.label ?? n.to}`, status: n.tone, unread: !readIds.includes(n.id) }));
         return (
