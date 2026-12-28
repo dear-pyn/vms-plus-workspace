@@ -167,7 +167,7 @@ function ApptForm({ value, onChange, readOnly, kind }: { value: Appointment; onC
 }
 
 /** หน้ารอหน่วยงานตอบ (UAT ขั้น 5: ภาพว่าง + "รอตอบกลับจากหน่วยงาน" + แก้ไขนัดหมาย + ต้นทางยืนยัน)
- *  เพิ่มใหม่: หน่วยงานตอบเองจากเมนู "ตอบรับนัดหมายงานซ่อม" (แบบ Overhaul) — ปุ่ม "ต้นทางยืนยัน" ใน UAT เป็นทางลัดให้ กบค. กดแทน จึงแสดงเฉพาะ role admin-super (EC-R01) */
+ *  หน่วยงานตอบเองจากเมนู "ตอบรับนัดหมายงานซ่อม" (แบบ Overhaul) — ไม่มีข้อความบอกทางนี้ในหน้านัดหมาย (เจ้าของงาน 29 ธ.ค. 2569) — ปุ่ม "ต้นทางยืนยัน" ใน UAT เป็นทางลัดให้ กบค. กดแทน จึงแสดงเฉพาะ role admin-super (EC-R01) */
 function WaitingReply({ onEdit, onConfirm, appt, shortcut }: { onEdit: () => void; onConfirm: () => void; appt: Appointment; shortcut: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4 py-8">
@@ -176,7 +176,6 @@ function WaitingReply({ onEdit, onConfirm, appt, shortcut }: { onEdit: () => voi
         <Button variant="secondary" onClick={onEdit}>แก้ไขนัดหมาย</Button>
         {shortcut && <Button onClick={onConfirm}>ต้นทางยืนยัน</Button>}
       </div>
-      <p className="flex items-center gap-2 text-sm text-gray-600"><AddedTag /> หน่วยงานต้นทางตอบรับ/ปฏิเสธจากเมนู &quot;ตอบรับนัดหมายงานซ่อม&quot;</p>
     </div>
   );
 }
