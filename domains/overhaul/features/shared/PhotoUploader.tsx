@@ -11,19 +11,26 @@ import type { Photo } from "../po/types";
 
 export const PHOTO_MAX_MB = 10;
 const PHOTO_ACCEPT = /\.(png|jpe?g|gif|webp)$/i;
+/** โหมดเอกสาร (งานซ่อม: ใบเสนอราคา/ใบเสร็จ) — รับ PDF, JPG, PNG */
+const DOC_ACCEPT = /\.(pdf|png|jpe?g)$/i;
 
 /** แปลงไฟล์ที่เลือก → รูปที่รับได้ + ข้อความผิดพลาด (ชนิดไฟล์/ขนาดเกิน) */
-export function takePhotos(list: File[]): { ok: Photo[]; error: string } {
-  const bad = list.filter((f) => !PHOTO_ACCEPT.test(f.name) || f.size > PHOTO_MAX_MB * 1024 * 1024);
+export function takePhotos(list: File[], docs = false): { ok: Photo[]; error: string } {
+  const accept = docs ? DOC_ACCEPT : PHOTO_ACCEPT;
+  const bad = list.filter((f) => !accept.test(f.name) || f.size > PHOTO_MAX_MB * 1024 * 1024);
   const ok = list
     .filter((f) => !bad.includes(f))
     .map((f) => ({ name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), url: undefined }));
-  return { ok, error: bad.length ? `${bad.map((f) => f.name).join(", ")}: รองรับเฉพาะ PNG, JPG, GIF หรือ WebP ขนาดไม่เกิน ${PHOTO_MAX_MB} MB ต่อไฟล์` : "" };
+  return { ok, error: bad.length ? `${bad.map((f) => f.name).join(", ")}: รองรับเฉพาะ ${docs ? "PDF, JPG หรือ PNG" : "PNG, JPG, GIF หรือ WebP"} ขนาดไม่เกิน ${PHOTO_MAX_MB} MB ต่อไฟล์` : "" };
 }
 
 export function PhotoUploader({
-  label, optional, photos, onChange, disabled, readOnly, onBusyChange,
+  label, optional, photos, onChange, disabled, readOnly, onBusyChange, docs, max,
 }: {
+  /** รับ PDF/JPG/PNG แทนรูปภาพ (ใบเสนอราคา ใบเสร็จ) */
+  docs?: boolean;
+  /** จำนวนไฟล์สูงสุด (ไม่ระบุ = ไม่จำกัด) */
+  max?: number;
   label: string;
   optional?: boolean;
   photos: Photo[];
@@ -41,14 +48,20 @@ export function PhotoUploader({
   useEffect(() => { onBusyChange?.(uploading); }, [uploading, onBusyChange]);
   const add = async (list: File[]) => {
     if (readOnly || disabled || pending.current) return;
-    const r = takePhotos(list);
-    setError(r.error);
-    const fresh = r.ok.filter((p, i, all) => !photos.some((x) => x.name === p.name) && all.findIndex((x) => x.name === p.name) === i);
+    const r = takePhotos(list, docs);
+    const accept = docs ? DOC_ACCEPT : PHOTO_ACCEPT;
+    let fresh = r.ok.filter((p, i, all) => !photos.some((x) => x.name === p.name) && all.findIndex((x) => x.name === p.name) === i);
+    let err = r.error;
+    if (max !== undefined && photos.length + fresh.length > max) {
+      fresh = fresh.slice(0, Math.max(0, max - photos.length));
+      err = `แนบได้สูงสุด ${max} ไฟล์`;
+    }
+    setError(err);
     if (!fresh.length) return;
     pending.current = true; setUploading(true);
     try {
       const next: Photo[] = [];
-      for (const p of fresh) next.push({ ...p, assetId: await cachePhoto(list.find((f) => f.name === p.name && PHOTO_ACCEPT.test(f.name) && f.size <= PHOTO_MAX_MB * 1024 * 1024)!) });
+      for (const p of fresh) next.push({ ...p, assetId: await cachePhoto(list.find((f) => f.name === p.name && accept.test(f.name) && f.size <= PHOTO_MAX_MB * 1024 * 1024)!) });
       onChange?.([...photos, ...next]);
     } catch { setError("เพิ่มรูปไม่สำเร็จ กรุณาลองอีกครั้ง"); }
     finally { pending.current = false; setUploading(false); }
@@ -60,7 +73,7 @@ export function PhotoUploader({
         <span className="text-md font-semibold text-gray-600">
           {label} {optional && <span className="font-normal text-gray-400">(ถ้ามี)</span>}
         </span>
-        <span className="text-sm text-gray-600">จำนวน {photos.length} ไฟล์</span>
+        <span className="text-sm text-gray-600">จำนวน {photos.length}{max !== undefined ? `/${max}` : ""} ไฟล์</span>
       </div>
       {!readOnly && (
         <button
@@ -83,7 +96,7 @@ export function PhotoUploader({
           <span className="text-sm">
             <span className={disabled ? "font-semibold text-gray-400" : "font-semibold text-brand-900"}>คลิกเพื่อเลือกไฟล์</span> <span className="text-gray-600">หรือลากไฟล์มาวางบริเวณนี้</span>
           </span>
-          <span className="text-xs text-gray-600">PNG, JPG, GIF หรือ WebP ขนาดไม่เกิน {PHOTO_MAX_MB} MB ต่อไฟล์</span>
+          <span className="text-xs text-gray-600">{docs ? "PDF, JPG หรือ PNG" : "PNG, JPG, GIF หรือ WebP"} ขนาดไม่เกิน {PHOTO_MAX_MB} MB ต่อไฟล์</span>
         </button>
       )}
       <input
@@ -91,7 +104,7 @@ export function PhotoUploader({
         type="file"
         multiple
         disabled={!editable}
-        accept=".png,.jpg,.jpeg,.gif,.webp"
+        accept={docs ? ".pdf,.png,.jpg,.jpeg" : ".png,.jpg,.jpeg,.gif,.webp"}
         className="hidden"
         aria-label={label}
         onChange={(e) => {
@@ -99,9 +112,9 @@ export function PhotoUploader({
           e.target.value = "";
         }}
       />
-      {uploading && <span className="text-sm text-gray-600">กำลังเพิ่มรูปภาพ</span>}
+      {uploading && <span className="text-sm text-gray-600">{docs ? "กำลังเพิ่มไฟล์" : "กำลังเพิ่มรูปภาพ"}</span>}
       {error && <span role="alert" className="text-sm text-error-600">{error}</span>}
-      {readOnly && photos.length === 0 && <span className="text-md text-gray-600">ไม่มีรูปภาพ</span>}
+      {readOnly && photos.length === 0 && <span className="text-md text-gray-600">{docs ? "ไม่มีไฟล์แนบ" : "ไม่มีรูปภาพ"}</span>}
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label={`${label} ${photos.length} ไฟล์`}>
           {photos.map((p) => (
@@ -109,7 +122,7 @@ export function PhotoUploader({
               <PhotoPreview photo={p} />
               {editable && (
                 <span className="absolute top-2 right-2">
-                  <Button variant="secondary" size="sm" iconOnly="delete" className="rounded-full!" aria-label={`ลบรูป ${p.name}`} onClick={() => onChange?.(photos.filter((x) => x.name !== p.name))} />
+                  <Button variant="secondary" size="sm" iconOnly="delete" className="rounded-full!" aria-label={`${docs ? "ลบไฟล์" : "ลบรูป"} ${p.name}`} onClick={() => onChange?.(photos.filter((x) => x.name !== p.name))} />
                 </span>
               )}
             </li>
@@ -162,10 +175,12 @@ export function PhotoStrip({ label, photos }: { label: string; photos: Photo[] }
 }
 
 function PhotoPreview({ photo }: { photo: Photo }) {
-  const [url, setUrl] = useState(photo.assetId ? undefined : photo.url);
+  const pdf = /\.pdf$/i.test(photo.name);
+  const [url, setUrl] = useState(photo.assetId || pdf ? undefined : photo.url);
   useEffect(() => {
     let active = true;
     let objectUrl: string | undefined;
+    if (pdf) { setUrl(undefined); return; }
     if (!photo.assetId) { setUrl(photo.url); return; }
     void readPhoto(photo.assetId).then((blob) => {
       if (!active || !blob) return;
@@ -173,9 +188,9 @@ function PhotoPreview({ photo }: { photo: Photo }) {
       setUrl(objectUrl);
     }).catch(() => { if (active) setUrl(undefined); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [photo.assetId, photo.url]);
+  }, [photo.assetId, photo.url, pdf]);
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element -- local prototype image cache
     <img src={url} alt={photo.name} className="size-full object-cover" />
-  ) : <span className="flex flex-1 flex-col items-center justify-center gap-1 px-2 text-gray-500"><Icon name="imagesmode" size={24} /><span className="w-full truncate text-center text-xs text-gray-600">{photo.name}</span></span>;
+  ) : <span className="flex flex-1 flex-col items-center justify-center gap-1 px-2 text-gray-500"><Icon name={pdf ? "picture_as_pdf" : "imagesmode"} size={24} /><span className="w-full truncate text-center text-xs text-gray-600">{photo.name}</span></span>;
 }

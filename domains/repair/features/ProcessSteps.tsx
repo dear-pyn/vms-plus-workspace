@@ -26,13 +26,15 @@ import { Toggle } from "@ui/Toggle";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
 import { SOURCE_LABEL, ROLE_PERSON, activeApproval, addProgress, canDeleteProgress, changeApproverPatch, deleteProgress, editProgress, nowBE, num, progressId, roleOfPerson, sendApprovalPatch, smartLeftovers, spareLedgerEntries, spareReturnCount, todayBE, warrantyOnDefaults, type Warranty, type Appointment, type DocCheck, type Notice, type PartLine, type RepairJob, type Role, type SignReject } from "./model";
 import { ProgressBar } from "@ui/ProgressBar";
+import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
+import type { Photo } from "@overhaul/features/po/types";
 import { RowMenu } from "@ui/RowMenu";
 import { RepairIntakeSheetButton } from "./RepairIntakeSheet";
 import { CostAlert, PartsPicker, jobCost, money, usedPartsCost } from "./parts";
 import { siNotSettled, withSources } from "./ext";
 import { addSpareLedger, loadSpareLedger } from "../mock/store";
 import { SiLinesStatus, SiRequisitionModal } from "./SiRequisition";
-import { AddedNote, AddedTag, ApprovalFields, ApprovalModal, ApprovalWaitingBar, GridRow, GridTable, InfoPanel, PersonPicker, SectionBar, SignBlock, UploadBox, useApprovalPick } from "./ui";
+import { AddedNote, AddedTag, ApprovalFields, ApprovalModal, ApprovalWaitingBar, GridRow, GridTable, InfoPanel, PersonPicker, SectionBar, SignBlock, useApprovalPick } from "./ui";
 
 /** id/toPersonId: แจ้งเตือนเฉพาะบุคคลที่ถูกเลือก (RS-01 · OQ-N1) — ไม่ใส่ = ตาม role */
 export type Notify = { to: Role; text: string; tone?: Notice["tone"]; id?: string; toPersonId?: string };
@@ -248,7 +250,7 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
   const ro = !edit || !!job.intake?.confirmed;
   const setDoc = (i: number, p: DocCheck) => setS({ ...s, docs: { ...s.docs, [i]: { ...s.docs[i], ...p } } });
   /* แบบ Overhaul: ตรวจสภาพครบก่อนจึงเซ็น · ส่งคำขอ/เซ็นแล้วล็อกข้อมูลทั้งขั้น */
-  const complete = INTAKE_DOCS.every((_, i) => s.docs[i]?.v) && (s.docs[4]?.v !== "have" || (!!s.battery?.brand?.trim() && !!s.battery?.qty)) && INSPECT_ITEMS.every((_, i) => s.check[i]) && (s.photos ?? 0) > 0;
+  const complete = INTAKE_DOCS.every((_, i) => s.docs[i]?.v) && (s.docs[4]?.v !== "have" || (!!s.battery?.brand?.trim() && !!s.battery?.qty)) && INSPECT_ITEMS.every((_, i) => s.check[i]) && (s.photos ?? []).length > 0;
   const locked = !!s.signReq || s.signed[0] || s.signed[1];
   const ok = complete && s.signed[0] && s.signed[1];
   const cols = "2.4fr 0.8fr 0.8fr 0.9fr 0.9fr 2fr";
@@ -291,7 +293,7 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
         </GridTable>
       </section>
       <InspectTable title="รายละเอียดการตรวจสภาพก่อนซ่อม" check={s.check} notes={s.notes} readOnly={ro || locked} onChange={(check, notes) => setS({ ...s, check, notes })} />
-      <PhotoSection title="รูปสภาพยานพาหนะ (ก่อนซ่อม)" note="JO1 7.2.4.1 ข้อ 4 ข้อมูลภาพและเอกสาร · บันทึกจุดชำรุดเป็นหลักฐาน" count={s.photos ?? 0} readOnly={ro || locked} onAdd={(n) => setS({ ...s, photos: (s.photos ?? 0) + n })} />
+      <PhotoSection title="รูปสภาพยานพาหนะ (ก่อนซ่อม)" note="JO1 7.2.4.1 ข้อ 4 ข้อมูลภาพและเอกสาร · บันทึกจุดชำรุดเป็นหลักฐาน" photos={s.photos ?? []} readOnly={ro || locked} onChange={(photos) => setS({ ...s, photos })} />
       <SignBlock
         title="ลงนามการรับมอบรถ"
         readOnly={ro}
@@ -500,7 +502,7 @@ export function StepPost({ job, edit, act, role }: StepProps) {
         }}
         right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete, onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
       />
-      <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="JO1 งานซ่อมไม่ได้ระบุรูปหลังซ่อม (งานบำรุงรักษาระบุ ก่อน/หลัง) — ใส่เป็น (ถ้ามี)" count={s.photos ?? 0} readOnly={ro} onAdd={(n) => setS({ ...s, photos: (s.photos ?? 0) + n })} />
+      <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="JO1 งานซ่อมไม่ได้ระบุรูปหลังซ่อม (งานบำรุงรักษาระบุ ก่อน/หลัง) — ใส่เป็น (ถ้ามี)" photos={s.photos ?? []} readOnly={ro} onChange={(photos) => setS({ ...s, photos })} />
       <section className="flex flex-col gap-4">
         <SectionBar extra={<AddedTag />} description="JO1 7.2.4.2 ข้อ 4 รองรับการรับประกันงานซ่อม (ถ้ามี) เช่น 180 วัน · เริ่มนับวันส่งคืนยานพาหนะ">การรับประกันงานซ่อมของ กบค.</SectionBar>
         <WarrantyField who="med" value={s.warranty} readOnly={ro} onChange={(v) => setS({ ...s, warranty: v })} />
@@ -762,17 +764,13 @@ export function ProgressLog({ job, edit, act }: StepProps) {
 }
 
 /** อัปโหลดรูปสภาพยานพาหนะ (ต้นแบบนับจำนวนไฟล์) — แบบ "รูปสภาพยานพาหนะ (ก่อน Overhaul)" ของ Overhaul ขั้น 2 */
-export function PhotoSection({ title, note, count, readOnly, onAdd, optional }: { title: string; note: string; count: number; readOnly: boolean; onAdd: (n: number) => void; optional?: boolean }) {
+export function PhotoSection({ title, note, photos, readOnly, onChange, optional }: { title: string; note: string; photos: Photo[]; readOnly: boolean; onChange: (p: Photo[]) => void; optional?: boolean }) {
   return (
     <section className="flex flex-col gap-4">
       <SectionBar extra={<AddedTag />} description={note}>
         {title}{optional && <span className="ml-1 text-md font-normal text-gray-500">(ถ้ามี)</span>}
       </SectionBar>
-      {readOnly ? (
-        <div className="rounded-xl border border-dashed border-gray-300 px-6 py-6 text-center text-sm text-gray-600">{count ? `รูปภาพ ${count} ไฟล์` : "ไม่มีรูปภาพ"}</div>
-      ) : (
-        <UploadBox hint="PNG, JPG หรือ WebP ขนาดไฟล์ไม่เกิน 10 MB ต่อไฟล์" count={count} max={50} onAdd={onAdd} />
-      )}
+      <PhotoUploader label="รูปภาพ" photos={photos} readOnly={readOnly} onChange={onChange} />
     </section>
   );
 }

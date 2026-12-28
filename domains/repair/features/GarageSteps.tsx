@@ -25,14 +25,15 @@ import { withSources } from "./ext";
 import { partOf } from "../mock/data";
 import { Footer, NO_WARRANTY_YET, PhotoSection, ProgressLog, VehiclePanel, WarrantyField, warrantyValid, type Act } from "./ProcessSteps";
 import { CostAlert, PartsPicker, money, partTotals } from "./parts";
-import { AddedNote, AddedTag, SectionBar, UploadBox } from "./ui";
+import { AddedNote, AddedTag, SectionBar } from "./ui";
+import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
 
 type Ext = NonNullable<RepairJob["external"]>;
 export const GARAGE_FLOW = ["self_repair_in_progress", "ecd_approved_self_repair", "returned_for_self_repair", "waiting_ecd_action"] as const;
 export const inGarageFlow = (j: RepairJob) => (GARAGE_FLOW as readonly string[]).includes(j.status) || (j.status === "job_closed" && !!j.external);
 
 const startExt = (j: RepairJob): Ext => j.external ?? {
-  garageId: j.requestGarageId, garage: "", doneDate: "", cost: "", mileage: "", files: 0,
+  garageId: j.requestGarageId, garage: "", doneDate: "", cost: "", mileage: "", files: [],
   quoteFiles: j.attachments, quote: j.estimateDetail?.method === "garage" ? currency(j.estimateDetail.total) : j.estimate ? currency(j.estimate) : "",
 };
 
@@ -86,11 +87,10 @@ function Body({ step, job, ecd, selfBy, edit, act, role }: { step: number; job: 
             {e.garageId && <GarageInfo garage={garages.find((g) => g.id === e.garageId)} />}
             {e.garageId && (
               <div className="flex flex-col gap-2">
-                <span className="text-md font-semibold text-black">ใบเสนอราคา <span className="font-normal text-gray-500">(ถ้ามี)</span></span>
-                <UploadBox hint="PDF, JPG หรือ PNG ขนาดไฟล์ไม่เกิน 10 MB ต่อไฟล์" count={e.quoteFiles ?? 0} max={10} disabled={ro} onAdd={(n) => setE({ ...e, quoteFiles: (e.quoteFiles ?? 0) + n })} />
+                <PhotoUploader docs optional label="ใบเสนอราคา" max={10} photos={e.quoteFiles ?? []} readOnly={ro} onChange={(quoteFiles) => setE({ ...e, quoteFiles })} />
               </div>
             )}
-            {e.garageId && (e.quoteFiles ?? 0) > 0 && (
+            {e.garageId && (e.quoteFiles ?? []).length > 0 && (
               <div className="md:w-1/2"><MoneyField label="ราคาประเมินตามใบเสนอราคา (บาท)" optional placeholder="0.00" value={e.quote ?? ""} onChange={(v) => setE({ ...e, quote: v })} /></div>
             )}
             {e.quote && <CostAlert plate={job.plate} cost={money(e.quote)} basis="ราคาประเมินจากใบเสนอราคา" />}
@@ -103,7 +103,7 @@ function Body({ step, job, ecd, selfBy, edit, act, role }: { step: number; job: 
             <TextField label="เลขไมล์ก่อนซ่อม" inputMode="numeric" placeholder="ระบุเลขไมล์" readOnly={ro} value={e.inMileage ?? ""} onChange={(x) => setE({ ...e, inMileage: x.target.value.replace(/\D/g, "") })} />
           </div>
         </section>
-        <PhotoSection title="รูปสภาพยานพาหนะ (ก่อนซ่อม)" optional note="บันทึกจุดชำรุดก่อนส่งซ่อมเป็นหลักฐาน" count={e.inPhotos ?? 0} readOnly={ro} onAdd={(n) => setE({ ...e, inPhotos: (e.inPhotos ?? 0) + n })} />
+        <PhotoSection title="รูปสภาพยานพาหนะ (ก่อนซ่อม)" optional note="บันทึกจุดชำรุดก่อนส่งซ่อมเป็นหลักฐาน" photos={e.inPhotos ?? []} readOnly={ro} onChange={(inPhotos) => setE({ ...e, inPhotos })} />
         {edit && (
           <Footer>
             <Button disabled={!ok} onClick={() => act({ external: { ...merged(e), stage: 2 } }, { status: keep, log: ecd ? "กรย. นำรถเข้าซ่อม" : `นำรถเข้าอู่ ${e.garage || ""}`.trim(), toast: "บันทึกสำเร็จ" })}>บันทึกและถัดไป</Button>
@@ -134,7 +134,7 @@ function Body({ step, job, ecd, selfBy, edit, act, role }: { step: number; job: 
   const errs = selfMode ? selfResultErrors(self) : [];
   const selfTotal = money(self.labor) + (self.noParts ? 0 : partTotals(self.parts).all);
   const baseOk = !!e.doneDate && !!e.mileage && warrantyValid(e.warranty ?? NO_WARRANTY_YET);
-  const ok = selfMode ? baseOk && errs.length === 0 : baseOk && !!e.cost && money(e.cost) > 0 && (ecd || e.files > 0) && garageCloseReady(job.external ?? {});
+  const ok = selfMode ? baseOk && errs.length === 0 : baseOk && !!e.cost && money(e.cost) > 0 && (ecd || e.files.length > 0) && garageCloseReady(job.external ?? {});
   const byRole = selfBy === "ecd" || job.method === "ecd" ? "ecd" : "origin";
   const doClose = () => {
     setAskClose(false);
@@ -178,11 +178,10 @@ function Body({ step, job, ecd, selfBy, edit, act, role }: { step: number; job: 
           </>
         )}
         <div className="flex flex-col gap-2">
-          <span className="text-md font-semibold text-black">{ecd ? "เอกสารประกอบ" : "ใบเสร็จ/ใบแจ้งหนี้"}{ecd && <span className="font-normal text-gray-500"> (ถ้ามี)</span>}</span>
-          <UploadBox hint="PDF, JPG หรือ PNG ขนาดไฟล์ไม่เกิน 10 MB ต่อไฟล์" count={e.files} max={10} disabled={ro} onAdd={(n) => setE({ ...e, files: e.files + n })} />
+          <PhotoUploader docs optional={ecd} label={ecd ? "เอกสารประกอบ" : "ใบเสร็จ/ใบแจ้งหนี้"} max={10} photos={e.files} readOnly={ro} onChange={(files) => setE({ ...e, files })} />
         </div>
       </section>
-      <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="บันทึกสภาพหลังซ่อม" count={e.outPhotos ?? 0} readOnly={ro} onAdd={(n) => setE({ ...e, outPhotos: (e.outPhotos ?? 0) + n })} />
+      <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="บันทึกสภาพหลังซ่อม" photos={e.outPhotos ?? []} readOnly={ro} onChange={(outPhotos) => setE({ ...e, outPhotos })} />
       <section className="flex flex-col gap-4">
         <SectionBar>{ecd ? "การรับประกันงานซ่อมของ กรย." : "การรับประกันของศูนย์บริการ/อู่"}</SectionBar>
         <WarrantyField who={ecd ? "ecd" : "garage"} value={e.warranty} readOnly={ro} onChange={(w) => setE({ ...e, warranty: w })} />
@@ -204,8 +203,8 @@ function ExtraSteps({ job, mine, act, cur }: { job: RepairJob; mine: boolean; ac
   const on = !!e?.extraSteps;
   const [fail, setFail] = useState(false);
   const [reason, setReason] = useState("");
-  const base = e ?? { garage: "", doneDate: "", cost: "", mileage: "", files: 0 };
-  const quoted = (e?.quoteFiles ?? 0) > 0 && !!e?.quote;
+  const base = e ?? { garage: "", doneDate: "", cost: "", mileage: "", files: [] };
+  const quoted = (e?.quoteFiles ?? []).length > 0 && !!e?.quote;
   const set = (patch: Partial<NonNullable<RepairJob["external"]>>, log?: string, toast?: string) => act({ external: { ...base, ...patch } }, { log, toast });
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-dashed border-purple-300 p-4">

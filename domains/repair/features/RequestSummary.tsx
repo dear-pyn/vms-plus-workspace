@@ -52,10 +52,10 @@ export function RequestSummary({ job, receiverFull, top }: { job: RepairJob; rec
         </section>
         <section className="flex flex-col gap-4">
           <PlainTitle>รูปภาพเหตุการณ์</PlainTitle>
-          {job.photos ? (
+          {job.photos.length ? (
             <div className="flex flex-wrap gap-3">
-              {Array.from({ length: job.photos }, (_, i) => (
-                <span key={i} className="flex size-24 items-center justify-center rounded-lg bg-gray-100 text-gray-400"><Icon name="image" size={32} /></span>
+              {job.photos.map((p) => (
+                <span key={p.name} title={p.name} className="flex size-24 flex-col items-center justify-center gap-1 rounded-lg bg-gray-100 px-1 text-gray-400"><Icon name="image" size={32} /><span className="w-full truncate text-center text-xs text-gray-600">{p.name}</span></span>
               ))}
             </div>
           ) : (

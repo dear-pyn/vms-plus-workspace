@@ -6,6 +6,7 @@
  *    ส่งอนุมัติ → กล่อง "ยืนยันการส่งอนุมัติ" → การ์ดส่งเรื่องเรียบร้อย + toast "แจ้งซ่อมสำเร็จ"
  *  pending: ช่องบังคับของขั้น 1–2 (UAT ไม่แสดงข้อความ error ใต้ช่อง แค่ปิดปุ่มต่อไป) */
 import { useState } from "react";
+import type { Photo } from "@overhaul/features/po/types";
 import { Button } from "@ui/Button";
 import { Checkbox, CheckboxRow } from "@ui/Checkbox";
 import { Combobox } from "@ui/Combobox";
@@ -27,7 +28,8 @@ import { AddedNote, AddedTag } from "./ui";
 
 const AddedNoteInline = () => <AddedNote>แก้ไขใบแจ้งซ่อมที่ถูกส่งกลับแก้ไข แล้วส่งใหม่กลับขั้นที่ส่งกลับ (JO1 7.2.2 · RS-03) — UAT ยังไม่มี · ใช้เลขที่ใบแจ้งซ่อมเดิม รอยืนยัน</AddedNote>;
 import { RequestSummary } from "./RequestSummary";
-import { MultiSelect, PersonPicker, SectionBar, UploadBox } from "./ui";
+import { MultiSelect, PersonPicker, SectionBar } from "./ui";
+import { PhotoUploader } from "@overhaul/features/shared/PhotoUploader";
 
 /** ผู้อนุมัติแจ้งซ่อม = หัวหน้าหน่วยงาน (ต้นแบบคงที่ · ไม่ผ่านตัวเลือก HR — ผู้ส่งเลือกผู้อนุมัติเฉพาะขั้นรับงาน/ปิดงาน OQ-A1) */
 export const HEAD_ID = "p3";
@@ -35,9 +37,9 @@ export const HEAD_ID = "p3";
 const STEPS = ["ข้อมูลยานพาหนะและผู้แจ้ง", "อาการเสียและรายละเอียดเหตุการณ์", "อะไหล่ที่แนะนำ", "ยืนยันการแจ้งซ่อม"];
 
 export interface Draft {
-  plate: string; carUsable: boolean; requestMode: "self" | "med"; repairParts: ("chassis" | "equipment")[]; attachments: number;
+  plate: string; carUsable: boolean; requestMode: "self" | "med"; repairParts: ("chassis" | "equipment")[]; attachments: Photo[];
   budget: RepairJob["budget"] | { type: "" }; reporterId: string; receiverId: string;
-  symptoms: string[]; otherSymptom: string; mileage: string; hours: string; photos: number; note: string; parts: PartLine[];
+  symptoms: string[]; otherSymptom: string; mileage: string; hours: string; photos: Photo[]; note: string; parts: PartLine[];
   estimate: string; requestGarageId: string;
   /** RS-14 (รอยืนยัน OQ-A4/A5): ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง · เบอร์ผู้อนุมัติที่แก้ในใบงานนี้ (undefined = ใช้ตามข้อมูล HR · ไม่เขียนกลับ HR) */
   caretakerId: string; caretakerAck: boolean; approverPhone?: string; /** JO1 7.2.3.1 เลือก/เปลี่ยนผู้อนุมัติ (undefined = หัวหน้าหน่วยงานตั้งต้น) + แก้เฉพาะเบอร์ภายใน/เบอร์โทร */ approverId?: string; approverExt?: string;
@@ -45,7 +47,7 @@ export interface Draft {
   locationText?: string; lat?: number; lng?: number;
 }
 
-export const newDraft = (): Draft => ({ plate: "", carUsable: true, requestMode: "self", repairParts: [], attachments: 0, budget: { type: "" }, reporterId: "p1", receiverId: "", symptoms: [], otherSymptom: "", mileage: "", hours: "", photos: 0, note: "", parts: [], estimate: "", requestGarageId: "", caretakerId: "", caretakerAck: false });
+export const newDraft = (): Draft => ({ plate: "", carUsable: true, requestMode: "self", repairParts: [], attachments: [], budget: { type: "" }, reporterId: "p1", receiverId: "", symptoms: [], otherSymptom: "", mileage: "", hours: "", photos: [], note: "", parts: [], estimate: "", requestGarageId: "", caretakerId: "", caretakerAck: false });
 
 /** แก้ไขใบแจ้งซ่อมที่ถูกส่งกลับแก้ไข (JO1 7.2.2 "สามารถแก้ไข/ยกเลิกการแจ้งซ่อมได้ กรณีถูกตีกลับหรือไม่อนุมัติ") — เติมฟอร์มจากใบเดิม */
 export function draftFromJob(j: RepairJob): Draft {
@@ -172,20 +174,16 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
                   optional
                   placeholder="ค้นหาชื่อศูนย์บริการ/อู่ หรือจังหวัด"
                   value={d.requestGarageId}
-                  onChange={(id) => set({ requestGarageId: id, ...(id ? {} : { attachments: 0, estimate: "" }) })}
+                  onChange={(id) => set({ requestGarageId: id, ...(id ? {} : { attachments: [], estimate: "" }) })}
                   options={garages.map((g) => ({ value: g.id, label: g.name, sub: [g.phone, g.address].filter(Boolean).join(" · "), keywords: `${g.code ?? ""} ${g.addr?.province ?? ""}` }))}
                 />
               </div>
               {d.requestGarageId && (
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-md font-semibold text-black">ใบเสนอราคา/เอกสารจากอู่ <span className="font-normal text-gray-500">(ถ้ามี)</span></span>
-                    <span className="text-xs text-gray-600">({d.attachments}/10)</span>
-                  </div>
-                  <UploadBox hint="PDF, JPG หรือ PNG ขนาดไฟล์ไม่เกิน 10 MB ต่อไฟล์" count={d.attachments} max={10} onAdd={(n) => set({ attachments: d.attachments + n })} />
+                  <PhotoUploader docs optional label="ใบเสนอราคา/เอกสารจากอู่" max={10} photos={d.attachments} onChange={(attachments) => set({ attachments, ...(attachments.length ? {} : { estimate: "" }) })} />
                 </div>
               )}
-              {d.requestGarageId && d.attachments > 0 && (
+              {d.requestGarageId && d.attachments.length > 0 && (
                 <div className="md:w-1/2">
                   <TextField label="ราคาประเมิน" optional suffix="บาท" inputMode="decimal" placeholder="0.00" helper="ตามใบเสนอราคาที่แนบ" value={d.estimate} onChange={(e) => set({ estimate: e.target.value.replace(/[^\d.]/g, "") })} />
                 </div>
@@ -226,8 +224,7 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
             <TextField label="ชั่วโมงใช้งานเครื่องจักร" optional inputMode="numeric" placeholder="ระบุชั่วโมงใช้งานเครื่องจักร" value={d.hours} onChange={(e) => set({ hours: e.target.value.replace(/\D/g, "") })} />
           </div>
           <div className="flex flex-col gap-2">
-            <span className="text-md font-semibold text-black">รูปภาพเหตุการณ์ <span className="font-normal text-gray-500">(ถ้ามี)</span></span>
-            <UploadBox hint="PNG, JPG, GIF หรือ WebP (สูงสุด 20 ไฟล์)" count={d.photos} max={20} onAdd={(n) => set({ photos: d.photos + n })} />
+            <PhotoUploader optional label="รูปภาพเหตุการณ์" max={20} photos={d.photos} onChange={(photos) => set({ photos })} />
           </div>
           <TextArea label="หมายเหตุ" optional rows={4} placeholder="ระบุหมายเหตุ" value={d.note} onChange={(e) => set({ note: e.target.value })} />
         </div>

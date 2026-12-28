@@ -5,6 +5,7 @@
  *    → รอ กบค. ส่งรายงานปิดงาน → รออนุมัติปิดงาน → ปิดงาน
  *  ที่เหลือเป็น flow ที่ต้นแบบเติม (STATUSES.evidence = "added") — ทุกจุดรอยืนยันกับ กฟภ. ดู public/content/repair-uat-baseline/review.md */
 import type { BudgetType, StatusCode } from "../mock/data";
+import type { Photo } from "@overhaul/features/po/types";
 import type { ExtError, NotifyDelivery, SiDocStatus } from "./ext";
 
 export type Role = "admin" | "origin" | "unitHead" | "ecd" | "med" | "medHead";
@@ -50,7 +51,7 @@ export interface RepairJob {
   /** รูปแบบการซ่อมที่ผู้แจ้งเลือก */
   requestMode: "self" | "med";
   repairParts: ("chassis" | "equipment")[];
-  attachments: number;
+  attachments: Photo[];
   budget: { type: BudgetType; costCenter?: string; wbs?: string; network?: string; activity?: string; reason?: string };
   reporterId: string;
   receiverId: string;
@@ -58,7 +59,7 @@ export interface RepairJob {
   otherSymptom?: string;
   mileage?: number;
   hours?: number;
-  photos: number;
+  photos: Photo[];
   note?: string;
   requestedParts: PartLine[];
   /** ราคาประเมินค่าซ่อม (บาท) จากใบเสนอราคา/ใบประเมิน — กรณีซ่อมศูนย์บริการ/อู่ (JO1 7.2.3.1) */
@@ -76,12 +77,12 @@ export interface RepairJob {
   appt?: Appointment;
   /** signReq = ส่งให้ผู้ส่งมอบรถ (หน่วยงานต้นทาง) เซ็นจากหน้า "ตอบรับนัดหมาย" ของตัวเอง (แบบ Overhaul) */
   intake?: { signReject?: SignReject; docs: Record<number, DocCheck>; battery?: { brand: string; qty: string }; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; check: Record<number, "ok" | "fix">; notes: Record<number, string>; confirmed?: boolean;
-    /** รูปสภาพยานพาหนะก่อนซ่อม (JO1 7.2.4.1 ข้อ 4 "ข้อมูลภาพและเอกสาร") — ต้นแบบนับจำนวนไฟล์ */ photos?: number };
+    /** รูปสภาพยานพาหนะก่อนซ่อม (JO1 7.2.4.1 ข้อ 4 "ข้อมูลภาพและเอกสาร") — ชื่อไฟล์+ขนาด */ photos?: Photo[] };
   work?: { extra?: boolean; extraText?: string; withdraw?: boolean; extraParts: PartLine[]; extraResult?: "approved" | "rejected"; extraReason?: string; done?: boolean };
   returnAppt?: Appointment;
   post?: { signReject?: SignReject; mileage: string; hours: string; check: Record<number, "ok" | "fix">; notes: Record<number, string>; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; score?: number; used: Record<string, number>; confirmed?: boolean;
     /** วันที่หน่วยงานเซ็นรับรถคืน = วันปิดงาน (JO1 7.2.4.2 ข้อ 5 · มติ 23 พ.ย. 2569) */ signedAt?: string;
-    /** รูปสภาพยานพาหนะหลังซ่อม (ถ้ามี) */ photos?: number;
+    /** รูปสภาพยานพาหนะหลังซ่อม (ถ้ามี) */ photos?: Photo[];
     /** การรับประกันงานซ่อม (JO1 7.2.4.2 ข้อ 4 "เช่น 180 วัน") */ warranty?: Warranty };
   /** costs = ค่าใช้จ่ายจริง (JO1 7.2.4.1 ข้อ 3 · To-Be: ค่าแรง/ที่พัก/เดินทาง/อะไหล่) — ค่าอะไหล่คิดจากจำนวนที่ใช้จริง */
   close?: { costs?: { labor: string; travel: string; lodging: string; other: string }; docs: Record<number, "have" | "none" | "na">; files: Record<number, string>; oldParts: Record<string, number>; partNotes: Record<string, string>; result?: "returned"; returnReason?: string };
@@ -89,8 +90,8 @@ export interface RepairJob {
   /** garageId = master อู่/ศูนย์บริการ (ชุดเดียวกับ Overhaul) */
   /** ซ่อมศูนย์บริการ/อู่ (ต้นทางบันทึก) หรือซ่อมโดย กรย. — 3 ขั้น: 1 นำรถเข้าซ่อม · 2 ดำเนินการซ่อม · 3 รับรถคืนและปิดงาน */
   external?: {
-    garageId?: string; garage: string; doneDate: string; cost: string; mileage: string; files: number; warranty?: Warranty;
-    stage?: 1 | 2 | 3; inDate?: string; inMileage?: string; inPhotos?: number; quoteFiles?: number; quote?: string; outPhotos?: number;
+    garageId?: string; garage: string; doneDate: string; cost: string; mileage: string; files: Photo[]; warranty?: Warranty;
+    stage?: 1 | 2 | 3; inDate?: string; inMileage?: string; inPhotos?: Photo[]; quoteFiles?: Photo[]; quote?: string; outPhotos?: Photo[];
     /** RS-05 (Wave 2 · รอยืนยัน OQ-F2): เปิดขั้นอู่เพิ่ม (ใบเสนอราคา · อนุมัติจ้าง · ตรวจรับงาน) — ปิดอยู่ = 3 ขั้นเดิม */
     extraSteps?: boolean; hireApproved?: { at: string; byId: string }; acceptance?: { result: "pass" | "fail"; reason?: string; at: string; byId: string };
   };
@@ -369,3 +370,7 @@ export function proposedVehicles(jobs: Pick<RepairJob, "id" | "no" | "plate" | "
 export const CONFLICT_TITLE = "ข้อมูลถูกแก้ไขแล้ว";
 export const jobVersion = (j: Pick<RepairJob, "history">) => j.history.length;
 export const isStale = (expected: number, current: number) => expected !== current;
+
+/** ไฟล์ตัวอย่างสำหรับข้อมูลจำลอง (ยังไม่มีไฟล์จริง — แสดงเป็นชื่อไฟล์ + ไอคอน) */
+export const seedFiles = (prefix: string, n: number, ext = "jpg"): Photo[] =>
+  Array.from({ length: n }, (_, i) => ({ name: `${prefix}-${i + 1}.${ext}`, sizeKb: 240 + i * 36 }));

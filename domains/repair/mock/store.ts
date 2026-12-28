@@ -7,7 +7,7 @@ import type { RepairJob, SpareLedgerEntry } from "../features/model";
 import { seedJobs } from "./jobs";
 import { protoKey } from "@/lib/protoNs";
 
-export const REPAIR_KEY = protoKey("vms-plus:repair:v9"); // v9 (25 ธ.ค. 2569): Wave 1 เพิ่มสถานะ returned_for_edit + approvals/returns/caretaker · v6 (23 พ.ย. 2569): วันเซ็นรับรถคืน = วันปิดงาน · เตือน 30% ในรายการ
+export const REPAIR_KEY = protoKey("vms-plus:repair:v10"); // v9 (25 ธ.ค. 2569): Wave 1 เพิ่มสถานะ returned_for_edit + approvals/returns/caretaker · v6 (23 พ.ย. 2569): วันเซ็นรับรถคืน = วันปิดงาน · เตือน 30% ในรายการ
 const GARAGE_KEY = protoKey("vms-plus:overhaul-garages:v1"); // คีย์เดียวกับต้นแบบ Overhaul (เมนู อู่/ศูนย์บริการ)
 
 export function loadRepairJobs(): RepairJob[] {

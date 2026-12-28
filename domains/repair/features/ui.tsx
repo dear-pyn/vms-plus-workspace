@@ -327,24 +327,3 @@ export function GridRow({ cols, children }: { cols: string; children: ReactNode 
   );
 }
 
-/** กล่องอัปโหลด (UAT: "คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางบริเวณนี้") — ต้นแบบนับจำนวนไฟล์อย่างเดียว */
-export function UploadBox({ hint, count, max, onAdd, disabled }: { hint: string; count: number; max: number; onAdd: (n: number) => void; disabled?: boolean }) {
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <div
-      onClick={() => !disabled && ref.current?.click()}
-      className={cx("flex flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 px-6 py-6 text-center", disabled ? "bg-gray-50" : "cursor-pointer hover:bg-gray-50")}
-    >
-      <span className="flex size-10 items-center justify-center rounded-full bg-gray-100 text-gray-600">
-        <Icon name="cloud_upload" size={20} />
-      </span>
-      <p className="text-sm text-gray-600">
-        <span className="font-semibold text-brand-900">คลิกเพื่อเลือกไฟล์</span> หรือลากไฟล์มาวางบริเวณนี้
-        <br />
-        <span className="text-xs">{hint}</span>
-      </p>
-      {count > 0 && <p className="text-xs font-semibold text-gray-700">แนบแล้ว {count} ไฟล์</p>}
-      <input ref={ref} type="file" multiple hidden onChange={(e) => { onAdd(Math.min(max - count, e.target.files?.length ?? 0)); e.target.value = ""; }} />
-    </div>
-  );
-}
