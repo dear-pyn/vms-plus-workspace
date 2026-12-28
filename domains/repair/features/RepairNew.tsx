@@ -174,11 +174,11 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
           {d.requestMode === "self" && (
             /* เจ้าของงาน 23 พ.ย. 2569: section อู่ — เลือกชื่ออู่ก่อน → แนบเอกสาร (ใบเสนอราคา) → มีเอกสารแล้วจึงกรอกราคาประเมิน */
             <section className="flex flex-col gap-4">
-              <SectionBar extra={<AddedTag />} description="ค้นหาจากรายชื่อ อู่/ศูนย์บริการ (JO1 7.2.2) · ราคาประเมินใช้เตือนค่าซ่อมเกิน 30% (7.2.3.1)">ศูนย์บริการ/อู่</SectionBar>
-              <div className="md:w-1/2">
+              <div className="w-full">
                 <Combobox
-                  label="ระบุอู่"
+                  label="ศูนย์บริการ/อู่"
                   optional
+                  helper="รายชื่อดึงจากเมนู อู่/ศูนย์บริการ"
                   placeholder="ค้นหาชื่อศูนย์บริการ/อู่ หรือจังหวัด"
                   value={d.requestGarageId}
                   onChange={(id) => set({ requestGarageId: id, ...(id ? {} : { attachments: 0, estimate: "" }) })}
@@ -219,9 +219,8 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
             <PersonPicker label="ผู้รับแจ้งเหตุ" info={{ title: "ผู้รับแจ้งเหตุ", text: "หัวหน้างาน / ผู้ควบคุมดูแลยานพาหนะที่รับแจ้ง" }} value={d.receiverId} onChange={(x) => set({ receiverId: x })} />
           </div>
           <section className="flex flex-col gap-3">
-            <SectionBar extra={<AddedTag />} description="ไม่บังคับ · รอยืนยันกับ กฟภ. (OQ-R3)">ตำแหน่งที่รถเสีย</SectionBar>
             <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[2fr_auto]">
-              <TextField label="ตำแหน่ง" optional placeholder="ระบุสถานที่ เช่น อำเภอ จังหวัด" helper={d.lat !== undefined && d.lng !== undefined ? `พิกัด ${geoText(d.lat, d.lng)}` : undefined} error={geoMsg || undefined} value={d.locationText ?? ""} onChange={(e) => set({ locationText: e.target.value })} />
+              <TextField label="ตำแหน่งที่รถเสีย" optional placeholder="ระบุสถานที่ เช่น อำเภอ จังหวัด" helper={d.lat !== undefined && d.lng !== undefined ? `พิกัด ${geoText(d.lat, d.lng)}` : undefined} error={geoMsg || undefined} value={d.locationText ?? ""} onChange={(e) => set({ locationText: e.target.value })} />
               <div className="pt-7"><Button variant="secondary" iconLeft="my_location" onClick={useHere}>ใช้ตำแหน่งปัจจุบัน</Button></div>
             </div>
           </section>
