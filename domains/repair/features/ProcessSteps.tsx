@@ -294,9 +294,9 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
   };
   return (
     <div className="flex flex-col gap-8">
+      <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} disabled={!(s.signed[0] && s.signed[1])} /></div>
       {s.signReject && !s.signReq && !ro && <SignRejectAlert reject={s.signReject} canResend={complete && !!s.delivererId} onResend={resend} />}
       <VehiclePanel job={job} />
-      <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} /></div>
       <section className="flex flex-col gap-4">
         <SectionBar>รายการเอกสารรับรถ</SectionBar>
         <GridTable cols={cols} head={["รายการ", "มี", "ไม่มี", "ชำรุด", "ผิดรุ่น", "หมายเหตุ"]}>
