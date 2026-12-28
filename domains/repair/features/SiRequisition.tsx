@@ -34,7 +34,7 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
   const v = vehicleOf(job.plate);
   const [stock, setStock] = useState<SiStockResult | undefined>();
   const [slow, setSlow] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [tick] = useState(0);
   const [state, setState] = useState<SendState>("idle");
   const [pendingKey, setPendingKey] = useState("");
   const [note, setNote] = useState<{ tone: "error" | "warning"; title: string; text?: string } | null>(null);
@@ -63,7 +63,6 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
   const approversOk = apIds.every(Boolean) && new Set(apIds).size === 3;
   const count = (s: PartLine["source"]) => rows.filter((r) => r.source === s).length;
   const busy = state === "sending";
-  const refetch = <Button variant="secondary" size="sm" iconLeft="refresh" disabled={busy} onClick={() => setTick((n) => n + 1)}>ดึงยอดอีกครั้ง</Button>;
 
   const save = (added: PartLine[], docNo: string | undefined) => {
     const next = existing?.length ? [...existing, ...added] : added;
@@ -112,7 +111,6 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
           <>
             <div className="flex flex-wrap items-center gap-3">
               {(stock?.outcome === "ok" || stock?.outcome === "unknown") && <span className="text-sm text-gray-700">ยอดคงคลัง ณ {stock.at}</span>}
-              {(phase === "ok" || phase === "unknown" || phase === "retry" || phase === "slow") && refetch}
             </div>
             {phase === "loading" && <p role="status" className="text-sm text-gray-600">กำลังดึงยอดคงคลัง…</p>}
             {phase === "slow" && <p role="status" className="text-sm text-gray-600">ใช้เวลานานกว่าปกติ · ยืนยันเบิกไม่ได้จนกว่าจะได้ยอดคงคลัง</p>}
