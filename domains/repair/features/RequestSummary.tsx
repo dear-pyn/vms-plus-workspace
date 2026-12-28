@@ -62,10 +62,6 @@ export function RequestSummary({ job, receiverFull, top }: { job: RepairJob; rec
             <div className="rounded-xl border border-dashed border-gray-300 px-6 py-8 text-center text-sm text-gray-600">ไม่มีรูปภาพเหตุการณ์</div>
           )}
         </section>
-        <section className="flex flex-col gap-4">
-          <PlainTitle>อะไหล่ที่ผู้แจ้งเลือกไว้</PlainTitle>
-          <PartsReadList lines={job.requestedParts} />
-        </section>
       </div>
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -108,6 +104,10 @@ export function RequestSummary({ job, receiverFull, top }: { job: RepairJob; rec
           </div>
         </section>
       </div>
+      <section className="flex flex-col gap-4 lg:col-span-2">
+        <PlainTitle>อะไหล่ที่ผู้แจ้งเลือกไว้</PlainTitle>
+        <PartsReadList lines={job.requestedParts} />
+      </section>
     </div>
   );
 }

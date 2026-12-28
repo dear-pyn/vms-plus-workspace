@@ -182,7 +182,7 @@ export function SuggestedParts({ lines, onChange }: { lines: PartLine[]; onChang
         )}
       </section>
       <section className="flex min-h-[560px] flex-col gap-4 rounded-xl border border-gray-200 p-6" aria-label="อะไหล่ที่ต้องการใช้งาน">
-        <SectionBar description="ระบุจำนวนที่ต้องการของแต่ละรายการ">อะไหล่ที่ต้องการใช้งาน</SectionBar>
+        <SectionBar description="ระบุจำนวนที่ต้องการของแต่ละรายการ · เป็นรายการที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก">อะไหล่ที่ต้องการใช้งาน</SectionBar>
         {lines.length === 0 ? (
           <div className="flex flex-1 items-center justify-center">
             <EmptyState kind="data-empty" title="ยังไม่ได้เลือกอะไหล่" description="ค้นหาอะไหล่จากฝั่งคลัง แล้วกด + เพื่อเพิ่มรายการ" />
@@ -242,18 +242,49 @@ function Row({ k, v, strong }: { k: string; v: number; strong?: boolean }) {
 
 export function PartsReadList({ lines }: { lines: PartLine[] }) {
   if (!lines.length) return <div className="rounded-xl bg-gray-50 px-6 py-8 text-center text-sm text-gray-600">ไม่มีรายการอะไหล่ที่เลือกไว้</div>;
+  const t = partTotals(lines);
+  const th = "px-3 py-2 text-left text-xs font-semibold text-gray-600";
+  const td = "px-3 py-3 align-top text-sm text-black tabular-nums";
   return (
-    <ul className="flex flex-col gap-2 rounded-xl bg-gray-50 p-4">
-      {lines.map((l) => {
-        const p = partOf(l.partId);
-        return (
-          <li key={l.partId} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2 text-black"><Icon name="build" size={16} className="text-gray-500" />{p.name}</span>
-            <span className="text-gray-700">x {l.qty}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <div className="overflow-x-auto rounded-xl border border-gray-200">
+        <table className="w-full min-w-[720px] border-collapse" aria-label="สรุปอะไหล่ที่แนะนำ">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className={th}>ชื่ออะไหล่</th><th className={th}>แหล่งที่คาดว่าจะเบิก</th>
+              <th className={cx(th, "text-right")}>ราคา/หน่วย</th><th className={cx(th, "text-right")}>จำนวนที่ต้องการ</th>
+              <th className={cx(th, "text-right")}>เบิกจากคลัง</th><th className={cx(th, "text-right")}>ซื้อเพิ่ม</th><th className={cx(th, "text-right")}>รวม (บาท)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l) => {
+              const p = partOf(l.partId);
+              const src: Src = lineSrc(l);
+              const have = Math.min(l.qty, src === "smart" ? p.stock.main : p.stock.spare);
+              const miss = l.qty - have;
+              return (
+                <tr key={`${src}-${l.partId}`} className="border-t border-gray-200">
+                  <td className={cx(td, "font-normal")}><span className="block font-semibold">{p.name}</span><span className="text-xs text-gray-600">{p.code}</span></td>
+                  <td className={td}>{SRC_LABEL[src]}</td>
+                  <td className={cx(td, "text-right")}>{currency(p.price)}</td>
+                  <td className={cx(td, "text-right")}>{l.qty} {p.unit}</td>
+                  <td className={cx(td, "text-right")}>{have} {p.unit}</td>
+                  <td className={cx(td, "text-right", miss > 0 && "font-semibold text-warning-700")}>{miss > 0 ? `${miss} ${p.unit}` : "-"}</td>
+                  <td className={cx(td, "text-right")}>{currency(l.qty * p.price)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr className="border-t border-gray-300 bg-gray-50">
+              <td colSpan={6} className={cx(td, "text-right font-semibold")}>รวมค่าอะไหล่ (เบิกจากคลัง {currency(t.stock)} · ต้องจัดซื้อ {currency(t.buy)})</td>
+              <td className={cx(td, "text-right font-semibold")}>{currency(t.all)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="text-xs text-gray-600">รายการนี้เป็นอะไหล่ที่คาดว่าต้องใช้ ยังไม่ใช่การจองหรือเบิก — ช่างยืนยันและเบิกจริงอีกครั้งในขั้นตอนซ่อม</p>
+    </div>
   );
 }
 
