@@ -9,6 +9,8 @@
  *  2) "อนุมัติงานซ่อม" (หัวหน้าหน่วยงาน · หัวหน้า กบค.) — แบบ ApprovalPages ของ Overhaul รวมทุกเรื่องที่รออนุมัติ
  *  UAT แทนทั้งหมดนี้ด้วยปุ่มให้ กบค. กดแทน ("ต้นทางยืนยัน" · "เซ็นลงนาม") หรือไม่มีเมนูให้ผู้อนุมัติ */
 import { useState } from "react";
+import { Alert } from "@ui/Alert";
+import { Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { DateField, DateRangeField, parseThaiDate } from "@ui/DateField";
 import { EmptyState } from "@ui/EmptyState";
@@ -128,7 +130,7 @@ export function RepairSignTable({ jobs, onOpen }: { jobs: RepairJob[]; onOpen: (
 export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; kind: ReplyKind; act: Act; onList: () => void; role: Role }) {
   const a = apptOf(job, kind);
   const [date, setDate] = useState(a?.from === a?.to ? a?.from ?? "" : "");
-  const [ask, setAsk] = useState<null | "accept" | "reject" | "signReject">(null);
+  const [ask, setAsk] = useState<null | "accept" | "reject" | "signReject" | "sign">(null);
   const [reason, setReason] = useState("");
   const [alt, setAlt] = useState({ from: "", to: "", });
   const isAppt = kind === "appt" || kind === "return";
@@ -170,12 +172,18 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
     onList();
   };
 
+  const isSign = kind === "signIntake" || kind === "signPost";
+  const signRec = kind === "signIntake" ? job.intake : kind === "signPost" ? job.post : undefined;
+  const signer = personOf(signRec?.delivererId)?.name ?? "—";
+  const signLabel = kind === "signIntake" ? "การรับมอบยานพาหนะ" : "การส่งคืนยานพาหนะ";
+  const signPending = isSign && !!signRec?.signReq && !signRec.signed[0];
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
       <PageHeader
-        crumbs={[{ label: "ตอบรับนัดหมาย", onClick: onList }, { label: title }]}
-        title={title}
-        badge={<StatusPill status={job.status} />}
+        crumbs={[{ label: isSign ? "รอเซ็นลงนาม" : "ตอบรับนัดหมาย", onClick: onList }, { label: isSign ? `${v.plate} ${v.provinceShort}` : title }]}
+        title={isSign ? `${v.plate} ${v.provinceShort}` : title}
+        subtitle={isSign ? `เซ็นลงนาม${signLabel} ตาม ${job.no} · ผู้ลงนาม ${signer}` : undefined}
+        badge={isSign ? (signRec?.signed[0] ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : signRec?.signReject ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : <StatusPill status={job.status} />) : <StatusPill status={job.status} />}
         actions={
           can &&
           (isAppt ? (
@@ -183,11 +191,10 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
               <Button variant="tertiaryDanger" onClick={() => { setReason(""); setAlt({ from: "", to: "" }); setAsk("reject"); }}>ปฏิเสธนัดหมาย</Button>
               <Button disabled={!inRange} onClick={() => setAsk("accept")}>ตอบรับนัดหมาย</Button>
             </>
-          ) : kind !== "self" ? (
+          ) : kind !== "self" && signPending ? (
             <>
-              <AddedTag />
-              <Button variant="secondary" onClick={() => { setReason(""); setAsk("signReject"); }}>ปฏิเสธ</Button>
-              <Button iconLeft="draw" onClick={sign}>เซ็นลงนาม</Button>
+              <Button variant="tertiaryDanger" size="lg" onClick={() => { setReason(""); setAsk("signReject"); }}>ปฏิเสธ</Button>
+              <Button size="lg" onClick={() => setAsk("sign")}>เซ็นลงนาม</Button>
             </>
           ) : null)
         }
@@ -220,8 +227,9 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
       )}
 
       <Modal open={ask === "accept"} onClose={() => setAsk(null)} variant="centered" icon="event_available" title="ตอบรับนัดหมาย" description={`ยืนยัน${kind === "appt" ? "นำรถเข้า" : "รับรถคืน"}วันที่ ${date}`} confirmLabel="ตอบรับนัดหมาย" onConfirm={() => { setAsk(null); accept(); }} />
-      <Modal open={ask === "signReject"} onClose={() => setAsk(null)} title="ปฏิเสธการลงนาม" confirmLabel="ปฏิเสธ" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setAsk(null); rejectSign(); }}>
-        <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Modal open={ask === "sign"} variant="centered" icon="draw" footerAlign="fill" cancelLabel="ไม่ใช่ตอนนี้" title="ยืนยันการเซ็นลงนาม" description={`เซ็นลงนาม${signLabel} ${job.no} (${v.plate}) หรือไม่ ?`} confirmLabel="เซ็นลงนาม" onClose={() => setAsk(null)} onConfirm={() => { setAsk(null); sign(); }} />
+      <Modal open={ask === "signReject"} variant="centered" icon="cancel" iconTone="error" footerAlign="fill" cancelLabel="ไม่ใช่ตอนนี้" title="ปฏิเสธการลงนาม" description="แจ้งเหตุผลให้ กบค. แก้ไขข้อมูลแล้วส่งให้เซ็นใหม่" confirmLabel="ปฏิเสธการลงนาม" confirmVariant="danger" confirmDisabled={!reason.trim()} onClose={() => setAsk(null)} onConfirm={() => { setAsk(null); rejectSign(); }}>
+        <TextArea label="เหตุผลที่ปฏิเสธ" placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
       </Modal>
       <Modal open={ask === "reject"} onClose={() => setAsk(null)} title="ปฏิเสธนัดหมาย" confirmLabel="ปฏิเสธนัดหมาย" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setAsk(null); reject(); }}>
         <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผล" value={reason} onChange={(e) => setReason(e.target.value)} />
