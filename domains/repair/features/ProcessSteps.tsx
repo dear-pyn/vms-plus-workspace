@@ -296,6 +296,7 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
     <div className="flex flex-col gap-8">
       {s.signReject && !s.signReq && !ro && <SignRejectAlert reject={s.signReject} canResend={complete && !!s.delivererId} onResend={resend} />}
       <VehiclePanel job={job} />
+      <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} /></div>
       <section className="flex flex-col gap-4">
         <SectionBar>รายการเอกสารรับรถ</SectionBar>
         <GridTable cols={cols} head={["รายการ", "มี", "ไม่มี", "ชำรุด", "ผิดรุ่น", "หมายเหตุ"]}>
@@ -343,7 +344,6 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
         }}
         right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete && s.signed[0], onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
       />
-      <div className="flex justify-end"><RepairIntakeSheetButton job={{ ...job, intake: s }} /></div>
       {!ro && (
         <Footer>
           <Button disabled={!ok} onClick={() => act({ intake: { ...s, confirmed: true } }, { status: "repair_in_progress", log: "ยืนยันการตรวจสภาพก่อนซ่อม", toast: "ยืนยันการตรวจสภาพสำเร็จ" })}>ยืนยันการตรวจสภาพ</Button>
