@@ -8,7 +8,7 @@
 import { useState } from "react";
 import type { Photo } from "@overhaul/features/po/types";
 import { Button } from "@ui/Button";
-import { Checkbox, CheckboxRow } from "@ui/Checkbox";
+import { CheckboxRow } from "@ui/Checkbox";
 import { Combobox } from "@ui/Combobox";
 import { Icon } from "@ui/Icon";
 import { Modal } from "@ui/Modal";
@@ -41,13 +41,13 @@ export interface Draft {
   budget: RepairJob["budget"] | { type: "" }; reporterId: string; receiverId: string;
   symptoms: string[]; otherSymptom: string; mileage: string; hours: string; photos: Photo[]; note: string; parts: PartLine[];
   estimate: string; requestGarageId: string;
-  /** RS-14 (รอยืนยัน OQ-A4/A5): ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง · เบอร์ผู้อนุมัติที่แก้ในใบงานนี้ (undefined = ใช้ตามข้อมูล HR · ไม่เขียนกลับ HR) */
-  caretakerId: string; caretakerAck: boolean; approverPhone?: string; /** JO1 7.2.3.1 เลือก/เปลี่ยนผู้อนุมัติ (undefined = หัวหน้าหน่วยงานตั้งต้น) + แก้เฉพาะเบอร์ภายใน/เบอร์โทร */ approverId?: string; approverExt?: string;
+  /** RS-14 (รอยืนยัน OQ-A4/A5): เบอร์ผู้อนุมัติที่แก้ในใบงานนี้ (undefined = ใช้ตามข้อมูล HR · ไม่เขียนกลับ HR) */
+  approverPhone?: string; /** JO1 7.2.3.1 เลือก/เปลี่ยนผู้อนุมัติ (undefined = หัวหน้าหน่วยงานตั้งต้น) + แก้เฉพาะเบอร์ภายใน/เบอร์โทร */ approverId?: string; approverExt?: string;
   /** RS-13 (รอยืนยัน OQ-R3): ตำแหน่งที่ยานพาหนะเสีย (ไม่บังคับ) */
   locationText?: string; lat?: number; lng?: number;
 }
 
-export const newDraft = (): Draft => ({ plate: "", carUsable: true, requestMode: "self", repairParts: [], attachments: [], budget: { type: "" }, reporterId: "p1", receiverId: "", symptoms: [], otherSymptom: "", mileage: "", hours: "", photos: [], note: "", parts: [], estimate: "", requestGarageId: "", caretakerId: "", caretakerAck: false });
+export const newDraft = (): Draft => ({ plate: "", carUsable: true, requestMode: "self", repairParts: [], attachments: [], budget: { type: "" }, reporterId: "p1", receiverId: "", symptoms: [], otherSymptom: "", mileage: "", hours: "", photos: [], note: "", parts: [], estimate: "", requestGarageId: "" });
 
 /** แก้ไขใบแจ้งซ่อมที่ถูกส่งกลับแก้ไข (JO1 7.2.2 "สามารถแก้ไข/ยกเลิกการแจ้งซ่อมได้ กรณีถูกตีกลับหรือไม่อนุมัติ") — เติมฟอร์มจากใบเดิม */
 export function draftFromJob(j: RepairJob): Draft {
@@ -56,7 +56,7 @@ export function draftFromJob(j: RepairJob): Draft {
     symptoms: j.symptoms, otherSymptom: j.otherSymptom ?? "", mileage: j.mileage ? String(j.mileage) : "", hours: j.hours ? String(j.hours) : "", photos: j.photos, note: j.note ?? "", parts: j.requestedParts,
     estimate: j.estimate ?? "", requestGarageId: j.requestGarageId ?? "",
     locationText: j.location?.text, lat: j.location?.lat, lng: j.location?.lng,
-    caretakerId: j.caretaker?.id ?? "", caretakerAck: !!j.caretaker?.acked, approverPhone: j.approvals?.filter((a) => a.kind === "request").pop()?.approverPhone, approverId: j.approvals?.filter((a) => a.kind === "request").pop()?.approverId, approverExt: j.approvals?.filter((a) => a.kind === "request").pop()?.approverExt,
+    approverPhone: j.approvals?.filter((a) => a.kind === "request").pop()?.approverPhone, approverId: j.approvals?.filter((a) => a.kind === "request").pop()?.approverId, approverExt: j.approvals?.filter((a) => a.kind === "request").pop()?.approverExt,
   };
 }
 
@@ -68,7 +68,6 @@ function toJob(d: Draft): RepairJob {
     location: locationOf({ text: d.locationText ?? "", lat: d.lat, lng: d.lng }),
     estimate: d.requestMode === "self" ? d.estimate || undefined : undefined, requestGarageId: d.requestMode === "self" ? d.requestGarageId || undefined : undefined,
     history: [{ at: nowBE(), byId: d.reporterId, detail: "แจ้งซ่อม" }],
-    caretaker: d.caretakerId ? { id: d.caretakerId, acked: d.caretakerAck, at: d.caretakerAck ? nowBE() : undefined } : undefined,
     /* ส่งอนุมัติแจ้งซ่อมถึงหัวหน้าหน่วยงาน — noticeId ใส่ที่หน้าต้นแบบตอนบันทึก (เบอร์ที่แก้เก็บในใบงานนี้เท่านั้น) */
     approvals: [{ kind: "request", approverId: d.approverId ?? HEAD_ID, approverPhone: (d.approverPhone ?? personOf(d.approverId ?? HEAD_ID)?.phone ?? "").trim() || undefined, approverExt: d.approverExt?.trim() || undefined, sentById: d.reporterId, sentAt: nowBE(), noticeId: "", fromStatus: "waiting_unit_head_approval" }],
   };
@@ -86,13 +85,13 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
   const budgetOk = b.type !== "" && (b.type !== "other" || !!b.costCenter) && (b.type !== "invest" || (!!b.wbs && !!b.network && !!b.activity)) && (b.type !== "etc" || !!b.reason?.trim());
   const ok1 = !!v && budgetOk && !!d.receiverId && (!v.crane || d.repairParts.length > 0);
   const ok2 = d.symptoms.length > 0 || !!d.otherSymptom.trim();
-  /* RS-14: เลือกผู้ดูแลยานพาหนะแล้วต้องติ๊ก "เห็นชอบแล้ว" จึงส่งได้ · เบอร์ผู้อนุมัติที่แก้ต้องถูกรูปแบบ (K5) */
+  /* RS-14: เบอร์ผู้อนุมัติที่แก้ต้องถูกรูปแบบ (K5) */
   const approverId = d.approverId ?? HEAD_ID;
   const head = personOf(approverId);
   const phone = d.approverPhone ?? head?.phone ?? "";
   const phoneError = checkApproverPhone(phone);
   const extError = checkApproverExt(d.approverExt);
-  const ok4 = (!d.caretakerId || d.caretakerAck) && !phoneError && !extError;
+  const ok4 = !phoneError && !extError;
   const [geoMsg, setGeoMsg] = useState("");
   const useHere = () => {
     if (!navigator.geolocation) { setGeoMsg(GEO_DENIED); return; }
@@ -241,10 +240,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo }:
         <div className="flex flex-col gap-6 pt-4">
           <RequestSummary job={toJob(d)} receiverFull top={v ? <CostAlert plate={v.plate} {...jobCost(toJob(d))} /> : undefined} />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <PersonPicker label={<>ผู้ดูแลยานพาหนะ <span className="font-normal text-gray-500">(ถ้ามี)</span></>} value={d.caretakerId} onChange={(x) => set({ caretakerId: x, caretakerAck: x ? d.caretakerAck : false })} />
-            <div className="flex flex-col justify-end gap-2 pb-2">
-              <Checkbox label="ผู้ดูแลยานพาหนะเห็นชอบแล้ว" checked={d.caretakerAck} disabled={!d.caretakerId} onChange={(on) => set({ caretakerAck: on })} />
-            </div>
             <div className="flex flex-col gap-1">
               <PersonPicker label="ผู้อนุมัติ" value={approverId} ids={[HEAD_ID, "p7"]} onChange={(x) => set({ approverId: x || HEAD_ID, approverPhone: undefined, approverExt: undefined })} />
               <span className="text-sm text-gray-700">{head?.position} · {head?.unit}</span>

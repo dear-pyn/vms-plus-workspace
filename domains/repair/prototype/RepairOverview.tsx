@@ -32,7 +32,7 @@ const G = {
 const SPECS: Spec[] = [
   { group: G.list, title: "รายการงานซ่อม · แท็บ ปกติ / ค่าซ่อมเกิน 30% · เสนอเข้าแผน Overhaul / เสนอจำหน่าย", src: "uat", role: "admin", hash: "#/", note: "แท็บเกิน 30% + เมนูท้ายแถว = เพิ่มใหม่" },
   { group: G.list, title: "รายการว่าง (ไม่มีรายการแจ้งซ่อม)", src: "uat", role: "admin", hash: "#/empty" },
-  { group: G.list, title: "แจ้งซ่อม ขั้น 4 ยืนยัน — ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง · แก้เบอร์โทรผู้อนุมัติ", src: "added", role: "origin", hash: "#/new", note: "RS-14 · รอยืนยัน OQ-A4/A5 · ไปที่ขั้น 4 ของฟอร์ม" },
+  { group: G.list, title: "แจ้งซ่อม ขั้น 4 ยืนยัน — เลือก/เปลี่ยนผู้อนุมัติ · แก้เบอร์ภายใน/เบอร์โทรผู้อนุมัติ", src: "added", role: "origin", hash: "#/new", note: "RS-14 · รอยืนยัน OQ-A4/A5 · ไปที่ขั้น 4 ของฟอร์ม" },
   { group: G.list, title: "แจ้งซ่อม 4 ขั้น (ข้อมูลยานพาหนะ · อาการเสีย · อะไหล่ที่แนะนำ · ยืนยัน) + section ศูนย์บริการ/อู่ (เลือกอู่ → แนบเอกสาร → ราคาประเมิน)", src: "uat", role: "origin", hash: "#/new", note: "ระบุอู่ / ราคาประเมิน = เพิ่มใหม่" },
 
   { group: G.approve, title: "รอหัวหน้าหน่วยงานอนุมัติ — อนุมัติทันที / ไม่อนุมัติ (Modal เหตุผล) · เคสค่าซ่อมเกิน 30%", src: "added", role: "unitHead", status: "waiting_unit_head_approval", pick: (j) => !!j.estimate, note: "UAT ให้เลือกวิธีซ่อมที่ขั้นนี้ — ย้ายไปขั้น กบค รับเรื่อง" },

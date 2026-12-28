@@ -105,7 +105,6 @@ export interface RepairJob {
   /** RS-01: ประวัติการส่งอนุมัติ (approverId ด้านบน = ผู้อนุมัติปัจจุบันที่ inbox กรองตาม) */ approvals?: ApprovalReq[];
   /** RS-03: ประวัติส่งกลับแก้ไข (ทุกรอบ) — fromStatus = ขั้นที่ส่งกลับ ใช้ตอนส่งใหม่ */ returns?: { reason: string; byId: string; at: string; fromStatus: StatusCode }[];
   /** RS-06 (Wave 2): ยกเลิกใบแจ้งซ่อมพร้อมเหตุผล */ cancel?: { reason: string; byId: string; at: string; fromStatus: StatusCode; returnedSpare?: number };
-  /** RS-14: ผู้ดูแลยานพาหนะเห็นชอบก่อนส่ง */ caretaker?: { id?: string; acked: boolean; at?: string };
   /** RS-13 (Wave 3) */ location?: { text: string; lat?: number; lng?: number };
   /** RS-05 (Wave 2): ซ่อมเองโดย กรย./กบค./ต้นทาง บันทึกผลแล้วปิดงาน */ selfResult?: { byRole: "ecd" | "med" | "origin"; result: string; labor: string; noParts?: boolean };
   /** RS-20 (Wave 3) */ assetValueSource?: { source: "mock" | "sap"; state: "ok" | "retry" | "reject" | "slow" | "unknown"; at?: string };
