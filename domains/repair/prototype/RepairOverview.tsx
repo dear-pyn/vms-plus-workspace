@@ -41,7 +41,6 @@ const SPECS: Spec[] = [
   { group: G.approve, title: "รอ กบค รับเรื่อง — เลือกวิธีซ่อม + ประเมินราคา → รับงานซ่อม (หน้า UAT)", src: "uat", role: "med", status: "waiting_med_receive" },
   { group: G.approve, title: "รอ กบค พิจารณา — หน้าเดียวกับ รอ กบค รับเรื่อง", src: "added", role: "med", status: "waiting_med_review" },
   { group: G.approve, title: "ส่งกลับต้นทางซ่อมเอง — เหตุผล + กระบวนการซ่อมอู่ 3 ขั้น", src: "added", role: "origin", status: "returned_for_self_repair" },
-  { group: G.approve, title: "ส่งกลับแก้ไข (RS-03) — ผู้แจ้งเห็นเหตุผล → แก้ใบเดิม (เลขเดิม) → ส่งกลับขั้นที่ส่งกลับ · ปุ่ม \"ไม่อนุมัติ\" เดิมยังใช้ได้", src: "added", role: "origin", status: "returned_for_edit", note: "รอยืนยัน OQ-F1 · ปุ่มส่งกลับแก้ไขอยู่หน้าผู้อนุมัติ (หัวหน้าหน่วยงาน · กรย. · กบค. · หัวหน้า กบค.)" },
   { group: G.approve, title: "ยกเลิกแล้ว", src: "added", role: "admin", status: "cancelled" },
   { group: G.approve, title: "ไม่อนุมัติ — ยกเลิกใบแจ้งซ่อม (แล้วสร้างใหม่)", src: "added", role: "origin", status: "not_approved" },
 

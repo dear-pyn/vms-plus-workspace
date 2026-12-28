@@ -22,7 +22,7 @@ import { TextArea } from "@ui/TextArea";
 import { TextField } from "@ui/TextField";
 import { Icon } from "@ui/Icon";
 import { personOf, statusOf, type StatusCode } from "../mock/data";
-import { ROLES, ROLE_PERSON, canAct, canCancel, cancelFlowNext, cancelImpact, cancelPatch, lastReturn, nowBE, processStep, PROCESS_STEPS, returnForEditPatch, spareLedgerEntries, todayBE, type RepairJob, type Role } from "./model";
+import { ROLES, ROLE_PERSON, canAct, canCancel, cancelFlowNext, cancelImpact, cancelPatch, lastReturn, nowBE, processStep, PROCESS_STEPS, spareLedgerEntries, todayBE, type RepairJob, type Role } from "./model";
 import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useExt, type SiCancelResult } from "./ext";
 import { addSpareLedger } from "../mock/store";
 import { ApprovalWaiting, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
@@ -61,9 +61,8 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   const estTotal = internal ? estParts + money(est.labor) + money(est.other) : money(est.quote);
   const estOk = internal ? !!est.labor.trim() : method === "garage" ? !!est.quote.trim() && money(est.quote) > 0 : false;
   const estimateDetail = method ? { method, parts: internal ? estParts : 0, labor: internal ? est.labor : "", other: internal ? est.other : "", total: estTotal } : undefined;
-  const [modal, setModal] = useState<null | "accept" | "return" | "returnEdit" | "closeNow" | "cancel">(null);
+  const [modal, setModal] = useState<null | "accept" | "return" | "closeNow" | "cancel">(null);
   const [reason, setReason] = useState("");
-  const [touched, setTouched] = useState(false);
   const mine = canAct(role, job);
   const ext = useExt();
   /* RS-06: ยกเลิกใบแจ้งซ่อมพร้อมเหตุผล — มีใบเบิก SI → ยกเลิกใบเบิกก่อน (5 ผล · EC-R29) แล้วจึงเปลี่ยนสถานะ */
@@ -111,18 +110,6 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
 
   /* เจ้าของงาน 23 พ.ย. 2569: อนุมัติ = อนุมัติทันที · ไม่อนุมัติ = Modal ใส่เหตุผล (แบบ Overhaul) */
   const returnBtn = <Button variant="tertiaryDanger" onClick={() => { setReason(""); setModal("return"); }}>ไม่อนุมัติ</Button>;
-  /* RS-03 (เพิ่มใหม่ · รอยืนยัน C1/OQ-F1): "ส่งกลับแก้ไข" คู่กับ "ไม่อนุมัติ" เดิม (ไม่อนุมัติ = จบงาน คงตาม EC-R16) — ใบเดิม เลขเดิม ผู้แจ้งแก้แล้วส่งกลับขั้นนี้ */
-  const returnEditBtn = (
-    <>
-      <AddedTag />
-      <Button variant="secondary" onClick={() => { setReason(""); setTouched(false); setModal("returnEdit"); }}>ส่งกลับแก้ไข</Button>
-    </>
-  );
-  const sendBackForEdit = () => {
-    const r = returnForEditPatch(job, reason, ROLE_PERSON[role], nowBE());
-    if ("error" in r) return;
-    act(r.patch, { status: r.status, log: "ส่งกลับแก้ไข", note: reason.trim(), toast: "ส่งกลับแก้ไขสำเร็จ", notify: [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} ถูกส่งกลับแก้ไข เหตุผล: ${reason.trim()}`, tone: "warning" }] });
-  };
   const ecdApprove = () => {
     if (!method) return;
     const go: Record<Method, { status: StatusCode; to: Role; text: string }> = {
@@ -138,25 +125,21 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
     actions = isUnitHead ? (
       <>
         {returnBtn}
-        {returnEditBtn}
         <Button onClick={() => act({}, { status: "waiting_ecd_review", log: "หัวหน้าหน่วยงานอนุมัติ · ส่ง กรย พิจารณา", toast: "อนุมัติสำเร็จ", notify: [{ to: "ecd", text: `ใบแจ้งซ่อม ${job.no} รอ กรย พิจารณา`, tone: "warning" }] })}>อนุมัติ</Button>
       </>
     ) : isEcd ? (
       <>
         {returnBtn}
-        {returnEditBtn}
         <Button disabled={!method || !estOk} onClick={ecdApprove}>อนุมัติ</Button>
       </>
     ) : isMedHead ? (
       <>
         {returnBtn}
-        {returnEditBtn}
         <Button disabled={!method || !estOk} onClick={() => act({ method, estimateDetail }, { status: method === "med" ? "preparing_spare_parts" : "self_repair_in_progress", log: `อนุมัติ · ${method ? METHOD_LABEL[method] : ""}`, toast: "อนุมัติสำเร็จ", notify: method === "med" ? [{ to: "med", text: `${job.no} อนุมัติให้ กบค. ซ่อม รอเตรียมอะไหล่`, tone: "success" }, { to: "origin", text: `ใบแจ้งซ่อม ${job.no} ได้รับอนุมัติ`, tone: "success" }] : [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} อนุมัติให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม`, tone: "info" }] })}>อนุมัติ</Button>
       </>
     ) : (
       <>
         {returnBtn}
-        {returnEditBtn}
         <Button iconLeft="build" disabled={!method || !estOk} onClick={() => setModal("accept")}>รับงานซ่อม</Button>
       </>
     );
@@ -254,11 +237,6 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
           }}
         />
       )}
-
-      {/* RS-03: ส่งกลับแก้ไข (ผู้แจ้งแก้ใบเดิมแล้วส่งใหม่กลับขั้นนี้) */}
-      <Modal open={modal === "returnEdit"} onClose={() => setModal(null)} title="ส่งกลับแก้ไข" description="ผู้แจ้งซ่อมจะแก้ใบเดิมแล้วส่งใหม่" confirmLabel="ส่งกลับแก้ไข" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); sendBackForEdit(); }}>
-        <TextArea label="เหตุผล" rows={4} placeholder="ระบุสิ่งที่ต้องแก้ไข" value={reason} error={touched && !reason.trim() ? "กรุณาระบุเหตุผลที่ส่งกลับแก้ไข" : undefined} onBlur={() => setTouched(true)} onChange={(e) => setReason(e.target.value)} />
-      </Modal>
 
       {/* ส่งคืนงานซ่อม (UAT: เหตุผล · ปิด/ยืนยัน) + ต้นแบบเติมตัวเลือกผลการส่งคืน */}
       <Modal open={modal === "return"} onClose={() => setModal(null)} title="ไม่อนุมัติ" description={`แจ้งเหตุผลให้ผู้แจ้งซ่อม ${job.no}`} confirmLabel="ไม่อนุมัติ" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); act({ returnReason: reason.trim() }, { status: "not_approved", log: "ไม่อนุมัติ", note: reason.trim(), toast: "บันทึกไม่อนุมัติสำเร็จ", notify: [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} ไม่ได้รับอนุมัติ เหตุผล: ${reason.trim()}`, tone: "error" }] }); }}>
