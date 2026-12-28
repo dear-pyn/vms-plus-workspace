@@ -171,6 +171,12 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
               </div>
             )}
           </div>
+          <section className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[2fr_auto]">
+              <TextField label="ตำแหน่งที่รถเสีย" optional placeholder="ระบุสถานที่ เช่น อำเภอ จังหวัด" helper={d.lat !== undefined && d.lng !== undefined ? `พิกัด ${geoText(d.lat, d.lng)}` : undefined} error={geoMsg || undefined} value={d.locationText ?? ""} onChange={(e) => set({ locationText: e.target.value })} />
+              <div className="pt-7"><Button variant="secondary" iconLeft="my_location" onClick={useHere}>ใช้ตำแหน่งปัจจุบัน</Button></div>
+            </div>
+          </section>
           {d.requestMode === "self" && (
             /* เจ้าของงาน 23 พ.ย. 2569: section อู่ — เลือกชื่ออู่ก่อน → แนบเอกสาร (ใบเสนอราคา) → มีเอกสารแล้วจึงกรอกราคาประเมิน */
             <section className="flex flex-col gap-4">
@@ -178,7 +184,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
                 <Combobox
                   label="ศูนย์บริการ/อู่"
                   optional
-                  helper="รายชื่อดึงจากเมนู อู่/ศูนย์บริการ"
                   placeholder="ค้นหาชื่อศูนย์บริการ/อู่ หรือจังหวัด"
                   value={d.requestGarageId}
                   onChange={(id) => set({ requestGarageId: id, ...(id ? {} : { attachments: 0, estimate: "" }) })}
@@ -218,12 +223,6 @@ export function RepairNew({ draft, setDraft, onSubmit, onList, onBack, editNo, j
             <PersonPicker label="ผู้แจ้งเหตุ" value={d.reporterId} onChange={(x) => set({ reporterId: x })} />
             <PersonPicker label="ผู้รับแจ้งเหตุ" info={{ title: "ผู้รับแจ้งเหตุ", text: "หัวหน้างาน / ผู้ควบคุมดูแลยานพาหนะที่รับแจ้ง" }} value={d.receiverId} onChange={(x) => set({ receiverId: x })} />
           </div>
-          <section className="flex flex-col gap-3">
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[2fr_auto]">
-              <TextField label="ตำแหน่งที่รถเสีย" optional placeholder="ระบุสถานที่ เช่น อำเภอ จังหวัด" helper={d.lat !== undefined && d.lng !== undefined ? `พิกัด ${geoText(d.lat, d.lng)}` : undefined} error={geoMsg || undefined} value={d.locationText ?? ""} onChange={(e) => set({ locationText: e.target.value })} />
-              <div className="pt-7"><Button variant="secondary" iconLeft="my_location" onClick={useHere}>ใช้ตำแหน่งปัจจุบัน</Button></div>
-            </div>
-          </section>
         </div>
       )}
 
