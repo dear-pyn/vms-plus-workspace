@@ -3,7 +3,7 @@
  *  ก่อนเข้ากระบวนการซ่อม: แท็บ ข้อมูลการซ่อม · ประวัติการซ่อม · ประวัติการดำเนินการ
  *    รอหัวหน้าหน่วยงานอนุมัติ: "เลือกวิธีซ่อม" (ซ่อมโดย กบค. / ซ่อมศูนย์บริการ/อู่ภายนอก) + ส่งคืนงานซ่อม + รับงานซ่อม → กล่อง "ส่งอนุมัติเพื่อเปิดงานซ่อม"
  *    รอหัวหน้า กบค. อนุมัติ: เลือกวิธีซ่อม + ส่งคืนงานซ่อม + อนุมัติ
- *  ในกระบวนการซ่อม: แท็บ กระบวนการซ่อม (7 ขั้น) นำหน้า + ปุ่ม "ปิดงานทันที" มุมขวาบน (UAT ปิดไว้ "ยังไม่พร้อมใช้งาน" → ต้นแบบเปิดให้ลอง · รอยืนยัน) */
+ *  ในกระบวนการซ่อม: แท็บ กระบวนการซ่อม (7 ขั้น) นำหน้า (ปุ่ม "ปิดงานทันที" ตัดออก 28/12/2569 — เจ้าของงานให้มีปุ่มยกเลิกก่อน) */
 import { useState, type ReactNode } from "react";
 import { currency } from "@rules/currency.mjs";
 import { Alert } from "@ui/Alert";
@@ -61,7 +61,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   const estTotal = internal ? estParts + money(est.labor) + money(est.other) : money(est.quote);
   const estOk = internal ? !!est.labor.trim() : method === "garage" ? !!est.quote.trim() && money(est.quote) > 0 : false;
   const estimateDetail = method ? { method, parts: internal ? estParts : 0, labor: internal ? est.labor : "", other: internal ? est.other : "", total: estTotal } : undefined;
-  const [modal, setModal] = useState<null | "accept" | "return" | "closeNow" | "cancel">(null);
+  const [modal, setModal] = useState<null | "accept" | "return" | "cancel">(null);
   const [reason, setReason] = useState("");
   const mine = canAct(role, job);
   const ext = useExt();
@@ -146,12 +146,6 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   } else if (s === "not_approved" && (role === "admin" || role === "origin")) {
     /* เจ้าของงาน 23 พ.ย. 2569: ไม่อนุมัติ → ยกเลิกอย่างเดียว (ไม่แก้ไขส่งใหม่) · ต้องสร้างใบแจ้งซ่อมใหม่ */
     actions = <Button variant="secondaryDanger" onClick={() => { setReason(""); setModal("cancel"); }}>ยกเลิกใบแจ้งซ่อม</Button>;
-  } else if (inProcess || (cur === 8)) {
-    actions = (
-      <Button variant="tertiaryDanger" disabled={!inProcess || role === "origin"} title={inProcess ? "ต้นแบบ: UAT ยังปิดปุ่มนี้ (ยังไม่พร้อมใช้งาน)" : "ยังไม่พร้อมใช้งาน"} onClick={() => { setReason(""); setModal("closeNow"); }}>
-        ปิดงานทันที
-      </Button>
-    );
   }
 
   if (cancelBtn) actions = <>{actions}{cancelBtn}</>;
@@ -259,10 +253,6 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
         </div>
       </Modal>
 
-      <Modal open={modal === "closeNow"} onClose={() => setModal(null)} title="ปิดงานทันที" description="งานจะสิ้นสุดที่ขั้นปัจจุบัน และแก้ไขต่อไม่ได้" confirmLabel="ปิดงาน" confirmVariant="danger" confirmDisabled={!reason.trim()} onConfirm={() => { setModal(null); act({ closedEarly: reason.trim() }, { status: "job_closed", log: "ปิดงานทันที", note: reason.trim(), toast: "ปิดงานสำเร็จ" }); }}>
-        <AddedNote>UAT มีปุ่มนี้แต่ปิดไว้ (&quot;ยังไม่พร้อมใช้งาน&quot;) — ต้นแบบเติมให้ระบุเหตุผลก่อนปิด</AddedNote>
-        <TextArea label="เหตุผล" rows={4} placeholder="ระบุเหตุผลการปิดงาน" value={reason} onChange={(e) => setReason(e.target.value)} />
-      </Modal>
     </div>
   );
 }
