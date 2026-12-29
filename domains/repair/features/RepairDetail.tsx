@@ -155,7 +155,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
 
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
-      <PageHeader crumbs={[{ label: "จัดการงานซ่อม", onClick: onList }, { label: `หมายเลขเหตุการณ์ ${job.no}` }]} title={`หมายเลขเหตุการณ์ ${job.no}`} badge={<HeaderPill status={s} />} actions={actions} />
+      <PageHeader crumbs={[{ label: "จัดการงานซ่อม", onClick: onList }, { label: `หมายเลขเหตุการณ์ ${job.no}` }]} title={`หมายเลขเหตุการณ์ ${job.no}`} badge={<HeaderPill status={s} />} actions={<>{s === "returned_for_edit" && mine && onEdit && <Button iconLeft="edit" onClick={() => onEdit(job.id)}>แก้ไขใบแจ้งซ่อม</Button>}{actions}</>} />
       {!mine && !statusOf(s).terminal && role !== "admin" && (
         <Alert tone="info" title="งานนี้รอผู้อื่นดำเนินการ">ต้นแบบ: เปลี่ยน role ที่แถบด้านบนเพื่อทำขั้นถัดไป</Alert>
       )}
@@ -165,7 +165,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
           <Alert tone="warning" title="ใบแจ้งซ่อมถูกส่งกลับแก้ไข">
             <div className="flex flex-col items-start gap-2">
               <span>เหตุผล: {r?.reason ?? "-"} · โดย {personOf(r?.byId)?.name ?? "-"} {r?.at}</span>
-              <span className="flex flex-wrap items-center gap-2"><AddedTag />{mine && onEdit && <Button variant="secondary" size="sm" iconLeft="edit" onClick={() => onEdit(job.id)}>แก้ไขใบแจ้งซ่อม</Button>}</span>
+              <AddedTag />
             </div>
           </Alert>
         );

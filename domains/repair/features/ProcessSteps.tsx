@@ -137,7 +137,12 @@ export function StepParts({ job, edit, act, role }: StepProps) {
       <SuggestedParts requisition lines={lines} onChange={setLines} />
       <CostAlert plate={job.plate} {...jobCost({ ...job, parts: { lines, locked: false } })} />
       <Footer>
-        <Button disabled={!lines.length} onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
+        {lines.length ? (
+          <Button onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
+        ) : (
+          /* ไม่เลือกอะไหล่ = ไปขั้นถัดไปได้ (ไม่มีปุ่ม "ไม่เบิกอะไหล่" แยก · เจ้าของงาน 29 ธ.ค.) */
+          <Button onClick={() => act({ parts: { lines: [], locked: true } }, { status: "preparing_spare_parts", log: "ไม่เบิกอะไหล่" })}>ถัดไป</Button>
+        )}
       </Footer>
       {siOpen && <SiRequisitionModal job={job} lines={lines} act={act} onClose={() => setSiOpen(false)} />}
     </div>

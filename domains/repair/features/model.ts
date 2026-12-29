@@ -120,7 +120,7 @@ export function processStep(j: RepairJob): number | null {
     case "ecd_approved_self_repair":
     case "self_repair_in_progress":
     case "returned_for_self_repair":
-    case "waiting_ecd_action": return 1; /* สถานะเดิม (ก่อน 28 ธ.ค.) — เทียบเท่าเริ่มกระบวนการซ่อมของ กรย. */
+    case "waiting_ecd_action": return j.parts?.locked ? 2 : 1; /* สถานะเดิม (ก่อน 28 ธ.ค.) — เทียบเท่าเริ่มกระบวนการซ่อมของ กรย. */
     case "preparing_spare_parts": return j.parts?.locked ? 2 : 1;
     case "waiting_origin_confirm_appointment": return 2;
     case "ready_to_proceed": return 3;
