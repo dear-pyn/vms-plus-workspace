@@ -33,7 +33,7 @@ import { RepairIntakeSheetButton } from "./RepairIntakeSheet";
 import { CostAlert, PartsPicker, PartsReadList, SuggestedParts, jobCost, money, usedPartsCost } from "./parts";
 import { siNotSettled, withSources } from "./ext";
 import { addSpareLedger, loadSpareLedger } from "../mock/store";
-import { SiLinesStatus, SiRequisitionModal } from "./SiRequisition";
+import { SiRequisitionModal } from "./SiRequisition";
 import { AddedNote, AddedTag, ApprovalFields, ApprovalModal, ApprovalWaitingBar, GridRow, GridTable, InfoPanel, PersonPicker, SectionBar, SignBlock, useApprovalPick } from "./ui";
 
 /** id/toPersonId: แจ้งเตือนเฉพาะบุคคลที่ถูกเลือก (RS-01 · OQ-N1) — ไม่ใส่ = ตาม role */
@@ -44,6 +44,8 @@ interface StepProps { job: RepairJob; edit: boolean; act: Act; role: Role }
 const HQ = "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9";
 /** ปุ่ม "ย้อนกลับ" ท้ายขั้น (กลับหน้ารายการ) — RepairDetail ใส่ให้ · เหมือน Overhaul: ซ้าย ย้อนกลับ (secondary lg) · ขวาปุ่มหลัก (lg) · ไม่มีเส้นคั่น */
 export const BackContext = createContext<(() => void) | undefined>(undefined);
+/** ปุ่ม "ถัดไป" ไปขั้นถัดไปของกระบวนการ (RepairDetail ใส่ให้ · ไม่มี = ไม่แสดง) */
+export const NextContext = createContext<(() => void) | undefined>(undefined);
 export const Footer = ({ children }: { children: ReactNode }) => {
   const back = useContext(BackContext);
   const lg = Children.map(children, (c) => (isValidElement(c) && c.type === Button && !(c.props as { size?: string }).size ? cloneElement(c as ReactElement<{ size?: string }>, { size: "lg" }) : c));
@@ -98,6 +100,7 @@ export function StepParts({ job, edit, act, role }: StepProps) {
   const [lines, setLines] = useState<PartLine[]>(job.parts?.lines ?? job.requestedParts);
   const [more, setMore] = useState<PartLine[] | null>(null);
   const [siOpen, setSiOpen] = useState(false);
+  const next = useContext(NextContext);
   const locked = !!job.parts?.locked;
   if (locked) {
     const done = job.parts?.lines ?? [];
@@ -107,8 +110,10 @@ export function StepParts({ job, edit, act, role }: StepProps) {
         {more === null ? (
           <>
             <PartsReadList requisitioned lines={done} />
-            <SiLinesStatus lines={done} act={act} />
-            {canAdd && <Footer><Button variant="secondary" iconLeft="add" onClick={() => setMore([])}>เบิกอะไหล่เพิ่ม</Button></Footer>}
+            <Footer>
+              {canAdd && <Button variant="secondary" iconLeft="add" onClick={() => setMore([])}>เบิกอะไหล่เพิ่ม</Button>}
+              {next && <Button onClick={next}>ถัดไป</Button>}
+            </Footer>
           </>
         ) : (
           <>

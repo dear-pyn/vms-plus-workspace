@@ -251,7 +251,7 @@ export function PartsReadList({ lines, requisitioned }: { lines: PartLine[]; /**
         <table className="w-full min-w-[720px] border-collapse" aria-label="สรุปอะไหล่ที่แนะนำ">
           <thead className="bg-gray-50">
             <tr>
-              <th className={th}>ชื่ออะไหล่</th><th className={th}>{requisitioned ? "แหล่งที่มา" : "แหล่งที่คาดว่าจะเบิก"}</th>
+              <th className={th}>ชื่ออะไหล่</th>{!requisitioned && <th className={th}>แหล่งที่คาดว่าจะเบิก</th>}
               <th className={cx(th, "text-right")}>ราคา/หน่วย</th><th className={cx(th, "text-right")}>จำนวนที่ต้องการ</th>
               <th className={cx(th, "text-right")}>เบิกจากคลัง</th><th className={cx(th, "text-right")}>ซื้อเพิ่ม</th><th className={cx(th, "text-right")}>รวม (บาท)</th>
             </tr>
@@ -265,7 +265,7 @@ export function PartsReadList({ lines, requisitioned }: { lines: PartLine[]; /**
               return (
                 <tr key={`${src}-${l.partId}`} className="border-t border-gray-200">
                   <td className={cx(td, "font-normal")}><span className="block font-semibold">{p.name}</span><span className="text-xs text-gray-600">{p.code}</span></td>
-                  <td className={td}>{SRC_LABEL[src]}</td>
+                  {!requisitioned && <td className={td}>{SRC_LABEL[src]}</td>}
                   <td className={cx(td, "text-right")}>{currency(p.price)}</td>
                   <td className={cx(td, "text-right")}>{l.qty} {p.unit}</td>
                   <td className={cx(td, "text-right")}>{have} {p.unit}</td>
@@ -277,7 +277,7 @@ export function PartsReadList({ lines, requisitioned }: { lines: PartLine[]; /**
           </tbody>
           <tfoot>
             <tr className="border-t border-gray-300 bg-gray-50">
-              <td colSpan={6} className={cx(td, "text-right font-semibold")}>รวมค่าอะไหล่ (เบิกจากคลัง {currency(t.stock)} · ต้องจัดซื้อ {currency(t.buy)})</td>
+              <td colSpan={requisitioned ? 5 : 6} className={cx(td, "text-right font-semibold")}>รวมค่าอะไหล่ (เบิกจากคลัง {currency(t.stock)} · ต้องจัดซื้อ {currency(t.buy)})</td>
               <td className={cx(td, "text-right font-semibold")}>{currency(t.all)}</td>
             </tr>
           </tfoot>

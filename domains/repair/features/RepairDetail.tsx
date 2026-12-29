@@ -25,7 +25,7 @@ import { personOf, statusOf, type StatusCode } from "../mock/data";
 import { ROLES, ROLE_PERSON, canAct, canCancel, cancelFlowNext, cancelImpact, cancelPatch, lastReturn, nowBE, processStep, PROCESS_STEPS, spareLedgerEntries, todayBE, type RepairJob, type Role } from "./model";
 import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useExt, type SiCancelResult } from "./ext";
 import { addSpareLedger } from "../mock/store";
-import { ApprovalWaiting, BackContext, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
+import { ApprovalWaiting, BackContext, NextContext, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
 import { RequestSummary } from "./RequestSummary";
 import { CostAlert, jobCost, money, partTotals } from "./parts";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
@@ -175,12 +175,14 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
       <Tabs items={tabs} value={tab} onChange={(t) => setTab(t as Tab)} />
 
       <BackContext.Provider value={onList}>
+      <NextContext.Provider value={viewing < PROCESS_STEPS.length ? () => setView(viewing + 1) : undefined}>
       {tab === "process" && cur && (
         <div className="flex flex-col gap-6">
           <ProgressSteps steps={PROCESS_STEPS} current={cur} viewing={viewing} plainNumbers size="sm" onSelect={(n) => setView(n)} label="ขั้นตอนการทำงาน" />
           <ProcessBody key={`${job.status}-${viewing}-${job.intake?.signReject?.at ?? ""}${job.post?.signReject?.at ?? ""}`} step={viewing} job={job} role={role} edit={mine && viewing === cur} act={(p, o) => { setView(null); act(p, o); }} />
         </div>
       )}
+      </NextContext.Provider>
       </BackContext.Provider>
 
       {tab === "info" && (
