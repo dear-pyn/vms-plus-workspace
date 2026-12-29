@@ -46,7 +46,8 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "waiting_med_closing_report", name: "รอ กบค. ส่งรายงานปิดงาน", tone: "warning", evidence: "observed" },
   { code: "waiting_closing_approval", name: "รออนุมัติปิดงาน", tone: "warning", evidence: "observed" },
 ];
-export const statusOf = (c: StatusCode) => STATUSES.find((s) => s.code === c)!;
+/** สถานะที่ไม่รู้จัก (ข้อมูลเก่าในเครื่อง) ไม่ทำให้หน้าพัง — แสดงรหัสดิบแทน */
+export const statusOf = (c: StatusCode) => STATUSES.find((s) => s.code === c) ?? { code: c, name: String(c), tone: "gray" as Tone, evidence: "unused" as Evidence, terminal: false, newPending: false };
 
 /* ---------------- master data (ค่าตัวเลือกตรงจาก UAT) ---------------- */
 export const BUDGETS = [
