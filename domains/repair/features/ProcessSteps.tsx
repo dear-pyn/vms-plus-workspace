@@ -132,7 +132,6 @@ export function StepParts({ job, edit, act, role }: StepProps) {
       <SuggestedParts requisition lines={lines} onChange={setLines} />
       <CostAlert plate={job.plate} {...jobCost({ ...job, parts: { lines, locked: false } })} />
       <Footer>
-        <Button variant="secondary" onClick={() => act({ parts: { lines: [], locked: true } }, { log: "ไม่เบิกอะไหล่", toast: "บันทึกสำเร็จ" })}>ไม่เบิกอะไหล่</Button>
         <Button disabled={!lines.length} onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
       </Footer>
       {siOpen && <SiRequisitionModal job={job} lines={lines} act={act} onClose={() => setSiOpen(false)} />}
