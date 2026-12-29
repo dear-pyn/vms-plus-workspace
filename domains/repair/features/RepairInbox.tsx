@@ -152,7 +152,7 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
     const note = `${reason.trim()}${alt.from ? ` · วันที่สะดวก ${alt.from}${alt.to ? ` - ${alt.to}` : ""}` : ""}`;
     const reply = { ok: false, reason: note, at: nowBE() };
     if (kind === "appt") act({ appt: { ...a!, reply } }, { status: "preparing_spare_parts", log: "ต้นทางปฏิเสธนัดหมายวันซ่อม", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันซ่อม ${job.no} เหตุผล: ${note}`, tone: "error" }] });
-    else act({ returnAppt: { ...a!, reply } }, { status: "waiting_med_reschedule_return", log: "ต้นทางปฏิเสธนัดหมายวันคืนรถ", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันคืนรถ ${job.no} เหตุผล: ${note}`, tone: "error" }] });
+    else act({ returnAppt: { ...a!, reply } }, { status: "repair_finished", log: "ต้นทางปฏิเสธนัดหมายวันคืนรถ", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันคืนรถ ${job.no} เหตุผล: ${note}`, tone: "error" }] });
     onList();
   };
   const sign = () => {

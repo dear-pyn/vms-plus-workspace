@@ -123,8 +123,7 @@ export function processStep(j: RepairJob): number | null {
     case "repair_in_progress":
     case "found_additional_symptoms": return 4;
     case "repair_finished":
-    case "waiting_origin_confirm_pickup":
-    case "waiting_med_reschedule_return": return 5;
+    case "waiting_origin_confirm_pickup": return 5;
     case "waiting_med_post_repair_inspection": return 6;
     case "waiting_med_closing_report":
     case "waiting_closing_approval": return 7;
@@ -152,7 +151,6 @@ export const ACTOR: Partial<Record<StatusCode, Role[]>> = {
   found_additional_symptoms: ["medHead"],
   repair_finished: ["med"],
   waiting_origin_confirm_pickup: ["origin", "med"],
-  waiting_med_reschedule_return: ["med"],
   waiting_med_post_repair_inspection: ["med"],
   waiting_med_closing_report: ["med"],
   waiting_closing_approval: ["medHead"],

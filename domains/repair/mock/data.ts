@@ -8,8 +8,8 @@ export type StatusCode =
   | "waiting_unit_head_approval" | "self_repair_in_progress" | "not_approved" | "returned_for_self_repair"
   | "waiting_ecd_review" | "ecd_approved_self_repair" | "waiting_ecd_action" | "waiting_med_receive" | "waiting_med_review"
   | "preparing_spare_parts" | "waiting_origin_confirm_appointment" | "ready_to_proceed" | "repair_in_progress" | "repair_finished"
-  | "found_additional_symptoms" | "job_closed" | "waiting_origin_confirm_pickup" | "waiting_origin_pickup" | "waiting_med_reschedule_return"
-  | "waiting_med_head_approval" | "waiting_reporter_confirm_return_date" | "waiting_med_post_repair_inspection" | "waiting_med_closing_report"
+  | "found_additional_symptoms" | "job_closed" | "waiting_origin_confirm_pickup" | "waiting_origin_pickup"
+  | "waiting_med_head_approval" | "waiting_med_post_repair_inspection" | "waiting_med_closing_report"
   | "waiting_closing_approval"
   /** เพิ่มใหม่ (เจ้าของงาน 23 พ.ย. 2569): ไม่อนุมัติ → ผู้แจ้งกดยกเลิก → สถานะยกเลิก แล้วสร้างใบแจ้งซ่อมใหม่ */
   | "cancelled"
@@ -41,9 +41,7 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "cancelled", name: "ยกเลิกแล้ว", terminal: true, tone: "gray", evidence: "added", newPending: true },
   { code: "waiting_origin_confirm_pickup", name: "รอต้นทางยืนยันรับรถ", tone: "warning", evidence: "observed" },
   { code: "waiting_origin_pickup", name: "รอต้นทางรับรถกลับไปใช้งาน", tone: "warning", evidence: "unused" },
-  { code: "waiting_med_reschedule_return", name: "รอ กบค. ส่งนัดหมายวันคืนรถใหม่อีกครั้ง", tone: "warning", evidence: "added" },
   { code: "waiting_med_head_approval", name: "รอหัวหน้า กบค. อนุมัติ", tone: "warning", evidence: "observed" },
-  { code: "waiting_reporter_confirm_return_date", name: "รอ คนแจ้งซ่อม ยืนยันนัดหมาย วันคืนรถ", tone: "warning", evidence: "unused" },
   { code: "waiting_med_post_repair_inspection", name: "รอ กบค. ตรวจสภาพหลังซ่อม", tone: "warning", evidence: "observed" },
   { code: "waiting_med_closing_report", name: "รอ กบค. ส่งรายงานปิดงาน", tone: "warning", evidence: "observed" },
   { code: "waiting_closing_approval", name: "รออนุมัติปิดงาน", tone: "warning", evidence: "observed" },

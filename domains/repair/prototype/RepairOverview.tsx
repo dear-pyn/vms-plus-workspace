@@ -58,7 +58,7 @@ const SPECS: Spec[] = [
   { group: G.process, title: "ขั้น 4 เจออาการเพิ่ม — หัวหน้า กบค. อนุมัติ / ไม่อนุมัติ", src: "added", role: "medHead", status: "found_additional_symptoms" },
   { group: G.process, title: "ขั้น 5 นัดหมายวันคืนรถ — ส่งนัดหมาย", src: "uat", role: "med", status: "repair_finished" },
   { group: G.process, title: "ขั้น 5 รอต้นทางยืนยันรับรถ (มุม กบค.)", src: "uat", role: "med", status: "waiting_origin_confirm_pickup" },
-  { group: G.process, title: "ขั้น 5 ต้นทางขอเปลี่ยนวัน — ส่งนัดคืนรถใหม่", src: "added", role: "med", status: "waiting_med_reschedule_return" },
+  { group: G.process, title: "ขั้น 5 ต้นทางปฏิเสธนัดวันคืนรถ — กลับสถานะซ่อมเสร็จ กบค. ส่งนัดใหม่ (ตามหลังบ้าน)", src: "added", role: "med", status: "repair_finished" },
   { group: G.process, title: "ขั้น 6 ตรวจสภาพหลังซ่อม — ตรวจ 24 ข้อ · ลงนามส่งคืน (วันปิดงาน) · คะแนน · ประกันของ กบค. · อะไหล่ใช้/คืน", src: "uat", role: "med", status: "waiting_med_post_repair_inspection", note: "ประกัน / รูปหลังซ่อม / คำขอเซ็น = เพิ่มใหม่" },
   { group: G.process, title: "ขั้น 7 รายงานปิดงาน — ส่งอนุมัติ: เลือกผู้อนุมัติ 1 คนจาก HR (5 ผลจากปุ่ม Mock · Prototype › HR) + แก้เบอร์โทรผู้อนุมัติ", src: "added", role: "med", status: "waiting_med_closing_report", note: "RS-01/02/14 · G7 ยืนยันแล้ว" },
   { group: G.process, title: "รอหัวหน้า กบค. อนุมัติ (มุมผู้ส่ง) — \"รออนุมัติจาก {ชื่อ}\" + แก้ไขผู้อนุมัติ (ยกเลิกการส่งเดิมแล้วเลือกใหม่)", src: "added", role: "med", status: "waiting_med_head_approval", note: "RS-01 · EC-R24" },
@@ -90,7 +90,6 @@ const SPECS: Spec[] = [
   { group: G.wave, title: "RS-20 ค่าซ่อมเกิน 30% — ดึงมูลค่าสินทรัพย์ไม่ได้ = ตรวจเกณฑ์ 30% ไม่ได้ (ไม่บล็อกอนุมัติ)", src: "added", role: "medHead", status: "waiting_med_head_approval", note: "Mock · Prototype › มูลค่าสินทรัพย์ · EC-R35" },
 
   { group: G.unused, title: "รอต้นทางรับรถกลับไปใช้งาน", src: "uat", role: "admin", status: "waiting_origin_pickup", note: "มีใน API แต่ไม่พบว่าเกิดตอนไหน" },
-  { group: G.unused, title: "รอ คนแจ้งซ่อม ยืนยันนัดหมาย วันคืนรถ", src: "uat", role: "admin", status: "waiting_reporter_confirm_return_date", note: "มีใน API แต่ไม่พบว่าเกิดตอนไหน" },
 ];
 
 /** สิ่งที่ยังไม่ได้ทำในต้นแบบ (ตอบคำถาม "ครบทุก flow ยัง") */

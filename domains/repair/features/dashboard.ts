@@ -8,7 +8,7 @@ export const EXPORT_TOAST_DESC = "ระบบจะแจ้งเมื่อ�
 export const EMPTY_TITLE = "ไม่พบข้อมูลในช่วงที่เลือก";
 export const EMPTY_DESC = "เปลี่ยนตัวกรองแล้วลองอีกครั้ง";
 
-const DOING = new Set(["repair_in_progress", "found_additional_symptoms", "ready_to_proceed", "repair_finished", "self_repair_in_progress", "waiting_origin_confirm_pickup", "waiting_med_reschedule_return", "waiting_med_post_repair_inspection", "waiting_med_closing_report", "waiting_closing_approval"]);
+const DOING = new Set(["repair_in_progress", "found_additional_symptoms", "ready_to_proceed", "repair_finished", "self_repair_in_progress", "waiting_origin_confirm_pickup", "waiting_med_post_repair_inspection", "waiting_med_closing_report", "waiting_closing_approval"]);
 const STOPPED = new Set(["cancelled", "not_approved"]);
 /** กลุ่มสถานะ: รอดำเนินการ · กำลังซ่อม · ปิดงาน · ยกเลิก/ไม่อนุมัติ */
 export const GROUPS = [

@@ -84,7 +84,6 @@ export function seedJobs(): RepairJob[] {
   add("found_additional_symptoms", (j) => ({ ...upTo(j, 4), work: { extra: true, extraText: "พบซีลกระบอกขาช้างหลังรั่วเพิ่ม", withdraw: true, extraParts: [{ partId: "a7", qty: 2 }] } }));
   add("repair_finished", (j) => upTo(j, 5));
   add("waiting_origin_confirm_pickup", (j) => ({ ...upTo(j, 5), returnAppt: { kind: "at_med", from: "28/11/2569", to: "28/11/2569", mechanicId: "p4", place: "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9", sentAt: j.createdAt } }));
-  add("waiting_med_reschedule_return", (j) => ({ ...upTo(j, 5), returnAppt: { kind: "at_med", from: "28/11/2569", to: "28/11/2569", mechanicId: "p4", place: "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9", sentAt: j.createdAt, reply: { ok: false, reason: "วันที่นัดติดภารกิจ ขอเลื่อนเป็นสัปดาห์ถัดไป", at: j.createdAt } } }));
   add("waiting_med_post_repair_inspection", (j) => upTo(j, 6));
   add("waiting_med_closing_report", (j) => upTo(j, 7));
   add("waiting_closing_approval", (j) => ({ ...upTo(j, 7), close: { docs: { ...all(12, "none" as const), 12: "na", 13: "na", 14: "na" }, files: {}, oldParts: { a1: 1 }, partNotes: {} } }));
@@ -93,7 +92,6 @@ export function seedJobs(): RepairJob[] {
   add("job_closed", (j) => ({ ...j, method: "garage", external: { garageId: "G03", garage: "อู่ตัวอย่าง นครปฐม", doneDate: j.createdAt, cost: "4500", mileage: String(j.mileage ?? ""), files: seedFiles("ใบเสร็จ", 1, "pdf"), warranty: { on: true, start: j.createdAt, days: 90 }, stage: 3, inDate: j.createdAt, inMileage: String(j.mileage ?? ""), inPhotos: seedFiles("ก่อนซ่อม", 1), quoteFiles: seedFiles("ใบเสนอราคา", 1, "pdf"), quote: "4,500.00" } }));
   /* สถานะที่ยังไม่รู้ว่าใช้ตอนไหน — ใส่ไว้ให้เห็นในรายการ/ตัวกรอง */
   add("waiting_origin_pickup", (j) => upTo(j, 7));
-  add("waiting_reporter_confirm_return_date", (j) => upTo(j, 5));
   /* เติมรายการให้ครบหลายหน้า (สถานะที่พบบ่อยใน UAT) */
   /* เพิ่มใหม่: ไม่อนุมัติ → ผู้แจ้งยกเลิก */
   add("cancelled", (j) => ({ ...j, returnReason: "ยานพาหนะอยู่ระหว่างรอจำหน่าย", closedEarly: "ไม่ซ่อมแล้ว รอจำหน่าย" }));

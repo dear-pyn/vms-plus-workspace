@@ -289,7 +289,7 @@ function PreProcess({ job, mine, act }: { job: RepairJob; mine: boolean; act: Ac
       {job.cancel ? ` · โดย ${personOf(job.cancel.byId)?.name ?? "-"} ${job.cancel.at}` : ""}
     </Alert>
   );
-  if (s === "waiting_origin_pickup" || s === "waiting_reporter_confirm_return_date")
+  if (s === "waiting_origin_pickup")
     return <AddedNote>สถานะ &quot;{statusOf(s).name}&quot; มีใน API แต่ยังไม่พบว่าเกิดตอนไหนใน UAT — ต้นแบบยังไม่ทำ flow (รอถาม กฟภ.)</AddedNote>;
   return null;
 }

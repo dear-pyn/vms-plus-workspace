@@ -460,7 +460,7 @@ function WorkRead({ w }: { w: Work }) {
 
 /* ---------------- 5 นัดหมายวันคืนรถ ---------------- */
 export function StepReturn({ job, edit, act, role }: StepProps) {
-  const [a, setA] = useState<Appointment>(job.status === "waiting_med_reschedule_return" ? { ...job.returnAppt!, from: "", to: "" } : job.returnAppt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
+  const [a, setA] = useState<Appointment>(job.status === "repair_finished" && job.returnAppt?.reply && !job.returnAppt.reply.ok ? { ...job.returnAppt, from: "", to: "" } : job.returnAppt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
   const [editing, setEditing] = useState(false);
   if (edit && job.status === "waiting_origin_confirm_pickup" && !editing)
     return (
@@ -469,14 +469,13 @@ export function StepReturn({ job, edit, act, role }: StepProps) {
         onEdit={() => setEditing(true)}
       />
     );
-  const can = edit && (job.status === "repair_finished" || job.status === "waiting_med_reschedule_return" || editing);
+  const can = edit && (job.status === "repair_finished" || editing);
   const ok = !!a.from && !!a.mechanicId && !!a.place.trim();
   return (
     <div className="flex flex-col gap-6">
-      {job.status === "waiting_med_reschedule_return" && (
+      {job.status === "repair_finished" && job.returnAppt?.reply && !job.returnAppt.reply.ok && (
         <>
-          <AddedNote>UAT มีสถานะ &quot;รอ กบค. ส่งนัดหมายวันคืนรถใหม่อีกครั้ง&quot; แต่ไม่มีปุ่มให้ต้นทางขอเปลี่ยนวัน — ต้นแบบเติมทางนี้</AddedNote>
-          <Alert tone="warning" title="ต้นทางขอเปลี่ยนวันคืนรถ">{job.returnAppt?.reply?.reason}</Alert>
+          <Alert tone="warning" title="ต้นทางปฏิเสธนัดหมายวันคืนรถ">{job.returnAppt.reply.reason}</Alert>
         </>
       )}
       <ApptForm kind="return" value={a} onChange={setA} readOnly={!can} />
