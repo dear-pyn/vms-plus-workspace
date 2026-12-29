@@ -64,7 +64,7 @@ export function seedJobs(): RepairJob[] {
   add("waiting_unit_head_approval", (j) => ({ ...j, requestMode: "self", estimate: "18500", requestGarageId: "G03", attachments: seedFiles("ใบเสนอราคา", 1, "pdf") }));
   add("waiting_med_head_approval", (j) => ({ ...j, approverId: "p7", method: "med", estimateDetail: { method: "med", parts: 420, labor: "3,500.00", other: "", total: 3920 }, history: [...j.history, { at: `${j.createdAt} 10:00`, byId: "p3", detail: "รับงานซ่อม · ส่งอนุมัติเพื่อเปิดงานซ่อม" }] }));
   add("waiting_ecd_review");
-  add("ecd_approved_self_repair", (j) => ({ ...j, method: "garage", estimateDetail: { method: "garage", parts: 0, labor: "", other: "", total: 6500 } }));
+  add("ecd_approved_self_repair", (j) => ({ ...j, method: "garage", requestGarageId: "G03", attachments: seedFiles("ใบเสนอราคา", 1, "pdf"), estimateDetail: { method: "garage", parts: 0, labor: "", other: "", total: 6500 } }));
   add("waiting_ecd_action", (j) => ({ ...j, method: "ecd", estimateDetail: { method: "ecd", parts: 0, labor: "1,200.00", other: "", total: 1200 } }));
   add("waiting_med_receive", (j) => ({ ...j, history: [...j.history, { at: `${j.createdAt} 11:00`, byId: "p2", detail: "กรย อนุมัติ · ซ่อมโดย กบค." }] }));
   add("waiting_med_review");
@@ -78,7 +78,7 @@ export function seedJobs(): RepairJob[] {
   add("preparing_spare_parts", (j) => ({ ...upTo(j, 1), parts: { lines: [{ partId: "a1", qty: 1 }, { partId: "a3", qty: 1 }], locked: true } }));
   add("waiting_origin_confirm_appointment", (j) => ({ ...upTo(j, 2), appt: { kind: "at_med", from: "25/11/2569", to: "26/11/2569", mechanicId: "p4", place: "การไฟฟ้าส่วนภูมิภาคสำนักงานใหญ่ อาคาร 9", sentAt: j.createdAt } }));
   add("ready_to_proceed", (j) => upTo(j, 3));
-  /* เพิ่มใหม่: ส่งให้ผู้ส่งมอบรถ (หน่วยงาน) เซ็นแล้ว รอเซ็นจากเมนู ตอบรับนัดหมายงานซ่อม */
+  /* เพิ่มใหม่: ส่งให้ผู้ส่งมอบยานพาหนะ (หน่วยงาน) เซ็นแล้ว รอเซ็นจากเมนู ตอบรับนัดหมายงานซ่อม */
   add("ready_to_proceed", (j) => ({ ...upTo(j, 3), intake: { docs: all(INTAKE_DOCS.length, { v: "have" }), battery: { brand: "GS", qty: "2" }, delivererId: "p6", receiverId: "p4", signed: [false, true], signReq: true, check: all(INSPECT_ITEMS.length, "ok"), notes: {}, photos: seedFiles("ก่อนซ่อม", 3) } }));
   add("repair_in_progress", (j) => upTo(j, 4));
   add("found_additional_symptoms", (j) => ({ ...upTo(j, 4), work: { extra: true, extraText: "พบซีลกระบอกขาช้างหลังรั่วเพิ่ม", withdraw: true, extraParts: [{ partId: "a7", qty: 2 }] } }));
@@ -110,7 +110,7 @@ export function seedJobs(): RepairJob[] {
   out.slice(0, 27).forEach((j) => {
     const n = NOTE[j.status];
     if (n) j.notices = [{ id: `${j.id}-seed`, at: `${j.createdAt} 09:00`, to: n[0], text: n[1].replace("{no}", j.no), tone: n[2] }];
-    if (j.intake?.signReq) j.notices = [{ id: `${j.id}-sign`, at: `${j.createdAt} 11:00`, to: "origin", text: `กรุณาเซ็นลงนามการรับมอบรถ ${j.no}`, tone: "warning" }];
+    if (j.intake?.signReq) j.notices = [{ id: `${j.id}-sign`, at: `${j.createdAt} 11:00`, to: "origin", text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${j.no}`, tone: "warning" }];
   });
   /* RS-01: งานที่รอผู้อนุมัติ (รับงาน/ปิดงาน) มีประวัติการส่ง → แก้ไขผู้อนุมัติได้ */
   out.forEach((j) => {

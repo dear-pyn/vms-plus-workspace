@@ -248,7 +248,7 @@ export function MultiSelect({ value, onChange, options, placeholder }: { value: 
   );
 }
 
-/** กล่องลงนาม 2 ฝั่ง (UAT ขั้น 3 "ลงนามการรับมอบรถ" · ขั้น 6 "ลงนามการส่งคืนรถ") */
+/** กล่องลงนาม 2 ฝั่ง (UAT ขั้น 3 "ลงนามการรับมอบยานพาหนะ" · ขั้น 6 "ลงนามการส่งคืนยานพาหนะ") */
 /** แบบ Overhaul (StepIntake): ปุ่มเซ็นเปิดเมื่อกรอก/ติ๊กตรวจสภาพครบ (ready) · ส่งคำขอแล้วล็อกข้อมูลทั้งขั้น · ยังไม่เซ็น → "แก้ไข" ยกเลิกคำขอได้ */
 export function SignBlock({ title, left, right, readOnly, hint }: { title: string; left: SignSide; right: SignSide; readOnly?: boolean; hint?: ReactNode }) {
   return (
@@ -267,11 +267,7 @@ export function SignBlock({ title, left, right, readOnly, hint }: { title: strin
               {s.remote && s.requested && !s.signed && s.onCancel && !readOnly && (
                 <Button variant="tertiary" size="sm" iconLeft="edit" onClick={s.onCancel}>แก้ไข</Button>
               )}
-              {s.signed && (
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-success-700">
-                  <Icon name="check_circle" size={20} filled /> ลงนามแล้ว{s.signedAt ? ` · ${s.signedAt}` : ""}
-                </span>
-              )}
+              {s.signed && <Pill tone="success">{s.signedAt ? `เซ็นลงนามแล้ว · ${s.signedAt}` : "เซ็นลงนามแล้ว"}</Pill>}
             </div>
           </div>
         ))}

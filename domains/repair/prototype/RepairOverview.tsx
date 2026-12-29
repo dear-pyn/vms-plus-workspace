@@ -44,7 +44,8 @@ const SPECS: Spec[] = [
   { group: G.approve, title: "ยกเลิกแล้ว", src: "added", role: "admin", status: "cancelled" },
   { group: G.approve, title: "ไม่อนุมัติ — ยกเลิกใบแจ้งซ่อม (แล้วสร้างใหม่)", src: "added", role: "origin", status: "not_approved" },
 
-  { group: G.self, title: "กรย. เห็นชอบ (ส่งอู่/ซ่อมเอง) — ใช้กระบวนการซ่อม 7 ขั้นเดียวกับ กบค. (เจ้าของงาน 29 ธ.ค.)", src: "added", role: "med", status: "ecd_approved_self_repair" },
+  { group: G.self, title: "กรย. เห็นชอบให้ซ่อมอู่ — ขั้น 1 ระบุอู่และราคา (เบิกอะไหล่ไม่บังคับ) → ขั้น 2 ปิดงาน", src: "added", role: "origin", status: "ecd_approved_self_repair" },
+  { group: G.self, title: "ซ่อมอู่ ขั้น 2 ปิดงาน — รับยานพาหนะคืน · ค่าใช้จ่ายจริง · ใบเสร็จ · ประกันของอู่", src: "added", role: "origin", status: "self_repair_in_progress" },
   { group: G.self, title: "ซ่อมโดย กรย. — กระบวนการซ่อม 7 ขั้นเหมือน กบค. (เจ้าของงานยืนยัน 28 ธ.ค.)", src: "added", role: "ecd", status: "waiting_ecd_action" },
   { group: G.self, title: "ปิดงานแล้ว (ศูนย์บริการ/อู่ภายนอก) — ดูย้อนหลังทีละขั้น", src: "added", role: "admin", status: "job_closed", pick: (j) => !!j.external },
 
@@ -70,7 +71,7 @@ const SPECS: Spec[] = [
   { group: G.origin, title: "ตอบรับ / ปฏิเสธ นัดหมายวันซ่อม", src: "added", role: "origin", status: "waiting_origin_confirm_appointment", jobHash: (id) => `#/reply/${id}/appt` },
   { group: G.origin, title: "ตอบรับ / ปฏิเสธ นัดหมายวันคืนรถ", src: "added", role: "origin", status: "waiting_origin_confirm_pickup", jobHash: (id) => `#/reply/${id}/return` },
   { group: G.origin, title: "ปฏิเสธการลงนามการรับมอบยานพาหนะ + เหตุผล → กบค. แก้ข้อมูลแล้วส่งคำขอลงนามอีกครั้ง", src: "added", role: "origin", status: "ready_to_proceed", pick: (j) => !!j.intake?.signReq, jobHash: (id) => `#/reply/${id}/signIntake`, note: "RS-07 · EC-R26 · รอยืนยัน OQ-F5" },
-  { group: G.origin, title: "เซ็นลงนามการรับมอบรถ", src: "added", role: "origin", status: "ready_to_proceed", pick: (j) => !!j.intake?.signReq, jobHash: (id) => `#/reply/${id}/signIntake` },
+  { group: G.origin, title: "เซ็นลงนามการรับมอบยานพาหนะ", src: "added", role: "origin", status: "ready_to_proceed", pick: (j) => !!j.intake?.signReq, jobHash: (id) => `#/reply/${id}/signIntake` },
 
   { group: G.approver, title: "เมนูอนุมัติงาน (รวมกับ Overhaul · แท็บงานซ่อม) — แจ้งซ่อม · เปิดงาน · อาการเพิ่ม · ปิดงาน", src: "added", role: "medHead", url: mergedHref("approval", "repair") },
 

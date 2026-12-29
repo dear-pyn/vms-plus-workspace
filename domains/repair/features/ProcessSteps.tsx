@@ -95,7 +95,7 @@ export function ApprovalWaiting({ job, role, act }: { job: RepairJob; role: Role
 }
 /* ---------------- 1 เบิกอะไหล่ ---------------- */
 /** เบิกอะไหล่เพิ่มได้จนกว่าจะเริ่มซ่อม (เจ้าของงาน 29 ธ.ค. 2569: ไม่ล็อกรายการหลังยืนยันเบิก — เหมือน Overhaul เบิกได้หลายครั้ง) */
-const ADD_PARTS_STATUS = ["preparing_spare_parts", "waiting_ecd_action", "waiting_origin_confirm_appointment", "ready_to_proceed"];
+const ADD_PARTS_STATUS = ["ecd_approved_self_repair", "self_repair_in_progress", "preparing_spare_parts", "waiting_ecd_action", "waiting_origin_confirm_appointment", "ready_to_proceed"];
 export function StepParts({ job, edit, act, role }: StepProps) {
   const [lines, setLines] = useState<PartLine[]>(job.parts?.lines ?? job.requestedParts);
   const [more, setMore] = useState<PartLine[] | null>(null);
@@ -294,7 +294,8 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
   const setDoc = (i: number, p: DocCheck) => setS({ ...s, docs: { ...s.docs, [i]: { ...s.docs[i], ...p } } });
   /* แบบ Overhaul: ตรวจสภาพครบก่อนจึงเซ็น · ส่งคำขอ/เซ็นแล้วล็อกข้อมูลทั้งขั้น */
   const complete = INTAKE_DOCS.every((_, i) => s.docs[i]?.v) && (s.docs[4]?.v !== "have" || (!!s.battery?.brand?.trim() && !!s.battery?.qty)) && INSPECT_ITEMS.every((_, i) => s.check[i]) && (s.photos ?? []).length > 0;
-  const locked = !!s.signReq || s.signed[0] || s.signed[1];
+  const locked = !!s.signReq || !!s.signReqR || s.signed[0] || s.signed[1];
+  const [tried, setTried] = useState(false);
   const ok = complete && s.signed[0] && s.signed[1];
   const cols = "2.4fr 0.8fr 0.8fr 0.9fr 0.9fr 2fr";
   /* RS-07: ส่งคำขอลงนามอีกครั้งหลังผู้ลงนามปฏิเสธ (หลังแก้ข้อมูลแล้ว) */
@@ -339,21 +340,33 @@ export function StepIntake({ job, edit, act, role }: StepProps) {
       <InspectTable title="รายละเอียดการตรวจสภาพก่อนซ่อม" check={s.check} notes={s.notes} readOnly={ro || locked} onChange={(check, notes) => setS({ ...s, check, notes })} />
       <PhotoSection title="รูปสภาพยานพาหนะ (ก่อนซ่อม)" note="JO1 7.2.4.1 ข้อ 4 ข้อมูลภาพและเอกสาร · บันทึกจุดชำรุดเป็นหลักฐาน" photos={s.photos ?? []} readOnly={ro || locked} onChange={(photos) => setS({ ...s, photos })} />
       <SignBlock
-        title="ลงนามการรับมอบรถ"
+        title="ลงนามการรับมอบยานพาหนะ"
         readOnly={ro}
-        hint={!ro && !complete ? "ตรวจสภาพให้ครบทุกรายการ (เอกสารรับรถ + รายละเอียดการตรวจสภาพ) และแนบรูปสภาพยานพาหนะก่อนเซ็นลงนาม" : !ro && !s.signed[0] ? "ผู้รับมอบ (กบค.) เซ็นลงนามได้หลังผู้ส่งมอบรถเซ็นลงนามแล้ว · ระบบส่งแจ้งเตือนถึงผู้ส่งมอบรถที่เลือกเมื่อกด \"ส่งให้เซ็นลงนาม\"" : undefined}
+        hint={!ro && !complete ? <span className={tried ? "text-error-600" : undefined}>ตรวจสภาพให้ครบทุกรายการ (เอกสารรับรถ + รายละเอียดการตรวจสภาพ) และแนบรูปสภาพยานพาหนะก่อนเซ็นลงนาม</span> : !ro && !(s.signed[0] && s.signed[1]) ? "กดส่งให้เซ็นลงนามแล้วระบบส่งแจ้งเตือนและคำขอไปให้ผู้ลงนามแต่ละฝั่ง · ยืนยันได้เมื่อทั้งสองฝั่งเซ็นลงนามแล้ว" : undefined}
         left={{
-          label: "ผู้ส่งมอบรถ", placeholder: "เลือกผู้ส่งมอบรถ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
-          remote: role !== "admin", requested: s.signReq, ready: complete,
-          onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ intake: next }, { log: "ยกเลิกคำขอเซ็นลงนามการรับมอบรถ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
+          label: "ผู้ส่งมอบยานพาหนะ", placeholder: "เลือกผู้ส่งมอบยานพาหนะ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
+          remote: role !== "admin", requested: s.signReq,
+          onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ intake: next }, { log: "ยกเลิกคำขอเซ็นลงนามการรับมอบยานพาหนะ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
           onSign: () => {
+            if (!complete) return setTried(true);
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]] });
             const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
-            act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบรถเซ็นลงนามการรับมอบรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการรับมอบรถ ${job.no}`, tone: "warning" }] });
+            act({ intake: next }, { log: "ส่งให้ผู้ส่งมอบยานพาหนะเซ็นลงนามการรับมอบยานพาหนะ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${job.no}`, tone: "warning" }] });
           },
         }}
-        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete && s.signed[0], onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
+        right={{
+          label: "ผู้รับมอบยานพาหนะ", placeholder: "เลือกผู้รับมอบยานพาหนะ", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1],
+          remote: role !== "admin", requested: s.signReqR,
+          onCancel: () => { const next = { ...s, signReqR: false }; setS(next); act({ intake: next }, { log: "ยกเลิกคำขอเซ็นลงนามการรับมอบยานพาหนะ (ผู้รับมอบ) · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
+          onSign: () => {
+            if (!complete) return setTried(true);
+            if (role === "admin") return setS({ ...s, signed: [s.signed[0], true] });
+            const next = { ...s, signReqR: true, signReject: undefined };
+            setS(next);
+            act({ intake: next }, { log: "ส่งให้ผู้รับมอบยานพาหนะเซ็นลงนามการรับมอบยานพาหนะ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.receiverId) ?? "med", toPersonId: s.receiverId, text: `กรุณาเซ็นลงนามการรับมอบยานพาหนะ ${job.no}`, tone: "warning" }] });
+          },
+        }}
       />
       {!ro && (
         <Footer>
@@ -504,7 +517,8 @@ export function StepPost({ job, edit, act, role }: StepProps) {
   const warrantyOk = warrantyValid(s.warranty ?? NO_WARRANTY_YET);
   /* แบบ Overhaul: เลขไมล์ + ตรวจสภาพครบก่อนจึงเซ็น · ส่งคำขอ/เซ็นแล้วล็อกส่วนตรวจสภาพ */
   const complete = !!s.mileage && INSPECT_ITEMS.every((_, i) => s.check[i]);
-  const locked = !!s.signReq || s.signed[0] || s.signed[1];
+  const locked = !!s.signReq || !!s.signReqR || s.signed[0] || s.signed[1];
+  const [tried, setTried] = useState(false);
   const ok = complete && s.signed[0] && s.signed[1] && !!s.score && warrantyOk;
   const resend = () => {
     const next = { ...s, signReq: true, signReject: undefined };
@@ -521,21 +535,33 @@ export function StepPost({ job, edit, act, role }: StepProps) {
       </div>
       <InspectTable title="รายละเอียดการตรวจสภาพหลังซ่อม" check={s.check} notes={s.notes} readOnly={ro || locked} onChange={(check, notes) => setS({ ...s, check, notes })} />
       <SignBlock
-        title="ลงนามการส่งคืนรถ (วันที่หน่วยงานเซ็น = วันปิดงาน)"
+        title="ลงนามการส่งคืนยานพาหนะ (วันที่หน่วยงานเซ็น = วันปิดงาน)"
         readOnly={ro}
-        hint={!ro && !complete ? "ระบุเลขไมล์และตรวจสภาพหลังซ่อมให้ครบทุกรายการก่อนเซ็นลงนาม" : !ro && !s.signed[0] ? "ผู้รับมอบ (กบค.) เซ็นลงนามได้หลังผู้ส่งมอบรถเซ็นลงนามแล้ว · ระบบส่งแจ้งเตือนถึงผู้ส่งมอบรถที่เลือกเมื่อกด \"ส่งให้เซ็นลงนาม\"" : undefined}
+        hint={!ro && !complete ? <span className={tried ? "text-error-600" : undefined}>ระบุเลขไมล์และตรวจสภาพหลังซ่อมให้ครบทุกรายการก่อนเซ็นลงนาม</span> : !ro && !(s.signed[0] && s.signed[1]) ? "กดส่งให้เซ็นลงนามแล้วระบบส่งแจ้งเตือนและคำขอไปให้ผู้ลงนามแต่ละฝั่ง · ยืนยันได้เมื่อทั้งสองฝั่งเซ็นลงนามแล้ว" : undefined}
         left={{
-          label: "ผู้ส่งมอบรถ", placeholder: "เลือกผู้ส่งมอบรถ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
-          remote: role !== "admin", requested: s.signReq, signedAt: s.signedAt, ready: complete,
-          onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ post: next }, { log: "ยกเลิกคำขอเซ็นลงนามการส่งคืนรถ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
+          label: "ผู้ส่งมอบยานพาหนะ", placeholder: "เลือกผู้ส่งมอบยานพาหนะ", value: s.delivererId, onChange: (v) => setS({ ...s, delivererId: v }), signed: s.signed[0],
+          remote: role !== "admin", requested: s.signReq, signedAt: s.signedAt,
+          onCancel: () => { const next = { ...s, signReq: false }; setS(next); act({ post: next }, { log: "ยกเลิกคำขอเซ็นลงนามการส่งคืนยานพาหนะ · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
           onSign: () => {
+            if (!complete) return setTried(true);
             if (role === "admin") return setS({ ...s, signed: [true, s.signed[1]], signedAt: todayBE() });
             const next = { ...s, signReq: true, signReject: undefined };
             setS(next);
-            act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนรถ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการส่งคืนรถ ${job.no}`, tone: "warning" }] });
+            act({ post: next }, { log: "ส่งให้หน่วยงานเซ็นลงนามการส่งคืนยานพาหนะ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.delivererId) ?? "origin", toPersonId: s.delivererId, text: `กรุณาเซ็นลงนามการส่งคืนยานพาหนะ ${job.no}`, tone: "warning" }] });
           },
         }}
-        right={{ label: "ผู้รับมอบ (กบค.)", placeholder: "เลือกผู้รับมอบ (กบค.)", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1], ready: complete && s.signed[0], onSign: () => setS({ ...s, signed: [s.signed[0], true] }) }}
+        right={{
+          label: "ผู้รับมอบยานพาหนะ", placeholder: "เลือกผู้รับมอบยานพาหนะ", value: s.receiverId, onChange: (v) => setS({ ...s, receiverId: v }), signed: s.signed[1],
+          remote: role !== "admin", requested: s.signReqR,
+          onCancel: () => { const next = { ...s, signReqR: false }; setS(next); act({ post: next }, { log: "ยกเลิกคำขอเซ็นลงนามการส่งคืนยานพาหนะ (ผู้รับมอบ) · แก้ไขข้อมูล", toast: "ยกเลิกคำขอเซ็นลงนามแล้ว" }); },
+          onSign: () => {
+            if (!complete) return setTried(true);
+            if (role === "admin") return setS({ ...s, signed: [s.signed[0], true] });
+            const next = { ...s, signReqR: true, signReject: undefined };
+            setS(next);
+            act({ post: next }, { log: "ส่งให้ผู้รับมอบยานพาหนะเซ็นลงนามการส่งคืนยานพาหนะ", toast: "ส่งคำขอเซ็นลงนามสำเร็จ", notify: [{ to: roleOfPerson(s.receiverId) ?? "med", toPersonId: s.receiverId, text: `กรุณาเซ็นลงนามการส่งคืนยานพาหนะ ${job.no}`, tone: "warning" }] });
+          },
+        }}
       />
       <PhotoSection title="รูปสภาพยานพาหนะ (หลังซ่อม)" optional note="JO1 งานซ่อมไม่ได้ระบุรูปหลังซ่อม (งานบำรุงรักษาระบุ ก่อน/หลัง) — ใส่เป็น (ถ้ามี)" photos={s.photos ?? []} readOnly={ro} onChange={(photos) => setS({ ...s, photos })} />
       <section className="flex flex-col gap-4">

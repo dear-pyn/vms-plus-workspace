@@ -119,6 +119,8 @@ test('ต่อสาย Wave 3: แผง Mock มีแจ้งเตือ�
   for (const t of ['ส่งแจ้งเตือนอีกครั้ง', 'มูลค่าสินทรัพย์']) assert.ok((detail + src('domains/repair/features/parts.tsx') + src('domains/repair/features/ui.tsx')).includes(t), t);
   const steps = src('domains/repair/features/ProcessSteps.tsx');
   assert.ok(steps.includes('ค่าเริ่มต้น 180 วัน แก้ได้'));
+  const g = src('domains/repair/features/GarageSteps.tsx');
+  assert.ok(g.includes('นำทาง'));
   const ov = src('domains/repair/prototype/RepairOverview.tsx');
   for (const t of ['RS-04', 'RS-11', 'RS-18', 'RS-19', 'RS-20']) assert.ok(ov.includes(t), `Overview ${t}`);
   const ec = src('domains/repair/edge-cases.md');

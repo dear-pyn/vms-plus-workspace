@@ -44,7 +44,7 @@ function parse(h: string): Route {
   if (x === "/reply") return { view: "reply" };
   if (x === "/approvals") return { view: "approvals" };
   if (x === "/dashboard") return { view: "dashboard" };
-  const rj = x.match(/^\/reply\/([^/]+)\/(appt|return|signIntake|signPost|self)$/);
+  const rj = x.match(/^\/reply\/([^/]+)\/(appt|return|signIntake|signPost|signIntakeR|signPostR|self)$/);
   if (rj) return { view: "replyJob", id: decodeURIComponent(rj[1]), kind: rj[2] as ReplyKind };
   if (x === "/overview" || x === "/cases") return { view: "overview" };
   const m = x.match(/^\/job\/([^/]+)$/);

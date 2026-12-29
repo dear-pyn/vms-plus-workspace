@@ -27,6 +27,9 @@ import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useEx
 import { addSpareLedger } from "../mock/store";
 import { ApprovalWaiting, BackContext, NextContext, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
 import { RequestSummary } from "./RequestSummary";
+import { GarageSteps, inGarageFlow } from "./GarageSteps";
+import { Combobox } from "@ui/Combobox";
+import { loadGarages } from "../mock/store";
 import { CostAlert, jobCost, money, partTotals } from "./parts";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
 import { AddedNote, AddedTag, ApprovalModal, HeaderPill } from "./ui";
@@ -37,7 +40,7 @@ const METHOD_LABEL: Record<Method, string> = { ecd: "ซ่อมโดย ก�
 
 export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onResend }: { /** RS-15: ส่งแจ้งเตือนซ้ำ (id เดิม) */ onResend?: (noticeId: string) => void; job: RepairJob; jobs: RepairJob[]; role: Role; act: Act; onList: () => void; onOpen: (id: string) => void; /** RS-03: เปิดใบเดิมแก้ไข (เลขเดิม) */ onEdit?: (id: string) => void }) {
   const cur = processStep(job);
-  const garage = false; /* 29 ธ.ค. 2569: ไม่มีหน้าซ่อมอู่แยก — ใช้ 7 ขั้นเหมือน กบค. */
+  const garage = inGarageFlow(job); /* 29 ธ.ค. 2569: อู่/ต้นทางซ่อมเอง = ต้นทางกลับมาบันทึก (ระบุอู่+ราคา → ปิดงาน) · กรย./กบค. = 7 ขั้น */
   const [tab, setTab] = useState<Tab>(cur || garage ? "process" : "info");
   const [view, setView] = useState<number | null>(null);
   /* flow อนุมัติก่อนซ่อม (เจ้าของงาน 23 พ.ย. 2569):
@@ -62,10 +65,14 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   /* ประเมินค่าซ่อมก่อนอนุมัติ/รับงาน — ซ่อมโดย กบค. / กรย. = ค่าอะไหล่ + ค่าแรง + อื่น ๆ · อู่ = ราคาตามใบเสนอราคา (ใช้เทียบ 30%) */
   const prevEst = job.estimateDetail;
   const [est, setEst] = useState({ labor: prevEst?.labor ?? "", other: prevEst?.other ?? "", quote: prevEst?.method === "garage" ? currency(prevEst.total) : job.estimate ? currency(job.estimate) : "" });
+  /* เลือกวิธีซ่อม = อู่ → ต้องเลือกศูนย์บริการ/อู่ก่อนกรอกราคา (ค่าตั้งต้น = อู่ที่ผู้แจ้งเลือกไว้ · เปลี่ยนได้) · เก็บที่ requestGarageId · อนุมัติแล้วเข้ากระบวนการ 7 ขั้นเหมือน กบค. */
+  const [garages] = useState(loadGarages);
+  const [garageId, setGarageId] = useState(job.requestGarageId ?? "");
+  const garagePatch = method === "garage" ? { requestGarageId: garageId } : {};
   const internal = method === "med" || method === "ecd";
   const estParts = partTotals(job.requestedParts).all;
   const estTotal = internal ? estParts + money(est.labor) + money(est.other) : money(est.quote);
-  const estOk = internal ? !!est.labor.trim() : method === "garage" ? !!est.quote.trim() && money(est.quote) > 0 : false;
+  const estOk = internal ? !!est.labor.trim() : method === "garage" ? !!garageId && !!est.quote.trim() && money(est.quote) > 0 : false;
   const estimateDetail = method ? { method, parts: internal ? estParts : 0, labor: internal ? est.labor : "", other: internal ? est.other : "", total: estTotal } : undefined;
   const [modal, setModal] = useState<null | "accept" | "return" | "cancel">(null);
   const [reason, setReason] = useState("");
@@ -121,9 +128,9 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
     const go: Record<Method, { status: StatusCode; to: Role; text: string }> = {
       ecd: { status: "waiting_ecd_action", to: "ecd", text: `${job.no} กรย. อนุมัติซ่อมเอง รอ กรย ดำเนินการ (กระบวนการซ่อม 7 ขั้น)` },
       med: { status: "waiting_med_receive", to: "med", text: `ใบแจ้งซ่อม ${job.no} ส่งต่อจาก กรย. รอ กบค รับเรื่อง` },
-      garage: { status: "ecd_approved_self_repair", to: "med", text: `ใบแจ้งซ่อม ${job.no} กรย. เห็นชอบให้ซ่อมศูนย์บริการ/อู่ภายนอก รอ กบค. ดำเนินการ (กระบวนการซ่อม 7 ขั้น)` },
+      garage: { status: "ecd_approved_self_repair", to: "origin", text: `ใบแจ้งซ่อม ${job.no} กรย. เห็นชอบให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาระบุอู่และราคา แล้วปิดงาน` },
     };
-    act({ method, estimateDetail }, { status: go[method].status, log: `กรย อนุมัติ · ${METHOD_LABEL[method]}`, toast: "อนุมัติสำเร็จ", notify: [{ to: go[method].to, text: go[method].text, tone: "warning" }] });
+    act({ method, estimateDetail, ...garagePatch }, { status: go[method].status, log: `กรย อนุมัติ · ${METHOD_LABEL[method]}`, toast: "อนุมัติสำเร็จ", notify: [{ to: go[method].to, text: go[method].text, tone: "warning" }] });
   };
 
   let actions: ReactNode = null;
@@ -141,7 +148,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
     ) : isMedHead ? (
       <>
         {returnBtn}
-        <Button disabled={!method || !estOk} onClick={() => act({ method, estimateDetail }, { status: method === "med" ? "preparing_spare_parts" : "self_repair_in_progress", log: `อนุมัติ · ${method ? METHOD_LABEL[method] : ""}`, toast: "อนุมัติสำเร็จ", notify: method === "med" ? [{ to: "med", text: `${job.no} อนุมัติให้ กบค. ซ่อม รอเตรียมอะไหล่`, tone: "success" }, { to: "origin", text: `ใบแจ้งซ่อม ${job.no} ได้รับอนุมัติ`, tone: "success" }] : [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} อนุมัติให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม`, tone: "info" }] })}>อนุมัติ</Button>
+        <Button disabled={!method || !estOk} onClick={() => act({ method, estimateDetail, ...garagePatch }, { status: method === "med" ? "preparing_spare_parts" : "self_repair_in_progress", log: `อนุมัติ · ${method ? METHOD_LABEL[method] : ""}`, toast: "อนุมัติสำเร็จ", notify: method === "med" ? [{ to: "med", text: `${job.no} อนุมัติให้ กบค. ซ่อม รอเตรียมอะไหล่`, tone: "success" }, { to: "origin", text: `ใบแจ้งซ่อม ${job.no} ได้รับอนุมัติ`, tone: "success" }] : [{ to: "origin", text: `ใบแจ้งซ่อม ${job.no} อนุมัติให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม`, tone: "info" }] })}>อนุมัติ</Button>
       </>
     ) : (
       <>
@@ -180,6 +187,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
 
       <BackContext.Provider value={onList}>
       <NextContext.Provider value={viewing < PROCESS_STEPS.length ? () => setView(viewing + 1) : undefined}>
+      {tab === "process" && garage && <GarageSteps job={job} mine={mine} act={act} role={role} />}
       {tab === "process" && cur && (
         <div className="flex flex-col gap-6">
           <ProgressSteps steps={PROCESS_STEPS} current={cur} viewing={viewing} plainNumbers size="sm" onSelect={(n) => setView(n)} label="ขั้นตอนการทำงาน" />
@@ -202,7 +210,18 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
                   <div className={(mine ? "" : "pointer-events-none opacity-70 ") + (methodOptions.length === 3 ? "grid grid-cols-1 gap-4 md:grid-cols-3" : "grid grid-cols-1 gap-4 md:grid-cols-2")}>
                     {methodOptions.map((m) => <RadioCard key={m} name="method" checked={method === m} onChange={() => setMethod(m)} title={METHOD_LABEL[m]} />)}
                   </div>
-                  {method && (
+                  {method === "garage" && (
+                    <div className={"md:w-1/2" + (mine ? "" : " pointer-events-none opacity-70")}>
+                      <Combobox
+                        label="ศูนย์บริการ/อู่"
+                        placeholder="ค้นหาชื่อศูนย์บริการ/อู่ หรือจังหวัด"
+                        value={garageId}
+                        onChange={setGarageId}
+                        options={garages.map((g) => ({ value: g.id, label: g.name, sub: [g.phone, g.address].filter(Boolean).join(" · "), keywords: `${g.code ?? ""} ${g.addr?.province ?? ""}` }))}
+                      />
+                    </div>
+                  )}
+                  {method && (method !== "garage" || garageId) && (
                     <>
                       <h2 className="flex items-center gap-2 pt-2 text-md font-semibold text-black">ประเมินค่าซ่อม <AddedTag /></h2>
                       <p className="-mt-2 text-sm text-gray-600">ต้องกรอกก่อน{isMedReceive ? "รับงานซ่อม" : "อนุมัติ"} — ใช้เทียบเกณฑ์ค่าซ่อมไม่เกิน 30% ของราคาที่ได้มา</p>
@@ -237,7 +256,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
           onConfirm={(pick, person) => {
             setModal(null);
             const sent = approvalSend(job, "accept", pick, role, `ใบแจ้งซ่อม ${job.no} รอหัวหน้า กบค. อนุมัติ`);
-            act({ method, estimateDetail, ...sent.patch }, { status: "waiting_med_head_approval", log: `กบค รับงานซ่อม · ${method ? METHOD_LABEL[method] : ""} · ส่งอนุมัติ → ${person.name}`, toast: "ส่งอนุมัติสำเร็จ", notify: sent.notify });
+            act({ method, estimateDetail, ...garagePatch, ...sent.patch }, { status: "waiting_med_head_approval", log: `กบค รับงานซ่อม · ${method ? METHOD_LABEL[method] : ""} · ส่งอนุมัติ → ${person.name}`, toast: "ส่งอนุมัติสำเร็จ", notify: sent.notify });
           }}
         />
       )}

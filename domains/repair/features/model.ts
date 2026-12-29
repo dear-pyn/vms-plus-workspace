@@ -75,12 +75,12 @@ export interface RepairJob {
   returnReason?: string;
   parts?: { lines: PartLine[]; locked: boolean };
   appt?: Appointment;
-  /** signReq = ส่งให้ผู้ส่งมอบรถ (หน่วยงานต้นทาง) เซ็นจากหน้า "ตอบรับนัดหมาย" ของตัวเอง (แบบ Overhaul) */
-  intake?: { signReject?: SignReject; docs: Record<number, DocCheck>; battery?: { brand: string; qty: string }; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; check: Record<number, "ok" | "fix">; notes: Record<number, string>; confirmed?: boolean;
+  /** signReq = ส่งให้ผู้ส่งมอบยานพาหนะ (หน่วยงานต้นทาง) เซ็นจากหน้า "ตอบรับนัดหมาย" ของตัวเอง (แบบ Overhaul) */
+  intake?: { signReject?: SignReject; docs: Record<number, DocCheck>; battery?: { brand: string; qty: string }; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; signReqR?: boolean; check: Record<number, "ok" | "fix">; notes: Record<number, string>; confirmed?: boolean;
     /** รูปสภาพยานพาหนะก่อนซ่อม (JO1 7.2.4.1 ข้อ 4 "ข้อมูลภาพและเอกสาร") — ชื่อไฟล์+ขนาด */ photos?: Photo[] };
   work?: { extra?: boolean; extraText?: string; withdraw?: boolean; extraParts: PartLine[]; extraResult?: "approved" | "rejected"; extraReason?: string; done?: boolean };
   returnAppt?: Appointment;
-  post?: { signReject?: SignReject; mileage: string; hours: string; check: Record<number, "ok" | "fix">; notes: Record<number, string>; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; score?: number; used: Record<string, number>; confirmed?: boolean;
+  post?: { signReject?: SignReject; mileage: string; hours: string; check: Record<number, "ok" | "fix">; notes: Record<number, string>; delivererId?: string; receiverId?: string; signed: [boolean, boolean]; signReq?: boolean; signReqR?: boolean; score?: number; used: Record<string, number>; confirmed?: boolean;
     /** วันที่หน่วยงานเซ็นรับรถคืน = วันปิดงาน (JO1 7.2.4.2 ข้อ 5 · มติ 23 พ.ย. 2569) */ signedAt?: string;
     /** รูปสภาพยานพาหนะหลังซ่อม (ถ้ามี) */ photos?: Photo[];
     /** การรับประกันงานซ่อม (JO1 7.2.4.2 ข้อ 4 "เช่น 180 วัน") */ warranty?: Warranty };
@@ -116,10 +116,7 @@ export const PROCESS_STEPS = ["เบิกอะไหล่", "นัดหม
 /** สถานะที่อยู่ในกระบวนการซ่อมของ กบค. → ขั้นปัจจุบัน (8 = ครบทุกขั้น) */
 export function processStep(j: RepairJob): number | null {
   switch (j.status) {
-    /* เจ้าของงาน 29 ธ.ค. 2569: ซ่อมอู่/ต้นทางซ่อมเอง ใช้หน้ากระบวนการ 7 ขั้นเดียวกับ กบค. — ไม่มีหน้าแยก (สถานะหลังบ้านคงไว้ แต่เริ่มที่ขั้น 1) */
-    case "ecd_approved_self_repair":
-    case "self_repair_in_progress":
-    case "returned_for_self_repair":
+    /* เจ้าของงาน 29 ธ.ค. 2569: ซ่อมอู่/ต้นทางซ่อมเอง = ต้นทางกลับมาบันทึก (หน้า GarageSteps) ไม่เข้า 7 ขั้น · กรย./กบค. ซ่อม = 7 ขั้น */
     case "waiting_ecd_action": return j.parts?.locked ? 2 : 1; /* สถานะเดิม (ก่อน 28 ธ.ค.) — เทียบเท่าเริ่มกระบวนการซ่อมของ กรย. */
     case "preparing_spare_parts": return j.parts?.locked ? 2 : 1;
     case "waiting_origin_confirm_appointment": return 2;
@@ -142,9 +139,9 @@ export const ACTOR: Partial<Record<StatusCode, Role[]>> = {
   returned_for_edit: ["origin"],
   waiting_med_head_approval: ["medHead"],
   waiting_ecd_review: ["ecd"],
-  ecd_approved_self_repair: ["med"],
-  returned_for_self_repair: ["med"],
-  self_repair_in_progress: ["med"],
+  ecd_approved_self_repair: ["origin"],
+  returned_for_self_repair: ["origin"],
+  self_repair_in_progress: ["origin"],
   waiting_ecd_action: ["ecd"],
   waiting_med_receive: ["med"],
   waiting_med_review: ["med"],
@@ -248,8 +245,8 @@ export const lastReturn = (j: Pick<RepairJob, "status" | "returns">) => (j.statu
 export function signRejectPatch(j: Pick<RepairJob, "intake" | "post">, which: "intake" | "post", reason: string, byId: string, at: string): Partial<RepairJob> | { error: "reason" | "none" } {
   if (!reason.trim()) return { error: "reason" };
   const reject: SignReject = { reason: reason.trim(), byId, at };
-  if (which === "intake") return j.intake ? { intake: { ...j.intake, signReq: false, signed: [false, false], signReject: reject } } : { error: "none" };
-  return j.post ? { post: { ...j.post, signReq: false, signed: [false, false], signedAt: undefined, signReject: reject } } : { error: "none" };
+  if (which === "intake") return j.intake ? { intake: { ...j.intake, signReq: false, signReqR: false, signed: [false, false], signReject: reject } } : { error: "none" };
+  return j.post ? { post: { ...j.post, signReq: false, signReqR: false, signed: [false, false], signedAt: undefined, signReject: reject } } : { error: "none" };
 }
 
 /* ---------------- RS-10 คืนอะไหล่ตอนปิดงาน (EC-R31 · OQ-P3) ---------------- */

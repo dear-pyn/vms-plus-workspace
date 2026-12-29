@@ -135,7 +135,7 @@ export function Combobox({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => pick(o)}
                     onMouseEnter={() => setHi(i)}
-                    className={cx("flex min-h-10 cursor-pointer items-center gap-2 rounded-xs px-2 py-1", i === hi ? "bg-gray-200" : "bg-white")}
+                    className={cx("flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xs px-2 py-1", i === hi ? "bg-gray-200" : "bg-white")}
                   >
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className={cx("text-md", on ? "text-brand-900" : "text-black")}>{o.label}</span>

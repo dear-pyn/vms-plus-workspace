@@ -4,7 +4,7 @@
  *    (หน้ารวมอยู่ในต้นแบบ Overhaul · ไฟล์นี้ให้ตารางแท็บงานซ่อม + หน้าตอบรับ/เซ็นลงนามของงานซ่อม)
  *  1) "ตอบรับนัดหมายงานซ่อม" (หน่วยงานต้นทาง) — แบบ AgencyPages ของ Overhaul:
  *     นัดหมายวันซ่อม / นัดหมายวันคืนรถ → เลือกวันที่ในช่วงที่ กบค. เสนอ → ตอบรับ · ปฏิเสธ = เหตุผล (บังคับ) + ช่วงวันที่สะดวก (ถ้ามี)
- *     เซ็นลงนามการรับมอบรถ / การส่งคืนรถ → ดูรายการตรวจแล้วกด "เซ็นลงนาม" (แบบ IntakeApproval ของ Overhaul)
+ *     เซ็นลงนามการรับมอบยานพาหนะ / การส่งคืนยานพาหนะ → ดูรายการตรวจแล้วกด "เซ็นลงนาม" (แบบ IntakeApproval ของ Overhaul)
  *     (เจ้าของงาน 29 ธ.ค. 2569: เมนูนี้มีแต่นัดหมาย/เซ็นลงนาม — งานซ่อมเอง · กรย เห็นชอบ ไม่อยู่ในเมนูนี้ ไปเปิดจากรายการแจ้งซ่อม)
  *  2) "อนุมัติงานซ่อม" (หัวหน้าหน่วยงาน · หัวหน้า กบค.) — แบบ ApprovalPages ของ Overhaul รวมทุกเรื่องที่รออนุมัติ
  *  UAT แทนทั้งหมดนี้ด้วยปุ่มให้ กบค. กดแทน ("ต้นทางยืนยัน" · "เซ็นลงนาม") หรือไม่มีเมนูให้ผู้อนุมัติ */
@@ -25,8 +25,8 @@ import { ProcessBody } from "./RepairDetail";
 import { RequestSummary } from "./RequestSummary";
 import { AddedNote, AddedTag, InfoPanel, SectionBar, StatusPill } from "./ui";
 
-export type ReplyKind = "appt" | "return" | "signIntake" | "signPost" | "self";
-const KIND_LABEL: Record<ReplyKind, string> = { appt: "นัดหมายวันซ่อม", return: "นัดหมายวันคืนรถ", signIntake: "เซ็นลงนามการรับมอบรถ", signPost: "เซ็นลงนามการส่งคืนรถ", self: "งานซ่อมเอง" };
+export type ReplyKind = "appt" | "return" | "signIntake" | "signPost" | "signIntakeR" | "signPostR" | "self";
+const KIND_LABEL: Record<ReplyKind, string> = { appt: "นัดหมายวันซ่อม", return: "นัดหมายวันคืนรถ", signIntake: "เซ็นลงนามการรับมอบยานพาหนะ", signPost: "เซ็นลงนามการส่งคืนยานพาหนะ", signIntakeR: "เซ็นลงนามการรับมอบยานพาหนะ (กบค.)", signPostR: "เซ็นลงนามการส่งคืนยานพาหนะ (กบค.)", self: "งานซ่อมเอง" };
 
 /** เมนู "ตอบรับนัดหมาย": นัดหมายวันซ่อม / วันคืนรถ เท่านั้น (เจ้าของงาน 29 ธ.ค. 2569) */
 export function replyItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind }[] {
@@ -37,12 +37,15 @@ export function replyItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind
   }
   return out;
 }
-/** เมนู "รอเซ็นลงนาม": เซ็นลงนามการรับมอบรถ / การส่งคืนรถ (แยกจากตอบรับนัดหมาย) */
+/** เมนู "รอเซ็นลงนาม": เซ็นลงนามการรับมอบยานพาหนะ / การส่งคืนยานพาหนะ (แยกจากตอบรับนัดหมาย) */
 export function signItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind }[] {
   const out: { job: RepairJob; kind: ReplyKind }[] = [];
   for (const j of jobs) {
     if (j.status === "ready_to_proceed" && j.intake?.signReq && !j.intake.signed[0]) out.push({ job: j, kind: "signIntake" });
     if (j.status === "waiting_med_post_repair_inspection" && j.post?.signReq && !j.post.signed[0]) out.push({ job: j, kind: "signPost" });
+    /* ผู้รับมอบยานพาหนะ (กบค.) — ส่งคำขอเซ็นแบบเดียวกับผู้ส่งมอบ ไม่ต้องรอฝั่งอื่น */
+    if (j.status === "ready_to_proceed" && j.intake?.signReqR && !j.intake.signed[1]) out.push({ job: j, kind: "signIntakeR" });
+    if (j.status === "waiting_med_post_repair_inspection" && j.post?.signReqR && !j.post.signed[1]) out.push({ job: j, kind: "signPostR" });
   }
   return out;
 }
@@ -156,34 +159,39 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
     onList();
   };
   const sign = () => {
-    const who = personOf(kind === "signIntake" ? job.intake?.delivererId : job.post?.delivererId)?.name ?? "ผู้ส่งมอบรถ";
-    if (kind === "signIntake") act({ intake: { ...job.intake!, signed: [true, job.intake!.signed[1]], signReq: false } }, { log: "ผู้ส่งมอบรถเซ็นลงนามการรับมอบรถ", toast: "เซ็นลงนามสำเร็จ", notify: [{ to: "med", text: `${who} เซ็นลงนามการรับมอบรถ ${job.no} แล้ว`, tone: "success" }] });
-    else act({ post: { ...job.post!, signed: [true, job.post!.signed[1]], signReq: false, signedAt: todayBE() } }, { log: "หน่วยงานเซ็นลงนามการส่งคืนรถ", toast: "เซ็นลงนามสำเร็จ", notify: [{ to: "med", text: `${who} เซ็นลงนามการส่งคืนรถ ${job.no} แล้ว`, tone: "success" }] });
+    const recv = kind === "signIntakeR" || kind === "signPostR";
+    const rec = kind.startsWith("signIntake") ? job.intake : job.post;
+    const who = personOf(recv ? rec?.receiverId : rec?.delivererId)?.name ?? (recv ? "ผู้รับมอบยานพาหนะ" : "ผู้ส่งมอบยานพาหนะ");
+    const signed: [boolean, boolean] = recv ? [rec!.signed[0], true] : [true, rec!.signed[1]];
+    const req = recv ? { signReqR: false } : { signReq: false };
+    if (kind.startsWith("signIntake")) act({ intake: { ...job.intake!, signed, ...req } }, { log: `${recv ? "ผู้รับมอบยานพาหนะ" : "ผู้ส่งมอบยานพาหนะ"}เซ็นลงนามการรับมอบยานพาหนะ`, toast: "เซ็นลงนามสำเร็จ", notify: [{ to: "med", text: `${who} เซ็นลงนามการรับมอบยานพาหนะ ${job.no} แล้ว`, tone: "success" }] });
+    else act({ post: { ...job.post!, signed, ...req, ...(recv ? {} : { signedAt: todayBE() }) } }, { log: `${recv ? "ผู้รับมอบยานพาหนะ" : "หน่วยงาน"}เซ็นลงนามการส่งคืนยานพาหนะ`, toast: "เซ็นลงนามสำเร็จ", notify: [{ to: "med", text: `${who} เซ็นลงนามการส่งคืนยานพาหนะ ${job.no} แล้ว`, tone: "success" }] });
     onList();
   };
-  const can = role === "admin" || role === "origin";
+  const signSide = kind === "signIntakeR" || kind === "signPostR" ? 1 : 0;
+  const can = role === "admin" || role === (signSide ? "med" : "origin");
   /* RS-07: ผู้ลงนามปฏิเสธ + เหตุผลบังคับ → ล้างคำขอและลายเซ็นทั้งสองฝั่ง ปลดล็อกให้ กบค. แก้แล้วส่งคำขอใหม่ (EC-R26) */
   const rejectSign = () => {
-    const which = kind === "signIntake" ? "intake" : "post";
+    const which = kind.startsWith("signIntake") ? "intake" : "post";
     const r = signRejectPatch(job, which, reason, ROLE_PERSON[role], nowBE());
     if ("error" in r) return;
-    const who = personOf(which === "intake" ? job.intake?.delivererId : job.post?.delivererId)?.name ?? "ผู้ส่งมอบยานพาหนะ";
+    const who = personOf((which === "intake" ? job.intake : job.post)?.[signSide ? "receiverId" : "delivererId"])?.name ?? "ผู้ลงนาม";
     act(r, { log: `ผู้ลงนามปฏิเสธการลงนาม${which === "intake" ? "การรับมอบยานพาหนะ" : "การส่งคืนยานพาหนะ"}`, note: reason.trim(), toast: "ปฏิเสธการลงนามสำเร็จ", notify: [{ to: "med", text: `${who} ปฏิเสธการลงนาม ${job.no} เหตุผล: ${reason.trim()}`, tone: "error" }] });
     onList();
   };
 
-  const isSign = kind === "signIntake" || kind === "signPost";
-  const signRec = kind === "signIntake" ? job.intake : kind === "signPost" ? job.post : undefined;
-  const signer = personOf(signRec?.delivererId)?.name ?? "—";
-  const signLabel = kind === "signIntake" ? "การรับมอบยานพาหนะ" : "การส่งคืนยานพาหนะ";
-  const signPending = isSign && !!signRec?.signReq && !signRec.signed[0];
+  const isSign = kind.startsWith("signIntake") || kind.startsWith("signPost");
+  const signRec = kind.startsWith("signIntake") ? job.intake : kind.startsWith("signPost") ? job.post : undefined;
+  const signer = personOf(signSide ? signRec?.receiverId : signRec?.delivererId)?.name ?? "—";
+  const signLabel = kind.startsWith("signIntake") ? "การรับมอบยานพาหนะ" : "การส่งคืนยานพาหนะ";
+  const signPending = isSign && !!(signSide ? signRec?.signReqR : signRec?.signReq) && !signRec?.signed[signSide];
   return (
     <div className="flex flex-col gap-6 px-8 py-6 max-md:px-4">
       <PageHeader
         crumbs={[{ label: isSign ? "รอเซ็นลงนาม" : "ตอบรับนัดหมาย", onClick: onList }, { label: isSign ? `${v.plate} ${v.provinceShort}` : title }]}
         title={isSign ? `${v.plate} ${v.provinceShort}` : title}
         subtitle={isSign ? `เซ็นลงนาม${signLabel} ตาม ${job.no} · ผู้ลงนาม ${signer}` : undefined}
-        badge={isSign ? (signRec?.signed[0] ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : signRec?.signReject ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : <StatusPill status={job.status} />) : <StatusPill status={job.status} />}
+        badge={isSign ? (signRec?.signed[signSide] ? <Pill tone="success">เซ็นลงนามแล้ว</Pill> : signRec?.signReject ? <Pill tone="error">ปฏิเสธแล้ว</Pill> : <StatusPill status={job.status} />) : <StatusPill status={job.status} />}
         actions={
           can &&
           (isAppt ? (
@@ -222,8 +230,8 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
           <RequestSummary job={job} />
         </>
       )}
-      {(kind === "signIntake" || kind === "signPost") && (
-        <ProcessBody step={kind === "signIntake" ? 3 : 6} job={job} edit={false} act={act} role={role} />
+      {isSign && (
+        <ProcessBody step={kind.startsWith("signIntake") ? 3 : 6} job={job} edit={false} act={act} role={role} />
       )}
 
       <Modal open={ask === "accept"} onClose={() => setAsk(null)} variant="centered" icon="event_available" title="ตอบรับนัดหมาย" description={`ยืนยัน${kind === "appt" ? "นำรถเข้า" : "รับรถคืน"}วันที่ ${date}`} confirmLabel="ตอบรับนัดหมาย" onConfirm={() => { setAsk(null); accept(); }} />
