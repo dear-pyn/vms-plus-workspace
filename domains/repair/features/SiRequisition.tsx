@@ -8,7 +8,7 @@ import { Pill } from "@ui/Badge";
 import { Button } from "@ui/Button";
 import { Modal } from "@ui/Modal";
 import { ProgressSteps } from "@ui/ProgressSteps";
-import { SelectField } from "@ui/SelectField";
+import { Combobox } from "@ui/Combobox";
 import { CellStack, DataTable, Td, Th } from "@ui/Table";
 import { currency } from "@rules/currency.mjs";
 import { REQ_APPROVERS } from "@overhaul/prototype/PrototypeStock";
@@ -140,12 +140,9 @@ export function SiRequisitionModal({ job, lines, act, onClose, existing }: { job
                 {([["inspectorId", "inspector", "ผู้ตรวจ"], ["storeHeadId", "storeHead", "หัวหน้าคลังพัสดุ"], ["approverId", "approver", "ผู้อนุมัติ"]] as const).map(([key, list, label]) => {
                   const dup = !!approvers[key] && apIds.filter((x) => x === approvers[key]).length > 1;
                   return (
-                    <SelectField key={key} label={label} placeholder={`เลือก${label}`} value={approvers[key]}
-                      onChange={(e) => setApprovers((a) => ({ ...a, [key]: e.target.value }))}
-                      options={[...pool]
-                        .sort((x, y) => (REQ_APPROVERS[list].some((o) => o.id === y.id) ? 1 : 0) - (REQ_APPROVERS[list].some((o) => o.id === x.id) ? 1 : 0))
-                        .map((o) => ({ value: o.id, label: `${o.name} · ${o.role}` }))}
-                      helper={pool.length === 0 ? "ไม่พบรายชื่อ" : undefined}
+                    <Combobox key={key} label={label} icon="person" minChars={3} emptyText="ไม่พบรายชื่อ" placeholder="ค้นหาชื่อ-นามสกุล, รหัสพนักงาน" value={approvers[key]}
+                      onChange={(v) => setApprovers((a) => ({ ...a, [key]: v }))}
+                      options={pool.map((o) => ({ value: o.id, label: o.name, sub: o.role, keywords: `${o.id} ${o.role}` }))}
                       error={dup ? "เลือกคนนี้ไปแล้ว ผู้อนุมัติต้องไม่ซ้ำกัน" : undefined} />
                   );
                 })}
