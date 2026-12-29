@@ -140,6 +140,7 @@ export const ACTOR: Partial<Record<StatusCode, Role[]>> = {
   waiting_med_head_approval: ["medHead"],
   waiting_ecd_review: ["ecd"],
   ecd_approved_self_repair: ["origin"],
+  returned_for_self_repair: ["origin"],
   self_repair_in_progress: ["origin"],
   waiting_ecd_action: ["ecd"],
   waiting_med_receive: ["med"],
@@ -313,6 +314,7 @@ export function cancelFlowNext(results: { outcome: "ok" | "retry" | "reject" | "
 /* ---------------- RS-05 ซ่อมเอง 3 ฝ่าย + ขั้นอู่เพิ่ม (G5 · EC-R38 · OQ-F2) ---------------- */
 /** ซ่อมเองโดยใคร (กรย. · ต้นทาง · กบค.) — อู่ภายนอก = null */
 export function selfRepairBy(j: Pick<RepairJob, "status" | "method" | "external">): "ecd" | "med" | "origin" | null {
+    if (j.status === "returned_for_self_repair") return "origin";
   if (j.method === "med" && j.status === "repair_in_progress") return "med";
   return null;
 }

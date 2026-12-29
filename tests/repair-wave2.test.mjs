@@ -225,6 +225,7 @@ test('RS-05: ใครซ่อมเอง — กรย. · ต้นทาง
   assert.equal(model.canAct('ecd', { status: 'preparing_spare_parts', method: 'ecd' }), true);
   assert.equal(model.canAct('med', { status: 'preparing_spare_parts', method: 'ecd' }), false);
   assert.equal(model.canAct('med', { status: 'preparing_spare_parts', method: 'med' }), true);
+  assert.equal(model.selfRepairBy({ status: 'returned_for_self_repair' }), 'origin');
   assert.equal(model.selfRepairBy({ status: 'self_repair_in_progress', method: 'garage' }), null);
   assert.equal(model.selfRepairBy({ status: 'self_repair_in_progress', method: 'garage', external: { garageId: 'g1' } }), null);
   assert.equal(model.selfRepairBy({ status: 'repair_in_progress', method: 'med' }), 'med');

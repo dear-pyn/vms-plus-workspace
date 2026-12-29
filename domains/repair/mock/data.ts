@@ -5,7 +5,7 @@
 
 /* ---------------- สถานะ (ตรงกับ API job-statuses · ลำดับ sort_order) ---------------- */
 export type StatusCode =
-  | "waiting_unit_head_approval" | "self_repair_in_progress" | "not_approved"
+  | "waiting_unit_head_approval" | "self_repair_in_progress" | "not_approved" | "returned_for_self_repair"
   | "waiting_ecd_review" | "ecd_approved_self_repair" | "waiting_ecd_action" | "waiting_med_receive" | "waiting_med_review"
   | "preparing_spare_parts" | "waiting_origin_confirm_appointment" | "ready_to_proceed" | "repair_in_progress" | "repair_finished"
   | "found_additional_symptoms" | "job_closed" | "waiting_origin_confirm_pickup" | "waiting_origin_pickup" | "waiting_med_reschedule_return"
@@ -25,6 +25,7 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "self_repair_in_progress", name: "ดำเนินการซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "not_approved", name: "ไม่อนุมัติ", terminal: true, tone: "error", evidence: "added" },
   { code: "returned_for_edit", name: "ส่งกลับแก้ไข", tone: "warning", evidence: "added" },
+  { code: "returned_for_self_repair", name: "ส่งกลับต้นทางซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "waiting_ecd_review", name: "รอ กรย พิจารณา", tone: "warning", evidence: "added" },
   { code: "ecd_approved_self_repair", name: "กรย เห็นชอบ ซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "waiting_ecd_action", name: "รอ กรย ดำเนินการ", tone: "warning", evidence: "added" },

@@ -40,6 +40,7 @@ const SPECS: Spec[] = [
   { group: G.approve, title: "รอ กรย พิจารณา — เลือก ซ่อมโดย กรย. / กบค. / อู่ภายนอก + ประเมินราคา → อนุมัติ", src: "added", role: "ecd", status: "waiting_ecd_review" },
   { group: G.approve, title: "รอ กบค รับเรื่อง — เลือกวิธีซ่อม + ประเมินราคา → รับงานซ่อม (หน้า UAT)", src: "uat", role: "med", status: "waiting_med_receive" },
   { group: G.approve, title: "รอ กบค พิจารณา — หน้าเดียวกับ รอ กบค รับเรื่อง", src: "added", role: "med", status: "waiting_med_review" },
+  { group: G.approve, title: "ส่งกลับต้นทางซ่อมเอง — เหตุผล + กระบวนการซ่อมอู่ 3 ขั้น", src: "added", role: "origin", status: "returned_for_self_repair" },
   { group: G.approve, title: "ยกเลิกแล้ว", src: "added", role: "admin", status: "cancelled" },
   { group: G.approve, title: "ไม่อนุมัติ — ยกเลิกใบแจ้งซ่อม (แล้วสร้างใหม่)", src: "added", role: "origin", status: "not_approved" },
 
