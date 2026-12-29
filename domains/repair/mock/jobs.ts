@@ -68,7 +68,6 @@ export function seedJobs(): RepairJob[] {
   add("waiting_ecd_action", (j) => ({ ...j, method: "ecd", estimateDetail: { method: "ecd", parts: 0, labor: "1,200.00", other: "", total: 1200 } }));
   add("waiting_med_receive", (j) => ({ ...j, history: [...j.history, { at: `${j.createdAt} 11:00`, byId: "p2", detail: "กรย อนุมัติ · ซ่อมโดย กบค." }] }));
   add("waiting_med_review");
-  add("returned_for_self_repair", (j) => ({ ...j, returnReason: "อาการเสียเล็กน้อย หน่วยงานซ่อมเองได้" }));
   add("self_repair_in_progress", (j) => ({ ...j, method: "garage", requestGarageId: "G03", external: { garageId: "G03", garage: "อู่ตัวอย่าง นครปฐม", doneDate: "", cost: "", mileage: "", files: [], stage: 2, inDate: j.createdAt, inMileage: String(j.mileage ?? 0), inPhotos: seedFiles("ก่อนซ่อม", 2), quoteFiles: seedFiles("ใบเสนอราคา", 1, "pdf"), quote: "6,500.00" }, progress: [{ at: `${j.createdAt} 14:00`, detail: "อู่ถอดตรวจระบบเบรก รออะไหล่", pct: 30 }] }));
   add("not_approved", (j) => ({ ...j, returnReason: "ยานพาหนะอยู่ระหว่างรอจำหน่าย" }));
   /* เพิ่มใหม่ (RS-03 · รอยืนยัน): ถูกส่งกลับแก้ไขที่ขั้นหัวหน้าหน่วยงาน → ผู้แจ้งแก้ใบเดิมแล้วส่งใหม่ */
