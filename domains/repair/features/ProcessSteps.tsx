@@ -114,7 +114,6 @@ export function StepParts({ job, edit, act, role }: StepProps) {
           <>
             <SuggestedParts requisition lines={more} onChange={setMore} />
             <Footer>
-              <Button variant="secondary" onClick={() => setMore(null)}>ยกเลิก</Button>
               <Button disabled={!more.length} onClick={() => setSiOpen(true)}>ยืนยันเบิกอะไหล่</Button>
             </Footer>
             {siOpen && <SiRequisitionModal job={job} lines={more} existing={done} act={(p, o) => { setMore(null); setSiOpen(false); act(p, o); }} onClose={() => setSiOpen(false)} />}
