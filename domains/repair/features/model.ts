@@ -116,6 +116,10 @@ export const PROCESS_STEPS = ["เบิกอะไหล่", "นัดหม
 /** สถานะที่อยู่ในกระบวนการซ่อมของ กบค. → ขั้นปัจจุบัน (8 = ครบทุกขั้น) */
 export function processStep(j: RepairJob): number | null {
   switch (j.status) {
+    /* เจ้าของงาน 29 ธ.ค. 2569: ซ่อมอู่/ต้นทางซ่อมเอง ใช้หน้ากระบวนการ 7 ขั้นเดียวกับ กบค. — ไม่มีหน้าแยก (สถานะหลังบ้านคงไว้ แต่เริ่มที่ขั้น 1) */
+    case "ecd_approved_self_repair":
+    case "self_repair_in_progress":
+    case "returned_for_self_repair":
     case "waiting_ecd_action": return 1; /* สถานะเดิม (ก่อน 28 ธ.ค.) — เทียบเท่าเริ่มกระบวนการซ่อมของ กรย. */
     case "preparing_spare_parts": return j.parts?.locked ? 2 : 1;
     case "waiting_origin_confirm_appointment": return 2;
@@ -138,9 +142,9 @@ export const ACTOR: Partial<Record<StatusCode, Role[]>> = {
   returned_for_edit: ["origin"],
   waiting_med_head_approval: ["medHead"],
   waiting_ecd_review: ["ecd"],
-  ecd_approved_self_repair: ["origin"],
-  returned_for_self_repair: ["origin"],
-  self_repair_in_progress: ["origin"],
+  ecd_approved_self_repair: ["med"],
+  returned_for_self_repair: ["med"],
+  self_repair_in_progress: ["med"],
   waiting_ecd_action: ["ecd"],
   waiting_med_receive: ["med"],
   waiting_med_review: ["med"],

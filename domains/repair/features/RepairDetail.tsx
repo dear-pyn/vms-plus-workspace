@@ -27,7 +27,6 @@ import { SI_BADGE, applySiStatus, canResendNotice, deliveryText, siDocsOf, useEx
 import { addSpareLedger } from "../mock/store";
 import { ApprovalWaiting, BackContext, StepAppointment, StepClose, StepIntake, StepParts, StepPost, StepReturn, StepWork, approvalSend, type Act } from "./ProcessSteps";
 import { RequestSummary } from "./RequestSummary";
-import { GarageSteps, inGarageFlow } from "./GarageSteps";
 import { CostAlert, jobCost, money, partTotals } from "./parts";
 import { MoneyField } from "@overhaul/features/plan/VehicleModals";
 import { AddedNote, AddedTag, ApprovalModal, HeaderPill } from "./ui";
@@ -38,7 +37,7 @@ const METHOD_LABEL: Record<Method, string> = { ecd: "ซ่อมโดย ก�
 
 export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onResend }: { /** RS-15: ส่งแจ้งเตือนซ้ำ (id เดิม) */ onResend?: (noticeId: string) => void; job: RepairJob; jobs: RepairJob[]; role: Role; act: Act; onList: () => void; onOpen: (id: string) => void; /** RS-03: เปิดใบเดิมแก้ไข (เลขเดิม) */ onEdit?: (id: string) => void }) {
   const cur = processStep(job);
-  const garage = inGarageFlow(job);
+  const garage = false; /* 29 ธ.ค. 2569: ไม่มีหน้าซ่อมอู่แยก — ใช้ 7 ขั้นเหมือน กบค. */
   const [tab, setTab] = useState<Tab>(cur || garage ? "process" : "info");
   const [view, setView] = useState<number | null>(null);
   /* flow อนุมัติก่อนซ่อม (เจ้าของงาน 23 พ.ย. 2569):
@@ -118,7 +117,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
     const go: Record<Method, { status: StatusCode; to: Role; text: string }> = {
       ecd: { status: "waiting_ecd_action", to: "ecd", text: `${job.no} กรย. อนุมัติซ่อมเอง รอ กรย ดำเนินการ (กระบวนการซ่อม 7 ขั้น)` },
       med: { status: "waiting_med_receive", to: "med", text: `ใบแจ้งซ่อม ${job.no} ส่งต่อจาก กรย. รอ กบค รับเรื่อง` },
-      garage: { status: "ecd_approved_self_repair", to: "origin", text: `ใบแจ้งซ่อม ${job.no} กรย. เห็นชอบให้ซ่อมศูนย์บริการ/อู่ภายนอก กรุณาบันทึกผลการซ่อม` },
+      garage: { status: "ecd_approved_self_repair", to: "med", text: `ใบแจ้งซ่อม ${job.no} กรย. เห็นชอบให้ซ่อมศูนย์บริการ/อู่ภายนอก รอ กบค. ดำเนินการ (กระบวนการซ่อม 7 ขั้น)` },
     };
     act({ method, estimateDetail }, { status: go[method].status, log: `กรย อนุมัติ · ${METHOD_LABEL[method]}`, toast: "อนุมัติสำเร็จ", notify: [{ to: go[method].to, text: go[method].text, tone: "warning" }] });
   };
@@ -176,7 +175,6 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
       <Tabs items={tabs} value={tab} onChange={(t) => setTab(t as Tab)} />
 
       <BackContext.Provider value={onList}>
-      {tab === "process" && garage && <GarageSteps job={job} mine={mine} act={act} role={role} />}
       {tab === "process" && cur && (
         <div className="flex flex-col gap-6">
           <ProgressSteps steps={PROCESS_STEPS} current={cur} viewing={viewing} plainNumbers size="sm" onSelect={(n) => setView(n)} label="ขั้นตอนการทำงาน" />
