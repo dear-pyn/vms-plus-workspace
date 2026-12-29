@@ -20,11 +20,11 @@ export type StatusCode =
 export type Evidence = "observed" | "added" | "unused";
 export type Tone = "warning" | "gray" | "success" | "brand" | "error";
 
-export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; tone: Tone; evidence: Evidence }[] = [
+export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; tone: Tone; evidence: Evidence; /** สถานะที่ต้นแบบเพิ่มเอง (ไม่มีทั้ง UAT หน้าจอและหลังบ้าน) → ติดป้าย "เพิ่มใหม่ · รอยืนยัน" */ newPending?: boolean }[] = [
   { code: "waiting_unit_head_approval", name: "รอหัวหน้าหน่วยงานอนุมัติ", tone: "warning", evidence: "observed" },
   { code: "self_repair_in_progress", name: "ดำเนินการซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "not_approved", name: "ไม่อนุมัติ", terminal: true, tone: "error", evidence: "added" },
-  { code: "returned_for_edit", name: "ส่งกลับแก้ไข", tone: "warning", evidence: "added" },
+  { code: "returned_for_edit", name: "ส่งกลับแก้ไข", tone: "warning", evidence: "added", newPending: true },
   { code: "returned_for_self_repair", name: "ส่งกลับต้นทางซ่อมเอง", tone: "warning", evidence: "added" },
   { code: "waiting_ecd_review", name: "รอ กรย พิจารณา", tone: "warning", evidence: "added" },
   { code: "ecd_approved_self_repair", name: "กรย เห็นชอบ ซ่อมเอง", tone: "warning", evidence: "added" },
@@ -38,7 +38,7 @@ export const STATUSES: { code: StatusCode; name: string; terminal?: boolean; ton
   { code: "repair_finished", name: "ซ่อมเสร็จ", tone: "success", evidence: "observed" },
   { code: "found_additional_symptoms", name: "เจออาการเพิ่ม", tone: "warning", evidence: "added" },
   { code: "job_closed", name: "ปิดงาน", terminal: true, tone: "gray", evidence: "observed" },
-  { code: "cancelled", name: "ยกเลิกแล้ว", terminal: true, tone: "gray", evidence: "added" },
+  { code: "cancelled", name: "ยกเลิกแล้ว", terminal: true, tone: "gray", evidence: "added", newPending: true },
   { code: "waiting_origin_confirm_pickup", name: "รอต้นทางยืนยันรับรถ", tone: "warning", evidence: "observed" },
   { code: "waiting_origin_pickup", name: "รอต้นทางรับรถกลับไปใช้งาน", tone: "warning", evidence: "unused" },
   { code: "waiting_med_reschedule_return", name: "รอ กบค. ส่งนัดหมายวันคืนรถใหม่อีกครั้ง", tone: "warning", evidence: "added" },

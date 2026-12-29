@@ -16,12 +16,13 @@ import { SLOW_AFTER_MS, approversPhase, canSendApproval, checkApproverPhone, pho
 /** ป้ายสถานะในตาราง (UAT: badge border · warning/brand/success/gray) */
 export function StatusPill({ status }: { status: StatusCode }) {
   const s = statusOf(status);
-  return <Pill tone={s.tone}>{s.name}</Pill>;
+  return s.newPending ? <span className="inline-flex flex-wrap items-center gap-2"><Pill tone={s.tone}>{s.name}</Pill><AddedTag /></span> : <Pill tone={s.tone}>{s.name}</Pill>;
 }
 
 /** ป้ายสถานะหัวหน้ารายละเอียด (UAT: pill พื้น brand-50 ทุกสถานะ) */
 export function HeaderPill({ status }: { status: StatusCode }) {
-  return <Pill tone="brand">{statusOf(status).name}</Pill>;
+  const s = statusOf(status);
+  return s.newPending ? <span className="inline-flex flex-wrap items-center gap-2"><Pill tone="brand">{s.name}</Pill><AddedTag /></span> : <Pill tone="brand">{s.name}</Pill>;
 }
 
 /** ป้ายบอกว่าเป็น flow ที่ต้นแบบเติม (ไม่มีใน UAT) — เฉพาะต้นแบบ */
