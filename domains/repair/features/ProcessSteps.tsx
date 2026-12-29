@@ -212,7 +212,9 @@ export function StepAppointment({ job, edit, act, role }: StepProps) {
         onEdit={() => setEditing(true)}
       />
     );
-  const can = edit && (job.status === "preparing_spare_parts" || editing);
+  /* ซ่อมอู่/ต้นทางซ่อมเอง/กรย. เริ่มจากสถานะของหลังบ้าน (ecd_approved_self_repair ฯลฯ) ไม่ผ่าน preparing_spare_parts — เบิกอะไหล่แล้วต้องกรอกนัดหมายได้ */
+  const beforeAppt = ["preparing_spare_parts", "ecd_approved_self_repair", "self_repair_in_progress", "returned_for_self_repair", "waiting_ecd_action"].includes(job.status);
+  const can = edit && (beforeAppt || editing);
   const ok = !!a.from && !!a.mechanicId && !!a.place.trim();
   return (
     <div className="flex flex-col gap-6">
