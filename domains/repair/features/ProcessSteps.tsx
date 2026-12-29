@@ -188,9 +188,11 @@ function ApptForm({ value, onChange, readOnly, kind }: { value: Appointment; onC
 /** หน้ารอหน่วยงานตอบ (UAT ขั้น 5: ภาพว่าง + "รอตอบกลับจากหน่วยงาน" + แก้ไขนัดหมาย + ต้นทางยืนยัน)
  *  หน่วยงานตอบเองจากเมนู "ตอบรับนัดหมายงานซ่อม" (แบบ Overhaul) — ไม่มีข้อความบอกทางนี้ในหน้านัดหมาย (เจ้าของงาน 29 ธ.ค. 2569) — เหมือน Overhaul: หน้ารอตอบกลับมีปุ่ม "แก้ไขนัดหมาย" อย่างเดียว ตัดปุ่ม "ต้นทางยืนยัน" (ทางลัดของ UAT) ออก (เจ้าของงาน 29 ธ.ค. 2569) */
 function WaitingReply({ onEdit, appt }: { onEdit: () => void; appt: Appointment }) {
+  const rejected = appt.reply?.ok === false;
   return (
     <div className="flex flex-col items-center gap-4 py-8">
-      <EmptyState kind="data-empty" title="รอตอบกลับจากหน่วยงาน" description={`นัดหมาย ${appt.from}${appt.to && appt.to !== appt.from ? ` - ${appt.to}` : ""} · ${appt.place}`} />
+      {rejected && <div className="w-full"><Alert tone="warning" title="หน่วยงานปฏิเสธนัดหมาย">{appt.reply?.reason} · กรุณาแก้ไขนัดหมายแล้วส่งใหม่</Alert></div>}
+      {!rejected && <EmptyState kind="data-empty" title="รอตอบกลับจากหน่วยงาน" description={`นัดหมาย ${appt.from}${appt.to && appt.to !== appt.from ? ` - ${appt.to}` : ""} · ${appt.place}`} />}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button variant="secondary" onClick={onEdit}>แก้ไขนัดหมาย</Button>
       </div>
@@ -200,7 +202,7 @@ function WaitingReply({ onEdit, appt }: { onEdit: () => void; appt: Appointment 
 
 /* ---------------- 2 นัดหมายวันซ่อม ---------------- */
 export function StepAppointment({ job, edit, act, role }: StepProps) {
-  const [a, setA] = useState<Appointment>(job.appt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
+  const [a, setA] = useState<Appointment>(job.appt?.reply?.ok === false ? { ...job.appt, from: "", to: "" } : job.appt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
   const [editing, setEditing] = useState(false);
   const waiting = job.status === "waiting_origin_confirm_appointment";
   if (edit && waiting && !editing)
@@ -215,7 +217,6 @@ export function StepAppointment({ job, edit, act, role }: StepProps) {
   return (
     <div className="flex flex-col gap-6">
       {can && <AddedNote>UAT มีแต่หน้าขั้นนี้แบบอ่าน — ต้นแบบเติมฟอร์มส่งนัดหมายให้หน่วยงานต้นทางยืนยัน (ใช้ฟิลด์เดียวกับหน้าอ่าน)</AddedNote>}
-      {job.appt?.reply?.ok === false && can && <Alert tone="warning" title="ต้นทางขอเปลี่ยนวันนัดหมาย">{job.appt.reply.reason}</Alert>}
       <ApptForm kind="repair" value={a} onChange={setA} readOnly={!can} />
       {can && (
         <Footer>
@@ -468,7 +469,7 @@ function WorkRead({ w }: { w: Work }) {
 
 /* ---------------- 5 นัดหมายวันคืนรถ ---------------- */
 export function StepReturn({ job, edit, act, role }: StepProps) {
-  const [a, setA] = useState<Appointment>(job.status === "repair_finished" && job.returnAppt?.reply && !job.returnAppt.reply.ok ? { ...job.returnAppt, from: "", to: "" } : job.returnAppt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
+  const [a, setA] = useState<Appointment>(job.returnAppt?.reply?.ok === false ? { ...job.returnAppt, from: "", to: "" } : job.returnAppt ?? { kind: "at_med", from: "", to: "", mechanicId: "", place: HQ });
   const [editing, setEditing] = useState(false);
   if (edit && job.status === "waiting_origin_confirm_pickup" && !editing)
     return (
@@ -481,11 +482,6 @@ export function StepReturn({ job, edit, act, role }: StepProps) {
   const ok = !!a.from && !!a.mechanicId && !!a.place.trim();
   return (
     <div className="flex flex-col gap-6">
-      {job.status === "repair_finished" && job.returnAppt?.reply && !job.returnAppt.reply.ok && (
-        <>
-          <Alert tone="warning" title="ต้นทางปฏิเสธนัดหมายวันคืนรถ">{job.returnAppt.reply.reason}</Alert>
-        </>
-      )}
       <ApptForm kind="return" value={a} onChange={setA} readOnly={!can} />
       {can && (
         <Footer>

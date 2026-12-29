@@ -149,7 +149,13 @@ export default function RepairPrototype() {
   /* RS-18: สองคนกดขั้นเดียวกัน — เวอร์ชันของใบ = จำนวนแถวประวัติ · เปิดสวิตช์ "จำลองมีคนแก้ก่อน" แล้วการบันทึกครั้งถัดไปจะชน */
   const [conflict, setConflict] = useState<{ id: string } | null>(null);
   const [reloadN, setReloadN] = useState(0);
+  /* กันกดซ้ำ: คำสั่งเดิม (ใบเดียวกัน · log/สถานะเดียวกัน) ภายใน 800 ms ไม่ทำซ้ำ */
+  const lastAct = useRef({ key: "", at: 0 });
   const act = (id: string): Act => (patch, o) => {
+    const key = `${id}|${o?.status ?? ""}|${o?.log ?? ""}|${Object.keys(patch).join(",")}`;
+    const nowMs = Date.now();
+    if (o?.log && lastAct.current.key === key && nowMs - lastAct.current.at < 800) return;
+    lastAct.current = { key, at: nowMs };
     const cur = jobs.find((j) => j.id === id);
     if (cur && consumeConflict()) {
       const expected = jobVersion(cur);

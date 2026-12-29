@@ -44,9 +44,8 @@ const SPECS: Spec[] = [
   { group: G.approve, title: "ยกเลิกแล้ว", src: "added", role: "admin", status: "cancelled" },
   { group: G.approve, title: "ไม่อนุมัติ — ยกเลิกใบแจ้งซ่อม (แล้วสร้างใหม่)", src: "added", role: "origin", status: "not_approved" },
 
-  { group: G.self, title: "กรย. เห็นชอบให้ซ่อมอู่ — ขั้น 1 นำรถเข้าอู่ (อู่ · ใบเสนอราคา · ราคาประเมิน)", src: "added", role: "origin", status: "ecd_approved_self_repair" },
+  { group: G.self, title: "กรย. เห็นชอบ (ส่งอู่/ซ่อมเอง) — ใช้กระบวนการซ่อม 7 ขั้นเดียวกับ กบค. (เจ้าของงาน 29 ธ.ค.)", src: "added", role: "med", status: "ecd_approved_self_repair" },
   { group: G.self, title: "ซ่อมโดย กรย. — กระบวนการซ่อม 7 ขั้นเหมือน กบค. (เจ้าของงานยืนยัน 28 ธ.ค.)", src: "added", role: "ecd", status: "waiting_ecd_action" },
-  { group: G.self, title: "ซ่อมอู่ ขั้น 2 ความคืบหน้า → ขั้น 3 รับรถคืน · ค่าใช้จ่าย · ใบเสร็จ · ประกันของอู่ → ปิดงาน", src: "added", role: "origin", status: "self_repair_in_progress" },
   { group: G.self, title: "ปิดงานแล้ว (ศูนย์บริการ/อู่ภายนอก) — ดูย้อนหลังทีละขั้น", src: "added", role: "admin", status: "job_closed", pick: (j) => !!j.external },
 
   { group: G.process, title: "ขั้น 1 เบิกอะไหล่ — เลือกอะไหล่ · ยืนยันเบิก", src: "added", role: "med", status: "preparing_spare_parts", pick: (j) => !j.parts?.locked },

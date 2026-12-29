@@ -32,8 +32,8 @@ const KIND_LABEL: Record<ReplyKind, string> = { appt: "นัดหมายว�
 export function replyItems(jobs: RepairJob[]): { job: RepairJob; kind: ReplyKind }[] {
   const out: { job: RepairJob; kind: ReplyKind }[] = [];
   for (const j of jobs) {
-    if (j.status === "waiting_origin_confirm_appointment") out.push({ job: j, kind: "appt" });
-    if (j.status === "waiting_origin_confirm_pickup") out.push({ job: j, kind: "return" });
+    if (j.status === "waiting_origin_confirm_appointment" && !j.appt?.reply) out.push({ job: j, kind: "appt" });
+    if (j.status === "waiting_origin_confirm_pickup" && !j.returnAppt?.reply) out.push({ job: j, kind: "return" });
   }
   return out;
 }
@@ -151,8 +151,8 @@ export function ReplyPage({ job, kind, act, onList, role }: { job: RepairJob; ki
   const reject = () => {
     const note = `${reason.trim()}${alt.from ? ` · วันที่สะดวก ${alt.from}${alt.to ? ` - ${alt.to}` : ""}` : ""}`;
     const reply = { ok: false, reason: note, at: nowBE() };
-    if (kind === "appt") act({ appt: { ...a!, reply } }, { status: "preparing_spare_parts", log: "ต้นทางปฏิเสธนัดหมายวันซ่อม", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันซ่อม ${job.no} เหตุผล: ${note}`, tone: "error" }] });
-    else act({ returnAppt: { ...a!, reply } }, { status: "repair_finished", log: "ต้นทางปฏิเสธนัดหมายวันคืนรถ", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันคืนรถ ${job.no} เหตุผล: ${note}`, tone: "error" }] });
+    if (kind === "appt") act({ appt: { ...a!, reply } }, { log: "ต้นทางปฏิเสธนัดหมายวันซ่อม", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันซ่อม ${job.no} เหตุผล: ${note}`, tone: "error" }] });
+    else act({ returnAppt: { ...a!, reply } }, { log: "ต้นทางปฏิเสธนัดหมายวันคืนรถ", note, toast: "ปฏิเสธนัดหมายสำเร็จ", notify: [{ to: "med", text: `หน่วยงาน ${v.unit} ปฏิเสธนัดหมายวันคืนรถ ${job.no} เหตุผล: ${note}`, tone: "error" }] });
     onList();
   };
   const sign = () => {

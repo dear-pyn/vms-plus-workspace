@@ -52,9 +52,13 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
   /* เจ้าของงาน 28 ธ.ค. 2569: ตัวเลือกวิธีซ่อมขึ้นกับ role ที่ login — กรย. เลือกได้ ซ่อมโดย กรย./กบค./อู่ · กบค. เลือกได้ กบค./อู่ (ไม่เห็น "ซ่อมโดย กรย.") · admin เห็นตามขั้นของใบ */
   const stepOptions: Method[] = isEcd ? ["ecd", "med", "garage"] : isMedReceive || isMedHead ? ["med", "garage"] : [];
   const roleOptions: Method[] | null = role === "ecd" ? ["ecd", "med", "garage"] : role === "med" || role === "medHead" ? ["med", "garage"] : null;
-  const methodOptions: Method[] = roleOptions ? stepOptions.filter((m) => roleOptions.includes(m)) : stepOptions;
+  /* JO1 7.2.3.2 (ยานพาหนะติดตั้งเครื่องมือกล): เสียที่ "ตัวยานพาหนะ" = เจ้าของรถส่งศูนย์บริการ/อู่ภายนอก (สืบราคา) ·
+   *  เสียที่ "เครื่องมือกล" = ระบุได้ว่าซ่อมเองหรือส่งอู่ · เสียทั้งสองส่วน = ยังไม่มีข้อกำหนด (ถาม กฟภ.) → ให้เลือกได้ทุกวิธี */
+  const chassisOnly = job.repairParts.includes("chassis") && !job.repairParts.includes("equipment");
+  const byRole: Method[] = roleOptions ? stepOptions.filter((m) => roleOptions.includes(m)) : stepOptions;
+  const methodOptions: Method[] = chassisOnly ? byRole.filter((m) => m === "garage") : byRole;
   /* EC-R02: หัวหน้า กบค. เห็นวิธีซ่อม + ราคาประเมินที่รับงานไว้ · เปลี่ยนได้ */
-  const [method, setMethod] = useState<Method | undefined>(isMedHead && (job.method === "med" || job.method === "garage") ? job.method : undefined);
+  const [method, setMethod] = useState<Method | undefined>(isMedHead && (job.method === "med" || job.method === "garage") ? job.method : chassisOnly && methodOptions.length ? "garage" : undefined);
   /* ประเมินค่าซ่อมก่อนอนุมัติ/รับงาน — ซ่อมโดย กบค. / กรย. = ค่าอะไหล่ + ค่าแรง + อื่น ๆ · อู่ = ราคาตามใบเสนอราคา (ใช้เทียบ 30%) */
   const prevEst = job.estimateDetail;
   const [est, setEst] = useState({ labor: prevEst?.labor ?? "", other: prevEst?.other ?? "", quote: prevEst?.method === "garage" ? currency(prevEst.total) : job.estimate ? currency(job.estimate) : "" });
@@ -194,6 +198,7 @@ export function RepairDetail({ job, jobs, role, act, onList, onOpen, onEdit, onR
               {methodOptions.length > 0 && (
                 <section className="flex flex-col gap-4">
                   <h2 className="text-md font-semibold text-black">เลือกวิธีซ่อม</h2>
+                  {chassisOnly && <Alert tone="info" title="อาการเสียอยู่ที่ตัวยานพาหนะ">ตาม JO1 7.2.3.2 ส่วนตัวยานพาหนะให้หน่วยงานเจ้าของยานพาหนะส่งศูนย์บริการหรืออู่ภายนอก (สืบราคาแล้วแนบเอกสาร) · ส่วนเครื่องมือกลเลือกซ่อมเองหรือส่งอู่ได้</Alert>}
                   <div className={(mine ? "" : "pointer-events-none opacity-70 ") + (methodOptions.length === 3 ? "grid grid-cols-1 gap-4 md:grid-cols-3" : "grid grid-cols-1 gap-4 md:grid-cols-2")}>
                     {methodOptions.map((m) => <RadioCard key={m} name="method" checked={method === m} onChange={() => setMethod(m)} title={METHOD_LABEL[m]} />)}
                   </div>
