@@ -654,9 +654,8 @@ export default function OverhaulPrototype() {
     );
   } else if (route.view === "oldNotice") {
     const item = closeItem(route.po, route.plate);
-    const noAppointment = route.notice === "appointment1" ? item?.job.skipped1 : item?.job.skipped5;
-    const message = route.notice === "approval" ? "คำขอนี้เปลี่ยนผู้อนุมัติแล้ว"
-      : noAppointment ? "นัดนี้ถูกเปลี่ยนเป็นไม่มีการนัดหมายแล้ว" : "นัดนี้ถูกเปลี่ยนแล้ว";
+    // เจ้าของงาน 30 ธ.ค. 2569 (MTD-1294): แจ้งเตือนนัดเก่าทุกกรณีใช้ข้อความกลางเดียว (เปิดจากแจ้งเตือนแล้วไม่ต้องทำอะไรต่อ)
+    const message = route.notice === "approval" ? "คำขอนี้เปลี่ยนผู้อนุมัติแล้ว" : "ไม่มีรายการที่ต้องดำเนินการ";
     // เจ้าของงาน 30 ธ.ค. 2569 (MTD-1294): แจ้งเตือนเก่าใช้ Empty state ตัวเดียว เปลี่ยนเฉพาะ title · คำอธิบาย = เลขงาน · ไม่มีปุ่ม ไม่แสดงสถานะ
     body = item ? <div role="status"><EmptyState kind="data-empty" title={message} description={jobKey(item.po.id, item.job.plate)} /></div>
       : <EmptyState kind="data-empty" title="ไม่พบหน้างานรายคัน" />;
