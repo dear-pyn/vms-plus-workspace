@@ -657,10 +657,8 @@ export default function OverhaulPrototype() {
     const noAppointment = route.notice === "appointment1" ? item?.job.skipped1 : item?.job.skipped5;
     const message = route.notice === "approval" ? "คำขอนี้เปลี่ยนผู้อนุมัติแล้ว"
       : noAppointment ? "นัดนี้ถูกเปลี่ยนเป็นไม่มีการนัดหมายแล้ว" : "นัดนี้ถูกเปลี่ยนแล้ว";
-    // เจ้าของงาน 30 ธ.ค. 2569 (MTD-1294): แจ้งเตือนเก่าใช้ Empty state ตัวเดียว เปลี่ยนเฉพาะ title · คำอธิบาย = เลขงาน + สถานะปัจจุบัน · ปุ่มไปหน้างาน
-    body = item ? <div role="status"><EmptyState kind="data-empty" title={message}
-      description={`${jobKey(item.po.id, item.job.plate)} · สถานะปัจจุบัน: ${item.job.detail.at(-1) ?? "—"}`}
-      action={<Button variant="secondary" onClick={() => go({ view: route.notice === "approval" ? "approvalJob" : "agencyJob", po: route.po, plate: route.plate })}>ดูงานนี้</Button>} /></div>
+    // เจ้าของงาน 30 ธ.ค. 2569 (MTD-1294): แจ้งเตือนเก่าใช้ Empty state ตัวเดียว เปลี่ยนเฉพาะ title · คำอธิบาย = เลขงาน · ไม่มีปุ่ม ไม่แสดงสถานะ
+    body = item ? <div role="status"><EmptyState kind="data-empty" title={message} description={jobKey(item.po.id, item.job.plate)} /></div>
       : <EmptyState kind="data-empty" title="ไม่พบหน้างานรายคัน" />;
   } else if (route.view === "pendingSign") {
     const requests = jobs.flatMap((job) => (job.intake?.approvals ?? [])
